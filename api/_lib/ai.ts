@@ -63,7 +63,11 @@ export const orderedFallbackKeys = (category: TaskCategory = 'fast'): string[] =
 
 // Prefer the explicit Flash release: it is consistently quick for normal chat,
 // while "latest" can switch behind the alias and introduce avoidable latency.
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+// Gemini 2.5 Flash is deprecated (2026-12-01): requests are auto-routed to
+// Gemini 3.5 Flash-Lite, which is Google's documented replacement. The old
+// 2.0/1.5 fallbacks were shut down in 2026 (Jun 1 / Sep 29 2025) and only
+// burned latency on a dead endpoint before failing over.
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
 export const GEMINI_MODEL = GEMINI_MODELS[0];
 
 /** Endpoint + model for an OpenAI-compatible key, resolved by its prefix. */

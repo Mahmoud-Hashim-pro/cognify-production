@@ -124,8 +124,9 @@ let backendUp: boolean | null = null;
 let serverAiConfigured: boolean | null = null;
 
 // Known-good Gemini model IDs, tried in order — the first that responds wins.
-// (There is NO "gemini-3.5-flash"; using a non-existent model 404s silently.)
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+// gemini-2.5-flash is deprecated (2026-12-01) and auto-routes to Gemini 3.5
+// Flash-Lite; gemini-2.0-flash and gemini-1.5-flash were shut down in 2026.
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 /** Primary Gemini model (used by non-streaming one-shot helpers). */
 const GEMINI_MODEL = GEMINI_MODELS[0];
 

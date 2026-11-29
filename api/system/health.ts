@@ -128,7 +128,7 @@ export function getSystemHealthReport(traceId?: string): SystemHealthPayload {
     gemini: {
       status: geminiKey ? 'healthy' : 'unavailable',
       available: Boolean(geminiKey),
-      modelInRotation: 'gemini-2.5-flash',
+      modelInRotation: 'gemini-3.5-flash-lite',
       latencyEstimateMs: 120,
     },
     nvidia: {
