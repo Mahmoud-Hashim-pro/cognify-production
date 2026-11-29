@@ -1703,7 +1703,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto">
                   <select
                     value={selectedFormTemplate.id}
                     onChange={(e) => {
@@ -1713,7 +1713,7 @@ export default function AccessibleProductivityWorkspaceView({
                         setFormIsSubmittedConfirmed(false);
                       }
                     }}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
+                    className="min-h-[44px] w-full min-w-0 max-w-full truncate px-3 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
                   >
                     {ACCESSIBLE_FORM_TEMPLATES.map((tpl) => (
                       <option key={tpl.id} value={tpl.id}>
