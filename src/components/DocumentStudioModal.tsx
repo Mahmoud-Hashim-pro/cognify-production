@@ -69,7 +69,6 @@ import {
   SummaryType,
 } from '../lib/audioTranscriptionEngine';
 
-const SignAvatar3D = React.lazy(() => import('./SignAvatar3D'));
 
 export interface SavedDocItem {
   id: string;
@@ -1934,34 +1933,6 @@ ${currentDoc.summary}
                           ))}
                         </div>
                       </div>
-
-                      {/* 3D Sign Avatar Video Floating Panel */}
-                      {showSignAvatarInDoc && (
-                        <div className="p-4 rounded-3xl bg-rafiqi-surface-dark border border-purple-500/40 relative space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-purple-300 flex items-center gap-2">
-                              <Accessibility className="w-4 h-4 text-purple-400" />
-                              {companionLang === 'ar' ? 'مترجم لغة الإشارة ثلاثي الأبعاد للمحاضرة' : '3D Sign Avatar Lecture Interpreter'}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setShowSignAvatarInDoc(false)}
-                              className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
-                          <div className="h-64 rounded-2xl overflow-hidden bg-rafiqi-bg-dark flex items-center justify-center border border-rafiqi-border-dark/60">
-                            <React.Suspense fallback={<div className="text-xs text-purple-300 font-bold animate-pulse">جاري تحميل مجسم الإشارة ثلاثي الأبعاد...</div>}>
-                              <SignAvatar3D
-                                words={avatarSigningWords}
-                                playing={isAvatarSigningDoc}
-                                onDone={() => setIsAvatarSigningDoc(false)}
-                              />
-                            </React.Suspense>
-                          </div>
-                        </div>
-                      )}
 
                       {/* Content Viewer Box */}
                       <div className="p-4 sm:p-5 rounded-2xl bg-rafiqi-surface-dark border border-rafiqi-border-dark/60 max-h-80 overflow-y-auto leading-relaxed text-sm sm:text-base text-slate-100 font-medium">

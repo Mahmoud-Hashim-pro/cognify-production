@@ -82,11 +82,8 @@ test('Onboarding.tsx uses rtl:rotate-180 and logical properties', () => {
   assert.ok(content.includes('pe-4') || content.includes('ms-auto'), 'Onboarding.tsx should use logical padding/margin utilities');
 });
 
-test('LiveCaptions.tsx error states and buttons are localized', () => {
-  const content = fs.readFileSync(path.join(rootDir, 'src/components/LiveCaptions.tsx'), 'utf-8');
-  assert.ok(content.includes("isAr ? 'ميزة إخراج الصوت غير مدعومة"), 'Missing localized speech synthesis error');
-  assert.ok(content.includes("isAr ? 'تتطلب التسميات التوضيحية المباشرة"), 'Missing localized browser support error');
-  assert.ok(content.includes("ms-auto"), 'LiveCaptions error dismiss button must use logical ms-auto');
+test('The removed deaf/mute Live Captions screen is gone', () => {
+  assert.ok(!fs.existsSync(path.join(rootDir, 'src/components/LiveCaptions.tsx')), 'LiveCaptions.tsx should be removed');
 });
 
 test('Dialog.tsx has localized dismiss label fallback for RTL', () => {

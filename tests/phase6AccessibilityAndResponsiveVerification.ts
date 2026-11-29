@@ -59,7 +59,6 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   const visionViewPath = path.join(rootDir, 'src', 'components', 'VisionCompanionView.tsx');
   const audioDocViewPath = path.join(rootDir, 'src', 'components', 'AudioDocumentIntelligenceView.tsx');
   const bookStudioViewPath = path.join(rootDir, 'src', 'components', 'AccessibleBookStudioView.tsx');
-  const hearExpressViewPath = path.join(rootDir, 'src', 'components', 'HearAndExpressView.tsx');
   const sectionLandingPath = path.join(rootDir, 'src', 'components', 'SectionLandingView.tsx');
 
   // Read files
@@ -69,7 +68,6 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   const visionView = fs.readFileSync(visionViewPath, 'utf8');
   const audioDocView = fs.readFileSync(audioDocViewPath, 'utf8');
   const bookStudioView = fs.readFileSync(bookStudioViewPath, 'utf8');
-  const hearExpressView = fs.readFileSync(hearExpressViewPath, 'utf8');
   const sectionLanding = fs.readFileSync(sectionLandingPath, 'utf8');
 
   // ── 1. Responsive Safeguards & Viewport Adaptability ──
@@ -194,15 +192,7 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
     'Visual Companion announces scene descriptions via live regions for screen readers'
   );
 
-  assert(
-    hearExpressView.includes('data-testid="communication-state-indicator"'),
-    'Communication workspace announces live communication status (Ready / Listening / Speaking)'
-  );
 
-  assert(
-    hearExpressView.includes('data-testid="live-captions-view"'),
-    'Communication workspace provides accessible live captions view with font scaling'
-  );
 
   // ── 4. Instant Stop, Pause & Cancel Behavioral Guarantees ──
   console.log('\n--- 4. Pause, Stop, and Cancel Guarantees Across Workspaces ---');
@@ -222,10 +212,6 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
     'Reading & Lecture workspace provides instant audio killswitch'
   );
 
-  assert(
-    hearExpressView.includes('إيقاف نطق الصوت') || hearExpressView.includes('data-testid="speech-controls"'),
-    'Hear & Express workspace provides instant speech killswitch'
-  );
 
   assert(
     bookStudioView.includes('handleRevertToOriginal') || bookStudioView.includes('استعادة النص الأصلي'),
@@ -283,25 +269,9 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
     'Reading & Lecture workspace provides clear empty state before media upload'
   );
 
-  assert(
-    hearExpressView.includes('data-testid="captions-empty-state"'),
-    'Communication workspace provides clear empty state before audio transcription'
-  );
 
-  assert(
-    hearExpressView.includes('data-testid="captions-retry-btn"'),
-    'Communication workspace provides one-click Retry button for failed transcriptions'
-  );
 
-  assert(
-    hearExpressView.includes('data-testid="quick-responses-grid"'),
-    'Communication workspace provides accessible quick responses grid'
-  );
 
-  assert(
-    hearExpressView.includes('data-testid="aac-board-view"'),
-    'Communication workspace provides high-contrast Symbol AAC Board'
-  );
 
   console.log(`\nPhase 6 Suite Complete: ${passed} Passed, ${failed} Failed\n`);
   return failed === 0;

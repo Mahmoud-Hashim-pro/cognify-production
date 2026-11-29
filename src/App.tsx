@@ -86,11 +86,9 @@ const SupportCenter = lazyWithRetry(() => import("./components/SupportCenter"));
 const ChatInterface = lazyWithRetry(() => import("./components/ChatInterface"));
 const PrivacySecurityCenter = lazyWithRetry(() => import("./components/PrivacySecurityCenter"));
 const AccessibilityOverlay = lazyWithRetry(() => import("./components/AccessibilityOverlay"));
-const LiveCaptions = lazyWithRetry(() => import("./components/LiveCaptions"));
 const AccessibleBookStudioView = lazyWithRetry(() => import("./components/AccessibleBookStudioView"));
 const UnifiedAccessibilityToolkitView = lazyWithRetry(() => import("./components/UnifiedAccessibilityToolkitView"));
 const AudioDocumentIntelligenceView = lazyWithRetry(() => import("./components/AudioDocumentIntelligenceView"));
-const HearAndExpressView = lazyWithRetry(() => import("./components/HearAndExpressView"));
 const AccessibleProductivityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleProductivityWorkspaceView"));
 const AccessibleMobilityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleMobilityWorkspaceView"));
 const AccessibleCommunicateWorkspaceView = lazyWithRetry(() => import("./components/AccessibleCommunicateWorkspaceView"));
@@ -104,7 +102,7 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'hear_express', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
  'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', ] as const;
 
 export default function App() {
@@ -159,7 +157,6 @@ export default function App() {
   const [externalMessage, setExternalMessage] = useState("");
   const [currentAIResponse, setCurrentAIResponse] = useState("");
   const [isSTTActive, setIsSTTActive] = useState(false);
-  const [isLiveCaptionsOpen, setIsLiveCaptionsOpen] = useState(false);
   const [disabilityTab, setDisabilityTab] = useState<DisabilityTab>(() => {
     if (initialRouteRef.current.tab) return initialRouteRef.current.tab;
     if (typeof window !== 'undefined') {
@@ -1279,15 +1276,6 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'hear_express':
-        return (
-          <HearAndExpressView
-            profile={activeProfile}
-            onNavigateBack={handleBack}
-            onOpenSignStudio={() => navigateTo('disability', 'deaf')}
-            isDarkMode={isDarkMode}
-          />
-        );
       case 'productivity':
         return (
           <AccessibleProductivityWorkspaceView
@@ -1321,7 +1309,6 @@ export default function App() {
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
-            onOpenHearingSuite={() => navigateTo('hear_express')}
             isDarkMode={isDarkMode}
           />
         );
@@ -1550,7 +1537,6 @@ export default function App() {
               }}
               isDarkMode={isDarkMode}
               toggleTheme={toggleTheme}
-              openLiveCaptions={() => setIsLiveCaptionsOpen(true)}
               onClose={handleCloseMobileMenu}
               onLogout={handleLogout}
             />
@@ -1655,17 +1641,6 @@ export default function App() {
             />
           </Suspense>
         )}
-
-        <AnimatePresence>
-          {isLiveCaptionsOpen && (
-            <Suspense fallback={null}>
-              <LiveCaptions
-                language={isArabicLocale(profile?.language) ? 'ar-EG' : 'en-US'}
-                onClose={() => setIsLiveCaptionsOpen(false)} 
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
 
 
 

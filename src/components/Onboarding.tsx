@@ -66,7 +66,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   });
   const [userRole, setUserRole] = useState<UserRole>('Student');
   const [educationLevel, setEducationLevel] = useState<EducationLevel>('University');
-  const [optionalAssistiveMode, setOptionalAssistiveMode] = useState<'Visual' | 'Vocal-Deaf' | 'Speech' | 'None'>('None');
+  const [optionalAssistiveMode, setOptionalAssistiveMode] = useState<'Visual' | 'Speech' | 'None'>('None');
 
   const isRtl = isArabicLocale(language);
   const t = (en: string, ar: string) => (isRtl ? ar : language === 'French' ? frOf(en) : en);
@@ -118,9 +118,9 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
           hapticAssistance: true,
         },
         hearingSupport: {
-          visualAcousticRadar: optionalAssistiveMode === 'Vocal-Deaf',
-          reverseSignToSpeech: optionalAssistiveMode === 'Vocal-Deaf',
-          flashingAlerts: optionalAssistiveMode === 'Vocal-Deaf',
+          visualAcousticRadar: false,
+          reverseSignToSpeech: false,
+          flashingAlerts: false,
         },
         neurodiversitySupport: {
           dyslexiaFont: false,
@@ -139,7 +139,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         accessibilityMode: optionalAssistiveMode,
         disabilityType: optionalAssistiveMode === 'None' ? '' : (
           optionalAssistiveMode === 'Visual' ? 'Visual Impairment' :
-          optionalAssistiveMode === 'Vocal-Deaf' ? 'Hearing Impairment' : 'Speech & Communication'
+          'Speech & Communication'
         ),
         accessibilityPassport: passport,
         voiceFirstMode: optionalAssistiveMode === 'Visual',
@@ -590,14 +590,6 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             icon: Eye 
           },
           { 
-            id: 'Vocal-Deaf', 
-            labelEn: 'Captions & Sign', 
-            labelAr: 'التفريغ ولغة الإشارة', 
-            descEn: 'Real-time captions and verified sign dictionary', 
-            descAr: 'تفريغ فوري للكلام وقاموس إشارة معتمد', 
-            icon: Ear 
-          },
-          { 
             id: 'Speech', 
             labelEn: 'Speech & AAC', 
             labelAr: 'التواصل والـ AAC', 
@@ -724,7 +716,6 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             {!optionalAssistiveMode || optionalAssistiveMode === 'None'
               ? t('General access', 'الوصول الشامل')
               : optionalAssistiveMode === 'Visual' ? t('Visual', 'إعاقة بصرية')
-              : optionalAssistiveMode === 'Vocal-Deaf' ? t('Hearing', 'إعاقة سمعية')
               : optionalAssistiveMode === 'Speech' ? t('Speech', 'صعوبات النطق')
               : optionalAssistiveMode}
           </span>

@@ -94,13 +94,11 @@ export async function runPhase11CommunicateTests() {
     assert(!!feat?.targetTab, `Feature "${id}" targets sub-tool tab "${feat?.targetTab}"`);
   }
 
-  // Check Preserved Deaf & Hard-of-Hearing Features
-  const hearExpressFeat = commSection?.features.find((f) => f.id === 'feat_hear_express');
-  assert(!!hearExpressFeat, 'Preserved legacy feat_hear_express in Section 5');
-  const aacFeat = commSection?.features.find((f) => f.id === 'feat_aac_boards');
-  assert(!!aacFeat, 'Preserved legacy feat_aac_boards in Section 5');
-  const captionsFeat = commSection?.features.find((f) => f.id === 'feat_live_captions');
-  assert(!!captionsFeat, 'Preserved legacy feat_live_captions in Section 5');
+  // The deaf/mute features were removed at the user's request.
+  const deafIds = ['feat_hear_express', 'feat_aac_boards', 'feat_live_captions', 'feat_two_way_bridge', 'feat_egyptian_sign_avatar'];
+  deafIds.forEach((id) => {
+    assert(!commSection?.features.some((f) => f.id === id), `Deaf/mute feature "${id}" is no longer registered`);
+  });
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 2. LEGITIMATE HUMAN ASSISTANCE & LIVE VIDEO (CONSENT & KILL SWITCH)

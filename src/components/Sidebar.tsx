@@ -54,7 +54,6 @@ export interface SidebarProps {
   onSelectSection?: (section: ProductSectionId | null) => void;
   isDarkMode: boolean;
   toggleTheme: () => void;
-  openLiveCaptions: () => void;
   onClose?: () => void;
   onLogout?: () => void;
 }
@@ -70,7 +69,6 @@ export default function Sidebar({
   onSelectSection,
   isDarkMode, 
   toggleTheme, 
-  openLiveCaptions, 
   onClose,
   onLogout,
 }: SidebarProps) {
@@ -576,22 +574,9 @@ export default function Sidebar({
           )}
         </div>
 
-        {/* Live Captions and Logout row */}
+        {/* Logout row */}
         <div className={`flex ${isCollapsed ? 'flex-col' : 'flex-row'} gap-1.5`}>
-          <button 
-            type="button"
-            onClick={openLiveCaptions} 
-            aria-label={t('Open Live Captions', 'فتح الكابشن المباشر')}
-            title={t('Open Live Captions', 'فتح الكابشن المباشر')}
-            className={`flex-1 flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-2 rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] text-slate-200 hover:bg-slate-800' 
-                : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
-            } text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none`}
-          >
-            <Mic className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1] shrink-0" aria-hidden="true" /> 
-            {!isCollapsed && <span>{t('Live Captions', 'الكابشن المباشر')}</span>}
-          </button>
+
 
           <button 
             type="button"

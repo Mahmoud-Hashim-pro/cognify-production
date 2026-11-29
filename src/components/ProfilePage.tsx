@@ -600,8 +600,6 @@ export default function ProfilePage({
                 >
                   <option value="None">{localize(profile.language, 'Standard (Standard AI)', 'قياسي (عام)')}</option>
                   <option value="Visual">{localize(profile.language, 'Visual Companion (Audio & Camera)', 'بصري (كاميرا وصوت)')}</option>
-                  <option value="Vocal-Deaf">{localize(profile.language, '3D Sign & Hearing (Deaf Ecosystem)', 'سمعي ولغة إشارة 3D')}</option>
-                  <option value="Sign-Only">{localize(profile.language, 'Sign-Only (ArSL)', 'لغة إشارة فقط')}</option>
                   <option value="Speech">{localize(profile.language, 'Voice & Speech Assist', 'صوتي تفاعلي')}</option>
                 </select>
               </div>

@@ -72,16 +72,13 @@ async function runVerification() {
 
   // CRITERION 4: Other disability-mode tools remain intact
   await runTest('4. Other disability-mode tools remain accessible and registered', () => {
-    const expectedTabs = ['hub', 'chat', 'vision', 'deaf', 'caregiver', 'orchestrator', 'progress'];
+    const expectedTabs = ['hub', 'chat', 'vision', 'caregiver', 'progress'];
     for (const tab of expectedTabs) {
       assert((VALID_DISABILITY_TABS as readonly string[]).includes(tab as any), `VALID_DISABILITY_TABS should contain "${tab}"`);
     }
 
     assert.strictEqual(parseRoute('#vision').tab, 'vision');
-    assert.strictEqual(parseRoute('#deaf').tab, 'deaf');
-    assert.strictEqual(parseRoute('#hearing').tab, 'deaf');
     assert.strictEqual(parseRoute('#caregiver').tab, 'caregiver');
-    assert.strictEqual(parseRoute('#orchestrator').tab, 'orchestrator');
     assert.strictEqual(parseRoute('#toolkit').view, 'toolkit');
     assert.strictEqual(parseRoute('#book_studio').view, 'book_studio');
   });

@@ -210,33 +210,10 @@ export function runPhase5FeatureWorkspacesVerification(): boolean {
   );
 
   // 4. Communication Workspace Verification
-  const hearExpressFile = path.resolve(process.cwd(), 'src/components/HearAndExpressView.tsx');
-  assert(fs.existsSync(hearExpressFile), 'HearAndExpressView.tsx workspace exists');
-  const hearExpressCode = fs.readFileSync(hearExpressFile, 'utf-8');
-
+  // The deaf/mute Hear & Express workspace was removed at the user's request.
   assert(
-    hearExpressCode.includes('data-testid="live-captions-view"'),
-    'Communication Workspace: Live captions view present'
-  );
-  assert(
-    hearExpressCode.includes('data-testid="text-entry-input"'),
-    'Communication Workspace: Custom typed text entry input present'
-  );
-  assert(
-    hearExpressCode.includes('data-testid="quick-responses-grid"'),
-    'Communication Workspace: Quick response shortcuts grid present'
-  );
-  assert(
-    hearExpressCode.includes('data-testid="aac-board-view"'),
-    'Communication Workspace: AAC communication symbol board and sentence builder present'
-  );
-  assert(
-    hearExpressCode.includes('data-testid="speech-controls"'),
-    'Communication Workspace: Speech controls and instant stop audio present'
-  );
-  assert(
-    hearExpressCode.includes('data-testid="communication-state-indicator"'),
-    'Communication Workspace: Clear communication status indicator present'
+    !fs.existsSync(path.resolve(process.cwd(), 'src/components/HearAndExpressView.tsx')),
+    'Communication Workspace: the deaf/mute Hear & Express workspace is gone'
   );
 
   // 5. Shared Interaction States Across Workspaces
@@ -244,7 +221,6 @@ export function runPhase5FeatureWorkspacesVerification(): boolean {
     { name: 'VisionCompanionView', code: visionCode },
     { name: 'AudioDocumentIntelligenceView', code: audioDocCode },
     { name: 'AccessibleBookStudioView', code: bookStudioCode },
-    { name: 'HearAndExpressView', code: hearExpressCode },
   ].forEach(({ name, code }) => {
     // Initial / Empty state
     assert(code.includes('No ') || code.includes('لم يتم') || code.includes('empty') || code.includes('No scene'), `${name}: Handles initial & empty state`);

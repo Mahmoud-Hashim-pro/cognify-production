@@ -98,19 +98,16 @@ export async function runNavigationAndAuthVerification(): Promise<{ passed: numb
     assert(s1.view === 'disability' && s1.tab === 'vision', 'Shorthand #vision maps directly to disability vision companion');
 
     const s2 = parseRoute('#deaf');
-    assert(s2.view === 'disability' && s2.tab === 'deaf', 'Shorthand #deaf maps directly to disability hearing suite');
+    assert(s2.view === 'disability' && s2.tab === 'hub', 'Shorthand #deaf now lands on the hub');
 
     const s3 = parseRoute('#hearing');
-    assert(s3.view === 'disability' && s3.tab === 'deaf', 'Shorthand #hearing maps directly to disability hearing suite');
+    assert(s3.view === 'disability' && s3.tab === 'hub', 'Shorthand #hearing now lands on the hub');
 
     const s4 = parseRoute('#hub');
     assert(s4.view === 'disability' && s4.tab === 'hub', 'Shorthand #hub maps directly to features cards hub');
 
     const s5 = parseRoute('#caregiver');
     assert(s5.view === 'disability' && s5.tab === 'caregiver', 'Shorthand #caregiver maps directly to caregiver hub');
-
-    const s6 = parseRoute('#orchestrator');
-    assert(s6.view === 'disability' && s6.tab === 'orchestrator', 'Shorthand #orchestrator maps to cross-disability orchestrator');
 
     const s7 = parseRoute('#privacy');
     assert(s7.view === 'privacy_security', 'Alias #privacy maps to privacy_security center');

@@ -38,8 +38,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
     {
       icon: Accessibility,
       q: t('What are the accessibility modes?', 'إيه أوضاع الإتاحة؟'),
-      a: t('Open "Accessibility" from the sidebar. Choose a profile — Speech (voice + read-aloud), Visual (for blind users), Vocal-Deaf or Sign-Only (live captions + a 3D sign-language avatar). The interface adapts automatically.',
-           'افتح "الإتاحة" من الشريط الجانبي واختار وضع — Speech (صوت + قراءة)، Visual (للمكفوفين)، Vocal-Deaf أو Sign-Only (كابشن مباشر + أفاتار لغة إشارة ثلاثي الأبعاد). الواجهة بتتأقلم تلقائيًا.'),
+      a: t('Open "Accessibility" from the sidebar. Choose a profile — Speech (voice + read-aloud) or Visual (for blind users). The interface adapts automatically.',
+           'افتح "الإتاحة" من الشريط الجانبي واختار وضع — Speech (صوت + قراءة) أو Visual (للمكفوفين). الواجهة بتتأقلم تلقائيًا.'),
     },
     {
       icon: MessageSquare,

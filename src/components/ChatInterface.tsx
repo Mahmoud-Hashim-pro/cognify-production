@@ -34,7 +34,6 @@ import { encryptThreadMessages, decryptThreadMessages } from '../lib/userCryptoE
 import { smartNavigateBack } from '../lib/navigation';
 
 // Three.js is heavy — only load the sign avatar when a deaf-mode user opens it.
-const SignAvatar3D = React.lazy(() => import("./SignAvatar3D"));
 const FrenchTravelVoiceAssistant = React.lazy(() => import("./FrenchTravelVoiceAssistant"));
 
 // Strip markdown/sign markers and split into words for the sign avatar.
@@ -2008,26 +2007,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                               {/* Assistant Message Bubble */}
                               <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
-                                {(profile.accessibilityMode === 'Vocal-Deaf' || profile.accessibilityMode === 'Sign-Only') && m.id !== 'welcome' && m.content?.trim() && (
-                                  <div className="mb-3">
-                                    <button
-                                      onClick={() => setSigningId(signingId === m.id ? null : m.id)}
-                                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 text-[#4B9FE1] hover:text-white text-xs font-bold transition-all"
-                                    >
-                                      <Accessibility className="w-4 h-4 text-[#4B9FE1]" />
-                                      {signingId === m.id
-                                        ? localize(profile.language, 'Hide sign avatar', 'إخفاء الأفاتار')
-                                        : localize(profile.language, 'Show in sign language', 'اعرض بلغة الإشارة')}
-                                    </button>
-                                    {signingId === m.id && (
-                                      <div className="mt-2 h-64 sm:h-72 rounded-xl overflow-hidden bg-[#0A2342] border border-[#24476F] relative">
-                                        <React.Suspense fallback={<div className="absolute inset-0 flex items-center justify-center text-[#64748B] text-xs font-bold">Loading avatar…</div>}>
-                                          <SignAvatar3D words={wordsForSigning(m.content)} playing={true} onDone={() => {}} />
-                                        </React.Suspense>
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
                                 <MarkdownMessage 
                                   content={m.content} 
                                   fontScale={fontScale}

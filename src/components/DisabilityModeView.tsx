@@ -65,8 +65,6 @@ const ChatInterface = React.lazy(() => import('./ChatInterface'));
 const OrgDashboard = React.lazy(() => import('./OrgDashboard'));
 const CaregiverHub = React.lazy(() => import('./CaregiverHub'));
 const AccessibilityPassportModal = React.lazy(() => import('./AccessibilityPassportModal'));
-const UnifiedHearingCenter = React.lazy(() => import('./UnifiedHearingCenter'));
-const CrossDisabilityOrchestrator = React.lazy(() => import('./CrossDisabilityOrchestrator'));
 const ProfilePage = React.lazy(() => import('./ProfilePage'));
 const StudentSettingsView = React.lazy(() => import('./StudentSettingsView'));
 const AdminDashboard = React.lazy(() => import('./AdminDashboard'));
@@ -86,7 +84,6 @@ export type DisabilityTab =
   | 'radar'
   | 'caregiver'
   | 'deaf'
-  | 'orchestrator'
   | 'progress'
   | 'admin';
 
@@ -135,7 +132,7 @@ interface DisabilityModeViewProps {
 function detectDirectDisabilityTab(_profile: UserProfile): DisabilityTab {
   try {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('rafiqi_default_disability_tab') : null;
-    if (saved === 'chat' || saved === 'deaf' || saved === 'vision' || saved === 'hub') {
+    if (saved === 'chat' || saved === 'vision' || saved === 'hub') {
       return saved as DisabilityTab;
     }
   } catch {}
@@ -433,14 +430,13 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     const targetTab = tab;
     setActiveTab(targetTab);
     onTabChange?.(targetTab);
-    if (targetTab === 'vision' || targetTab === 'deaf' || targetTab === 'chat' || targetTab === 'hub') {
+    if (targetTab === 'vision' || targetTab === 'chat' || targetTab === 'hub') {
       try {
         localStorage.setItem('rafiqi_default_disability_tab', targetTab);
       } catch {}
       let newMode: AccessibilityMode | null = null;
       let newType: string | null = null;
       if (targetTab === 'vision') { newMode = 'Visual'; newType = 'Visual Impairment'; }
-      else if (targetTab === 'deaf') { newMode = 'Vocal-Deaf'; newType = 'Hearing Impairment'; }
 
       if (newMode) {
         lastProfileModeRef.current = newMode;
@@ -588,22 +584,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       },
     },
     {
-      id: 'live_speech_captions',
-      category: 'hearing',
-      legacyCategory: 'listen_transcribe',
-      categoryLabelEn: 'Hearing & Audio',
-      categoryLabelAr: 'السمع والصوت',
-      titleEn: 'Speech to Text',
-      titleAr: 'تحويل الكلام إلى نص',
-      descEn: 'Converts spoken words into real-time text captions.',
-      descAr: 'يحول الكلمات المنطوقة في المحاضرات والمحادثات إلى نصوص فورية متباينة.',
-      tagsEn: ['Live Captions', 'Font Scaling', 'High Contrast'],
-      tagsAr: ['تفريغ مباشر', 'تكبير الخط', 'تباين عالي'],
-      Icon: Mic,
-      isFeatured: true,
-      action: ({ handleSelectTab }) => handleSelectTab('deaf'),
-    },
-    {
       id: 'camera_scanner',
       category: 'reading',
       legacyCategory: 'read_scan',
@@ -658,25 +638,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       action: ({ onNavigate, handleSelectTab }) => {
         if (onNavigate) (onNavigate as any)('audio_document_intelligence');
         else handleSelectTab('hub');
-      },
-    },
-    {
-      id: 'hear_and_express',
-      category: 'hearing',
-      legacyCategory: 'communicate',
-      categoryLabelEn: 'Communicate',
-      categoryLabelAr: 'التواصل والتعبير',
-      titleEn: 'Hear & Express Suite',
-      titleAr: 'مركز السمع والتعبير',
-      descEn: 'Live captions, multi-category AAC communication board, sensory alerts, and ESL 3D sign studio.',
-      descAr: 'تفريغ فوري، لوحة تواصل AAC خماسية التصنيفات، تنبيهات حسية واهتزازية، واستوديو لغة الإشارة المصرية.',
-      tagsEn: ['AAC Board', 'Live STT', 'Haptic Alert', 'ESL 3D'],
-      tagsAr: ['لوحة AAC', 'تفريغ فوري', 'تنبيه حسي', 'إشارة مصرية'],
-      Icon: Mic,
-      isFeatured: true,
-      action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('hear_express');
-        else handleSelectTab('deaf');
       },
     },
     {
@@ -830,38 +791,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       },
     },
     {
-      id: 'sign_avatar_3d',
-      category: 'hearing',
-      legacyCategory: 'listen_transcribe',
-      categoryLabelEn: 'Hearing & Audio',
-      categoryLabelAr: 'السمع والصوت',
-      titleEn: 'Interactive 3D Sign Language Avatar',
-      titleAr: 'أفاتار لغة الإشارة التفاعلي 3D',
-      descEn: 'Translates spoken speech and typed text into fluid 3D animated Arabic and international sign language.',
-      descAr: 'تحويل فوري للكلام المسموع والنصوص المكتوبة إلى حركات إشارية ثلاثية الأبعاد تفاعلية.',
-      tagsEn: ['Arabic Sign', 'Script to Sign', 'Speed Control'],
-      tagsAr: ['إشارة عربية', 'نص لإشارة', 'تحكم بالسرعة'],
-      Icon: Ear,
-      isFeatured: false,
-      action: ({ handleSelectTab }) => handleSelectTab('deaf'),
-    },
-    {
-      id: 'sign_to_speech_bridge',
-      category: 'hearing',
-      legacyCategory: 'listen_transcribe',
-      categoryLabelEn: 'Hearing & Audio',
-      categoryLabelAr: 'السمع والصوت',
-      titleEn: 'Camera Sign-to-Speech Bridge',
-      titleAr: 'قراءة إشارات اليدين وتحويلها لصوت',
-      descEn: 'Real-time hand tracking and sign gesture recognition voiced aloud so deaf users communicate effortlessly.',
-      descAr: 'تتبع حركات اليدين عبر الكاميرا وتحويل لغة الإشارة إلى صوت مسموع لتمكين التواصل الحر.',
-      tagsEn: ['Live Hand Tracking', 'Sign Vocabulary', 'Voice Speaker'],
-      tagsAr: ['تتبع اليدين', 'معجم إشاري', 'نطق صوتي'],
-      Icon: Radio,
-      isFeatured: false,
-      action: ({ handleSelectTab }) => handleSelectTab('deaf'),
-    },
-    {
       id: 'exam_builder',
       category: 'study',
       legacyCategory: 'learn_study',
@@ -987,7 +916,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   }, [selectedCategory, searchQuery, showAllToolsInAllView, FEATURE_CARDS]);
 
   const isAr = profile.language === 'Arabic' || profile.language === 'Egyptian Ammiya';
-  const isDeafActive = activeTab === 'deaf' || activeTab === 'radar' || activeTab === 'bridge' || activeTab === 'studio' || activeTab === 'video';
 
   const handleToggleLanguage = () => {
     if (isAr) {
@@ -1047,14 +975,11 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
           {[
             { id: 'hub' as const, labelEn: 'All Tools', labelAr: 'جميع الأدوات', Icon: Grid },
             { id: 'vision' as const, labelEn: 'Visual Assistant', labelAr: 'المساعد البصري', Icon: Eye },
-            { id: 'deaf' as const, labelEn: 'Hearing', labelAr: 'السمعي', Icon: Ear },
             { id: 'study' as const, labelEn: 'Learning & Study', labelAr: 'التعلم والدراسة', Icon: GraduationCap },
             { id: 'chat' as const, labelEn: 'AI Tutor', labelAr: 'الذكاء الاصطناعي', Icon: Brain },
           ].map((suite) => {
             const isSelected =
-              suite.id === 'deaf'
-                ? isDeafActive
-                : suite.id === 'study'
+              suite.id === 'study'
                 ? activeTab === 'hub' && selectedCategory === 'study'
                 : activeTab === suite.id;
 
@@ -1955,25 +1880,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                           },
                         },
                         {
-                          id: 'qa_captions',
-                          titleEn: 'Live Captions',
-                          titleAr: 'التفريغ الصوتي',
-                          icon: Mic,
-                          tone: 'emerald' as const,
-                          action: () => handleSelectTab('deaf'),
-                        },
-                        {
-                          id: 'qa_hear_express',
-                          titleEn: 'Hear & Express',
-                          titleAr: 'السمع والتعبير',
-                          icon: Ear,
-                          tone: 'teal' as const,
-                          action: () => {
-                            if (onNavigate) (onNavigate as any)('hear_express');
-                            else handleSelectTab('deaf');
-                          },
-                        },
-                        {
                           id: 'qa_studio',
                           titleEn: 'Book Studio',
                           titleAr: 'استوديو الكتب',
@@ -2465,29 +2371,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               </motion.div>
             )}
 
-            {isDeafActive && (
-              <motion.div
-                key="deaf-unified-view"
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="w-full h-full min-h-0"
-              >
-                <React.Suspense fallback={
-                  <div className="flex-1 flex items-center justify-center p-8 text-slate-500 dark:text-[#94A3B8]">
-                    <div className="w-8 h-8 border-2 border-[#1769AA] border-t-transparent rounded-full animate-spin" />
-                  </div>
-                }>
-                  <UnifiedHearingCenter
-                    profile={profile}
-                    onNavigateBack={handleNavigateBack}
-                    onMenuClick={onMenuClick}
-                    isDarkMode={isDarkMode}
-                  />
-                </React.Suspense>
-              </motion.div>
-            )}
-
             {activeTab === 'caregiver' && (
               <motion.div
                 key="caregiver-view"
@@ -2506,28 +2389,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     onNavigateBack={handleNavigateBack}
                     setProfile={setProfile}
                     onOpenPassport={() => setShowPassportModal(true)}
-                  />
-                </React.Suspense>
-              </motion.div>
-            )}
-
-            {activeTab === 'orchestrator' && (
-              <motion.div
-                key="orchestrator-view"
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="w-full h-full min-h-0"
-              >
-                <React.Suspense fallback={
-                  <div className="flex-1 flex items-center justify-center p-8 text-slate-500 dark:text-[#94A3B8]">
-                    <div className="w-8 h-8 border-2 border-[#1769AA] border-t-transparent rounded-full animate-spin" />
-                  </div>
-                }>
-                  <CrossDisabilityOrchestrator
-                    profile={profile}
-                    onNavigateBack={handleNavigateBack}
-                    onMenuClick={onMenuClick}
                   />
                 </React.Suspense>
               </motion.div>

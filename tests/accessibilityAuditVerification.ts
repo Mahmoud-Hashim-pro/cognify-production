@@ -143,24 +143,8 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
   }
 
   // 4. Toggle Controls & Semantic States (role="switch", aria-checked, aria-pressed)
+  // The deaf/mute hearing centre was removed; its toggle checks went with it.
   {
-    const hearingPath = path.join(componentsDir, 'UnifiedHearingCenter.tsx');
-    assert(fs.existsSync(hearingPath), 'UnifiedHearingCenter.tsx exists');
-    const hearingContent = fs.readFileSync(hearingPath, 'utf8');
-
-    assert(
-      hearingContent.includes('aria-pressed={isAvatarPlaying}'),
-      'UnifiedHearingCenter 3D avatar play/pause button exposes boolean aria-pressed'
-    );
-    assert(
-      hearingContent.includes('aria-pressed={isCameraActive}'),
-      'UnifiedHearingCenter camera sign recognition toggle exposes boolean aria-pressed'
-    );
-    assert(
-      hearingContent.includes('aria-pressed={isQuestionVoiceActive}'),
-      'UnifiedHearingCenter speech dictate button exposes boolean aria-pressed'
-    );
-
   }
 
   // 5. Radiogroups & Radio Options
@@ -198,12 +182,6 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
       'Sidebar interactive buttons include focus-visible:ring-2 keyboard focus rings'
     );
 
-    const hearingContent = fs.readFileSync(path.join(componentsDir, 'UnifiedHearingCenter.tsx'), 'utf8');
-    assert(
-      hearingContent.includes('focus-visible:ring-2'),
-      'UnifiedHearingCenter includes focus-visible:ring-2 keyboard focus rings'
-    );
-
     const docContent = fs.readFileSync(path.join(componentsDir, 'DocumentStudioModal.tsx'), 'utf8');
     assert(
       docContent.includes('focus-visible:ring-2'),
@@ -213,12 +191,6 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
 
   // 7. Decorative Icons Hidden from Screen Readers (WCAG 1.1.1)
   {
-    const hearingContent = fs.readFileSync(path.join(componentsDir, 'UnifiedHearingCenter.tsx'), 'utf8');
-    assert(
-      hearingContent.includes('aria-hidden="true"'),
-      'UnifiedHearingCenter hides decorative icons with aria-hidden="true"'
-    );
-
     const sidebarContent = fs.readFileSync(path.join(componentsDir, 'Sidebar.tsx'), 'utf8');
     assert(
       sidebarContent.includes('aria-hidden="true"'),

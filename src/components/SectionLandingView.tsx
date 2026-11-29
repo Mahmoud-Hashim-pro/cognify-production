@@ -317,21 +317,6 @@ export default function SectionLandingView({
               'feat_payment_currency_guidance',
             ],
           },
-          {
-            id: 'grp_hear_express',
-            titleEn: 'Hear & Express Subgroup (Deaf, Hard of Hearing & Non-Speaking)',
-            titleAr: 'منظومة السمع والتعبير (للصم وضعاف السمع وغير الناطقين)',
-            descEn: 'Live STT captions, customizable AAC boards, two-way bridge, and validated sign dictionary.',
-            descAr: 'تفريغ فوري للكلام، لوحات تواصل رمزي AAC، جسر المحادثة المزدوج، وقاموس لغة الإشارة المعتمد.',
-            icon: Ear,
-            featureIds: [
-              'feat_hear_express',
-              'feat_live_captions',
-              'feat_aac_boards',
-              'feat_two_way_bridge',
-              'feat_egyptian_sign_avatar',
-            ],
-          },
         ];
 
       case 'personalize':

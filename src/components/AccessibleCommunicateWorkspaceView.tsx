@@ -11,7 +11,6 @@
  * 4. Voice Message Transcriber & Summarizer preserving original audio
  * 5. Social Image Describer & Reply Drafter with strict review-before-send boundaries
  * 6. Currency & Payment Guidance with anti-transaction and anti-counterfeiting guards
- * 7. Unified Navigation to Deaf/Hearing Suite for cross-disability inclusion
  */
 
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
@@ -82,7 +81,6 @@ export type CommunicateToolId =
   | 'voice_notes'
   | 'social_assistant'
   | 'payment_guidance'
-  | 'hearing_suite_link';
 
 // 'form_reader' is intentionally not listed: the Form & Invoice tool was removed
 // from the UI at the user's request. Its engine and screen stay in place,
@@ -90,14 +88,13 @@ export type CommunicateToolId =
 // 'payment_guidance' is intentionally not listed: the Payment & Currency tool was
 // removed at the user's request. The Visual assistant already reads banknotes and
 // payment slips from a real photo. Its engine and screen stay in place, unreachable.
-const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant', 'hearing_suite_link'];
+const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant'];
 
 
 interface AccessibleCommunicateWorkspaceViewProps {
   profile: UserProfile;
   onMenuClick: () => void;
   onNavigateBack: () => void;
-  onOpenHearingSuite?: () => void;
   initialTool?: CommunicateToolId;
   isDarkMode?: boolean;
 }
@@ -106,7 +103,6 @@ export default function AccessibleCommunicateWorkspaceView({
   profile,
   onMenuClick,
   onNavigateBack,
-  onOpenHearingSuite,
   initialTool = 'human_assist',
   isDarkMode = true,
 }: AccessibleCommunicateWorkspaceViewProps) {
