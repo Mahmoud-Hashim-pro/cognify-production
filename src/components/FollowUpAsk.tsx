@@ -59,6 +59,7 @@ export default function FollowUpAsk({
       <div className="flex gap-2">
         <input
           id={inputId}
+          aria-label={loc('Ask a follow-up question about this', 'اسأل سؤال عن النتيجة دي')}
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
