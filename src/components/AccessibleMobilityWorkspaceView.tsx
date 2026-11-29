@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
+import { getAuthHeaders } from '../services/gemini';
 import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
 import {
@@ -177,6 +178,9 @@ export default function AccessibleMobilityWorkspaceView({
   const [gpsErrorState, setGpsErrorState] = useState<string | null>(null);
   const [isLocatingGps, setIsLocatingGps] = useState(false);
   const [selectedNavigationApp, setSelectedNavigationApp] = useState<'google_maps' | 'apple_maps' | 'waze' | 'osm'>('google_maps');
+  const [gpsPlaceName, setGpsPlaceName] = useState<string | null>(null);
+  const [gpsPlaceStatus, setGpsPlaceStatus] = useState<'idle' | 'loading' | 'done' | 'unavailable'>('idle');
+  const gpsWatchRef = useRef<number | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // SPEECH & TTS HANDLERS
@@ -201,6 +205,46 @@ export default function AccessibleMobilityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // GPS HANDLER
   // ─────────────────────────────────────────────────────────────────────────────
+  const stopGpsWatch = () => {
+    if (gpsWatchRef.current !== null) {
+      navigator.geolocation.clearWatch(gpsWatchRef.current);
+      gpsWatchRef.current = null;
+    }
+  };
+
+  /** Reverse geocode through the app's own proxy: coordinates only, Arabic names. */
+  const lookupPlaceName = async (lat: number, lng: number) => {
+    setGpsPlaceStatus('loading');
+    try {
+      const headers = { ...(await getAuthHeaders()), 'Accept-Language': isAr ? 'ar' : 'en' };
+      const res = await fetch(`/api/mobility/geocode?lat=${lat}&lon=${lng}`, { headers });
+      if (!res.ok) {
+        setGpsPlaceStatus('unavailable');
+        return;
+      }
+      const data = await res.json();
+      const addr = data?.address || {};
+      const parts = [
+        addr.road || addr.pedestrian || addr.footway || '',
+        addr.neighbourhood || addr.suburb || addr.city_district || addr.district || '',
+        addr.city || addr.town || addr.village || addr.governorate || '',
+      ].filter(Boolean);
+      const name =
+        parts.length > 0
+          ? parts.join(isAr ? '، ' : ', ')
+          : String(data?.display_name || '').split(',').slice(0, 3).join(isAr ? '، ' : ', ').trim();
+      if (!name) {
+        setGpsPlaceStatus('unavailable');
+        return;
+      }
+      setGpsPlaceName(name);
+      setGpsPlaceStatus('done');
+      speakText(isAr ? `أنت في ${name}` : L(`You are in ${name}`));
+    } catch {
+      setGpsPlaceStatus('unavailable');
+    }
+  };
+
   const handleRequestLocation = () => {
     if (!navigator.geolocation) {
       const err = isAr
@@ -214,44 +258,86 @@ export default function AccessibleMobilityWorkspaceView({
 
     setIsLocatingGps(true);
     setGpsErrorState(null);
+    setGpsPlaceName(null);
+    setGpsPlaceStatus('idle');
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setIsLocatingGps(false);
-        setUserCoords({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        });
-        setGpsAccuracyMeters(pos.coords.accuracy);
+    // Take several readings for a few seconds and keep the most accurate one,
+    // instead of trusting a single fix.
+    let best: GeolocationPosition | null = null;
+    let settled = false;
 
-        const evalResult = evaluateGpsAccuracy(pos.coords.accuracy);
-        toast.success(localize(profile.language, 'Location acquired', 'تم تحديد الموقع'));
-        speakText(isAr ? evalResult.warningAr : L(evalResult.warningEn));
-      },
-      (err) => {
-        setIsLocatingGps(false);
-        let messageAr = 'تعذر الحصول على الموقع الجغرافي.';
-        let messageEn = 'Unable to acquire geographic location.';
-        if (err.code === err.PERMISSION_DENIED) {
-          messageAr = 'تم رفض إذن الوصول للموقع الجغرافي. يمكنك منح الإذن من إعدادات المتصفح للاستفادة من الملاحة.';
-          messageEn = 'Location access permission was denied. You can grant access in browser settings.';
-        } else if (err.code === err.POSITION_UNAVAILABLE) {
-          messageAr = 'إشارة GPS غير متوفرة حالياً في موقعك.';
-          messageEn = 'GPS signal currently unavailable at your location.';
-        } else if (err.code === err.TIMEOUT) {
-          messageAr = 'انتهت مهلة انتظار استجابة إشارة الأقمار الصناعية.';
-          messageEn = 'GPS satellite response request timed out.';
-        }
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      stopGpsWatch();
+      setIsLocatingGps(false);
+
+      if (!best) {
+        const messageAr = 'تعذر الحصول على الموقع الجغرافي.';
+        const messageEn = 'Unable to acquire geographic location.';
         setGpsErrorState(isAr ? messageAr : messageEn);
         toast.error(isAr ? messageAr : messageEn);
         speakText(isAr ? messageAr : messageEn);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 30000,
+        return;
       }
-    );
+
+      const lat = best.coords.latitude;
+      const lng = best.coords.longitude;
+      const accuracy = best.coords.accuracy;
+      setUserCoords({ lat, lng });
+      setGpsAccuracyMeters(accuracy);
+
+      const evalResult = evaluateGpsAccuracy(accuracy);
+      const rounded = Math.round(accuracy);
+      const spoken =
+        accuracy > 30
+          ? (isAr
+              ? `الموقع اتحدد بدقة حوالي ${rounded} متر. ده مستوى الحي مش الباب، فاستخدم إشارات حواليك.`
+              : L(`Location found within about ${rounded} metres. That is neighbourhood level, not a doorway, so use nearby cues.`))
+          : (isAr
+              ? `الموقع اتحدد في حدود حوالي ${rounded} متر.`
+              : L(`Location found within about ${rounded} metres.`));
+      toast.success(localize(profile.language, 'Location acquired', 'تم تحديد الموقع'));
+      speakText(spoken);
+      void lookupPlaceName(lat, lng);
+      void evalResult;
+    };
+
+    try {
+      gpsWatchRef.current = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
+          if (pos.coords.accuracy <= 10) settle();
+        },
+        (err) => {
+          if (best) return;
+          let messageAr = 'تعذر الحصول على الموقع الجغرافي.';
+          let messageEn = 'Unable to acquire geographic location.';
+          if (err.code === err.PERMISSION_DENIED) {
+            messageAr = 'تم رفض إذن الوصول للموقع الجغرافي. يمكنك منح الإذن من إعدادات المتصفح للاستفادة من الملاحة.';
+            messageEn = 'Location access permission was denied. You can grant access in browser settings.';
+          } else if (err.code === err.POSITION_UNAVAILABLE) {
+            messageAr = 'إشارة GPS غير متوفرة حالياً في موقعك.';
+            messageEn = 'GPS signal currently unavailable at your location.';
+          } else if (err.code === err.TIMEOUT) {
+            messageAr = 'انتهت مهلة انتظار استجابة إشارة الأقمار الصناعية.';
+            messageEn = 'GPS satellite response request timed out.';
+          }
+          settled = true;
+          stopGpsWatch();
+          setIsLocatingGps(false);
+          setGpsErrorState(isAr ? messageAr : messageEn);
+          toast.error(isAr ? messageAr : messageEn);
+          speakText(isAr ? messageAr : messageEn);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    } catch {
+      settle();
+      return;
+    }
+
+    window.setTimeout(settle, 6000);
   };
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1076,14 +1162,40 @@ export default function AccessibleMobilityWorkspaceView({
                       {localize(profile.language, 'GPS Telemetry Active', 'إشارة الموقع نشطة')}
                     </span>
                     <span className="text-xs font-mono text-[#94A3B8]">
-                      ±{Math.round(gpsAccuracyMeters)} {localize(profile.language, 'meters accuracy', 'متراً دقة')}
+                      {localize(profile.language, 'within about', 'في حدود حوالي')} {Math.round(gpsAccuracyMeters)}{' '}
+                      {localize(profile.language, 'metres', 'متر')}
                     </span>
                   </div>
 
                   <p className="text-xs text-[#CBD5E1]">
-                    {isAr
-                      ? evaluateGpsAccuracy(gpsAccuracyMeters).warningAr
-                      : evaluateGpsAccuracy(gpsAccuracyMeters).warningEn}
+                    {gpsAccuracyMeters > 30
+                      ? (isAr
+                          ? 'الدقة دي مستوى الحي مش الباب. اعتمد على الإشارات اللي حواليك.'
+                          : L('That is neighbourhood level, not a doorway. Rely on cues around you.'))
+                      : (isAr
+                          ? evaluateGpsAccuracy(gpsAccuracyMeters).warningAr
+                          : evaluateGpsAccuracy(gpsAccuracyMeters).warningEn)}
+                  </p>
+
+                  {gpsPlaceStatus === 'loading' && (
+                    <p className="text-xs text-[#94A3B8]">{localize(profile.language, 'Finding the place name...', 'بندور على اسم المكان...')}</p>
+                  )}
+                  {gpsPlaceName && (
+                    <p className="text-sm font-bold text-[#F8FAFC]" data-testid="gps-place-name">
+                      {localize(profile.language, 'You are in:', 'أنت في:')} {gpsPlaceName}
+                    </p>
+                  )}
+                  {gpsPlaceStatus === 'unavailable' && (
+                    <p className="text-xs text-[#94A3B8]">
+                      {localize(profile.language, 'Place name unavailable right now.', 'اسم المكان مش متاح دلوقتي.')}
+                    </p>
+                  )}
+                  <p className="text-xs text-[#64748B] leading-relaxed">
+                    {localize(
+                      profile.language,
+                      'For the place name only, your coordinates are sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
+                      'لاسم المكان بس، إحداثياتك بتتبعت لـ OpenStreetMap. مفيش أي حاجة تانية بتتبعت ومفيش حاجة بتتخزن.'
+                    )}
                   </p>
                 </div>
               )}
