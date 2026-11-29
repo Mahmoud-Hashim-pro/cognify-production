@@ -88,7 +88,10 @@ export type CommunicateToolId =
 // 'form_reader' is intentionally not listed: the Form & Invoice tool was removed
 // from the UI at the user's request. Its engine and screen stay in place,
 // unreachable, so nothing that shared them breaks.
-const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant', 'payment_guidance', 'hearing_suite_link'];
+// 'payment_guidance' is intentionally not listed: the Payment & Currency tool was
+// removed at the user's request. The Visual assistant already reads banknotes and
+// payment slips from a real photo. Its engine and screen stay in place, unreachable.
+const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant', 'hearing_suite_link'];
 
 
 interface AccessibleCommunicateWorkspaceViewProps {
@@ -227,7 +230,6 @@ export default function AccessibleCommunicateWorkspaceView({
     { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
     { id: 'voice_notes', titleAr: 'تفريغ وتلخيص الرسائل الصوتية', titleEn: 'Voice Notes & Summaries', icon: Volume2 },
     { id: 'social_assistant', titleAr: 'وصف صور وصياغة الردود', titleEn: 'Social & Messaging', icon: ImageIcon },
-    { id: 'payment_guidance', titleAr: 'إرشادات الدفع والعملات', titleEn: 'Payment & Currency', icon: Banknote },
   ];
 
   return (

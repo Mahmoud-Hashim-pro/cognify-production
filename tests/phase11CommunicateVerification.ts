@@ -86,7 +86,6 @@ export async function runPhase11CommunicateTests() {
     'feat_handwriting_reader',
     'feat_voice_message_transcription',
     'feat_social_message_describer',
-    'feat_payment_currency_guidance',
   ];
   for (const id of subFeatureIds) {
     const feat = commSection?.features.find((f) => f.id === id);

@@ -762,21 +762,6 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         targetView: 'communicate',
         targetTab: 'social_assistant',
       },
-      {
-        id: 'feat_payment_currency_guidance',
-        titleEn: 'Payment Guidance & Banknote Explainer',
-        titleAr: 'إرشادات الدفع وشرح العملات الورقية',
-        descEn: 'Explains Fawry/InstaPay codes and banknotes with strict anti-transaction and anti-counterfeiting guards.',
-        descAr: 'شرح أكواد الدفع وفئات العملات مع حظر المعاملات المالية المباشرة وعدم الجزم بصحة أو تزييف الأوراق.',
-        iconName: 'Banknote',
-        status: 'ready',
-        statusLabelEn: 'Ready',
-        statusLabelAr: 'جاهز للاستخدام',
-        tagsEn: ['Fawry/InstaPay', 'Banknote Value', 'Anti-Transaction Guard'],
-        tagsAr: ['فوري وانستاباي', 'قيمة العملة', 'حظر المعاملات المالية'],
-        targetView: 'communicate',
-        targetTab: 'payment_guidance',
-      },
       // Preserved Deaf & Hard-of-Hearing Features:
       {
         id: 'feat_hear_express',
