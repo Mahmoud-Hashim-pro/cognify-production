@@ -212,9 +212,26 @@ export default function AccessibleProductivityWorkspaceView({
   const handleSheetUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(isAr ? 'الملف أكبر من 5 ميجابايت. استخدم ملفاً أصغر.' : L('The file is larger than 5 MB. Use a smaller file.'));
+      if (sheetUploadRef.current) sheetUploadRef.current.value = '';
+      return;
+    }
     setIsReadingSheet(true);
     try {
-      const text = await file.text();
+      const isExcelFile = /\.(xlsx|xls)$/i.test(file.name);
+      let text: string;
+      if (isExcelFile) {
+        // Excel is read in the browser; the library loads only when needed so it
+        // does not weigh down the first screen.
+        const XLSX = await import('xlsx');
+        const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+        const firstSheetName = workbook.SheetNames[0];
+        if (!firstSheetName) throw new Error('empty workbook');
+        text = XLSX.utils.sheet_to_csv(workbook.Sheets[firstSheetName]);
+      } else {
+        text = await file.text();
+      }
       const name = file.name.replace(/\.[^.]+$/, '') || (isAr ? 'جدول بيانات' : L('Spreadsheet'));
       const parsed = parseCsvOrTsv(text, name);
       setSpreadsheetModel(parsed);
@@ -1298,8 +1315,8 @@ export default function AccessibleProductivityWorkspaceView({
                   <p className="text-xs text-[#94A3B8] mt-2 leading-relaxed max-w-md">
                     {localize(
                       profile.language,
-                      'Read a table or explain one: upload a CSV file, or add rows and type. Then pick a cell to edit it, or ask a formula like =AVERAGE(B1:B4) and listen to the answer.',
-                      'اقرأ جدول أو اشرحه: ارفع ملف CSV، أو أضف صفوف واكتب فيها. بعدين اختار خلية لتعديلها، أو اسأل صيغة زي =AVERAGE(B1:B4) واسمع النتيجة.'
+                      'Read a table or explain one: upload a CSV or Excel file, or add rows and type. Then pick a cell to edit it, or ask a formula like =AVERAGE(B1:B4) and listen to the answer.',
+                      'اقرأ جدول أو اشرحه: ارفع ملف CSV أو إكسل، أو أضف صفوف واكتب فيها. بعدين اختار خلية لتعديلها، أو اسأل صيغة زي =AVERAGE(B1:B4) واسمع النتيجة.'
                     )}
                   </p>
                 </div>
@@ -1308,11 +1325,11 @@ export default function AccessibleProductivityWorkspaceView({
                   <input
                     ref={sheetUploadRef}
                     type="file"
-                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                     onChange={handleSheetUpload}
                     className="hidden"
                     data-testid="sheet-upload"
-                    aria-label={localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}
+                    aria-label={localize(profile.language, 'Upload a CSV or Excel file', 'رفع ملف CSV أو إكسل')}
                   />
                   <button
                     type="button"
@@ -1321,7 +1338,7 @@ export default function AccessibleProductivityWorkspaceView({
                     className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
                   >
                     <Upload className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Upload .CSV', 'رفع ملف CSV')}</span>
+                    <span>{localize(profile.language, 'Upload .CSV / .XLSX', 'رفع ملف CSV أو إكسل')}</span>
                   </button>
                   <button
                     type="button"
