@@ -452,6 +452,16 @@ export function replayLastSpeech(opts?: PrioritySpeakOptions): boolean {
   return res.spoken;
 }
 
+/** Tells any listening screen that the device voice did not produce sound, so it can show a visible message. */
+export const TTS_FAILURE_EVENT = "rafiqi:tts-failure";
+function reportTtsFailure(reason: string): void {
+  try {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent(TTS_FAILURE_EVENT, { detail: { reason } }));
+    }
+  } catch { /* ignore */ }
+}
+
 export function speak(
   text: string,
   language?: string,
@@ -465,22 +475,11 @@ export function speak(
     language === "ar-EG";
   const hasArabicChars = /[؀-ۿ]/.test(text);
 
-  if (isExplicitArabic || hasArabicChars) {
-    const arabicVoice = pickVoice("ar-EG") || pickVoice("ar-SA") || pickVoice("ar");
-    // An empty voice list usually means the voices have not loaded yet (common on
-    // Android at first call), and Android Chrome can speak Arabic by language tag
-    // alone, so only go straight to the online stream where we know there is no local voice.
-    const voicesLoaded = !!(typeof window !== "undefined" && "speechSynthesis" in window &&
-      (window.speechSynthesis.getVoices().length > 0 || cachedVoices.length > 0));
-    if (!arabicVoice && voicesLoaded && !isAndroid()) {
-      // Browser/OS lacks native Arabic TTS engine -> play high-fidelity Arabic audio directly
-      const audioFallbackStarted = playArabicAudioFallback(text, cb);
-      if (audioFallbackStarted) return;
-    }
-  }
+  // Device voice only: Arabic is requested from the phone's engine by language tag, with no online fallback.
+  void isExplicitArabic; void hasArabicChars;
 
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    setTimeout(() => cb?.onError?.("unsupported"), 100);
+    setTimeout(() => { reportTtsFailure("unsupported"); cb?.onError?.("unsupported"); }, 100);
     return;
   }
   const utterance = buildUtterance(text, language);
@@ -531,6 +530,7 @@ export function speak(
       signals.forEach(s => ttsSignalListeners.forEach(l => l(s)));
       return;
     }
+    reportTtsFailure("synth-error");
     cb?.onError?.("synth-error");
   };
 
@@ -547,6 +547,7 @@ export function speak(
       synth.speak(utterance);
     } catch {
       cleanup();
+      reportTtsFailure("synth-error");
       cb?.onError?.("synth-error");
       return;
     }
@@ -558,11 +559,11 @@ export function speak(
       if (started || finished) return;
       if (synth.speaking || synth.pending) return;
       cleanup();
-      // Nothing came out locally: play the text through the remote TTS stream
-      // instead of leaving the button silent.
+      // Nothing came out locally. Speech is device-only (no online voice, nothing
+      // leaves the phone), so say so visibly instead of staying silent.
       try { synth.cancel(); } catch { /* ignore */ }
-      const langTag = (utterance.lang || "en-US").slice(0, 2);
-      if (!playRemoteAudioFallback(text, langTag, cb)) cb?.onError?.("silent-fail");
+      reportTtsFailure("silent-fail");
+      cb?.onError?.("silent-fail");
     }, isAndroid() ? 3500 : 600);
   };
 

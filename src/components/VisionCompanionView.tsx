@@ -60,7 +60,7 @@ import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
 import { generateAdaptiveResponse } from '../services/gemini';
-import { speak, cancelSpeech, unlockSpeechSynthesis } from '../lib/tts';
+import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
 import { hasMediaConsent, recordMediaConsent } from '../lib/mediaConsent';
 import MediaConsentGate from './MediaConsentGate';
 import { encryptVisionMemory, decryptVisionMemory } from '../lib/userCryptoEngine';
@@ -503,6 +503,24 @@ export default function VisionCompanionView({
   });
 
   const isAr = companionLang === 'ar';
+
+  // The assistant speaks with the phone's own voice only. When that gives no sound, say so on screen.
+  const [voiceFailure, setVoiceFailure] = useState<string | null>(null);
+  useEffect(() => {
+    const onFail = (e: Event) => {
+      const reason = (e as CustomEvent).detail?.reason;
+      const msg = reason === 'unsupported'
+        ? (companionLang === 'ar' ? 'المتصفح ده مبيدعمش القراءة الصوتية. جرّب Chrome.' : L('This browser cannot read aloud. Try Chrome.'))
+        : (companionLang === 'ar'
+            ? 'مفيش صوت اشتغل. اتأكد إن صوت الوسائط مش صفر وإن صوت عربي متثبت في إعدادات تحويل النص إلى كلام. الإجابة مكتوبة قدامك.'
+            : L('No sound started. Check the media volume and that a voice is installed in the phone Text-to-speech settings. The answer is written on screen.'));
+      setVoiceFailure(msg);
+      toast.error(msg);
+    };
+    window.addEventListener(TTS_FAILURE_EVENT, onFail);
+    return () => window.removeEventListener(TTS_FAILURE_EVENT, onFail);
+  }, [companionLang]);
+
   // Layout direction follows the APP UI language, not the tool's content language,
   // so the scrollbar side and navigation stay consistent with the rest of the app.
   const isAppRtl = isArabicLang(profile.language);
@@ -1958,6 +1976,15 @@ Examine what is visible in front of the camera right now with utmost precision:
       <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {announce}
       </div>
+
+      {voiceFailure && (
+        <div role="alert" data-testid="vision-voice-error" className="mb-3 p-3 rounded-xl bg-[#0D4778]/60 border border-[#1769AA] text-xs text-white leading-relaxed flex items-start justify-between gap-2">
+          <span>{voiceFailure}</span>
+          <button type="button" onClick={() => setVoiceFailure(null)} className="min-w-[44px] min-h-[44px] font-bold text-[#7DD3FC] cursor-pointer">
+            {companionLang === 'ar' ? 'إغلاق' : L('Close')}
+          </button>
+        </div>
+      )}
 
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
       <input
