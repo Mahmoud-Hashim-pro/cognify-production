@@ -1286,3 +1286,39 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .text-slate-300 { color: #334155 !important; }
 .dark .app-navy .bg-rafiqi-bg-dark { background-color: #0A2342; }
 .dark .app-navy .bg-rafiqi-surface-dark { background-color: #112C4F; }
+
+/* --- Light theme: the navy surfaces used across the accessible suites -------
+   Those cards hard-code navy hexes, so in Light they stayed dark while their
+   text flipped to dark: dark-on-dark. Map the surfaces, text and borders used
+   by the home, section, settings and admin pages to light equivalents. */
+:root:not(.dark) .bg-\[\#112C4F\],
+:root:not(.dark) .bg-\[\#17355C\],
+:root:not(.dark) .bg-\[\#17355C\]\/60,
+:root:not(.dark) .bg-\[\#0D2542\],
+:root:not(.dark) .bg-\[\#082344\] {
+  background-color: #FFFFFF !important;
+}
+
+:root:not(.dark) .bg-\[\#0A2342\],
+:root:not(.dark) .bg-\[\#112C4F\]\/60 {
+  background-color: #F8FAFC !important;
+}
+
+:root:not(.dark) .border-\[\#24476F\],
+:root:not(.dark) .border-\[\#16395E\],
+:root:not(.dark) .border-\[\#24476F\]\/50,
+:root:not(.dark) .border-\[\#24476F\]\/40 {
+  border-color: #DCE7F3 !important;
+}
+
+:root:not(.dark) .text-\[\#F8FAFC\],
+:root:not(.dark) .text-\[\#CBD5E1\],
+:root:not(.dark) .text-\[\#94A3B8\],
+:root:not(.dark) .text-\[\#A9C4DD\],
+:root:not(.dark) .text-\[\#64748B\] {
+  color: #0F172A !important;
+}
+
+:root:not(.dark) .text-\[\#4B9FE1\] {
+  color: #1769AA !important;
+}
