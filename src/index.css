@@ -1322,3 +1322,11 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .text-\[\#4B9FE1\] {
   color: #1769AA !important;
 }
+
+/* Light theme: white text on the pale reading-controls bar (page counter, arrows) was invisible. */
+.tool-light .bg-\[\#0D2542\] .text-white:not([class*="bg-"]),
+.tool-light button.bg-\[\#112C4F\].text-white,
+:root:not(.dark) .tool-auto .bg-\[\#0D2542\] .text-white:not([class*="bg-"]),
+:root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { color: #0F172A !important; }
+.tool-light button.bg-\[\#112C4F\].text-white,
+:root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }

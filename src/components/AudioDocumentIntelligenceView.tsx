@@ -117,6 +117,33 @@ interface AudioDocumentIntelligenceViewProps {
 const textHasTableRows = (text: string): boolean =>
   text.split('\n').some((line) => line.includes('|') || line.includes('\t'));
 
+
+/** Split text into short sentence-sized pieces (about 200 characters) for reliable speech on phones. */
+export function splitTextForSpeech(text: string, max = 200): string[] {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?\u061F\u060C\n]+[.!?\u061F\u060C]?\s*/g) || [];
+  const out: string[] = [];
+  let cur = '';
+  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  for (const sen of sentences) {
+    if (sen.length > max) {
+      push();
+      const words = sen.split(' ');
+      for (const w of words) {
+        if ((cur + ' ' + w).length > max) push();
+        cur = cur ? cur + ' ' + w : w;
+      }
+      push();
+    } else if ((cur + sen).length > max) {
+      push();
+      cur = sen;
+    } else {
+      cur += sen;
+    }
+  }
+  push();
+  return out;
+}
+
 export default function AudioDocumentIntelligenceView({
   profile,
   onNavigateBack,
@@ -263,6 +290,8 @@ export default function AudioDocumentIntelligenceView({
   };
   const [readingHistory, setReadingHistory] = useState<DocumentReadingHistoryItem[]>([]);
   const [isReadingDocAloud, setIsReadingDocAloud] = useState<boolean>(false);
+  const [readAloudError, setReadAloudError] = useState<string | null>(null);
+  const readAloudRunRef = useRef(0);
 
   // ─────────────────────────────────────────────────────────────
   // Phase 6.3 State: Ask Your Content & Quizzes
@@ -587,6 +616,8 @@ export default function AudioDocumentIntelligenceView({
   };
 
   const pauseOrStopAudio = () => {
+    readAloudRunRef.current += 1;
+    setIsReadingDocAloud(false);
     cancelSpeech();
     setIsPlayingAudio(false);
     announce(isAr ? 'تم إيقاف القراءة الصوتية.' : L('Audio stopped.'));
@@ -781,14 +812,50 @@ export default function AudioDocumentIntelligenceView({
       return;
     }
 
+    // Long pages are read in short pieces: Android Chrome silently drops or cuts
+    // one long utterance, which looked like "Read Page Aloud does nothing".
+    // Some PDFs store Arabic as shaped presentation glyphs that speech engines cannot pronounce; fold them to normal letters.
+    const pieces = splitTextForSpeech(text.replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]+/g, (m) => m.normalize('NFKC')));
+    const runId = ++readAloudRunRef.current;
     setIsReadingDocAloud(true);
+    setReadAloudError(null);
     const announceHeader = isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `;
     announce(announceHeader + text.slice(0, 100));
-    speak(text, isAr ? 'Arabic' : 'English', {
-      rate: speechRate,
-      onEnd: () => setIsReadingDocAloud(false),
-      onError: () => setIsReadingDocAloud(false),
-    });
+
+    const fail = (reason?: string) => {
+      if (runId !== readAloudRunRef.current) return;
+      readAloudRunRef.current += 1;
+      setIsReadingDocAloud(false);
+      const noSpeech = reason === 'unsupported';
+      const msg = noSpeech
+        ? (isAr
+            ? 'المتصفح ده مبيدعمش القراءة الصوتية. جرّب Chrome، أو اقرأ النص المكتوب تحت.'
+            : L('This browser cannot read text aloud. Try Chrome, or read the text shown below.'))
+        : (isAr
+            ? 'مفيش صوت اشتغل. غالباً جهازك مفيهوش صوت عربي، أو الصوت مكتوم. افتح إعدادات الجهاز > اللغة والإدخال > تحويل النص إلى كلام وثبّت صوت عربي، وتأكد إن مستوى الصوت مش صفر، وبعدين اضغط قراءة الصفحة تاني.'
+            : L('No sound started. Your phone may have no voice installed for this language, or the volume is off. Open phone Settings > Text-to-speech, install a voice, check the volume, then tap Read Page Aloud again.'));
+      setReadAloudError(msg);
+      toast.error(msg);
+      announce(msg);
+    };
+
+    const speakPiece = (i: number) => {
+      if (runId !== readAloudRunRef.current) return;
+      if (i >= pieces.length) {
+        setIsReadingDocAloud(false);
+        return;
+      }
+      try {
+        speak(pieces[i], isAr ? 'Arabic' : 'English', {
+          rate: speechRate,
+          onEnd: () => speakPiece(i + 1),
+          onError: fail,
+        });
+      } catch {
+        fail('synth-error');
+      }
+    };
+    speakPiece(0);
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -1609,12 +1676,24 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={pauseOrStopAudio}
                       aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
-                      className="p-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer flex items-center gap-1.5 font-bold"
                       title={isAr ? 'إيقاف' : L('Stop')}
                     >
                       <VolumeX className="w-4 h-4" />
+                      <span>{isAr ? 'إيقاف' : L('Stop')}</span>
                     </button>
+                    <span role="status" aria-live="polite" data-testid="read-aloud-state" className="w-full text-xs font-bold text-white">
+                      {isReadingDocAloud
+                        ? (isAr ? 'جارٍ القراءة بصوت عالٍ...' : L('Reading aloud...'))
+                        : ''}
+                    </span>
                   </div>
+                </div>
+              )}
+
+              {readAloudError && (
+                <div role="alert" data-testid="read-aloud-error" className="p-3 rounded-xl bg-[#E8F4FD] dark:bg-[#0D4778]/40 border border-[#1769AA] text-xs text-[#0C4A6E] dark:text-white leading-relaxed">
+                  {readAloudError}
                 </div>
               )}
 
