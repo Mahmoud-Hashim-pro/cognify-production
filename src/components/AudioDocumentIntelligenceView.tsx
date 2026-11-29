@@ -674,6 +674,46 @@ export default function AudioDocumentIntelligenceView({
   // ─────────────────────────────────────────────────────────────
   // Phase 6.2 Handlers: Document Reader
   // ─────────────────────────────────────────────────────────────
+  // Reading history stores only the title and position, never the document text (privacy).
+  // A tap jumps to the saved page if that document is open, otherwise asks to pick the file again.
+  const pendingResumeRef = useRef<{ title: string; page: number } | null>(null);
+  const resumeFromHistory = (item: DocumentReadingHistoryItem) => {
+    if (docPages.length > 0 && docTitle === item.title) {
+      const page = Math.min(Math.max(1, item.lastPageNumber), docPages.length);
+      setCurrentPage(page);
+      const msg = isAr ? `تم الانتقال إلى صفحة ${page} من ${item.title}.` : L(`Moved to page ${page} of ${item.title}.`);
+      toast.success(msg);
+      announce(msg);
+      return;
+    }
+    pendingResumeRef.current = { title: item.title, page: item.lastPageNumber };
+    const msg = isAr
+      ? `لحماية خصوصيتك مبنحفظش نص المستند. اختار الملف "${item.title}" تاني وهنفتحه عند صفحة ${item.lastPageNumber}.`
+      : L(`For your privacy the document text is not saved. Choose "${item.title}" again and it will open at page ${item.lastPageNumber}.`);
+    toast.info(msg);
+    announce(msg);
+    docInputRef.current?.click();
+  };
+
+  useEffect(() => {
+    const pending = pendingResumeRef.current;
+    if (!pending || docPages.length === 0) return;
+    pendingResumeRef.current = null;
+    if (docTitle !== pending.title) {
+      const msg = isAr
+        ? 'الملف اللي اخترته مختلف عن اللي في السجل، فتحته من أول صفحة.'
+        : L('The file you chose is different from the history entry, so it opened at page 1.');
+      toast.info(msg);
+      announce(msg);
+      return;
+    }
+    const page = Math.min(Math.max(1, pending.page), docPages.length);
+    setCurrentPage(page);
+    const msg = isAr ? `تم فتح ${docTitle} عند صفحة ${page}.` : L(`Opened ${docTitle} at page ${page}.`);
+    toast.success(msg);
+    announce(msg);
+  }, [docPages, docTitle]);
+
   const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1795,28 +1835,35 @@ export default function AudioDocumentIntelligenceView({
                   {readingHistory.map((item) => (
                     <div
                       key={item.id}
-                      className="p-3.5 rounded-2xl bg-[#0D2542] border border-[#1769AA]/20 flex flex-col justify-between gap-2 text-xs"
+                      className="rounded-2xl bg-[#0D2542] border border-[#1769AA]/20 flex items-stretch text-xs overflow-hidden"
                     >
-                      <div>
+                      <button
+                        type="button"
+                        data-testid="reading-history-open"
+                        onClick={() => resumeFromHistory(item)}
+                        aria-label={isAr
+                          ? `افتح ${item.title} عند صفحة ${item.lastPageNumber}`
+                          : L(`Open ${item.title} at page ${item.lastPageNumber}`)}
+                        className="flex-1 min-h-[48px] p-3.5 text-start flex flex-col gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                      >
                         <span className="font-bold text-white block truncate">{item.title}</span>
                         <span className="text-[#94A3B8] text-xs">
                           {item.fileType.toUpperCase()} · {isAr ? `صفحة ${item.lastPageNumber}` : `Page ${item.lastPageNumber}`}
                         </span>
-                      </div>
-                      <div className="flex justify-between items-center pt-1 border-t border-[#1769AA]/20">
                         <span className="text-xs text-[#4B9FE1]">{item.wordCount} {isAr ? 'كلمة' : L('words')}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            removeDocumentReadingHistoryItem(item.id);
-                            setReadingHistory(getDocumentReadingHistory());
-                          }}
-                          className="text-[#94A3B8] hover:text-[#C43D4D] p-1"
-                          title={isAr ? 'حذف' : L('Remove')}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeDocumentReadingHistoryItem(item.id);
+                          setReadingHistory(getDocumentReadingHistory());
+                        }}
+                        aria-label={isAr ? `حذف ${item.title} من السجل` : L(`Remove ${item.title} from history`)}
+                        className="min-w-[48px] min-h-[48px] flex items-center justify-center text-[#94A3B8] hover:text-[#C43D4D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                        title={isAr ? 'حذف' : L('Remove')}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   ))}
                 </div>
