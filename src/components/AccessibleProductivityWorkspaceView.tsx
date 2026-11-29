@@ -43,7 +43,6 @@ import {
   Info,
   ChevronRight,
   ChevronLeft,
-  Layers,
   Send,
   FileDown,
   ShieldCheck,
@@ -893,17 +892,6 @@ export default function AccessibleProductivityWorkspaceView({
                     <Download className="w-4 h-4" />
                     <span>{localize(profile.language, 'Download .DOCX', 'تحميل Word')}</span>
                   </button>
-
-                  {onOpenBookStudio && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenBookStudio(exportDocumentToPlainText(voiceDoc), voiceDoc.title)}
-                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#F8FAFC] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-                    >
-                      <Layers className="w-4 h-4 text-[#1769AA]" />
-                      <span>{localize(profile.language, 'Book Studio', 'استوديو الكتب')}</span>
-                    </button>
-                  )}
                 </div>
               </div>
 
