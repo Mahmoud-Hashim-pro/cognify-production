@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Camera, RefreshCw, Volume2, AlertTriangle } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
+import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 
 /**
@@ -113,6 +114,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                     <Volume2 className="w-4 h-4" />
                     <span>{loc('Listen to Transcript', 'استمع للنص كاملاً')}</span>
                   </button>
+                  <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}
     </div>

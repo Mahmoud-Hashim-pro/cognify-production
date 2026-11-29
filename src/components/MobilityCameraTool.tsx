@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Camera, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
+import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 
 export type MobilityCameraKind = 'place' | 'sign' | 'entrance' | 'transit';
@@ -160,6 +161,7 @@ export default function MobilityCameraTool({
             <Volume2 className="w-4 h-4" />
             <span>{loc('Listen', 'استمع')}</span>
           </button>
+          <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
         </div>
       )}
     </section>

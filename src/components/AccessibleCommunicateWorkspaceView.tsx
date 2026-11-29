@@ -53,6 +53,7 @@ import { localize, isArabicLocale, L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { toast } from './Toast';
 import HandwritingReader from './HandwritingReader';
+import FollowUpAsk from './FollowUpAsk';
 import {
   HUMAN_ASSIST_DISCLAIMER_AR,
   HUMAN_ASSIST_DISCLAIMER_EN,
@@ -1034,6 +1035,7 @@ ${incomingMessageText}`;
                       <Volume2 className="w-3.5 h-3.5" />
                       <span>{localize(profile.language, 'Listen to Description', 'استمع للوصف')}</span>
                     </button>
+                  <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
               </div>
