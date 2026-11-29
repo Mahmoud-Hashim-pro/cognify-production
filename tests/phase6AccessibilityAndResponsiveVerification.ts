@@ -117,8 +117,8 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   console.log('\n--- 2. WCAG 2.2 AAA Accessibility Verification ---');
 
   assert(
-    indexCss.includes(':focus-visible') && indexCss.includes('#E5A93C'),
-    'Universal focus-visible indicator uses high-contrast amber/gold outline (#E5A93C)'
+    indexCss.includes(':focus-visible') && indexCss.includes('#0284C7'),
+    'Universal focus-visible indicator uses high-contrast blue outline (#0284C7)'
   );
 
   assert(

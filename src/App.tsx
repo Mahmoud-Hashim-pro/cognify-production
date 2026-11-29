@@ -1095,7 +1095,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <AlertCircle className="w-10 h-10 text-amber-400" />
+          <AlertCircle className="w-10 h-10 text-sky-400" />
           <p className="text-slate-300 text-sm leading-relaxed">
             Couldn't reach your profile. Check your connection and try again — your data is safe.
             <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
@@ -1349,7 +1349,7 @@ export default function App() {
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
                 <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
@@ -1357,7 +1357,7 @@ export default function App() {
               <button 
                 type="button"
                 onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
                 aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
               >
                 <Menu className="w-6 h-6" />
@@ -1460,7 +1460,7 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#E5A93C] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#E5A93C]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>

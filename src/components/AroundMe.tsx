@@ -117,7 +117,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
           'موقعك بيتبعت مرة واحدة لسيرفرنا وبعدين لـ OpenStreetMap عشان نلاقي أماكن بأسماء في حدود ٣٠٠ متر. مابيتحفظش.'
         )}
       </p>
-      <p className="text-xs text-amber-300">
+      <p className="text-xs text-sky-300">
         {loc(
           'Map data in Egypt is incomplete and the phone compass can be off. This only lists named places. It never tells you a road or crossing is safe.',
           'بيانات الخريطة في مصر ناقصة وبوصلة التليفون ممكن تغلط. دي بس بتسرد أماكن بأسماء. ومابتقولش أبدا إن طريق أو عبور آمن.'

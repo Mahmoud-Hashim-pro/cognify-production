@@ -451,7 +451,7 @@ export default function AccessibleMobilityWorkspaceView({
                 {localize(profile.language, 'Section 4: Move & Explore', 'القسم 4: الحركة والاستكشاف')}
               </span>
               <span className="text-[#24476F]">•</span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-400/70">
                 <ShieldAlert className="w-3 h-3" />
                 {localize(profile.language, 'Safety Critical Zone', 'منطقة حساسة للأمان')}
               </span>
@@ -479,7 +479,7 @@ export default function AccessibleMobilityWorkspaceView({
                 key: 'safety',
                 label: localize(profile.language, 'Safety Rules', 'تعليمات الأمان'),
                 ariaLabel: localize(profile.language, 'View Safety Advisory', 'عرض تعليمات الأمان والسلامة'),
-                icon: <ShieldAlert className="w-4 h-4 text-amber-400" />,
+                icon: <ShieldAlert className="w-4 h-4 text-sky-400" />,
                 onSelect: () => setShowSafetyModal(true),
               },
               isSpeaking
@@ -515,10 +515,10 @@ export default function AccessibleMobilityWorkspaceView({
       <aside
         role="alert"
         aria-label={localize(profile.language, 'Orientation & Mobility Safety Advisory', 'إشعار السلامة والأمان الحركي')}
-        className="bg-amber-500/10 border-b border-amber-500/30 px-4 sm:px-6 py-2.5 text-xs text-amber-200"
+        className="bg-sky-500/10 border-b border-sky-400/70 px-4 sm:px-6 py-2.5 text-xs text-sky-200"
       >
         <div className="max-w-7xl mx-auto flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
           <ClampedNotice isAr={isAr}>
             <p className="leading-relaxed font-semibold">
               {isAr ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
@@ -830,17 +830,17 @@ export default function AccessibleMobilityWorkspaceView({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#112C4F] border-2 border-amber-500 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-5 text-start"
+              className="bg-[#112C4F] border-2 border-sky-500 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-5 text-start"
             >
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-400">
+                <div className="p-3 rounded-2xl bg-sky-500/20 text-sky-400">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-[#F8FAFC]">
                     {isAr ? safetyAdvisory.titleAr : L(safetyAdvisory.titleEn)}
                   </h3>
-                  <span className="text-xs text-amber-400 font-bold">
+                  <span className="text-xs text-sky-400 font-bold">
                     {localize(profile.language, 'Strict Orientation & Mobility Guidelines', 'إرشادات الحركة والتوجه الإلزامية')}
                   </span>
                 </div>
@@ -849,13 +849,13 @@ export default function AccessibleMobilityWorkspaceView({
               <ul className="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
                 {(isAr ? safetyAdvisory.pointsAr : safetyAdvisory.pointsEn).map((pt, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-amber-400 font-bold text-sm leading-none mt-0.5">•</span>
+                    <span className="text-sky-400 font-bold text-sm leading-none mt-0.5">•</span>
                     <span>{pt}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="p-3.5 rounded-xl bg-[#0A2342] border border-amber-500/30 text-xs font-semibold text-amber-200 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#0A2342] border border-sky-400/70 text-xs font-semibold text-sky-200 leading-relaxed">
                 {isAr ? safetyAdvisory.fullAdvisoryAr : L(safetyAdvisory.fullAdvisoryEn)}
               </div>
 
@@ -863,7 +863,7 @@ export default function AccessibleMobilityWorkspaceView({
                 <button
                   type="button"
                   onClick={() => setShowSafetyModal(false)}
-                  className="min-h-[44px] px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
+                  className="min-h-[44px] px-6 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
                 >
                   {localize(profile.language, 'I Understand & Agree', 'فهمت وأوافق على التعليمات')}
                 </button>

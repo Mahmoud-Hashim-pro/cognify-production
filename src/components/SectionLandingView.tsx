@@ -673,11 +673,11 @@ export default function SectionLandingView({
           aria-label={isAr ? 'تنبيه أمان الحركة والملاحة' : L('Critical Mobility and Road Safety Notice')}
           className={`p-3 rounded-xl border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#29160F] border-amber-500/40 text-amber-100'
-              : 'bg-amber-50 border-amber-200 text-amber-950'
+              ? 'bg-[#0B2A4A] border-sky-400/70 text-sky-100'
+              : 'bg-sky-50 border-sky-200 text-sky-950'
           }`}
         >
-          <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+          <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -857,7 +857,7 @@ export default function SectionLandingView({
                             className={`hidden items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                               isReady
                                 ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30'
-                                : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30'
+                                : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/70'
                             }`}
                           >
                             {isReady && <CheckCircle2 className="w-3 h-3" />}

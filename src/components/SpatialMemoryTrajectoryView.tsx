@@ -98,9 +98,9 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
 
       {/* Disambiguation Section if ambiguous */}
       {disambiguation?.isAmbiguous && disambiguation.candidateMatches.length > 1 && (
-        <div className="p-4 rounded-2xl bg-[#14182b] border border-[#E5A93C]/30 space-y-3">
-          <div className="flex items-start gap-2 text-[#E5A93C]">
-            <HelpCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#E5A93C]" />
+        <div className="p-4 rounded-2xl bg-[#14182b] border border-[#38BDF8]/30 space-y-3">
+          <div className="flex items-start gap-2 text-[#38BDF8]">
+            <HelpCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#38BDF8]" />
             <p className="text-xs font-semibold leading-relaxed">
               {isAr ? disambiguation.clarificationPromptAr : L(disambiguation.clarificationPromptEn)}
             </p>
@@ -115,7 +115,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   onClick={() => handleSelect(cand)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
                     isChosen
-                      ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-slate-950 border-[#E5A93C] shadow-md shadow-[#E5A93C]/20'
+                      ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 border-[#38BDF8] shadow-md shadow-[#38BDF8]/20'
                       : 'bg-[#181d36] text-slate-300 border-[#4A1224]/50 hover:border-slate-500'
                   }`}
                 >
@@ -144,14 +144,14 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   {Math.round(currentObj.confidence * 100)}% {isAr ? 'دقة' : L('confidence')}
                 </span>
                 {currentObj.correctionsCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-[#4A1224]/40 text-[#E5A93C] border border-[#4A1224]/60">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-[#4A1224]/40 text-[#38BDF8] border border-[#4A1224]/60">
                     {isAr ? `مصحح ${currentObj.correctionsCount}x` : `Corrected ${currentObj.correctionsCount}x`}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-1">
                 {isAr ? 'الموقع الحالي:' : L('Current Location:')}{' '}
-                <span className="text-[#E5A93C] font-semibold">
+                <span className="text-[#38BDF8] font-semibold">
                   {isAr ? currentObj.surfaceAr : L(currentObj.surfaceEn)}
                 </span>{' '}
                 {isAr ? 'في' : 'in'}{' '}
@@ -182,14 +182,14 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   placeholder={isAr ? 'الغرفة (مثال: غرفة المعيشة)' : L('Room (e.g. Living Room)')}
                   value={correctedRoom}
                   onChange={(e) => setCorrectedRoom(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#E5A93C]"
+                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
                 <input
                   type="text"
                   placeholder={isAr ? 'السطح (مثال: ترابيزة القهوة)' : L('Surface (e.g. Coffee Table)')}
                   value={correctedSurface}
                   onChange={(e) => setCorrectedSurface(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#E5A93C]"
+                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
@@ -202,7 +202,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                 <button
                   onClick={handleSaveCorrection}
                   disabled={!correctedRoom.trim() || !correctedSurface.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-slate-950 hover:bg-[#E5A93C] disabled:opacity-50 transition-all"
+                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
                 >
                   {isAr ? 'حفظ التصحيح' : L('Save Correction')}
                 </button>
@@ -214,7 +214,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
           {currentObj.movementHistory && currentObj.movementHistory.length > 0 && (
             <div className="pt-3 border-t border-[#4A1224]/60">
               <div className="flex items-center gap-2 mb-3 text-xs font-bold text-slate-300">
-                <History className="w-3.5 h-3.5 text-[#E5A93C]" />
+                <History className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>{isAr ? 'سجل مسار الحركة الزمني (Movement History)' : L('Chronological Movement Timeline')}</span>
               </div>
 
@@ -226,7 +226,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                       <span
                         className={`absolute -left-5 top-1 w-2.5 h-2.5 rounded-full border-2 ${
                           isLatest
-                            ? 'bg-[#E5A93C] border-[#E5A93C]/40 shadow-sm shadow-[#E5A93C]/20'
+                            ? 'bg-[#38BDF8] border-[#38BDF8]/40 shadow-sm shadow-[#38BDF8]/20'
                             : 'bg-slate-700 border-slate-900'
                         }`}
                       />

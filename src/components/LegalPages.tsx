@@ -30,7 +30,7 @@ const shell = (
           type="button"
           onClick={onBack}
           aria-label={isAr ? 'رجوع' : L('Back')}
-          className="min-h-[44px] min-w-[44px] p-2.5 text-stone-300 bg-[#162327] border border-stone-800 hover:text-white hover:bg-stone-800 shadow-sm rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]"
+          className="min-h-[44px] min-w-[44px] p-2.5 text-stone-300 bg-[#162327] border border-stone-800 hover:text-white hover:bg-stone-800 shadow-sm rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]"
         >
           <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
           <span className="text-xs font-bold hidden sm:inline">{isAr ? 'رجوع' : L('Back')}</span>
@@ -137,7 +137,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ language, onBack }
   return shell(
     isAr,
     onBack,
-    <ShieldCheck className="w-9 h-9 text-amber-400 shrink-0" aria-hidden="true" />,
+    <ShieldCheck className="w-9 h-9 text-sky-400 shrink-0" aria-hidden="true" />,
     isAr ? 'سياسة الخصوصية' : L('Privacy Policy'),
     updated,
     content
@@ -208,7 +208,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ language, onBack 
   return shell(
     isAr,
     onBack,
-    <FileText className="w-9 h-9 text-amber-400 shrink-0" aria-hidden="true" />,
+    <FileText className="w-9 h-9 text-sky-400 shrink-0" aria-hidden="true" />,
     isAr ? 'شروط الاستخدام' : L('Terms of Use'),
     updated,
     content

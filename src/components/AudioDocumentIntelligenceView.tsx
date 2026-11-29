@@ -1483,7 +1483,7 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Scanned OCR Notice */}
               {isDocScanned && (
-                <div className="p-3.5 rounded-2xl bg-[#C17A16]/20 border border-[#C17A16]/40 text-[#FFD188] text-xs space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[#0C5A8F]/20 border border-[#0C5A8F]/40 text-[#7DD3FC] text-xs space-y-2">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="w-5 h-5 shrink-0" />
                     <span className="leading-relaxed">

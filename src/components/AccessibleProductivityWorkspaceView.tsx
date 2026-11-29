@@ -1395,7 +1395,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <div
                     role="note"
                     aria-label={localize(profile.language, 'Speaker Notes', 'ملاحظات المتحدث')}
-                    className="p-4 rounded-xl bg-[#17355C] border-s-4 border-[#E5A93C] text-xs text-[#CBD5E1] space-y-1"
+                    className="p-4 rounded-xl bg-[#17355C] border-s-4 border-[#38BDF8] text-xs text-[#CBD5E1] space-y-1"
                   >
                     <strong className="block text-[#F8FAFC]">
                       {localize(profile.language, 'Speaker Notes & Screen Reader Guide:', 'ملاحظات المتحدث ودليل قارئ الشاشة:')}
@@ -1570,17 +1570,17 @@ export default function AccessibleProductivityWorkspaceView({
             {cellOverwriteWarning && (
               <div
                 role="alert"
-                className="p-4 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                className="p-4 rounded-xl bg-sky-500/15 border-2 border-sky-400/80 text-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+                  <AlertTriangle className="w-5 h-5 text-sky-400 shrink-0" />
                   <p className="text-xs font-bold leading-relaxed">{cellOverwriteWarning}</p>
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <button
                     type="button"
                     onClick={() => applyCellUpdate(selectedCell.row, selectedCell.col, cellEditValue)}
-                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm"
+                    className="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm"
                   >
                     {localize(profile.language, 'Confirm Overwrite', 'تأكيد الاستبدال')}
                   </button>
@@ -1704,7 +1704,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <label htmlFor="chart-image-input" className="block text-xs font-bold text-[#F8FAFC]">
                     {localize(profile.language, 'A picture of the chart', 'صورة للرسم البياني')}
                   </label>
-                  <p className="text-xs text-amber-300 leading-relaxed">
+                  <p className="text-xs text-sky-300 leading-relaxed">
                     {localize(
                       profile.language,
                       'The picture is sent to the AI model to be read. Do not photograph anything private.',
@@ -1764,7 +1764,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
 
               {chartReadNote && (
-                <p className="text-xs font-bold text-amber-300 leading-relaxed" data-testid="chart-read-note">
+                <p className="text-xs font-bold text-sky-300 leading-relaxed" data-testid="chart-read-note">
                   {chartReadNote}
                 </p>
               )}
@@ -1861,7 +1861,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <span className="block text-xs font-bold text-[#94A3B8]">
                     {localize(profile.language, 'Lowest Observation', 'أدنى قيمة مسجلة')}
                   </span>
-                  <span className="text-lg font-black text-amber-400">
+                  <span className="text-lg font-black text-sky-400">
                     {chartAnalysis.comparisons.lowest.value} ({chartAnalysis.comparisons.lowest.label})
                   </span>
                 </div>
@@ -1984,7 +1984,7 @@ export default function AccessibleProductivityWorkspaceView({
                         </label>
 
                         {field.isSensitive && (
-                          <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
+                          <span className="text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-400/70 flex items-center gap-1">
                             <ShieldCheck className="w-3 h-3" />
                             {localize(profile.language, 'Sensitive Field (Manual Only)', 'بيانات حساسة (إدخال يدوي حصراً)')}
                           </span>
@@ -2143,17 +2143,17 @@ export default function AccessibleProductivityWorkspaceView({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#112C4F] border-2 border-amber-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-start"
+              className="bg-[#112C4F] border-2 border-sky-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-start"
             >
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-400">
+                <div className="p-3 rounded-2xl bg-sky-500/20 text-sky-400">
                   <AlertTriangle className="w-7 h-7" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-[#F8FAFC]">
                     {localize(profile.language, 'Safeguard Document Content', 'حماية محتوى المستند')}
                   </h3>
-                  <span className="text-xs text-amber-400 font-bold">
+                  <span className="text-xs text-sky-400 font-bold">
                     {localize(profile.language, 'Action Confirmation Required', 'مطلوب تأكيد صريح لحفظ العمل')}
                   </span>
                 </div>
@@ -2185,7 +2185,7 @@ export default function AccessibleProductivityWorkspaceView({
                     setShowReplacementWarning(false);
                     setPendingVoiceAction(null);
                   }}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
                 >
                   {localize(profile.language, 'Yes, Proceed', 'نعم، متابعة الإجراء')}
                 </button>

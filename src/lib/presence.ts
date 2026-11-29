@@ -79,8 +79,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
     return {
       status: 'away',
       label: `${minutesAgo}m ago`,
-      badgeCls: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-      dotCls: 'bg-amber-400 ring-2 ring-amber-400/20',
+      badgeCls: 'bg-sky-500/15 text-sky-300 border border-sky-400/70',
+      dotCls: 'bg-sky-400 ring-2 ring-sky-400/20',
       minutesAgo,
     };
   }

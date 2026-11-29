@@ -738,7 +738,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   type="button"
                   onClick={handleGoogleRedirectAuth}
                   disabled={loading}
-                  className="w-full py-1 text-center text-xs text-amber-600 dark:text-amber-300 hover:underline font-semibold cursor-pointer"
+                  className="w-full py-1 text-center text-xs text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
                 >
                   {t('Direct Google Sign-In (No Pop-ups)', 'تسجيل جوجل المباشر (بدون نوافذ منبثقة)')}
                 </button>

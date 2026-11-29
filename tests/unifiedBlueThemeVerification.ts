@@ -37,7 +37,7 @@ export async function runUnifiedBlueThemeVerification(): Promise<{ passed: numbe
   assert(RAFIQI_COLORS.primaryLight === '#EAF4FC', 'Primary Light must be #EAF4FC');
   assert(RAFIQI_COLORS.appBackgroundLight === '#F5F9FD', 'App Background Light must be #F5F9FD');
   assert(RAFIQI_COLORS.success === '#16845B', 'Success must be #16845B');
-  assert(RAFIQI_COLORS.warning === '#C17A16', 'Warning must be #C17A16');
+  assert(RAFIQI_COLORS.warning === '#0C5A8F', 'Warning must be blue #0C5A8F');
   assert(RAFIQI_COLORS.error === '#C43D4D', 'Error must be #C43D4D');
 
   // 2. WCAG 2.2 AA Contrast Compliance Checks

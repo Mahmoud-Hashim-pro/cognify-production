@@ -750,7 +750,7 @@ export default function AccessibleBookStudioView({
               {/* Clear Warning About Unsupported Source Formatting */}
               <div
                 data-testid="unsupported-formatting-warning"
-                className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs flex items-start gap-2.5"
+                className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-600 dark:text-sky-300 text-xs flex items-start gap-2.5"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">

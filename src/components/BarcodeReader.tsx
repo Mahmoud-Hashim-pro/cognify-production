@@ -118,7 +118,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
           'الصورة بتفضل على تليفونك لو المتصفح بيقرأ الباركود بنفسه. غير كده بتتبعت لخدمة ذكاء اصطناعي عشان تقرأ الأرقام. وبعدين رقم الباركود بيتبعت لـ Open Food Facts. رفيقي مابيحفظش حاجة.'
         )}
       </p>
-      <p className="text-xs text-amber-300">
+      <p className="text-xs text-sky-300">
         {loc(
           'Honest note: this database has few Egyptian products, so many scans will say "not found". That does not mean the product is wrong or unsafe.',
           'ملحوظة صريحة: قاعدة البيانات دي فيها منتجات مصرية قليلة، فكتير من المسح هيطلع "مش موجود". ده مايعنيش إن المنتج غلط أو مش آمن.'

@@ -427,7 +427,7 @@ export default function Sidebar({
                 {!isCollapsed && (
                   <>
                     <span className="truncate">{t('Users & Database', 'إدارة المستخدمين وقاعدة البيانات')}</span>
-                    <span className={`ms-auto text-xs font-bold ${isDarkMode ? 'text-amber-300 bg-amber-950/40 border-amber-800' : 'text-amber-800 bg-amber-50 border-amber-300'} border px-1.5 py-0.5 rounded`}>
+                    <span className={`ms-auto text-xs font-bold ${isDarkMode ? 'text-sky-300 bg-sky-950/40 border-sky-800' : 'text-sky-800 bg-sky-50 border-sky-300'} border px-1.5 py-0.5 rounded`}>
                       {t('Admin', 'مشرف')}
                     </span>
                   </>

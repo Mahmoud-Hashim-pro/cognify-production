@@ -8,7 +8,7 @@ export interface AriaButtonProps extends ReactAriaButtonProps {
 
 /**
  * Shared accessible button built on Adobe React Aria's headless <Button>.
- * Guarantees high-contrast WCAG 2.2 focus ring (#F59E0B) and minimum touch ergonomics.
+ * Guarantees high-contrast WCAG 2.2 focus ring (#38BDF8) and minimum touch ergonomics.
  */
 export const AriaButton = React.forwardRef<HTMLButtonElement, AriaButtonProps>(
   ({ className, ...props }, ref) => {

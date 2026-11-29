@@ -242,7 +242,7 @@ export default function AdminUserDetailModal({
                   <div>
                     <span className="text-slate-400">System Role:</span>{' '}
                     {isSuperAdminUser(user) ? (
-                      <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+                      <span className="inline-flex items-center gap-1 font-bold text-sky-400">
                         <Crown className="w-3.5 h-3.5" /> Super Admin User
                       </span>
                     ) : (
@@ -285,7 +285,7 @@ export default function AdminUserDetailModal({
                   {user.passwordResetRequestedAt && (
                     <div>
                       <span className="text-slate-400">Last Pass Reset:</span>{' '}
-                      <span className="font-bold text-amber-300 font-mono text-xs">
+                      <span className="font-bold text-sky-300 font-mono text-xs">
                         {formatDate(user.passwordResetRequestedAt)}
                       </span>
                     </div>
@@ -294,7 +294,7 @@ export default function AdminUserDetailModal({
                     <div><span className="text-slate-400">Disability:</span> <span className="font-bold text-rose-400">{user.disabilityType}</span></div>
                   )}
                   {user.accessibilityMode && user.accessibilityMode !== 'None' && (
-                    <div><span className="text-slate-400">Active Mode:</span> <span className="font-bold text-amber-400">{user.accessibilityMode}</span></div>
+                    <div><span className="text-slate-400">Active Mode:</span> <span className="font-bold text-sky-400">{user.accessibilityMode}</span></div>
                   )}
                   {user.organization && (
                     <div><span className="text-slate-400">Organization:</span> <span className="font-bold text-[#00AEB8]">{user.organization}</span></div>
@@ -320,7 +320,7 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onToggleSuperAdmin(user, true)}
                         disabled={busyUid === user.uid}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                       >
                         <Crown className="w-3.5 h-3.5" /> Promote to Super Admin User
                       </button>
@@ -332,7 +332,7 @@ export default function AdminUserDetailModal({
                     <button
                       onClick={() => onOpenPasswordReset(user)}
                       disabled={busyUid === user.uid}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                     >
                       <Key className="w-3.5 h-3.5" /> Change / Reset Password
                     </button>
@@ -343,7 +343,7 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onUpdatePoints(user, 50)}
                         disabled={busyUid === user.uid}
-                        className="px-3.5 py-1.5 bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 text-slate-950 text-xs font-bold rounded-xl hover:bg-[#00AEB8] transition-colors disabled:opacity-50"
+                        className="px-3.5 py-1.5 bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 text-xs font-bold rounded-xl hover:bg-[#00AEB8] transition-colors disabled:opacity-50"
                       >
                         +50 Points
                       </button>
@@ -537,7 +537,7 @@ export default function AdminUserDetailModal({
                         {task.completed ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
                       <div className="flex-1 font-medium text-white">{task.content}</div>
-                      <span className={`text-xs font-black uppercase ${task.completed ? 'text-emerald-400' : 'text-amber-400'}`}>
+                      <span className={`text-xs font-black uppercase ${task.completed ? 'text-emerald-400' : 'text-sky-400'}`}>
                         {task.completed ? 'Completed' : 'Pending'}
                       </span>
                     </div>

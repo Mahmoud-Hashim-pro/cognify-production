@@ -832,7 +832,7 @@ export default function UnifiedAccessibilityToolkitView({
                             </span>
                           )}
                           {stickerResult.isAnimated && (
-                            <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                            <span className="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/70 text-sky-300 text-xs font-bold">
                               {localize(profile.language, 'Animated WebP (Frame 1 analyzed)', 'ملصق متحرك (فُحص الإطار الأول)')}
                             </span>
                           )}
@@ -1428,7 +1428,7 @@ export default function UnifiedAccessibilityToolkitView({
                       >
                         <div
                           className={`h-2 rounded-full transition-all duration-500 ${
-                            pct >= 90 ? 'bg-amber-500' : 'bg-teal-500'
+                            pct >= 90 ? 'bg-sky-500' : 'bg-teal-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />

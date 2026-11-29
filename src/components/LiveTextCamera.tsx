@@ -124,7 +124,7 @@ export default function LiveTextCamera({
           'طول ما ده شغال، صورة واحدة من الكاميرا كل كام ثانية بتتبعت لخدمة ذكاء اصطناعي عشان تقرأ النص. رفيقي مابيحفظش الصور. دوس إيقاف عشان تنهيه.'
         )}
       </p>
-      <p className="text-xs text-amber-300">
+      <p className="text-xs text-sky-300">
         {loc(
           'It is not instant: each read takes a couple of seconds, so move slowly. It can misread. It stops by itself after 2 minutes.',
           'مش فوري: كل قراءة بتاخد كام ثانية، فحرّك الكاميرا ببطء. ممكن يغلط. بيقف لوحده بعد دقيقتين.'

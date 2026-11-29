@@ -348,10 +348,10 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#18C6C3]/50 text-[#B8C7D9] hover:text-amber-400 transition-all cursor-pointer shadow-xs"
+                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#18C6C3]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
                 title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
               >
-                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
 

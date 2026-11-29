@@ -756,9 +756,9 @@ export default function StudentSettingsView({
               <span
                 role="status"
                 title={isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
-                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-amber-500'}`}
+                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
               >
-                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-sky-500'}`} aria-hidden="true" />
                 <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
               </span>
               <ToolSwitcherSlot />
@@ -1195,7 +1195,7 @@ export default function StudentSettingsView({
                   onClick={handleVoicePreview}
                   className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md self-start sm:self-auto"
                 >
-                  {isPlayingPreview ? <VolumeX className="w-4 h-4 text-amber-300 animate-pulse" /> : <Play className="w-4 h-4" />}
+                  {isPlayingPreview ? <VolumeX className="w-4 h-4 text-sky-300 animate-pulse" /> : <Play className="w-4 h-4" />}
                   <span>{isPlayingPreview ? (isAr ? 'إيقاف الاختبار' : L('Stop Preview')) : (isAr ? 'تجربة الصوت' : L('Preview Voice'))}</span>
                 </button>
               </div>
@@ -1958,7 +1958,7 @@ export default function StudentSettingsView({
 
                 <div className="flex items-center gap-2">
                   <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${
-                    isOnline ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
+                    isOnline ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-sky-500/15 border border-sky-400/70 text-sky-400'
                   }`}>
                     <Wifi className="w-4 h-4" />
                     <span>{isOnline ? (isAr ? 'الإنترنت متصل حالياً' : L('Online Connected')) : (isAr ? 'غير متصل بالإنترنت' : L('Offline Mode Active'))}</span>
@@ -2058,9 +2058,9 @@ export default function StudentSettingsView({
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-3 text-amber-400">
-              <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/20">
-                <AlertCircle className="w-6 h-6 text-amber-400" />
+            <div className="flex items-center gap-3 text-sky-400">
+              <div className="p-2.5 rounded-xl bg-sky-400/10 border border-sky-400/70">
+                <AlertCircle className="w-6 h-6 text-sky-400" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-[#F4F7FB]">
                 {localize(profile.language, 'Restore Default Settings?', 'استعادة الإعدادات الافتراضية؟')}

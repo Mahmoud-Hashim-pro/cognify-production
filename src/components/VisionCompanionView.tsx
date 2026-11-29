@@ -2056,7 +2056,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               }
               className={`px-3 py-1.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 userMode === 'beginner'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
               }`}
             >
@@ -2407,7 +2407,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 status === 'ready' && streamRef.current
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                   : status === 'starting-camera' || status === 'analyzing'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#0A2342] border-[#07558A] text-slate-400'
               }`}
             >
@@ -2416,7 +2416,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   status === 'ready' && streamRef.current
                     ? 'bg-emerald-400 animate-pulse'
                     : status === 'starting-camera' || status === 'analyzing'
-                    ? 'bg-amber-400 animate-ping'
+                    ? 'bg-sky-400 animate-ping'
                     : 'bg-slate-500'
                 }`}
               />
@@ -2506,9 +2506,9 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="visual-safety-notice"
           aria-label={t(L('Safety Notice'), 'تنبيه السلامة والأمان')}
-          className="hidden p-3.5 sm:p-4 rounded-2xl bg-[#092747] border border-amber-500/30 text-amber-200 text-xs flex items-start gap-3"
+          className="hidden p-3.5 sm:p-4 rounded-2xl bg-[#092747] border border-sky-400/70 text-sky-200 text-xs flex items-start gap-3"
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed opacity-90">
             {companionLang === 'ar' ? SAFETY_DISCLAIMER_AR : L(SAFETY_DISCLAIMER_EN)}
           </p>
@@ -2722,7 +2722,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'camera-in-use' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2755,7 +2755,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'unsupported' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2780,7 +2780,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'camera-denied' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2819,7 +2819,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'timeout' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <Clock className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2916,7 +2916,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── Accessible Safety Notice Banner ── */}
         <div className="rounded-2xl bg-[#092747]/90 border border-[#07558A] p-2 sm:p-3 flex flex-row items-center justify-between gap-2 text-xs text-[#B9CDE3]">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-3" aria-hidden="true" />
+            <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-3" aria-hidden="true" />
             <ClampedNotice isAr={companionLang === 'ar'}>
               <p className="leading-relaxed pt-3">
                 {companionLang === 'ar' ? SAFETY_DISCLAIMER_AR : L(SAFETY_DISCLAIMER_EN)}
@@ -3079,7 +3079,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       : observationType === 'uploaded'
                       ? 'bg-blue-500/15 border-blue-500/40 text-blue-300'
                       : observationType === 'uncertain'
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                      ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                       : observationType === 'previous'
                       ? 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
                       : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
@@ -3323,7 +3323,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         {t('Dates Verified', 'تواريخ محددة')}
                       </span>
                     ) : (
-                      <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                      <span className="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-xs font-bold">
                         {t('Needs Better Angle', 'تحتاج لتعديل الزاوية')}
                       </span>
                     )}
@@ -3349,8 +3349,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </div>
                   </div>
                   {currentExpiryResult.repositionGuidanceAr && !currentExpiryResult.isLegible && (
-                    <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentExpiryResult.repositionGuidanceAr
@@ -3358,8 +3358,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       </span>
                     </div>
                   )}
-                  <div className="p-2.5 rounded-xl bg-[#082344]/60 border border-amber-500/30 text-xs text-amber-400/90 flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-[#082344]/60 border border-sky-400/70 text-xs text-sky-400/90 flex items-start gap-2">
+                    <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                     <span>
                       {companionLang === 'ar'
                         ? currentExpiryResult.safetyDisclaimerAr
@@ -3408,8 +3408,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       : currentColorPatternResult.relationshipsEn}
                   </p>
                   {currentColorPatternResult.lightingWarningAr && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentColorPatternResult.lightingWarningAr
@@ -3447,7 +3447,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         >
                           <span className="font-bold text-[#F5F8FF]">{it.category}</span>
                           {it.isCutOff && (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-xs font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 text-xs font-bold">
                               {t('Partial View', 'عرض جزئي')}
                             </span>
                           )}
@@ -3456,8 +3456,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </div>
                   )}
                   {currentClothingResult.hasCutOffGarments && currentClothingResult.cutOffNoticeAr && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentClothingResult.cutOffNoticeAr

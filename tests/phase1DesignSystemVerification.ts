@@ -94,9 +94,9 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   assert(RAFIQI_COLORS.surfaceDarkElevated === '#1A283D', 'Dark Elevated Surface is #1A283D');
   assert(RAFIQI_COLORS.borderDark === '#22354E', 'Dark Border is #22354E');
   assert(RAFIQI_COLORS.success === '#16845B', 'Accessible Success Green is #16845B');
-  assert(RAFIQI_COLORS.warning === '#C17A16', 'Accessible Warning Amber is #C17A16');
+  assert(RAFIQI_COLORS.warning === '#0C5A8F', 'Accessible warning colour is blue #0C5A8F');
   assert(RAFIQI_COLORS.error === '#C43D4D', 'Accessible Error Crimson is #C43D4D');
-  assert(RAFIQI_COLORS.focusGold === '#F59E0B', 'Universal Focus Gold is #F59E0B');
+  assert(RAFIQI_COLORS.focusGold === '#0284C7', 'Universal focus ring is blue #0284C7');
 
   // -------------------------------------------------------------------------
   // SECTION 3: Mathematical WCAG 2.2 AA / AAA Contrast Audits
@@ -137,7 +137,7 @@ export async function runPhase1DesignSystemVerification(): Promise<{
 
   // Warning Text on White
   const warningTextOnWhite = getContrastRatio(RAFIQI_COLORS.warningText, '#FFFFFF');
-  assert(warningTextOnWhite >= 4.5, `Warning Text #9A5B0B on White has contrast ratio ${warningTextOnWhite}:1 (>= 4.5:1 WCAG AA)`);
+  assert(warningTextOnWhite >= 4.5, `Warning Text #0C5A8F on White has contrast ratio ${warningTextOnWhite}:1 (>= 4.5:1 WCAG AA)`);
 
   // -------------------------------------------------------------------------
   // SECTION 4: Typography Tokens & Font Hierarchy

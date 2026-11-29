@@ -307,8 +307,8 @@ export default function AdminDatabaseHub({
 
   if (!isAdmin) {
     return (
-      <div className="backdrop-blur-xl bg-[#082344]/70 border border-amber-500/30 rounded-3xl p-12 text-center max-w-xl mx-auto space-y-4">
-        <div className="w-16 h-16 rounded-3xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+      <div className="backdrop-blur-xl bg-[#082344]/70 border border-sky-400/70 rounded-3xl p-12 text-center max-w-xl mx-auto space-y-4">
+        <div className="w-16 h-16 rounded-3xl bg-sky-500/15 border border-sky-400/70 flex items-center justify-center mx-auto text-sky-400">
           <Lock className="w-8 h-8" />
         </div>
         <h3 className="text-xl font-black text-white uppercase tracking-tight">Admin Restricted Access</h3>
@@ -348,9 +348,9 @@ export default function AdminDatabaseHub({
           <button
             onClick={pingDatabase}
             disabled={isPingingDb}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-amber-400 border border-amber-500/30 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-sky-400 border border-sky-400/70 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
           >
-            {isPingingDb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5 text-amber-400" />}
+            {isPingingDb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5 text-sky-400" />}
             Test Ping
           </button>
 
@@ -525,7 +525,7 @@ export default function AdminDatabaseHub({
                         <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
                           isOwner ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' : 'bg-slate-800 text-slate-300'
                         }`}>
-                          {isOwner ? <Crown className="w-3.5 h-3.5 text-amber-400" /> : <UserIcon className="w-3.5 h-3.5" />}
+                          {isOwner ? <Crown className="w-3.5 h-3.5 text-sky-400" /> : <UserIcon className="w-3.5 h-3.5" />}
                         </div>
                         <div>
                           <div className="font-bold text-white">{inc.userName || inc.userEmail || 'Anonymous / Guest'}</div>
@@ -539,8 +539,8 @@ export default function AdminDatabaseHub({
                       {inc.ip || '154.180.219.140'}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                        <code className="text-amber-400 font-mono">&gt;_</code> {inc.eventType === 'contextmenu_inspect' ? 'Context Menu Inspect' : 'DevTools Opened'}
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-400/70">
+                        <code className="text-sky-400 font-mono">&gt;_</code> {inc.eventType === 'contextmenu_inspect' ? 'Context Menu Inspect' : 'DevTools Opened'}
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-400 text-xs">
@@ -591,7 +591,7 @@ export default function AdminDatabaseHub({
                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${
                   sparkQuotas.overallHealth === 'safe'
                     ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                    : 'bg-sky-500/15 text-sky-400 border-sky-400/70'
                 }`}>
                   {sparkQuotas.overallHealth === 'safe' ? 'Safe Operations' : 'Warning Alert'}
                 </span>
@@ -832,7 +832,7 @@ export default function AdminDatabaseHub({
                 (dbHealth?.latencyMs || 0) < 300
                   ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                   : (dbHealth?.latencyMs || 0) < 600
-                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  ? 'bg-sky-500/15 text-sky-400 border-sky-400/70'
                   : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
               }`}>
                 {Math.max(0, 500 - (dbHealth?.latencyMs || 18))} ms Buffer
@@ -844,7 +844,7 @@ export default function AdminDatabaseHub({
                   (dbHealth?.latencyMs || 0) < 300
                     ? 'text-emerald-400'
                     : (dbHealth?.latencyMs || 0) < 600
-                    ? 'text-amber-400'
+                    ? 'text-sky-400'
                     : 'text-rose-400'
                 }`}>
                   {dbHealth?.latencyMs || 18} ms
@@ -857,7 +857,7 @@ export default function AdminDatabaseHub({
                     (dbHealth?.latencyMs || 0) < 300
                       ? 'bg-emerald-500'
                       : (dbHealth?.latencyMs || 0) < 600
-                      ? 'bg-amber-500'
+                      ? 'bg-sky-500'
                       : 'bg-rose-500'
                   }`}
                   style={{ width: `${Math.min(100, Math.max(1, ((dbHealth?.latencyMs || 18) / 500) * 100))}%` }}
@@ -880,7 +880,7 @@ export default function AdminDatabaseHub({
           </div>
           <div className="flex items-center gap-4 text-xs font-bold shrink-0">
             <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" /> 0-75% Normal</span>
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400" /> 75-90% Warning</span>
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" /> 75-90% Warning</span>
             <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-400" /> &gt;90% Critical</span>
           </div>
         </div>
@@ -900,7 +900,7 @@ export default function AdminDatabaseHub({
               (dbHealth?.latencyMs || 0) < 300
                 ? 'text-emerald-400'
                 : (dbHealth?.latencyMs || 0) < 600
-                ? 'text-amber-400'
+                ? 'text-sky-400'
                 : 'text-rose-400'
             }`}>{dbHealth?.latencyMs || 18} ms</span>
             <span className="text-xs text-slate-400 ml-1.5 font-mono">roundtrip</span>
@@ -909,7 +909,7 @@ export default function AdminDatabaseHub({
             (dbHealth?.latencyMs || 0) < 300
               ? 'text-emerald-400'
               : (dbHealth?.latencyMs || 0) < 600
-              ? 'text-amber-400'
+              ? 'text-sky-400'
               : 'text-rose-400'
           }`}>
             <Zap className="w-3 h-3" />
@@ -1103,7 +1103,7 @@ export default function AdminDatabaseHub({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <div className="p-2 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/70">
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
@@ -1123,14 +1123,14 @@ export default function AdminDatabaseHub({
               sparkQuotas.overallHealth === 'safe'
                 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                 : sparkQuotas.overallHealth === 'warning'
-                ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                ? 'bg-sky-500/15 text-sky-400 border border-sky-400/70'
                 : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
             }`}>
               <span className={`w-2 h-2 rounded-full ${
                 sparkQuotas.overallHealth === 'safe'
                   ? 'bg-emerald-400 animate-pulse'
                   : sparkQuotas.overallHealth === 'warning'
-                  ? 'bg-amber-400 animate-pulse'
+                  ? 'bg-sky-400 animate-pulse'
                   : 'bg-rose-400 animate-pulse'
               }`} />
               {sparkQuotas.overallHealth === 'safe' ? 'All Quotas Healthy' : 'Quota Warning Detected'}
@@ -1173,7 +1173,7 @@ export default function AdminDatabaseHub({
               🛡️ Audits: <strong className="text-indigo-400 font-mono">{httpMetrics.byCategory.telemetry}</strong>
             </span>
             <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
-              🔥 Firestore: <strong className="text-amber-400 font-mono">{httpMetrics.byCategory.firebase}</strong>
+              🔥 Firestore: <strong className="text-sky-400 font-mono">{httpMetrics.byCategory.firebase}</strong>
             </span>
             <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🌐 APIs: <strong className="text-emerald-400 font-mono">{httpMetrics.byCategory.internal + httpMetrics.byCategory.external}</strong>
@@ -1217,11 +1217,11 @@ export default function AdminDatabaseHub({
           {filteredQuotaItems.map((item) => {
             const isSafe = item.status === 'safe';
             const isWarning = item.status === 'warning';
-            const barBg = isSafe ? 'bg-emerald-500' : isWarning ? 'bg-amber-500' : 'bg-rose-500';
+            const barBg = isSafe ? 'bg-emerald-500' : isWarning ? 'bg-sky-500' : 'bg-rose-500';
             const badgeCls = isSafe
               ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
               : isWarning
-              ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+              ? 'bg-sky-500/15 text-sky-400 border-sky-400/70'
               : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
 
             return (
@@ -1280,7 +1280,7 @@ export default function AdminDatabaseHub({
           <div className="flex items-center gap-2.5">
             <Info className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>
-              <strong className="text-white">Spark Plan Protection:</strong> Google Cloud never charges your credit card unexpectedly on the Spark Plan. If daily read/write limits are exceeded, requests return a <code className="text-amber-400 font-mono">resource-exhausted</code> status until the quota resets at 00:00 UTC.
+              <strong className="text-white">Spark Plan Protection:</strong> Google Cloud never charges your credit card unexpectedly on the Spark Plan. If daily read/write limits are exceeded, requests return a <code className="text-sky-400 font-mono">resource-exhausted</code> status until the quota resets at 00:00 UTC.
             </span>
           </div>
           <a
@@ -1345,12 +1345,12 @@ export default function AdminDatabaseHub({
             type="button"
             onClick={handleCleanCache}
             disabled={isCleaningCache}
-            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-amber-500/40 rounded-2xl transition-all group disabled:opacity-50 text-left cursor-pointer"
+            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-sky-400/70 rounded-2xl transition-all group disabled:opacity-50 text-left cursor-pointer"
           >
             {isCleaningCache ? (
-              <Loader2 className="w-5 h-5 text-amber-400 animate-spin mb-2" />
+              <Loader2 className="w-5 h-5 text-sky-400 animate-spin mb-2" />
             ) : (
-              <Zap className="w-5 h-5 text-amber-400 group-hover:scale-110 transition-transform mb-2" />
+              <Zap className="w-5 h-5 text-sky-400 group-hover:scale-110 transition-transform mb-2" />
             )}
             <span className="text-xs font-black uppercase text-white tracking-wider">Clean Stale Caches</span>
             <span className="text-xs text-slate-400 mt-1">Prunes temporary tokens and draft caches safely</span>
@@ -1478,7 +1478,7 @@ export default function AdminDatabaseHub({
                         onClick={() => setInspectedDocTab('chats')}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'chats'
-                            ? 'bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-sm'
+                            ? 'bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-sm'
                             : 'text-slate-400 hover:text-white'
                         }`}
                       >
@@ -1490,7 +1490,7 @@ export default function AdminDatabaseHub({
                         onClick={() => setInspectedDocTab('json')}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'json'
-                            ? 'bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-sm'
+                            ? 'bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-sm'
                             : 'text-slate-400 hover:text-white'
                         }`}
                       >

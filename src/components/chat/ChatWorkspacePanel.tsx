@@ -28,13 +28,13 @@ interface ChatWorkspacePanelProps {
 
 const DEFAULT_SUBJECTS_BY_FIELD: Record<string, StudySubject[]> = {
   Engineering: [
-    { id: 'sub-1', name: 'Neural Networks & Deep Learning', icon: 'brain', progress: 0, color: 'from-amber-400 to-indigo-600' },
+    { id: 'sub-1', name: 'Neural Networks & Deep Learning', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
     { id: 'sub-2', name: 'Linear Algebra & Matrices', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
     { id: 'sub-3', name: 'Operating Systems & Concurrency', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
   ],
   Medicine: [
-    { id: 'sub-1', name: 'Clinical Neuroanatomy', icon: 'brain', progress: 0, color: 'from-amber-400 via-[0A96A5] to-rose-600' },
-    { id: 'sub-2', name: 'Cardiovascular Physiology', icon: 'sparkles', progress: 0, color: 'from-rose-500 to-amber-500' },
+    { id: 'sub-1', name: 'Clinical Neuroanatomy', icon: 'brain', progress: 0, color: 'from-sky-400 via-[0A96A5] to-rose-600' },
+    { id: 'sub-2', name: 'Cardiovascular Physiology', icon: 'sparkles', progress: 0, color: 'from-rose-500 to-sky-500' },
     { id: 'sub-3', name: 'Pharmacokinetics & Dosage', icon: 'book', progress: 0, color: 'from-emerald-500 to-rose-600' },
   ],
   Business: [
@@ -43,7 +43,7 @@ const DEFAULT_SUBJECTS_BY_FIELD: Record<string, StudySubject[]> = {
     { id: 'sub-3', name: 'Microeconomic Principles', icon: 'book', progress: 0, color: 'from-blue-500 to-indigo-600' },
   ],
   General: [
-    { id: 'sub-1', name: 'Neural Networks & AI Basics', icon: 'brain', progress: 0, color: 'from-amber-400 to-indigo-600' },
+    { id: 'sub-1', name: 'Neural Networks & AI Basics', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
     { id: 'sub-2', name: 'Linear Algebra & Calculus', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
     { id: 'sub-3', name: 'Algorithms & Problem Solving', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
   ],
@@ -118,7 +118,7 @@ export default function ChatWorkspacePanel({
       name: newSubjectName.trim(),
       icon: 'sparkles',
       progress: 0,
-      color: 'from-amber-400 via-[0A96A5] to-rose-600',
+      color: 'from-sky-400 via-[0A96A5] to-rose-600',
     };
     const updated = [...subjects, newSub];
     setSubjects(updated);
@@ -139,7 +139,7 @@ export default function ChatWorkspacePanel({
       case 'math': return <Sigma className="w-4 h-4 text-blue-400" />;
       case 'cpu': return <Cpu className="w-4 h-4 text-indigo-400" />;
       case 'book': return <BookOpen className="w-4 h-4 text-emerald-400" />;
-      case 'sparkles': return <Sparkles className="w-4 h-4 text-amber-400" />;
+      case 'sparkles': return <Sparkles className="w-4 h-4 text-sky-400" />;
       default: return <Brain className="w-4 h-4 text-[0A96A5]" />;
     }
   };
@@ -239,7 +239,7 @@ export default function ChatWorkspacePanel({
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-gradient-to-r from-amber-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-lg text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
+                className="px-3 py-1 bg-gradient-to-r from-sky-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-lg text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>
@@ -342,7 +342,7 @@ export default function ChatWorkspacePanel({
               <div className="text-xs font-bold text-slate-400 uppercase">
                 {localize(profile.language, 'Mastery', 'الإتقان')}
               </div>
-              <div className="text-xs font-black text-amber-300 font-mono mt-0.5">
+              <div className="text-xs font-black text-sky-300 font-mono mt-0.5">
                 {realMastery}%
               </div>
             </div>

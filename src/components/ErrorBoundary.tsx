@@ -106,9 +106,9 @@ class ErrorBoundary extends Component<Props, State> {
       if (isChunk) {
         return (
           <div className="min-h-screen bg-[#080409] flex items-center justify-center p-6 font-sans">
-            <div className="max-w-md w-full bg-[#0E0610] border border-[#4A1224]/70 ring-1 ring-[#E5A93C]/20 rounded-2xl p-8 shadow-2xl shadow-[#E5A93C]/10 text-center">
-              <div className="w-16 h-16 bg-[#4A1224]/40 border border-[#E5A93C]/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Sparkles className="w-8 h-8 text-[#E5A93C]" />
+            <div className="max-w-md w-full bg-[#0E0610] border border-[#4A1224]/70 ring-1 ring-[#38BDF8]/20 rounded-2xl p-8 shadow-2xl shadow-[#38BDF8]/10 text-center">
+              <div className="w-16 h-16 bg-[#4A1224]/40 border border-[#38BDF8]/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Sparkles className="w-8 h-8 text-[#38BDF8]" />
               </div>
               
               <h1 className="text-xl font-semibold text-white mb-2">New Version Available</h1>
@@ -118,7 +118,7 @@ class ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={this.handleReset}
-                className="w-full py-3 px-4 bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#E5A93C]/20"
+                className="w-full py-3 px-4 bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#38BDF8]/20"
               >
                 <RefreshCcw className="w-4 h-4" />
                 Update & Reload

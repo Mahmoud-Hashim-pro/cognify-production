@@ -115,7 +115,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#4A1224]/30 border border-[#E5A93C]/30 rounded-2xl text-[#E5A93C]">
+                <div className="p-3 bg-[#4A1224]/30 border border-[#38BDF8]/30 rounded-2xl text-[#38BDF8]">
                   <Terminal className="w-7 h-7" />
                 </div>
                 <div>
@@ -135,7 +135,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Shield className="w-3.5 h-3.5" /> SHA-256 Hashed Keys
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A1224]/30 text-[#E5A93C] border border-[#E5A93C]/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
                 <Lock className="w-3.5 h-3.5" /> HMAC Signed
               </span>
             </div>
@@ -147,7 +147,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Key className="w-5 h-5 text-[#E5A93C]" />
+                <Key className="w-5 h-5 text-[#38BDF8]" />
                 API Keys ({apiKeys.filter(k => k.status === 'active').length} Active)
               </h2>
               <p className="text-xs text-slate-400 mt-1">
@@ -158,8 +158,8 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
 
           {/* New Key Revealed Banner */}
           {newlyGeneratedKey && (
-            <div className="p-5 bg-[#2D0B16] border border-[#E5A93C]/50 rounded-2xl space-y-2">
-              <div className="flex justify-between items-center text-xs font-bold text-[#E5A93C]">
+            <div className="p-5 bg-[#2D0B16] border border-[#38BDF8]/50 rounded-2xl space-y-2">
+              <div className="flex justify-between items-center text-xs font-bold text-[#38BDF8]">
                 <span>Save Your API Key Now (Will Not Be Displayed Again)</span>
                 <button
                   onClick={() => setNewlyGeneratedKey(null)}
@@ -168,7 +168,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
                   Dismiss
                 </button>
               </div>
-              <div className="flex items-center gap-2 p-3 bg-[#080409] rounded-xl border border-[#4A1224]/60 font-mono text-xs text-[#E5A93C] select-all">
+              <div className="flex items-center gap-2 p-3 bg-[#080409] rounded-xl border border-[#4A1224]/60 font-mono text-xs text-[#38BDF8] select-all">
                 <span className="flex-1 truncate">{newlyGeneratedKey}</span>
                 <button
                   onClick={() => navigator.clipboard.writeText(newlyGeneratedKey)}
@@ -189,11 +189,11 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
                 placeholder="Key Name (e.g. Canvas LMS Sync)"
                 value={keyName}
                 onChange={e => setKeyName(e.target.value)}
-                className="flex-1 px-3.5 py-2.5 bg-[#0E0610] border border-[#4A1224]/60 rounded-xl text-xs text-white placeholder-slate-500 focus:border-[#E5A93C]/50 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="flex-1 px-3.5 py-2.5 bg-[#0E0610] border border-[#4A1224]/60 rounded-xl text-xs text-white placeholder-slate-500 focus:border-[#38BDF8]/50 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               />
               <button
                 type="submit"
-                className="py-2.5 px-5 bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:bg-[#E5A93C] text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                className="py-2.5 px-5 bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:bg-[#38BDF8] text-slate-950 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" /> Generate Secret Key
               </button>
@@ -209,7 +209,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
                     checked={selectedScopes.includes(sc)}
                     onChange={() => toggleScope(sc)}
                     aria-label={`API Scope ${sc}`}
-                    className="rounded bg-slate-800 border-[#4A1224]/50 text-[#E5A93C] focus:ring-0"
+                    className="rounded bg-slate-800 border-[#4A1224]/50 text-[#38BDF8] focus:ring-0"
                   />
                   <span className="font-mono">{sc}</span>
                 </label>
@@ -233,7 +233,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
                 {apiKeys.map(k => (
                   <tr key={k.keyId} className="hover:bg-[#150917]/40 transition">
                     <td className="py-3 font-semibold text-white">{k.name}</td>
-                    <td className="py-3 font-mono text-[#E5A93C]">{k.keyPrefix}</td>
+                    <td className="py-3 font-mono text-[#38BDF8]">{k.keyPrefix}</td>
                     <td className="py-3">
                       <div className="flex flex-wrap gap-1">
                         {k.scopes.map(s => (
@@ -316,7 +316,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
 
               <div className="space-y-1">
                 <span className="text-xs text-slate-500 uppercase font-bold">HTTP Header: X-Rafiqi-Signature</span>
-                <pre className="p-2.5 bg-[#0E0610] rounded-xl border border-[#4A1224]/60 text-xs font-mono text-[#E5A93C] overflow-x-auto">
+                <pre className="p-2.5 bg-[#0E0610] rounded-xl border border-[#4A1224]/60 text-xs font-mono text-[#38BDF8] overflow-x-auto">
                   {lastWebhookDelivery.signature}
                 </pre>
               </div>
@@ -336,7 +336,7 @@ export const DeveloperApiConsole: React.FC<DeveloperApiConsoleProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Code className="w-5 h-5 text-[#E5A93C]" />
+                <Code className="w-5 h-5 text-[#38BDF8]" />
                 OpenAPI 3.1 Machine-Readable Specification
               </h2>
               <p className="text-xs text-slate-400 mt-1">

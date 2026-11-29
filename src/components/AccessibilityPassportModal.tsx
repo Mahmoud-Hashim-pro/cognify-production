@@ -232,7 +232,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={onClose}
             aria-label={t('Close', 'إغلاق', 'Fermer')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#F59E0B] focus:outline-none cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#38BDF8] focus:outline-none cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -272,7 +272,7 @@ export default function AccessibilityPassportModal({
 
           {/* Universal System-Wide Accommodations (Font Scaling, High Contrast, Motion Reduction) */}
           <div className="p-4 rounded-3xl bg-[#080409] border border-[#4A1224]/60 space-y-4">
-            <div className="flex items-center gap-2 font-bold text-xs text-amber-400">
+            <div className="flex items-center gap-2 font-bold text-xs text-sky-400">
               <Sliders className="w-4 h-4" aria-hidden="true" />
               <span>{t('Universal Display & Sensory Settings', 'إعدادات العرض والحواس الشاملة للمنظومة')}</span>
             </div>
@@ -305,9 +305,9 @@ export default function AccessibilityPassportModal({
                         root.classList.add(`font-scale-${newScale}`);
                         try { localStorage.setItem('rafiqi_font_scale', newScale); } catch {}
                       }}
-                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none ${
+                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none ${
                         isCurrent
-                          ? 'bg-amber-500 border-amber-400 text-slate-950 shadow-md font-black'
+                          ? 'bg-sky-500 border-sky-400 text-slate-950 shadow-md font-black'
                           : 'bg-[#150917] border-[#4A1224]/60 text-slate-300 hover:border-[#4A1224]/50'
                       }`}
                     >

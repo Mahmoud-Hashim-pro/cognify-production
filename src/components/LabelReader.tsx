@@ -57,8 +57,8 @@ export default function LabelReader({ isAr }: { isAr: boolean }) {
       <p className="text-xs text-[#A9C4DD]">
         {loc('The photo is sent to an AI service to be read. It is not saved by Rafiqi.', 'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.')}
       </p>
-      <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 flex items-start gap-2.5 text-amber-300 text-xs">
-        <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+      <div className="p-3.5 rounded-xl bg-sky-950/30 border border-sky-400/70 flex items-start gap-2.5 text-sky-300 text-xs">
+        <AlertTriangle className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
         <span>
           {loc(
             'Not medical advice. Labels can be misread, especially doses and dates. Confirm with a pharmacist or doctor before taking any medicine.',

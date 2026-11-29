@@ -322,7 +322,7 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
           voice.status === 'listening'
             ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
             : voice.status === 'processing'
-            ? 'bg-amber-500 border-amber-200'
+            ? 'bg-sky-500 border-sky-200'
             : 'bg-teal-600 border-teal-300 hover:bg-teal-500'
         } text-white`}
         style={{ minWidth: 56, minHeight: 56 }}
@@ -386,7 +386,7 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
               </>
             ) : (
               <>
-                <p className="text-2xl font-bold text-amber-300" aria-live="assertive">
+                <p className="text-2xl font-bold text-sky-300" aria-live="assertive">
                   {isArabic ? 'الإرسال التلقائي فشل. اتصل مباشرة.' : L('Automatic sending failed. Call directly.')}
                 </p>
                 {primaryContact && (

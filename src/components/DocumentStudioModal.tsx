@@ -1466,7 +1466,7 @@ ${currentDoc.summary}
                     onClose();
                   }}
                   aria-label={companionLang === 'ar' ? 'إغلاق استوديو المستندات' : 'Close Document Studio'}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors focus-visible:ring-3 focus-visible:ring-[#F59E0B] focus:outline-none cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors focus-visible:ring-3 focus-visible:ring-[#38BDF8] focus:outline-none cursor-pointer"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -1540,7 +1540,7 @@ ${currentDoc.summary}
                 onClick={() => setDocStudioTab('history')}
                 className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap focus-visible:ring-2 focus-visible:ring-primary focus:outline-none ${
                   docStudioTab === 'history'
-                    ? 'border-amber-500 text-amber-400'
+                    ? 'border-sky-500 text-sky-400'
                     : 'border-transparent text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -1669,7 +1669,7 @@ ${currentDoc.summary}
                               </span>
                             )}
                             {extractedDocMeta?.isScanned && extractedDocMeta?.needsOcr && (
-                              <span className="px-2 py-0.5 rounded-md bg-amber-900/50 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-sky-900/50 border border-sky-400/70 text-sky-300 text-xs font-bold">
                                 ⚠️ {companionLang === 'ar' ? 'مستند ممسوح ضوئياً (OCR نشط)' : 'Scanned Doc (OCR Active)'}
                               </span>
                             )}
@@ -1683,7 +1683,7 @@ ${currentDoc.summary}
                               type="button"
                               onClick={() => setDocViewMode('summary')}
                               className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                                docViewMode === 'summary' ? 'bg-amber-500 text-black' : 'text-slate-400 hover:text-white'
+                                docViewMode === 'summary' ? 'bg-sky-500 text-black' : 'text-slate-400 hover:text-white'
                               }`}
                             >
                               <GraduationCap className="w-3.5 h-3.5" />
@@ -1938,7 +1938,7 @@ ${currentDoc.summary}
                       <div className="p-4 sm:p-5 rounded-2xl bg-rafiqi-surface-dark border border-rafiqi-border-dark/60 max-h-80 overflow-y-auto leading-relaxed text-sm sm:text-base text-slate-100 font-medium">
                         {docViewMode === 'summary' && (
                           <div className="space-y-2">
-                            <span className="text-xs font-bold text-amber-400 block mb-1">
+                            <span className="text-xs font-bold text-sky-400 block mb-1">
                               {companionLang === 'ar' ? '📌 الزبدة وخلاصة المحاضرة:' : '📌 Key Takeaways & Summary:'}
                             </span>
                             <p className="whitespace-pre-wrap break-words">{currentDoc.summary}</p>
@@ -2321,7 +2321,7 @@ ${currentDoc.summary}
                       {/* Progress bar */}
                       <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden p-0.5 border border-slate-700">
                         <div
-                          className="bg-gradient-to-r from-indigo-500 to-amber-500 h-full rounded-full transition-all duration-300"
+                          className="bg-gradient-to-r from-indigo-500 to-sky-500 h-full rounded-full transition-all duration-300"
                           style={{ width: `${Math.max(audioLectureState.progressPct, 5)}%` }}
                           role="progressbar"
                           aria-valuenow={audioLectureState.progressPct}
@@ -2486,7 +2486,7 @@ ${currentDoc.summary}
                                 title={companionLang === 'ar' ? 'تنزيل التفريغ كملف نصي TXT لقارئات الشاشة' : 'Download transcript as TXT file'}
                                 aria-label={companionLang === 'ar' ? 'تنزيل التفريغ النصي كملف TXT' : 'Download transcript as TXT file'}
                               >
-                                <FileDown className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                                <FileDown className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
                                 <span>TXT</span>
                               </button>
                               <button
@@ -2536,7 +2536,7 @@ ${currentDoc.summary}
                         <div className="lg:col-span-5 rounded-3xl bg-rafiqi-bg-dark/70 border border-rafiqi-border-dark/70 p-4 sm:p-5 space-y-3 flex flex-col">
                           <div className="flex items-center justify-between border-b border-rafiqi-border-dark/60 pb-3">
                             <div className="flex flex-wrap items-center gap-2">
-                              <Sparkles className="w-4 h-4 text-amber-400" />
+                              <Sparkles className="w-4 h-4 text-sky-400" />
                               <h5 className="font-black text-sm text-white">
                                 {companionLang === 'ar' ? 'الملخصات والكبسولات الأكاديمية' : 'Study Summaries & Notes'}
                               </h5>
@@ -2550,7 +2550,7 @@ ${currentDoc.summary}
                               onClick={() => handleSelectSummaryTab('short')}
                               className={`py-2 px-2 rounded-xl transition-all text-center ${
                                 audioLectureState.activeSummaryTab === 'short'
-                                  ? 'bg-amber-500 text-black shadow'
+                                  ? 'bg-sky-500 text-black shadow'
                                   : 'text-slate-400 hover:text-white'
                               }`}
                             >
@@ -2595,7 +2595,7 @@ ${currentDoc.summary}
                           <div className="flex-1 overflow-y-auto max-h-[350px] p-3 rounded-2xl bg-rafiqi-surface-dark/70 border border-rafiqi-border-dark/50">
                             {isGeneratingAudioSummary ? (
                               <div className="py-12 text-center space-y-2">
-                                <Loader2 className="w-6 h-6 text-amber-400 animate-spin mx-auto" />
+                                <Loader2 className="w-6 h-6 text-sky-400 animate-spin mx-auto" />
                                 <p className="text-xs text-slate-400">
                                   {companionLang === 'ar' ? 'جاري إعداد التلخيص الأكاديمي...' : 'Generating study summary...'}
                                 </p>
@@ -2605,7 +2605,7 @@ ${currentDoc.summary}
                                 {Array.isArray(audioLectureState.summaries[audioLectureState.activeSummaryTab])
                                   ? (audioLectureState.summaries[audioLectureState.activeSummaryTab] as string[]).map((pt, i) => (
                                       <div key={i} className="flex items-start gap-1.5 py-0.5">
-                                        <span className="text-amber-400 font-bold">•</span>
+                                        <span className="text-sky-400 font-bold">•</span>
                                         <span>{pt}</span>
                                       </div>
                                     ))
@@ -2619,7 +2619,7 @@ ${currentDoc.summary}
                                 <button
                                   type="button"
                                   onClick={() => handleSelectSummaryTab(audioLectureState.activeSummaryTab)}
-                                  className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow"
+                                  className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-bold text-xs shadow"
                                 >
                                   {companionLang === 'ar' ? 'توليد هذا الملخص الآن' : 'Generate Now'}
                                 </button>

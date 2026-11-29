@@ -384,7 +384,7 @@ ${incomingMessageText}`;
             type="button"
             onClick={onNavigateBack}
             aria-label={localize(profile.language, 'Back to Move & Explore', 'الرجوع للقسم السابق')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
           </button>
@@ -393,7 +393,7 @@ ${incomingMessageText}`;
             type="button"
             onClick={onMenuClick}
             aria-label={localize(profile.language, 'Open navigation menu', 'فتح القائمة الرئيسية')}
-            className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -495,7 +495,7 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`shrink-0 whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+              className={`shrink-0 whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
                   ? 'bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/40 border border-[#4B9FE1]'
                   : 'bg-[#17355C] text-[#94A3B8] border border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]/50'
@@ -518,9 +518,9 @@ ${incomingMessageText}`;
             {/* Persistent honesty notice: this service is not live yet */}
             <div
               role="status"
-              className="p-4 rounded-2xl bg-[#1F1A0D] border border-amber-500/50 text-amber-100 text-sm font-bold flex items-start gap-3"
+              className="p-4 rounded-2xl bg-[#0B2A4A] border border-sky-400/80 text-sky-100 text-sm font-bold flex items-start gap-3"
             >
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
               <ClampedNotice isAr={isAr}>
               <p className="leading-relaxed">
                 {localize(
@@ -558,7 +558,7 @@ ${incomingMessageText}`;
                       session.state === 'connected'
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                         : session.state === 'connecting'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse'
+                        ? 'bg-sky-500/20 text-sky-300 border-sky-400/70 animate-pulse'
                         : 'bg-[#17355C] text-[#94A3B8] border-[#24476F]'
                     }`}
                   >
@@ -582,7 +582,7 @@ ${incomingMessageText}`;
                     <button
                       type="button"
                       onClick={handleDisconnectAssistance}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <PhoneOff className="w-4 h-4" />
                       <span>{localize(profile.language, 'End & Stop Stream Now', 'إنهاء الاتصال وقطع البث فوراً')}</span>
@@ -638,7 +638,7 @@ ${incomingMessageText}`;
                     type="button"
                     onClick={handleStartAssistanceRequest}
                     disabled={session.state === 'connecting'}
-                    className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                    className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
                     <Video className="w-5 h-5" />
                     <span>
@@ -761,7 +761,7 @@ ${incomingMessageText}`;
                             : L('Required fields reviewed. Remember: no form is submitted without your explicit confirmation.')
                         );
                       }}
-                      className="px-5 py-3 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                      className="px-5 py-3 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <Check className="w-4 h-4" />
                       <span>{localize(profile.language, 'Confirm and Prepare Submission Review', 'تأكيد المراجعة واعتماد الاستمارة')}</span>
@@ -1096,8 +1096,8 @@ ${incomingMessageText}`;
                       aria-label={localize(profile.language, 'Draft reply, you can edit it', 'مسودة الرد، تقدر تعدلها')}
                       className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                     />
-                    <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2.5">
-                      <ShieldCheck className="w-4 h-4 shrink-0 text-amber-400" />
+                    <div className="p-3.5 rounded-xl bg-sky-950/20 border border-sky-400/70 text-sky-300 text-xs flex items-center gap-2.5">
+                      <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400" />
                       <span>{localize(profile.language, 'This is only a draft. Read it, edit it, then copy and send it yourself. Rafiqi never sends anything.', 'ده مجرد مسودة. اقرأها وعدلها وبعدين انسخها وابعتها انت. رفيقي مابيبعتش أي حاجة.')}</span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -1284,7 +1284,7 @@ ${incomingMessageText}`;
             <button
               type="button"
               onClick={() => setShowPrivacyModal(false)}
-              className="w-full py-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs cursor-pointer shadow-md transition-all focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="w-full py-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs cursor-pointer shadow-md transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               {localize(profile.language, 'Close and Understand', 'فهمت وأوافق على المتابعة')}
             </button>

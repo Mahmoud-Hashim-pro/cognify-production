@@ -1018,11 +1018,11 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 min-h-[36px] min-w-[38px] rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-amber-400 hover:border-[#1769AA]/50 transition-all flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              className="p-2 min-h-[36px] min-w-[38px] rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-sky-400 hover:border-[#1769AA]/50 transition-all flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
               aria-label="Toggle light or dark theme"
             >
-              {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-500 dark:text-[#94A3B8]" />}
+              {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4 text-slate-500 dark:text-[#94A3B8]" />}
             </button>
           )}
 
@@ -1904,7 +1904,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                           type="button"
                           onClick={item.action}
                           aria-label={localize(profile.language, item.titleEn, item.titleAr)}
-                          className="p-3 min-h-[48px] rounded-2xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] hover:border-[#1769AA]/50 text-slate-900 dark:text-[#F8FAFC] flex items-center gap-3 transition-all active:scale-95 cursor-pointer text-start outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] last:col-span-2 sm:last:col-span-1 lg:last:col-span-1 shadow-sm"
+                          className="p-3 min-h-[48px] rounded-2xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] hover:border-[#1769AA]/50 text-slate-900 dark:text-[#F8FAFC] flex items-center gap-3 transition-all active:scale-95 cursor-pointer text-start outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] last:col-span-2 sm:last:col-span-1 lg:last:col-span-1 shadow-sm"
                         >
                           <FeatureIcon icon={<item.icon className="w-4 h-4" />} tone={item.tone} size="sm" />
                           <span className="text-xs font-bold truncate">

@@ -123,7 +123,7 @@ export default function MobilityCameraTool({
           'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.'
         )}
       </p>
-      <p className="text-xs text-amber-300">
+      <p className="text-xs text-sky-300">
         {loc(
           'This is a help, not a guide. It can be wrong. Never use it to decide whether it is safe to walk, cross a road or board a vehicle.',
           'دي مساعدة مش مرشد. ممكن تغلط. ماتستخدمهاش عشان تقرر إن المشي أو عبور الطريق أو ركوب مركبة آمن.'

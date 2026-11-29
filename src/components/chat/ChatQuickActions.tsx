@@ -52,7 +52,7 @@ export default function ChatQuickActions({
     },
     {
       id: 're-explain',
-      icon: <RotateCcw className="w-3.5 h-3.5 text-amber-400" />,
+      icon: <RotateCcw className="w-3.5 h-3.5 text-sky-400" />,
       label: localize(profile.language, 'Re-explain', 'إعادة الشرح بأسلوب آخر'),
       onClick: () => {
         const prompt = isArabic

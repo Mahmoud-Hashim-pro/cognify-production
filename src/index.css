@@ -19,7 +19,7 @@
   /* ═════════════════════════════════════════════════════════════════════════
      RAFIQI UNIFIED BLUE DESIGN SYSTEM (Phase 1 Specification)
      Primary: #1769AA | Dark: #0D4778 | Light: #EAF4FC | BG: #F5F9FD
-     Success: #16845B | Warning: #C17A16 | Error: #C43D4D
+     Success: #16845B | Warning: #0C5A8F | Error: #C43D4D
      ═════════════════════════════════════════════════════════════════════════ */
   --color-rafiqi-primary: #1769AA;
   --color-rafiqi-primary-dark: #0D4778;
@@ -31,7 +31,7 @@
   --color-rafiqi-surface-elevated: #17355C;
   --color-rafiqi-border-dark: #24476F;
   --color-rafiqi-success: #16845B;
-  --color-rafiqi-warning: #C17A16;
+  --color-rafiqi-warning: #0C5A8F;
   --color-rafiqi-error: #C43D4D;
 
   /* Master Brand Design Tokens (Mapped to Rafiqi Blue) */
@@ -54,17 +54,17 @@
   --color-rafiqi-text-dark-secondary: #94A3B8;
   --color-rafiqi-border-dark: #24476F;
 
-  --color-rafiqi-focus: #F59E0B;
+  --color-rafiqi-focus: #0284C7;
 
   --color-rafiqi-success-light: #EBF7F1;
   --color-rafiqi-success-text-light: #16845B;
   --color-rafiqi-success-dark: #0A261A;
   --color-rafiqi-success-text-dark: #22C55E;
 
-  --color-rafiqi-warning-light: #FEF8EE;
-  --color-rafiqi-warning-text-light: #9A5B0B;
-  --color-rafiqi-warning-dark: #2D1B04;
-  --color-rafiqi-warning-text-dark: #FBBF24;
+  --color-rafiqi-warning-light: #E8F4FD;
+  --color-rafiqi-warning-text-light: #0C5A8F;
+  --color-rafiqi-warning-dark: #0B2A4A;
+  --color-rafiqi-warning-text-dark: #7DD3FC;
 
   --color-rafiqi-error-light: #FDF1F2;
   --color-rafiqi-error-text-light: #C43D4D;
@@ -81,7 +81,7 @@
   --color-primary-soft: #EAF4FC;
   --color-secondary: #4B5C74;
   --color-success: #16845B;
-  --color-warning: #C17A16;
+  --color-warning: #0C5A8F;
   --color-accent: #1769AA;
   --color-accent-soft: #EAF4FC;
   --color-danger: #C43D4D;
@@ -103,8 +103,8 @@
   /* Dignified Accessible Brand Palette */
   --color-brand-warm: #0B131E;
   --color-brand-surface: #112C4F;
-  --color-brand-accent: #F59E0B;
-  --color-brand-accent-glow: #FDE68A;
+  --color-brand-accent: #38BDF8;
+  --color-brand-accent-glow: #BAE6FD;
   --color-brand-calm: #16845B;
 
   /* Rafiqi Blue Theme Identity */
@@ -278,7 +278,7 @@ textarea:focus-visible,
 summary:focus-visible,
 [role="button"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #E5A93C !important;
+  outline: 3px solid #38BDF8 !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 5px rgba(229, 169, 60, 0.35) !important;
   z-index: 50 !important;
@@ -339,7 +339,7 @@ html.high-contrast button:focus-visible {
 
 /* Universal Accessible Focus Rings (WCAG 2.2 AA) */
 :focus-visible {
-  outline: 2px solid #E5A93C !important;
+  outline: 2px solid #38BDF8 !important;
   outline-offset: 2px !important;
 }
 
@@ -769,11 +769,11 @@ html.high-contrast button:focus-visible {
    with low vision on top of the motor impairment. The row highlight is calmer
    than the item one so the two scan stages are never confused. */
 @keyframes cognifyScanPulse {
-  0%, 100% { box-shadow: 0 0 0 4px #fbbf24, 0 0 22px 6px rgba(251,191,36,.75); }
-  50%      { box-shadow: 0 0 0 6px #fde68a, 0 0 34px 10px rgba(251,191,36,.95); }
+  0%, 100% { box-shadow: 0 0 0 4px #7DD3FC, 0 0 22px 6px rgba(251,191,36,.75); }
+  50%      { box-shadow: 0 0 0 6px #BAE6FD, 0 0 34px 10px rgba(251,191,36,.95); }
 }
 .rafiqi-scan-hl {
-  outline: 4px solid #fbbf24 !important;
+  outline: 4px solid #7DD3FC !important;
   outline-offset: 2px;
   border-radius: 14px;
   animation: cognifyScanPulse 1s ease-in-out infinite;
@@ -787,7 +787,7 @@ html.high-contrast button:focus-visible {
   background-color: rgba(56, 189, 248, .14) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rafiqi-scan-hl { animation: none; box-shadow: 0 0 0 5px #fbbf24; }
+  .rafiqi-scan-hl { animation: none; box-shadow: 0 0 0 5px #7DD3FC; }
 }
 /* Keep the scanned item clear of the fixed switch bar at the bottom. */
 .rafiqi-scan-hl, .rafiqi-scan-hl-row { scroll-margin-bottom: 130px; scroll-margin-top: 90px; }
@@ -798,7 +798,7 @@ html.high-contrast button:focus-visible {
   transition: box-shadow 0.15s ease-in-out;
 }
 .rafiqi-focus-ring:focus-visible {
-  outline: 2px solid #F59E0B;
+  outline: 2px solid #0284C7;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
 }
@@ -964,7 +964,7 @@ html.high-contrast button:focus-visible {
 
 /* High-contrast WCAG 2.2 Focus Indicators */
 .rafiqi-dashboard-redesign :is(button, a, input, select):focus-visible {
-  outline: 3px solid #F59E0B !important;
+  outline: 3px solid #0284C7 !important;
   outline-offset: 3px !important;
 }
 
@@ -1005,7 +1005,7 @@ html.high-contrast button:focus-visible {
 .tool-light .bg-\[\#17355C\]\/60,
 .tool-light .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }
 .tool-light .bg-\[\#0D2542\] { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#1F1A0D\] { background-color: #FFF8E6 !important; }
+.tool-light .bg-\[\#0B2A4A\] { background-color: #E8F4FD !important; }
 .tool-light .border-\[\#24476F\],
 .tool-light .border-\[\#24476F\]\/40,
 .tool-light .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
@@ -1017,10 +1017,10 @@ html.high-contrast button:focus-visible {
 .tool-light .text-\[\#4B9FE1\] { color: #1769AA !important; }
 .tool-light .text-\[\#24476F\] { color: #94A3B8 !important; }
 .tool-light .placeholder-\[\#64748B\]::placeholder { color: #64748B !important; }
-.tool-light .text-amber-100,
-.tool-light .text-amber-200 { color: #78350F !important; }
-.tool-light .text-amber-300,
-.tool-light .text-amber-400 { color: #92400E !important; }
+.tool-light .text-sky-100,
+.tool-light .text-sky-200 { color: #0C4A6E !important; }
+.tool-light .text-sky-300,
+.tool-light .text-sky-400 { color: #075985 !important; }
 .tool-light .text-emerald-300,
 .tool-light .text-emerald-400 { color: #047857 !important; }
 .tool-light .text-red-300,
@@ -1185,7 +1185,7 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .bg-\[\#17355C\]\/60,
 :root:not(.dark) .tool-auto .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }
 :root:not(.dark) .tool-auto .bg-\[\#0D2542\] { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#1F1A0D\] { background-color: #FFF8E6 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0B2A4A\] { background-color: #E8F4FD !important; }
 :root:not(.dark) .tool-auto .border-\[\#24476F\],
 :root:not(.dark) .tool-auto .border-\[\#24476F\]\/40,
 :root:not(.dark) .tool-auto .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
@@ -1197,10 +1197,10 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .text-\[\#4B9FE1\] { color: #1769AA !important; }
 :root:not(.dark) .tool-auto .text-\[\#24476F\] { color: #94A3B8 !important; }
 :root:not(.dark) .tool-auto .placeholder-\[\#64748B\]::placeholder { color: #64748B !important; }
-:root:not(.dark) .tool-auto .text-amber-100,
-:root:not(.dark) .tool-auto .text-amber-200 { color: #78350F !important; }
-:root:not(.dark) .tool-auto .text-amber-300,
-:root:not(.dark) .tool-auto .text-amber-400 { color: #92400E !important; }
+:root:not(.dark) .tool-auto .text-sky-100,
+:root:not(.dark) .tool-auto .text-sky-200 { color: #0C4A6E !important; }
+:root:not(.dark) .tool-auto .text-sky-300,
+:root:not(.dark) .tool-auto .text-sky-400 { color: #075985 !important; }
 :root:not(.dark) .tool-auto .text-emerald-300,
 :root:not(.dark) .tool-auto .text-emerald-400 { color: #047857 !important; }
 :root:not(.dark) .tool-auto .text-red-300,

@@ -62,8 +62,8 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
               <p className="text-xs text-[#A9C4DD]">
                 {loc('The photo is sent to an AI service to be read. It is not saved by Rafiqi.', 'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.')}
               </p>
-              <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 flex items-start gap-2.5 text-amber-300 text-xs">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-sky-950/30 border border-sky-400/70 flex items-start gap-2.5 text-sky-300 text-xs">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
                 <span>
                   {loc(
                     'Medical warning: handwriting is easy to misread. Never take a medicine or dose based only on this reading. Ask the doctor or pharmacist to confirm.',
@@ -102,7 +102,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                   <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">
                     {hwText.split(/(\[[^\]]*\])/g).map((part, idx) =>
                       /^\[[^\]]*\]$/.test(part)
-                        ? <span key={idx} className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/50 font-bold">{part}</span>
+                        ? <span key={idx} className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/80 font-bold">{part}</span>
                         : <span key={idx}>{part}</span>
                     )}
                   </p>
