@@ -42,9 +42,14 @@ export function downscaleImageFile(file: File, maxSide = 1400, quality = 0.85): 
   });
 }
 
-/** Send one image plus a prompt to the app's own AI route. */
-export async function readImageWithPrompt(imageDataUrl: string, prompt: string): Promise<VisionReadResult> {
+/** Send one image (or a PDF) plus a prompt to the app's own AI route. */
+export async function readImageWithPrompt(
+  imageDataUrl: string,
+  prompt: string,
+  mimeType = 'image/jpeg'
+): Promise<VisionReadResult> {
   const base64 = imageDataUrl.includes('base64,') ? imageDataUrl.split('base64,')[1] : imageDataUrl;
+  const resolvedMime = imageDataUrl.startsWith('data:') ? imageDataUrl.slice(5, imageDataUrl.indexOf(';')) || mimeType : mimeType;
   const approxBytes = Math.round((base64.length * 3) / 4);
   if (approxBytes > 3 * 1024 * 1024) return { ok: false, reason: 'too-large' };
 
@@ -56,7 +61,7 @@ export async function readImageWithPrompt(imageDataUrl: string, prompt: string):
       body: JSON.stringify({
         parts: [
           { text: prompt },
-          { inlineData: { mimeType: 'image/jpeg', data: base64 } },
+          { inlineData: { mimeType: resolvedMime, data: base64 } },
         ],
       }),
       signal: AbortSignal.timeout(45000),

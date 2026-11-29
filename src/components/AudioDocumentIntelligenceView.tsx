@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { readImageWithPrompt } from '../lib/visionRead';
 import {
   FileText,
   Headphones,
@@ -163,6 +164,103 @@ export default function AudioDocumentIntelligenceView({
   const [currentParagraph, setCurrentParagraph] = useState<number>(0);
   const [readingMode, setReadingMode] = useState<'verbatim' | 'concise' | 'detailed' | 'summary'>('verbatim');
   const [isDocScanned, setIsDocScanned] = useState<boolean>(false);
+  // Scanned pages: the PDF bytes are kept in memory so the page images can be
+  // read by the model when the user asks for it. Nothing is sent automatically.
+  const [docPdfBase64, setDocPdfBase64] = useState<string | null>(null);
+  const [pdfOcrStatus, setPdfOcrStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [pdfOcrNote, setPdfOcrNote] = useState<string | null>(null);
+  const OCR_PAGE_CAP = 20;
+
+  const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)) as unknown as number[]);
+    }
+    return btoa(binary);
+  };
+
+  const runPdfOcr = async () => {
+    if (!docPdfBase64) {
+      const msg = isAr
+        ? 'الملف أكبر من الحد المسموح للقراءة بالذكاء الاصطناعي (٣ ميجابايت). جرّب ملفاً أصغر أو صور الصفحات.'
+        : L('This file is larger than the limit for AI reading (3 MB). Try a smaller file or photograph the pages.');
+      setPdfOcrNote(msg);
+      setPdfOcrStatus('error');
+      announce(msg);
+      return;
+    }
+
+    setPdfOcrStatus('running');
+    setPdfOcrNote(isAr ? 'جاري قراءة صفحات المستند...' : L('Reading the document pages...'));
+
+    const cap = Math.min(docPages.length || OCR_PAGE_CAP, OCR_PAGE_CAP);
+    const result = await readImageWithPrompt(
+      docPdfBase64,
+      [
+        'Transcribe the readable text of this document verbatim, page by page.',
+        `Only pages 1 to ${cap}.`,
+        "Start each page with a line exactly like '--- page 1 ---'.",
+        'Do not translate, summarise, explain or invent anything.',
+        "If a page has no readable text, write its page marker and then '[no readable text]'.",
+      ].join(' '),
+      'application/pdf'
+    );
+
+    if (!result.ok) {
+      const msg =
+        result.reason === 'too-large'
+          ? (isAr ? 'الملف كبير على القراءة. جرّب ملفاً أصغر.' : L('The file is too large to read. Try a smaller one.'))
+          : (isAr ? 'تعذرت قراءة المستند دلوقتي. جرّب تاني.' : L('Could not read the document right now. Try again.'));
+      setPdfOcrStatus('error');
+      setPdfOcrNote(msg);
+      announce(msg);
+      return;
+    }
+
+    const raw = String(result.text || '');
+    const parts = raw.split(/---\s*page\s*(\d+)\s*---/i);
+    const byPage: Record<number, string> = {};
+    for (let i = 1; i < parts.length; i += 2) {
+      const pageNum = Number(parts[i]);
+      const text = (parts[i + 1] || '').trim();
+      if (pageNum && text) byPage[pageNum] = text;
+    }
+
+    const hasText = Object.keys(byPage).length > 0;
+    if (!hasText) {
+      setPdfOcrStatus('error');
+      setPdfOcrNote(
+        isAr
+          ? 'الموديل مقالش إنه قرأ نص في المستند. الأداة مش هتخترع نص: جرّب ملفاً أوضح أو صوّر الصفحة.'
+          : L('The model did not report any readable text. The tool will not invent text: try a clearer file or photograph the page.')
+      );
+      return;
+    }
+
+    setDocPages((prev) =>
+      prev.map((page) => {
+        const ocrText = byPage[page.pageNum];
+        if (!ocrText || ocrText.includes('[no readable text]')) return page;
+        return { ...page, text: ocrText, isScanned: false };
+      })
+    );
+    setDocText((prev) => {
+      const merged = docPages
+        .map((page) => byPage[page.pageNum] || page.text || '')
+        .filter(Boolean)
+        .join('\n\n');
+      return merged || prev;
+    });
+    setIsDocScanned(false);
+    setPdfOcrStatus('done');
+    const doneMsg = isAr
+      ? `تمت قراءة ${Object.keys(byPage).length} صفحات بالذكاء الاصطناعي. راجع النص قبل الاعتماد عليه.`
+      : L(`Read ${Object.keys(byPage).length} pages with AI. Check the text before relying on it.`);
+    setPdfOcrNote(doneMsg);
+    announce(doneMsg);
+  };
   const [readingHistory, setReadingHistory] = useState<DocumentReadingHistoryItem[]>([]);
   const [isReadingDocAloud, setIsReadingDocAloud] = useState<boolean>(false);
 
@@ -631,6 +729,11 @@ export default function AudioDocumentIntelligenceView({
         setDocPages(pdfRes.pages);
         setCurrentPage(1);
         setIsDocScanned(pdfRes.isScanned);
+        // Keep the bytes only when the model can take them (3 MB cap), so a
+        // scanned document can be read on request.
+        setDocPdfBase64(file.size <= 3 * 1024 * 1024 ? arrayBufferToBase64(arrayBuf) : null);
+        setPdfOcrStatus('idle');
+        setPdfOcrNote(null);
 
         saveDocumentReadingProgress({
           id: `doc-${Date.now()}`,
@@ -1380,13 +1483,37 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Scanned OCR Notice */}
               {isDocScanned && (
-                <div className="p-3.5 rounded-2xl bg-[#C17A16]/20 border border-[#C17A16]/40 text-[#FFD188] text-xs flex items-center gap-2.5">
-                  <AlertTriangle className="w-5 h-5 shrink-0" />
-                  <span>
+                <div className="p-3.5 rounded-2xl bg-[#C17A16]/20 border border-[#C17A16]/40 text-[#FFD188] text-xs space-y-2">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="w-5 h-5 shrink-0" />
+                    <span className="leading-relaxed">
+                      {isAr
+                        ? 'الصفحات دي صور ممسوحة، فمفيش نص قابل للتحديد ولا للقراءة بصوت عالي. تقدر تطلب قراءتها بالذكاء الاصطناعي.'
+                        : L('These pages are scanned images, so there is no selectable text and nothing to read aloud yet. You can ask AI to read them.')}
+                    </span>
+                  </div>
+                  <p className="leading-relaxed">
                     {isAr
-                      ? 'تم رصد صفحات ممسوحة ضوئياً بدون نصوص محددة. تم تفعيل الاستخراج البصري الذكي مع تنبيه المستخدم لاحتمال وجود تباين طفيف في الدقة.'
-                      : L('Scanned document detected. Optical extraction active with accuracy disclosure.')}
-                  </span>
+                      ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للموديل عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
+                      : L('Pressing the button sends the document pages (first 20 at most) to the AI model to be read. Do not send a document with private data.')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={runPdfOcr}
+                    disabled={pdfOcrStatus === 'running'}
+                    data-testid="pdf-ocr-run"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>
+                      {pdfOcrStatus === 'running'
+                        ? (isAr ? 'جاري القراءة...' : L('Reading...'))
+                        : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
+                    </span>
+                  </button>
+                  {pdfOcrNote && (
+                    <p className="font-bold leading-relaxed" data-testid="pdf-ocr-note">{pdfOcrNote}</p>
+                  )}
                 </div>
               )}
 
