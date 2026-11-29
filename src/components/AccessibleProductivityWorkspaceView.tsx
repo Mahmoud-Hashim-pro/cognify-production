@@ -179,9 +179,8 @@ export default function AccessibleProductivityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // 3. POWERPOINT CREATOR STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  const [presentationTopic, setPresentationTopic] = useState(
-    isAr ? 'الذكاء الاصطناعي والتكنولوجيا المساعدة لذوي الإعاقة' : L('Assistive AI and Inclusive Technologies')
-  );
+  // Starts empty: no invented topic presented as the user's own.
+  const [presentationTopic, setPresentationTopic] = useState('');
   const [slideCount, setSlideCount] = useState(4);
   const [presentationModel, setPresentationModel] = useState<PresentationModel>(() =>
     createPresentationFromTopic(presentationTopic, 4, langKey)
@@ -1116,6 +1115,11 @@ export default function AccessibleProductivityWorkspaceView({
                 <button
                   type="button"
                   onClick={() => {
+                    if (!presentationTopic.trim()) {
+                      toast.info(localize(profile.language, 'Type a topic first', 'اكتب موضوع العرض أولاً'));
+                      speakText(isAr ? 'اكتب موضوع العرض أولاً' : L('Type a topic first'));
+                      return;
+                    }
                     const pres = createPresentationFromTopic(presentationTopic, slideCount, langKey);
                     setPresentationModel(pres);
                     setCurrentSlideIndex(0);
