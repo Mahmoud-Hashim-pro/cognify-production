@@ -84,7 +84,6 @@ export async function runPhase11CommunicateTests() {
     'feat_human_assistance',
     'feat_live_video_assist',
     'feat_handwriting_reader',
-    'feat_form_communication_assistant',
     'feat_voice_message_transcription',
     'feat_social_message_describer',
     'feat_payment_currency_guidance',

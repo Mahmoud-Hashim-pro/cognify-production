@@ -85,7 +85,10 @@ export type CommunicateToolId =
   | 'payment_guidance'
   | 'hearing_suite_link';
 
-const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'form_reader', 'voice_notes', 'social_assistant', 'payment_guidance', 'hearing_suite_link'];
+// 'form_reader' is intentionally not listed: the Form & Invoice tool was removed
+// from the UI at the user's request. Its engine and screen stay in place,
+// unreachable, so nothing that shared them breaks.
+const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant', 'payment_guidance', 'hearing_suite_link'];
 
 
 interface AccessibleCommunicateWorkspaceViewProps {
@@ -222,7 +225,6 @@ export default function AccessibleCommunicateWorkspaceView({
   const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
     { id: 'human_assist', titleAr: 'المساعدة البشرية المباشرة', titleEn: 'Human & Video Assist', icon: Users },
     { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
-    { id: 'form_reader', titleAr: 'مساعد تعبئة النماذج', titleEn: 'Form & Invoice Assistant', icon: CheckCircle2 },
     { id: 'voice_notes', titleAr: 'تفريغ وتلخيص الرسائل الصوتية', titleEn: 'Voice Notes & Summaries', icon: Volume2 },
     { id: 'social_assistant', titleAr: 'وصف صور وصياغة الردود', titleEn: 'Social & Messaging', icon: ImageIcon },
     { id: 'payment_guidance', titleAr: 'إرشادات الدفع والعملات', titleEn: 'Payment & Currency', icon: Banknote },
@@ -487,21 +489,6 @@ export default function AccessibleCommunicateWorkspaceView({
                         </div>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProvider('verified_volunteer')}
-                        className={`p-3.5 rounded-2xl border text-start flex items-center gap-3 transition-all cursor-pointer ${
-                          selectedProvider === 'verified_volunteer'
-                            ? 'bg-[#1769AA]/20 border-[#1769AA] text-white shadow-md'
-                            : 'bg-[#17355C] border-[#24476F] text-[#94A3B8]'
-                        }`}
-                      >
-                        <ShieldCheck className="w-5 h-5 text-[#4B9FE1]" />
-                        <div>
-                          <h4 className="text-xs font-bold">{localize(profile.language, 'Verified Volunteer Network', 'شبكة المتطوعين المعتمدة')}</h4>
-                          <p className="text-xs text-[#94A3B8]">{localize(profile.language, 'Vetted assistance partner network', 'شبكة متطوعين مدربة ومسجلة رسمياً')}</p>
-                        </div>
-                      </button>
                     </div>
                   </div>
 
