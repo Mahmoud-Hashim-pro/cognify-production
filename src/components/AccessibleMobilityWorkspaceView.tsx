@@ -181,6 +181,11 @@ export default function AccessibleMobilityWorkspaceView({
   const [gpsPlaceName, setGpsPlaceName] = useState<string | null>(null);
   const [gpsPlaceStatus, setGpsPlaceStatus] = useState<'idle' | 'loading' | 'done' | 'unavailable'>('idle');
   const gpsWatchRef = useRef<number | null>(null);
+  // Real places come from OpenStreetMap through the app's own proxies.
+  type RealPlace = { name: string; wheelchair: string | null; lat: number | null; lon: number | null; osmUrl: string | null };
+  const [realPlaces, setRealPlaces] = useState<RealPlace[]>([]);
+  const [placesStatus, setPlacesStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [placesNote, setPlacesNote] = useState<string | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // SPEECH & TTS HANDLERS
@@ -338,6 +343,82 @@ export default function AccessibleMobilityWorkspaceView({
     }
 
     window.setTimeout(settle, 6000);
+  };
+
+  const handleFindNearbyPlaces = () => {
+    if (!navigator.geolocation) {
+      setPlacesStatus('error');
+      setPlacesNote(isAr ? 'المتصفح مش بيدعم تحديد الموقع.' : L('This browser does not support location.'));
+      return;
+    }
+    setPlacesStatus('loading');
+    setPlacesNote(isAr ? 'بندور على أماكن قريبة منك...' : L('Looking for places near you...'));
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const headers = { ...(await getAuthHeaders()), 'Accept-Language': isAr ? 'ar' : 'en' };
+          const res = await fetch(`/api/mobility/nearby?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`, { headers });
+          if (!res.ok) throw new Error('upstream');
+          const data = await res.json();
+          const items: RealPlace[] = Array.isArray(data?.items)
+            ? data.items.map((it: any) => ({
+                name: String(it?.name || ''),
+                wheelchair: it?.wheelchair ? String(it.wheelchair) : null,
+                lat: typeof it?.lat === 'number' ? it.lat : null,
+                lon: typeof it?.lon === 'number' ? it.lon : null,
+                osmUrl: it?.osmUrl ? String(it.osmUrl) : null,
+              })).filter((p: RealPlace) => p.name)
+            : [];
+          setRealPlaces(items);
+          setPlacesStatus('done');
+          setPlacesNote(
+            items.length === 0
+              ? (isAr ? 'مفيش أماكن مسجلة على OpenStreetMap في حدود ٣٠٠ متر.' : L('No places recorded on OpenStreetMap within about 300 metres.'))
+              : (isAr ? `لقينا ${items.length} أماكن على OpenStreetMap.` : L(`Found ${items.length} places on OpenStreetMap.`))
+          );
+        } catch {
+          setPlacesStatus('error');
+          setPlacesNote(isAr ? 'تعذر جلب الأماكن دلوقتي.' : L('Could not load places right now.'));
+        }
+      },
+      () => {
+        setPlacesStatus('error');
+        setPlacesNote(isAr ? 'محتاجين إذن الموقع عشان ندور حواليك.' : L('Location permission is needed to look around you.'));
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+    );
+  };
+
+  const handleSearchPlaces = async () => {
+    const q = directorySearch.trim();
+    if (!q) return;
+    setPlacesStatus('loading');
+    setPlacesNote(isAr ? 'بندور...' : L('Searching...'));
+    try {
+      const headers = { ...(await getAuthHeaders()), 'Accept-Language': isAr ? 'ar' : 'en' };
+      const res = await fetch(`/api/mobility/geocode?q=${encodeURIComponent(q)}`, { headers });
+      if (!res.ok) throw new Error('upstream');
+      const data = await res.json();
+      const results: RealPlace[] = Array.isArray(data?.results)
+        ? data.results.map((r: any) => ({
+            name: String(r?.displayName || '').split(',').slice(0, 3).join(isAr ? '، ' : ', '),
+            wheelchair: null,
+            lat: Number(r?.lat),
+            lon: Number(r?.lon),
+            osmUrl: `https://www.openstreetmap.org/search?query=${encodeURIComponent(String(r?.displayName || q))}`,
+          })).filter((p: RealPlace) => p.name)
+        : [];
+      setRealPlaces(results);
+      setPlacesStatus('done');
+      setPlacesNote(
+        results.length === 0
+          ? (isAr ? 'مفيش نتائج على OpenStreetMap بالاسم ده.' : L('No OpenStreetMap results for that name.'))
+          : (isAr ? `لقينا ${results.length} نتائج.` : L(`Found ${results.length} results.`))
+      );
+    } catch {
+      setPlacesStatus('error');
+      setPlacesNote(isAr ? 'تعذر البحث دلوقتي.' : L('Could not search right now.'));
+    }
   };
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1002,111 +1083,111 @@ export default function AccessibleMobilityWorkspaceView({
            ═════════════════════════════════════════════════════════════════════ */}
         {activeTool === 'places_directory' && (
           <section
-            aria-label={localize(profile.language, 'Accessible Places Directory', 'دليل الأماكن والخدمات المهيأة')}
+            aria-label={localize(profile.language, 'Places from OpenStreetMap', 'أماكن من OpenStreetMap')}
             className="space-y-4"
           >
             <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Building className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Verified Accessible Places Directory', 'دليل الأماكن والمنشآت المهيأة المعتمدة')}</span>
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
-                    {localize(
-                      profile.language,
-                      'Honest directory with verified accessibility notes and clear source provenance.',
-                      'دليل موثق بمواصفات الإتاحة الواقعية دون أماكن وهمية ومع إقرار مصدر البيانات.'
-                    )}
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
+                  <Building className="w-5 h-5 text-[#1769AA]" />
+                  <span>{localize(profile.language, 'Places around you (OpenStreetMap)', 'أماكن حواليك من OpenStreetMap')}</span>
+                </h2>
+                <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed">
+                  {localize(
+                    profile.language,
+                    'Real places from OpenStreetMap. Accessibility is shown only where someone recorded it there; an empty value means nobody has recorded it, not that the place is inaccessible.',
+                    'أماكن حقيقية من OpenStreetMap. الإتاحة بتظهر بس لو حد سجلها هناك؛ لو فاضية يعني محدش سجلها، مش معناها إن المكان مش مهيأ.'
+                  )}
+                </p>
+                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                  {localize(
+                    profile.language,
+                    'Only your coordinates (or your search words) are sent to OpenStreetMap. Nothing else, and nothing is stored.',
+                    'إحداثياتك (أو كلمات البحث) بس هي اللي بتتبعت لـ OpenStreetMap. مفيش أي حاجة تانية، ومفيش حاجة بتتخزن.'
+                  )}
+                </p>
               </div>
 
-              {/* Search & Category Filter Bar */}
               <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-[#24476F]">
-                <div className="flex-1 relative">
-                  <Search className="w-4 h-4 text-[#64748B] absolute top-3.5 start-3" />
+                <button
+                  type="button"
+                  onClick={handleFindNearbyPlaces}
+                  disabled={placesStatus === 'loading'}
+                  data-testid="places-near-me"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>{localize(profile.language, 'Places near me', 'أماكن قريبة مني')}</span>
+                </button>
+                <div className="flex-1 flex gap-2 min-w-0">
                   <input
                     type="text"
                     value={directorySearch}
                     onChange={(e) => setDirectorySearch(e.target.value)}
-                    placeholder={localize(profile.language, 'Search verified places...', 'بحث في الأماكن والمنشآت الموثقة...')}
-                    className="w-full min-h-[44px] ps-9 pe-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        void handleSearchPlaces();
+                      }
+                    }}
+                    placeholder={localize(profile.language, 'Search a place by name...', 'ابحث باسم مكان...')}
+                    aria-label={localize(profile.language, 'Search a place by name', 'ابحث باسم مكان')}
+                    className="flex-1 min-w-0 min-h-[44px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => void handleSearchPlaces()}
+                    disabled={placesStatus === 'loading'}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {localize(profile.language, 'Search', 'بحث')}
+                  </button>
                 </div>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="min-h-[44px] px-3 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
-                >
-                  <option value="all">{isAr ? 'كافة الفئات' : L('All Categories')}</option>
-                  <option value="university">{isAr ? 'جامعات وتعليم' : L('University')}</option>
-                  <option value="transit">{isAr ? 'محطات ومواصلات' : L('Transit')}</option>
-                  <option value="library">{isAr ? 'مكتبات وبرايل' : L('Libraries')}</option>
-                  <option value="medical">{isAr ? 'مستشفيات ورعاية' : L('Medical')}</option>
-                </select>
               </div>
 
-              {/* Places List */}
-              <div className="space-y-4 pt-2">
-                {filteredPlaces.map((place) => (
-                  <article
-                    key={place.id}
-                    className="p-5 rounded-2xl bg-[#0A2342] border border-[#24476F] hover:border-[#1769AA]/60 transition-all space-y-3"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <h3 className="font-bold text-base text-[#F8FAFC]">
-                        {isAr ? place.nameAr : L(place.nameEn)}
-                      </h3>
-                      <span className="text-xs font-bold uppercase text-[#4B9FE1] bg-[#17355C] px-2.5 py-1 rounded-full border border-[#24476F] self-start sm:self-auto">
-                        {place.category}
-                      </span>
-                    </div>
+              {placesNote && (
+                <p className="text-xs font-bold text-[#94A3B8] leading-relaxed" data-testid="places-note">{placesNote}</p>
+              )}
 
-                    <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
-                      <MapPin className="w-3.5 h-3.5 text-[#1769AA] shrink-0" />
-                      <span>{isAr ? place.addressAr : L(place.addressEn)}</span>
-                    </div>
-
-                    {/* Features checklist */}
-                    <div className="p-3 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1.5">
-                      <span className="text-xs font-bold text-emerald-400 block">
-                        {localize(profile.language, 'Documented Accessibility Features:', 'مواصفات التيسير والإتاحة الموثقة:')}
-                      </span>
-                      <ul className="space-y-1 text-xs text-[#CBD5E1]">
-                        {(isAr ? place.accessibilityFeaturesAr : place.accessibilityFeaturesEn).map((feat, fIdx) => (
-                          <li key={fIdx} className="flex items-start gap-2">
-                            <span className="text-emerald-400 font-bold">•</span>
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Provenance & Action Footer */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 text-xs text-[#64748B] border-t border-[#24476F]">
-                      <div>
-                        <span>{localize(profile.language, 'Source: ', 'المصدر: ')}</span>
-                        <span className="text-[#94A3B8] font-semibold">{place.verifiedSource}</span>
-                        <span className="mx-2">•</span>
-                        <span>{place.lastUpdated}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2 self-end sm:self-auto">
+              <div className="space-y-3">
+                {realPlaces.map((place, idx) => (
+                  <article key={`${place.name}-${idx}`} className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2">
+                    <h3 className="font-bold text-sm text-[#F8FAFC]">{place.name}</h3>
+                    <p className="text-xs text-[#94A3B8]">
+                      {localize(profile.language, 'Accessibility recorded on OSM:', 'الإتاحة المسجلة على OSM:')}{' '}
+                      {place.wheelchair
+                        ? (place.wheelchair === 'yes'
+                            ? localize(profile.language, 'wheelchair accessible', 'مهيأ لكرسي متحرك')
+                            : place.wheelchair === 'limited'
+                              ? localize(profile.language, 'partly accessible', 'مهيأ جزئياً')
+                              : place.wheelchair === 'no'
+                                ? localize(profile.language, 'marked not accessible', 'مسجل غير مهيأ')
+                                : place.wheelchair)
+                        : localize(profile.language, 'not recorded', 'غير مسجلة')}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {place.osmUrl && (
                         <a
-                          href={buildNavigationProviderUrl(
-                            { lat: place.coordinates.lat, lng: place.coordinates.lng, title: place.nameEn },
-                            selectedNavigationApp
-                          )}
+                          href={place.osmUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-1.5"
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[#17355C] text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>{localize(profile.language, 'Open in OpenStreetMap', 'افتح على OpenStreetMap')}</span>
+                        </a>
+                      )}
+                      {place.lat !== null && place.lon !== null && (
+                        <a
+                          href={buildNavigationProviderUrl({ lat: place.lat, lng: place.lon, title: place.name }, selectedNavigationApp)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[#1769AA] text-white text-xs font-bold flex items-center gap-1.5"
                         >
                           <Navigation className="w-3.5 h-3.5" />
-                          <span>{localize(profile.language, 'Navigate via Maps', 'توجيه في الخرائط')}</span>
-                          <ExternalLink className="w-3 h-3" />
+                          <span>{localize(profile.language, 'Navigate', 'توجيه')}</span>
                         </a>
-                      </div>
+                      )}
                     </div>
                   </article>
                 ))}
