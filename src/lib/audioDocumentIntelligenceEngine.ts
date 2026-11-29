@@ -11,6 +11,7 @@ import { L } from './translations';
 
 import { AudioTranscriptSegment } from './documentExtractor';
 import { generateAdaptiveResponse } from '../services/gemini';
+import { askTextTask, type AiTaskResult } from './visionRead';
 import { cleanVisionDescription } from './visionCleaner';
 
 export const CLOUD_PROCESSING_PRIVACY_NOTICE_AR =
@@ -911,6 +912,47 @@ Strict Rules:
   };
 }
 
+/**
+ * generateAdaptiveResponse returns friendly notices as plain text when the AI service is busy,
+ * over its limit, not set up, or the user is not signed in. Those are not AI answers, so report
+ * the real reason instead of "no valid questions".
+ */
+export function assertRealAiReply(raw: string, isAr: boolean): void {
+  const text = (raw || '').trim();
+  if (!text) {
+    throw new Error(isAr
+      ? 'خدمة الذكاء الاصطناعي رجّعت رد فاضي. لم يتم إنشاء شيء. جرّب مرة أخرى.'
+      : L('The AI service returned an empty reply. Nothing was created. Please try again.'));
+  }
+  const isSignIn = /Preview Mode|المعاينة التجريبية|aperçu Rafiqi/i.test(text.slice(0, 200));
+  if (isSignIn) {
+    throw new Error(isAr
+      ? 'ميزات الذكاء الاصطناعي محتاجة تسجيل دخول. سجّل دخولك وجرّب تاني. لم يتم إنشاء شيء.'
+      : L('AI features need you to be signed in. Sign in and try again. Nothing was created.'));
+  }
+  if (text.startsWith('⚠️')) {
+    const reason = text.replace(/^⚠️\s*/, '').replace(/\s*🙏\s*$/, '').trim();
+    throw new Error((isAr ? 'خدمة الذكاء الاصطناعي غير متاحة الآن: ' : L('The AI service is not available right now: ')) + reason + (isAr ? ' لم يتم إنشاء شيء.' : L(' Nothing was created.')));
+  }
+}
+
+/** Ask the AI for a JSON task. Failures say why: signed out, limit, busy, not set up, or unreachable. */
+async function runAiJsonTask(prompt: string, isAr: boolean, what: 'quiz' | 'notes'): Promise<string> {
+  const r: AiTaskResult = await askTextTask(prompt);
+  if (r.ok && r.text) return r.text;
+  const nothing = isAr ? (what === 'quiz' ? ' لم يتم إنشاء أي أسئلة.' : ' لم يتم إنشاء مذكرة.') : (what === 'quiz' ? ' No questions were created.' : ' No notes were created.');
+  const msgs: Record<string, [string, string]> = {
+    signin: ['ميزات الذكاء الاصطناعي محتاجة تسجيل دخول. سجّل دخولك وجرّب تاني.', 'AI features need you to be signed in. Sign in and try again.'],
+    limit: ['وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب بعد شوية.', 'The AI usage limit has been reached for now. Try again in a little while.'],
+    overloaded: ['خدمة الذكاء الاصطناعي عليها ضغط دلوقتي. جرّب بعد دقيقة.', 'The AI service is busy right now. Try again in a minute.'],
+    config: ['خدمة الذكاء الاصطناعي مش متظبطة على السيرفر (مفتاح الذكاء الاصطناعي ناقص).', 'The AI service is not set up on the server (the AI key is missing).'],
+    error: [`خدمة الذكاء الاصطناعي رجّعت خطأ (${r.status || '؟'}).`, `The AI service returned an error (${r.status || '?'}).`],
+    unavailable: ['مقدرتش أوصل لخدمة الذكاء الاصطناعي. اتأكد من الإنترنت وجرّب تاني.', 'Could not reach the AI service. Check your connection and try again.'],
+  };
+  const pair = msgs[r.reason || 'unavailable'] || msgs.unavailable;
+  throw new Error((isAr ? pair[0] : L(pair[1])) + nothing);
+}
+
 export interface GeneratedQuizQuestion {
   id: string;
   type: 'mcq' | 'true_false' | 'short_answer';
@@ -1017,20 +1059,7 @@ Respond with strictly valid JSON only:
   ]
 }`;
 
-  let raw = '';
-  try {
-    raw = await generateAdaptiveResponse(
-      prompt,
-      { ...options.profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-  } catch (e) {
-    console.error('Quiz generation error:', e);
-    throw new Error(isAr
-      ? 'تعذر الوصول للذكاء الاصطناعي لتوليد الاختبار. لم يتم إنشاء أي أسئلة. جرّب مرة أخرى بعد قليل.'
-      : L('Could not reach the AI to generate the quiz. No questions were created. Please try again in a moment.'));
-  }
+  const raw = await runAiJsonTask(prompt, isAr, 'quiz');
   return parseQuizResponse(raw, { difficulty, quizType, isAr });
 }
 
@@ -1043,9 +1072,10 @@ export function parseQuizResponse(
   opts: { difficulty: 'easy' | 'medium' | 'hard'; quizType: 'mcq' | 'true_false' | 'short_answer' | 'all'; isAr: boolean }
 ): GeneratedQuiz {
   const { difficulty, quizType, isAr } = opts;
+  assertRealAiReply(raw, isAr);
   const failMsg = isAr
-    ? 'الذكاء الاصطناعي لم يرجّع أسئلة صالحة من المستند. لم يتم إنشاء أي أسئلة. جرّب مرة أخرى.'
-    : L('The AI did not return usable questions from the document. No questions were created. Please try again.');
+    ? 'الذكاء الاصطناعي رد، لكن الرد مش بصيغة أسئلة صالحة (ممكن يكون اتقطع). لم يتم إنشاء أي أسئلة. جرّب مرة أخرى.'
+    : L('The AI replied, but the reply was not valid quiz questions (it may have been cut off). No questions were created. Please try again.');
   let parsed: any = null;
   try {
     const jsonStr = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1143,25 +1173,13 @@ Respond with valid JSON only:
   "reviewQuestions": ["Review question 1", "Review question 2"]
 }`;
 
-  let rawRes = '';
-  try {
-    rawRes = await generateAdaptiveResponse(
-      prompt,
-      { ...profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-  } catch (err) {
-    console.error('Failed to generate study notes:', err);
-    throw new Error(isAr
-      ? 'تعذر الوصول للذكاء الاصطناعي لإعداد المذكرة. لم يتم إنشاء مذكرة. جرّب مرة أخرى بعد قليل.'
-      : L('Could not reach the AI to prepare the study notes. No notes were created. Please try again in a moment.'));
-  }
+  const rawRes = await runAiJsonTask(prompt, isAr, 'notes');
   return parseStudyNotesResponse(rawRes, isAr);
 }
 
 /** Turns the AI reply into study notes. No made-up fallback: an unusable reply throws an honest error. */
 export function parseStudyNotesResponse(raw: string, isAr: boolean): StructuredStudyNotes {
+  assertRealAiReply(raw, isAr);
   let parsed: any = null;
   try {
     const jsonStr = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1176,8 +1194,8 @@ export function parseStudyNotesResponse(raw: string, isAr: boolean): StructuredS
   const summary = typeof parsed?.summary === 'string' ? parsed.summary.trim() : '';
   if (!summary && sections.length === 0) {
     throw new Error(isAr
-      ? 'الذكاء الاصطناعي لم يرجّع مذكرة صالحة من المستند. لم يتم إنشاء مذكرة. جرّب مرة أخرى.'
-      : L('The AI did not return usable notes from the document. No notes were created. Please try again.'));
+      ? 'الذكاء الاصطناعي رد، لكن الرد مش بصيغة مذكرة صالحة (ممكن يكون اتقطع). لم يتم إنشاء مذكرة. جرّب مرة أخرى.'
+      : L('The AI replied, but the reply was not valid study notes (it may have been cut off). No notes were created. Please try again.'));
   }
   return {
     title: parsed.title || (isAr ? 'مذكرة دراسية ميسرة' : L('Study Notes')),

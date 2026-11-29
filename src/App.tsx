@@ -1649,6 +1649,11 @@ export default function App() {
               onToggleListening={() => {
                 if (chatRef.current) {
                   chatRef.current.toggleSTT();
+                } else {
+                  // Voice typing lives in the chat. Say so and open it instead of doing nothing.
+                  const ar = /^(ar|arabic|egyptian)/i.test(String(profile.language || ''));
+                  toast.info(ar ? 'الكتابة بالصوت بتشتغل في المحادثة. هفتحلك المحادثة، اضغط الميكروفون هناك.' : 'Voice typing works in the chat. Opening it now, tap the microphone there.');
+                  navigateTo('chat');
                 }
               }}
             />

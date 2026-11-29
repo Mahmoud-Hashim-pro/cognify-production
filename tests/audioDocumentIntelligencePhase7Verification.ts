@@ -481,6 +481,12 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     let busyThrows = false;
     try { parseQuizResponse('⚠️ The AI is busy right now', { difficulty: 'easy', quizType: 'all', isAr: false }); } catch { busyThrows = true; }
     assert(busyThrows, 'parseQuizResponse throws on a non-quiz reply');
+    let busyMsg = '';
+    try { parseQuizResponse('⚠️ The AI provider is under heavy load right now. Please try again in a minute 🙏', { difficulty: 'easy', quizType: 'all', isAr: false }); } catch (e: any) { busyMsg = e.message; }
+    assert(busyMsg.includes('not available') && busyMsg.includes('heavy load'), 'A busy/limit notice is reported as the service being unavailable, not as unusable questions');
+    let signInMsg = '';
+    try { parseStudyNotesResponse('Welcome to Rafiqi Preview Mode! Cloud AI features require an authenticated session', false); } catch (e: any) { signInMsg = e.message; }
+    assert(signInMsg.includes('signed in'), 'A sign-in notice is reported as needing sign-in');
     const parsedNotes = parseStudyNotesResponse(JSON.stringify({ title: 'T', summary: 'S', sections: [{ heading: 'H', points: ['p'] }], reviewQuestions: ['r'] }), false);
     assert(parsedNotes.sections.length === 1 && parsedNotes.summary === 'S', 'parseStudyNotesResponse reads a valid reply');
     let notesThrows = false;

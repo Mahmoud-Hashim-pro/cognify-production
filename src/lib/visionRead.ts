@@ -110,3 +110,41 @@ export async function askTextWithPrompt(prompt: string): Promise<VisionReadResul
     return { ok: false, reason: 'unavailable' };
   }
 }
+
+export type AiTaskResult = {
+  ok: boolean;
+  text?: string;
+  /** signin = 401, limit = 429, overloaded = 503, config = 503 without a key, error = other HTTP failure, unavailable = no reply / network */
+  reason?: 'signin' | 'limit' | 'overloaded' | 'config' | 'error' | 'unavailable';
+  status?: number;
+};
+
+/**
+ * One-shot text task (quiz, study notes) sent straight to the plain generation route, with no chat persona
+ * wrapped around it, so a JSON answer stays JSON. Reports WHY it failed so the screen can say so.
+ */
+export async function askTextTask(prompt: string, timeoutMs = 55000): Promise<AiTaskResult> {
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/gemini/generateContent', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ parts: [{ text: prompt }] }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      let code = '';
+      try { code = (await res.clone().json())?.code || ''; } catch { /* ignore */ }
+      if (res.status === 401) return { ok: false, reason: 'signin', status: 401 };
+      if (res.status === 429) return { ok: false, reason: 'limit', status: 429 };
+      if (res.status === 503) return { ok: false, reason: code === 'SERVER_CONFIG_MISSING' ? 'config' : 'overloaded', status: 503 };
+      return { ok: false, reason: 'error', status: res.status };
+    }
+    const data = await res.json();
+    const text = String(data?.result || '').trim();
+    if (!text) return { ok: false, reason: 'unavailable', status: res.status };
+    return { ok: true, text, status: res.status };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}

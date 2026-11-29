@@ -1330,3 +1330,11 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { color: #0F172A !important; }
 .tool-light button.bg-\[\#112C4F\].text-white,
 :root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }
+
+/* Light theme: text boxes with white text and a dark border were flat and invisible. */
+.tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
+:root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+}
+.tool-light input::placeholder, .tool-light textarea::placeholder,
+:root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
