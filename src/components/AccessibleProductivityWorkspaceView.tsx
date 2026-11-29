@@ -111,7 +111,10 @@ export type ProductivityToolId =
   | 'form_filler'
   | 'attendance';
 
-const VALID_PRODUCTIVITY_TOOLS: readonly ProductivityToolId[] = ['voice_doc', 'writing_assistant', 'powerpoint_creator', 'excel_assistant', 'chart_describer', 'form_filler', 'attendance'];
+// 'form_filler' is intentionally not listed: the tool was removed from the UI at
+// the user's request. Its engine and screen stay in place, unreachable, so nothing
+// that shared them breaks; an old deep link falls back to Voice Docs.
+const VALID_PRODUCTIVITY_TOOLS: readonly ProductivityToolId[] = ['voice_doc', 'writing_assistant', 'powerpoint_creator', 'excel_assistant', 'chart_describer', 'attendance'];
 
 
 interface AccessibleProductivityWorkspaceViewProps {
@@ -514,7 +517,6 @@ export default function AccessibleProductivityWorkspaceView({
     { id: 'powerpoint_creator', titleAr: 'صانع عروض PPTX', titleEn: 'PowerPoint PPTX', icon: Presentation },
     { id: 'excel_assistant', titleAr: 'مساعد إكسل والبيانات', titleEn: 'Excel & Data', icon: Table },
     { id: 'chart_describer', titleAr: 'واصف المخططات', titleEn: 'Chart Describer', icon: BarChart3 },
-    { id: 'form_filler', titleAr: 'مساعد النماذج', titleEn: 'Form Assistant', icon: CheckSquare },
     { id: 'attendance', titleAr: 'متتبع الحضور', titleEn: 'Attendance', icon: CalendarCheck },
   ];
 
