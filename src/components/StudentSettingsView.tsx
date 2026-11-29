@@ -55,6 +55,11 @@ import {
   getOfflineCapabilities,
   isFeatureAvailableOffline,
 } from '../lib/personalizeEngine';
+import {
+  getDocumentReadingHistory,
+  removeDocumentReadingHistoryItem,
+  clearDocumentReadingHistory,
+} from '../lib/audioDocumentIntelligenceEngine';
 
 export type SettingsTabId = 'general' | 'voice' | 'descriptions' | 'shortcuts' | 'history' | 'memory' | 'offline';
 
@@ -309,32 +314,39 @@ export default function StudentSettingsView({
     }
   });
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>(() => {
+    let stored: ReadingHistoryItem[] = [];
     try {
       const raw = localStorage.getItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY);
-      if (raw) return parseReadingHistory(raw);
+      if (raw) stored = parseReadingHistory(raw);
     } catch {}
-    return [
-      {
-        id: 'hist_lecture_1',
-        title: 'محاضرة التشريح العصبي — مقدمة الجهاز الحركي',
-        type: 'audio_lecture',
-        lastPosition: 1420,
-        totalLength: 3600,
-        progressPercent: 39,
-        timestamp: Date.now() - 1000 * 60 * 60 * 4,
-        storageProvenance: 'local_browser_only',
-      },
-      {
-        id: 'hist_book_1',
-        title: 'كتاب تاريخ الحضارات القديمة — الفصل الثالث',
-        type: 'epub_book',
-        lastPosition: 45,
-        totalLength: 120,
-        progressPercent: 38,
-        timestamp: Date.now() - 1000 * 60 * 60 * 24,
-        storageProvenance: 'local_browser_only',
-      },
-    ];
+
+    // The list starts empty. The only entries are real resume points recorded by
+    // the reader itself (saveDocumentReadingProgress), so nothing is invented.
+    const fromReader: ReadingHistoryItem[] = getDocumentReadingHistory().map((doc) => {
+      const percent = Number.isFinite(doc.progressPercentage)
+        ? Math.max(0, Math.min(100, Math.round(doc.progressPercentage)))
+        : 0;
+      return {
+        id: doc.id,
+        title: doc.title,
+        type: doc.fileType === 'epub' ? 'epub_book' : 'pdf_document',
+        lastPosition: doc.lastPageNumber || 1,
+        totalLength: Math.max(doc.lastPageNumber || 1, 1),
+        progressPercent: percent,
+        timestamp: doc.lastOpenedTimestamp || Date.now(),
+        storageProvenance: 'local_browser_only' as const,
+      };
+    });
+
+    const merged: ReadingHistoryItem[] = [];
+    const seenTitles = new Set<string>();
+    for (const item of [...stored, ...fromReader].sort((a, b) => b.timestamp - a.timestamp)) {
+      const key = item.title.trim().toLowerCase();
+      if (seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      merged.push(item);
+    }
+    return merged;
   });
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState<boolean>(false);
 
@@ -360,24 +372,8 @@ export default function StudentSettingsView({
       const raw = localStorage.getItem(PERSONALIZE_STORAGE_KEYS.ASSISTANT_MEMORY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return [
-      {
-        id: 'mem_1',
-        category: 'topic_interest',
-        content: 'يفضل المستخدم الاستماع لتسجيلات المحاضرات بسرعة 1.25x مع التركيز على المصطلحات الطبية',
-        timestamp: Date.now() - 1000 * 60 * 60 * 72,
-        source: 'explicit_setting',
-        isUserVerified: true,
-      },
-      {
-        id: 'mem_2',
-        category: 'room_landmark',
-        content: 'مكتب العمل يقع مباشرة على يمين باب الغرفة الرئيسي مع وجود إضاءة طبيعية',
-        timestamp: Date.now() - 1000 * 60 * 60 * 48,
-        source: 'user_provided',
-        isUserVerified: true,
-      },
-    ];
+    // Starts empty: only what the user adds is ever stored.
+    return [];
   });
   const [newMemoryInput, setNewMemoryInput] = useState<string>('');
   const [newMemoryCategory, setNewMemoryCategory] = useState<'topic_interest' | 'room_landmark' | 'voice_preference' | 'companion_contact' | 'custom'>('topic_interest');
@@ -601,11 +597,13 @@ export default function StudentSettingsView({
     try {
       localStorage.setItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY, JSON.stringify(updated));
     } catch {}
+    removeDocumentReadingHistoryItem(id);
     toast.info(isAr ? 'تم حذف السجل' : L('Reading item removed'));
   };
 
   const handleClearAllHistory = () => {
     clearAllReadingHistory();
+    clearDocumentReadingHistory();
     setReadingHistory([]);
     setShowClearHistoryConfirm(false);
     toast.info(isAr ? 'تم مسح سجل القراءة كاملاً' : L('Reading history cleared'));
@@ -1668,7 +1666,11 @@ export default function StudentSettingsView({
                   <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
                     <Book className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
-                      {localize(profile.language, 'No reading history records found.', 'لا توجد سجلات قراءة سابقة.')}
+                      {localize(
+                        profile.language,
+                        'Nothing here yet. When you open a lecture or a book in the reader, it appears here with where you stopped.',
+                        'لا يوجد شيء هنا بعد. عند فتح محاضرة أو كتاب في القارئ سيظهر هنا مع موضع توقفك.'
+                      )}
                     </p>
                   </div>
                 ) : (
@@ -1881,7 +1883,11 @@ export default function StudentSettingsView({
                   <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
                     <ShieldCheck className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
-                      {localize(profile.language, 'No memory records stored. Your privacy is fully preserved.', 'لا توجد أي سجلات محفوظة في الذاكرة. خصوصيتك مصونة بالكامل.')}
+                      {localize(
+                        profile.language,
+                        'Nothing remembered yet. Only what you add here is stored, and you can delete any entry.',
+                        'لا يوجد شيء محفوظ بعد. لا يُحفظ إلا ما تضيفه أنت هنا، ويمكنك حذف أي إدخال.'
+                      )}
                     </p>
                   </div>
                 ) : (

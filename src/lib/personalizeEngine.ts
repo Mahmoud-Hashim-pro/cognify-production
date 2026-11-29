@@ -605,8 +605,8 @@ export function clearAllReadingHistory(): void {
 
 export function getMemoryPrivacyNotice(lang: SupportedInterfaceLanguage = 'Arabic'): string {
   return lang === 'Arabic'
-    ? 'مبدأ الخصوصية الصارم: ميزة ذاكرة المساعد الشخصي اختيارية وتتطلب موافقتك الصريحة (Opt-In). جميع المعلومات المحفوظة مشفرة ومحفوظة محلياً داخل جهازك فقط. يتذكر رفيقي فقط اهتماماتك وتفضيلات التيسير المصرح بها، ويحظر تماماً حفظ بطاقات الهوية القومية أو أرقام البطاقات المصرفية أو كلمات المرور.'
-    : L('Strict Privacy Principle: Personal Assistant Memory is strictly opt-in and requires your explicit consent. All saved memory entries are encrypted locally on your device. Rafiqi only remembers authorized topics and accessibility preferences, and strictly forbids storing National IDs, bank cards, or passwords.');
+    ? 'مبدأ الخصوصية: ذاكرة المساعد الشخصي اختيارية وتتطلب موافقتك الصريحة. تُحفظ الإدخالات في التخزين المحلي لهذا المتصفح على هذا الجهاز فقط، ولا تُرسل إلى أي خادم، وهي غير مشفرة، فأي شخص يستخدم هذا الجهاز والمتصفح يمكنه قراءتها. يتذكر رفيقي فقط الاهتمامات وتفضيلات التيسير التي تضيفها بنفسك، ويرفض حفظ بطاقات الهوية القومية أو أرقام البطاقات المصرفية أو كلمات المرور.'
+    : L('Privacy principle: Personal Assistant Memory is optional and needs your explicit consent. Entries are kept in the local storage of this browser on this device only and are never sent to any server. They are not encrypted, so anyone who uses this device and browser can read them. Rafiqi remembers only the topics and accessibility preferences you add yourself, and refuses to store National IDs, bank cards or passwords.');
 }
 
 export function getMemoryErasureDisclaimer(lang: SupportedInterfaceLanguage = 'Arabic'): string {
