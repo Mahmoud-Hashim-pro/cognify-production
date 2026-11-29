@@ -371,6 +371,7 @@ export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
 import DocumentStudioModal from './DocumentStudioModal';
 import HandwritingReader from './HandwritingReader';
 import LabelReader from './LabelReader';
+import LiveTextCamera from './LiveTextCamera';
 import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
 
@@ -580,6 +581,7 @@ export default function VisionCompanionView({
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [showHandwriting, setShowHandwriting] = useState(false);
   const [showLabel, setShowLabel] = useState(false);
+  const [showLive, setShowLive] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
   // Camera acquisition helper with prompt detection, proper timer cleanup, and prevention of retry cascades
@@ -2312,6 +2314,22 @@ Examine what is visible in front of the camera right now with utmost precision:
               : t('Read a food or medicine label', 'اقرأ ملصق أكل أو دواء')}
           </button>
           {showLabel && <LabelReader isAr={companionLang === 'ar'} />}
+          <button
+            type="button"
+            aria-expanded={showLive}
+            onClick={() => setShowLive((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showLive
+              ? t('Close live text reading', 'إغلاق القراءة المباشرة')
+              : t('Live text reading (camera)', 'قراءة النص مباشرة (كاميرا)')}
+          </button>
+          {showLive && (
+            <LiveTextCamera
+              isAr={companionLang === 'ar'}
+              ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
+            />
+          )}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
