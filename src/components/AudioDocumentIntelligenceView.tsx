@@ -290,6 +290,8 @@ export default function AudioDocumentIntelligenceView({
   };
   const [readingHistory, setReadingHistory] = useState<DocumentReadingHistoryItem[]>([]);
   const [isReadingDocAloud, setIsReadingDocAloud] = useState<boolean>(false);
+  const [quizError, setQuizError] = useState<string | null>(null);
+  const [notesError, setNotesError] = useState<string | null>(null);
   const [readAloudError, setReadAloudError] = useState<string | null>(null);
   const readAloudRunRef = useRef(0);
 
@@ -556,6 +558,8 @@ export default function AudioDocumentIntelligenceView({
       return;
     }
     setIsGeneratingNotes(true);
+    setNotesError(null);
+    setStructuredNotes(null);
     announce(isAr ? 'جارٍ توليد المذكرة الدراسية المنظمة...' : L('Generating structured study notes...'));
     try {
       const notes = await generateStudyNotes(source, isAr ? 'ar' : 'en', profile);
@@ -564,7 +568,10 @@ export default function AudioDocumentIntelligenceView({
       toast.success(msg);
       announce(msg);
     } catch (e: any) {
-      toast.error(e.message || 'Failed to generate study notes');
+      const m = e?.message || (isAr ? 'فشل إعداد المذكرة.' : L('Failed to generate study notes.'));
+      setNotesError(m);
+      toast.error(m);
+      announce(m);
     } finally {
       setIsGeneratingNotes(false);
     }
@@ -957,6 +964,8 @@ export default function AudioDocumentIntelligenceView({
     }
 
     setIsGeneratingQuiz(true);
+    setQuizError(null);
+    setGeneratedQuiz(null);
     announce(isAr ? 'جارٍ توليد الاختبار الدراسي التفاعلي...' : L('Generating interactive quiz...'));
 
     try {
@@ -975,7 +984,10 @@ export default function AudioDocumentIntelligenceView({
       toast.success(msg);
       announce(msg);
     } catch (err: any) {
-      toast.error(err.message || 'Quiz generation failed');
+      const m = err?.message || (isAr ? 'فشل توليد الاختبار.' : L('Quiz generation failed.'));
+      setQuizError(m);
+      toast.error(m);
+      announce(m);
     } finally {
       setIsGeneratingQuiz(false);
     }
@@ -1977,7 +1989,7 @@ export default function AudioDocumentIntelligenceView({
                   type="button"
                   onClick={handleGenerateQuiz}
                   disabled={isGeneratingQuiz}
-                  className="px-3 py-1.5 rounded-xl bg-[#16845B] hover:bg-[#16845B]/80 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 min-h-[44px]"
                 >
                   {isGeneratingQuiz ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   <span>{isAr ? 'توليد اختبار' : L('Generate Quiz')}</span>
@@ -1998,8 +2010,9 @@ export default function AudioDocumentIntelligenceView({
                       key={t.id}
                       type="button"
                       onClick={() => setQuizType(t.id)}
-                      className={`px-2 py-0.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                        quizType === t.id ? 'bg-[#1769AA] text-white shadow-sm' : 'text-[#94A3B8] hover:text-white'
+                      aria-pressed={quizType === t.id}
+                      className={`px-3 min-h-[44px] rounded-xl font-bold transition-colors cursor-pointer border ${
+                        quizType === t.id ? 'bg-[#1769AA] text-white border-[#1769AA] shadow-sm' : 'bg-transparent text-[#94A3B8] border-[#24476F] hover:text-white'
                       }`}
                     >
                       {isAr ? t.labelAr : L(t.labelEn)}
@@ -2014,15 +2027,28 @@ export default function AudioDocumentIntelligenceView({
                       key={diff}
                       type="button"
                       onClick={() => setQuizDifficulty(diff)}
-                      className={`px-2 py-0.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                        quizDifficulty === diff ? 'bg-[#1769AA] text-white shadow-sm' : 'text-[#94A3B8] hover:text-white'
+                      aria-pressed={quizDifficulty === diff}
+                      className={`px-3 min-h-[44px] rounded-xl font-bold transition-colors cursor-pointer border ${
+                        quizDifficulty === diff ? 'bg-[#1769AA] text-white border-[#1769AA] shadow-sm' : 'bg-transparent text-[#94A3B8] border-[#24476F] hover:text-white'
                       }`}
                     >
-                      {diff}
+                      {isAr ? ({ easy: 'سهل', medium: 'متوسط', hard: 'صعب' } as const)[diff] : L(diff === 'easy' ? 'Easy' : diff === 'medium' ? 'Medium' : 'Hard')}
                     </button>
                   ))}
                 </div>
               </div>
+
+              <p className="text-xs text-[#94A3B8] leading-relaxed" data-testid="quiz-privacy">
+                {isAr
+                  ? 'الخصوصية: عند توليد الاختبار بيتبعت نص المستند للذكاء الاصطناعي عشان يألف الأسئلة. الأسئلة مولدة آلياً ومش من واضع المنهج، فراجعها.'
+                  : L('Privacy: when you generate a quiz, the document text is sent to the AI to write the questions. The questions are machine-made, not the author\'s, so check them.')}
+              </p>
+              {isGeneratingQuiz && (
+                <p role="status" className="text-xs font-bold text-white">{isAr ? 'جارٍ توليد الأسئلة من المستند...' : L('Writing questions from your document...')}</p>
+              )}
+              {quizError && (
+                <div role="alert" data-testid="quiz-error" className="p-3 rounded-xl bg-[#0D4778]/50 border border-[#1769AA] text-xs text-white leading-relaxed">{quizError}</div>
+              )}
 
               {/* Generated Quiz Items */}
               {generatedQuiz && (
@@ -2055,6 +2081,25 @@ export default function AudioDocumentIntelligenceView({
                               </button>
                             );
                           })}
+                        </div>
+                      )}
+
+                      {q.options && q.type !== 'short_answer' && (
+                        <div className="space-y-1.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setRevealedShortAnswers((prev) => ({ ...prev, [q.id]: true }))}
+                            className="px-3 min-h-[44px] rounded-lg bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer"
+                          >
+                            {isAr ? 'اعرض الإجابة الصحيحة' : L('Show correct answer')}
+                          </button>
+                          {revealedShortAnswers[q.id] && (
+                            <div className="p-2.5 rounded-xl bg-[#16845B]/20 border border-[#16845B]/40 text-xs space-y-1">
+                              <span className="font-bold text-[#93FFD8] block">{isAr ? 'الإجابة الصحيحة:' : L('Correct answer:')}</span>
+                              <p className="text-white">{q.options[q.correctOptionIndex ?? 0]}</p>
+                              <p className="text-xs text-[#94A3B8]">{q.groundedExplanation}</p>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -2118,6 +2163,18 @@ export default function AudioDocumentIntelligenceView({
                   <span>{isAr ? 'توليد مذكرة دراسية' : L('Generate Study Notes')}</span>
                 </button>
               </div>
+
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
+                {isAr
+                  ? 'الخصوصية: عند توليد المذكرة بيتبعت نص المستند للذكاء الاصطناعي. المذكرة مولدة آلياً، راجعها مع المصدر.'
+                  : L('Privacy: when you generate notes, the document text is sent to the AI. The notes are machine-made, so check them against the source.')}
+              </p>
+              {isGeneratingNotes && (
+                <p role="status" className="text-xs font-bold text-white">{isAr ? 'جارٍ إعداد المذكرة من المستند...' : L('Preparing notes from your document...')}</p>
+              )}
+              {notesError && (
+                <div role="alert" data-testid="notes-error" className="p-3 rounded-xl bg-[#0D4778]/50 border border-[#1769AA] text-xs text-white leading-relaxed">{notesError}</div>
+              )}
 
               {structuredNotes && (
                 <div className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 space-y-3 text-xs">

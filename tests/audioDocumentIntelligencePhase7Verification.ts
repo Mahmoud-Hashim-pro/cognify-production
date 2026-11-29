@@ -29,6 +29,8 @@ import {
   DOCUMENT_READING_HISTORY_KEY,
   askDocumentContent,
   generateContentQuiz,
+  parseQuizResponse,
+  parseStudyNotesResponse,
   parseTableStructure,
   verbalizeMathExpression,
   convertTextToBrailleUnicode,
@@ -446,45 +448,44 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     القواعد النيتروجينية الأربع هي الأدينين والثايمين والجوانين والسيتوزين.
     `;
 
-    // Quiz generator with all question types including short answer
-    const quizAll = await generateContentQuiz(sourceStudyText, {
-      count: 3,
-      difficulty: 'medium',
-      type: 'all',
-      lang: 'ar',
-    });
-    assert(quizAll.questions.length >= 2, 'generateContentQuiz generates requested questions');
-    assert(
-      quizAll.questions.some((q) => q.type === 'short_answer' || q.type === 'mcq' || q.type === 'true_false'),
-      'generateContentQuiz supports diverse question types'
-    );
-    assert(
-      quizAll.isAiGeneratedNotice.includes('تنبيه') || quizAll.isAiGeneratedNotice.includes('Notice'),
-      'Quiz includes transparent AI generation disclaimer'
-    );
+    // No AI in tests: generation must fail honestly, never return made-up questions.
+    let quizFailed = false;
+    try {
+      await generateContentQuiz(sourceStudyText, { count: 3, difficulty: 'medium', type: 'all', lang: 'ar' });
+    } catch {
+      quizFailed = true;
+    }
+    assert(quizFailed, 'generateContentQuiz throws instead of returning canned questions when the AI gives nothing usable');
+    let notesFailed = false;
+    try {
+      await generateStudyNotes(sourceStudyText, 'ar');
+    } catch {
+      notesFailed = true;
+    }
+    assert(notesFailed, 'generateStudyNotes throws instead of returning canned notes when the AI gives nothing usable');
 
-    // Quiz generator specifically for short_answer
-    const quizShort = await generateContentQuiz(sourceStudyText, {
-      count: 2,
-      difficulty: 'hard',
-      type: 'short_answer',
-      lang: 'ar',
+    // Parsing of a valid AI reply
+    const goodReply = JSON.stringify({
+      title: 'Quiz',
+      questions: [
+        { id: 'q1', type: 'mcq', question: 'Q1?', options: ['a', 'b', 'c'], correctOptionIndex: 2, groundedExplanation: 'x' },
+        { id: 'q2', type: 'short_answer', question: 'Q2?', correctAnswerText: 'ans', groundedExplanation: 'y' },
+        { id: 'q3', type: 'mcq', question: 'Broken?', options: ['a'], correctOptionIndex: 5, groundedExplanation: 'z' },
+      ],
     });
-    assert(
-      quizShort.questions.every((q) => q.type === 'short_answer'),
-      'generateContentQuiz with type="short_answer" produces short answer questions'
-    );
-    assert(
-      quizShort.questions.every((q) => q.correctAnswerText && q.correctAnswerText.length > 0),
-      'Short answer questions include model answer text for student self-evaluation'
-    );
-
-    // Structured Study Notes generator
-    const studyNotes = await generateStudyNotes(sourceStudyText, 'ar');
-    assert(typeof studyNotes.title === 'string' && studyNotes.title.length > 0, 'generateStudyNotes creates title');
-    assert(typeof studyNotes.summary === 'string' && studyNotes.summary.length > 0, 'generateStudyNotes creates summary');
-    assert(Array.isArray(studyNotes.sections) && studyNotes.sections.length > 0, 'generateStudyNotes creates sections');
-    assert(Array.isArray(studyNotes.reviewQuestions) && studyNotes.reviewQuestions.length > 0, 'generateStudyNotes creates review questions');
+    const parsedQuiz = parseQuizResponse('```json\n' + goodReply + '\n```', { difficulty: 'medium', quizType: 'all', isAr: true });
+    assert(parsedQuiz.questions.length === 2, 'parseQuizResponse keeps valid questions and drops broken ones');
+    assert(parsedQuiz.isAiGeneratedNotice.length > 0, 'Quiz includes transparent AI generation disclaimer');
+    const onlyShort = parseQuizResponse(goodReply, { difficulty: 'hard', quizType: 'short_answer', isAr: true });
+    assert(onlyShort.questions.every((q) => q.type === 'short_answer' && !!q.correctAnswerText), 'parseQuizResponse honours the selected type');
+    let busyThrows = false;
+    try { parseQuizResponse('⚠️ The AI is busy right now', { difficulty: 'easy', quizType: 'all', isAr: false }); } catch { busyThrows = true; }
+    assert(busyThrows, 'parseQuizResponse throws on a non-quiz reply');
+    const parsedNotes = parseStudyNotesResponse(JSON.stringify({ title: 'T', summary: 'S', sections: [{ heading: 'H', points: ['p'] }], reviewQuestions: ['r'] }), false);
+    assert(parsedNotes.sections.length === 1 && parsedNotes.summary === 'S', 'parseStudyNotesResponse reads a valid reply');
+    let notesThrows = false;
+    try { parseStudyNotesResponse('not json', false); } catch { notesThrows = true; }
+    assert(notesThrows, 'parseStudyNotesResponse throws on a non-notes reply');
 
     // Vocabulary term lookup & storage
     const vocabItem = await lookupVocabularyTerm('النيوكليوتيدات', 'الحمض النووي DNA يتكون من نيوكليوتيدات', 'ar');
