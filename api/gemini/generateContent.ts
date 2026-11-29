@@ -12,7 +12,7 @@
  * 4. User-isolated idempotent response caching (zero cross-user leakage).
  * 5. Multi-provider text fallback (Gemini -> NVIDIA -> Groq -> xAI).
  */
-import { guard, readBody, geminiFetch, fallbackChat, validateAttachmentMimeAndName, type AssistiveQuotaCategory } from '../_lib/ai.js';
+import { guard, readBody, geminiFetch, geminiText, geminiEmptyReason, aiFailure, fallbackChat, validateAttachmentMimeAndName, type AssistiveQuotaCategory } from '../_lib/ai.js';
 import { applyCorsHeaders } from '../_lib/cors.js';
 import {
   deduplicateInflight,
@@ -107,7 +107,8 @@ export default async function handler(req: any, res: any) {
       providerStatus = gStatus || 0;
       if (gres) {
         const j: any = await gres.json().catch(() => null);
-        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const txt = geminiText(j);
+      if (!txt) aiFailure.reason = geminiEmptyReason(j);
         if (txt) {
           setCachedResult(cacheKey, uid, category, txt);
           return txt;
@@ -130,7 +131,7 @@ export default async function handler(req: any, res: any) {
 
     // An empty result is reported with the provider's HTTP status so the app can say why (key, model, limit, timeout).
     if (!finalResult) {
-      res.status(200).json({ result: '', code: 'AI_EMPTY', providerStatus });
+      res.status(200).json({ result: '', code: 'AI_EMPTY', providerStatus, providerReason: aiFailure.reason || '' });
       return;
     }
     res.status(200).json({ result: finalResult });

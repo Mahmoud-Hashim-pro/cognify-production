@@ -1,5 +1,5 @@
 /** Non-streaming chat. Returns { result }. Keys stay server-side. */
-import { aiBusyMessage, guard, readBody, buildPersona, threadsSummary, buildContents, buildOpenAIMessages, geminiFetch, fallbackChat, validateAttachmentMimeAndName, type AssistiveQuotaCategory } from '../_lib/ai.js';
+import { aiBusyMessage, guard, readBody, buildPersona, threadsSummary, buildContents, buildOpenAIMessages, geminiFetch, geminiText, geminiEmptyReason, aiFailure, fallbackChat, validateAttachmentMimeAndName, type AssistiveQuotaCategory } from '../_lib/ai.js';
 import { classifyRequest } from '../_lib/router.js';
 import { validateAndSanitizeResponse } from '../_lib/qualityGuard.js';
 import { ensureImageInResponse } from '../_lib/imageSynthesis.js';
@@ -105,7 +105,8 @@ export default async function handler(req: any, res: any) {
       gstatus = gResult.status;
       if (gres) {
         const j: any = await gres.json().catch(() => null);
-        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const txt = geminiText(j);
+      if (!txt) aiFailure.reason = geminiEmptyReason(j);
         if (txt) rawOutput = txt;
       }
     }

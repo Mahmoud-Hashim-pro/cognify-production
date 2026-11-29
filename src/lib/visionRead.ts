@@ -119,6 +119,8 @@ export type AiTaskResult = {
   status?: number;
   /** HTTP status the AI provider (Google) gave the server, when the server reports it. */
   providerStatus?: number;
+  /** Gemini block/finish reason when it answered OK but sent no text. */
+  providerReason?: string;
 };
 
 /**
@@ -144,7 +146,7 @@ export async function askTextTask(prompt: string, timeoutMs = 55000): Promise<Ai
     }
     const data = await res.json();
     const text = String(data?.result || '').trim();
-    if (!text) return { ok: false, reason: 'empty', status: res.status, providerStatus: Number(data?.providerStatus) || 0 };
+    if (!text) return { ok: false, reason: 'empty', status: res.status, providerStatus: Number(data?.providerStatus) || 0, providerReason: String(data?.providerReason || '') };
     return { ok: true, text, status: res.status };
   } catch (e: any) {
     // The browser could not get a usable reply: network down, 55 s wait ran out, or the reply was not JSON.

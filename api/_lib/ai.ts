@@ -685,7 +685,20 @@ export function buildOpenAIMessages(message: string, system: string, history: Ms
 
 /** POST to Gemini, rotating keys and models on 429/503. Returns the first OK response. */
 /** Why the last Gemini call failed (0 = unknown, -1 = timed out / network, else the HTTP status). Used only to pick a kind message. */
-export const aiFailure = { status: 0 };
+export const aiFailure = { status: 0, reason: '' };
+
+/** All answer text in a Gemini reply (skips "thought" parts). The answer is not always in parts[0]. */
+export function geminiText(j: any): string {
+  const parts = j?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts.filter((p: any) => p && typeof p.text === 'string' && !p.thought).map((p: any) => p.text).join('');
+}
+
+/** Why Gemini sent no text although the call succeeded (block reason or finish reason). '' when unknown. */
+export function geminiEmptyReason(j: any): string {
+  const r = j?.promptFeedback?.blockReason || j?.candidates?.[0]?.finishReason || (j && !j.candidates ? 'NO_CANDIDATES' : '');
+  return typeof r === 'string' && r !== 'STOP' ? r.slice(0, 40) : '';
+}
 
 /**
  * Short, honest message for users when no AI provider answered. Names the real cause
@@ -719,7 +732,11 @@ export function aiBusyMessage(isAr: boolean): string {
   if (st >= 500) {
     return isAr ? `⚠️ مزود الذكاء الاصطناعي رجّع خطأ (${st}). جرّب تاني بعد شوية 🙏` : `⚠️ The AI provider returned an error (${st}). Please try again shortly 🙏`;
   }
-  return isAr ? '⚠️ الذكاء الاصطناعي ما رجّعش رد ومعرفناش السبب. جرّب تاني 🙏' : '⚠️ The AI gave no answer and the reason is unknown. Please try again 🙏';
+  if (aiFailure.reason) {
+    const rs = aiFailure.reason;
+    return isAr ? `⚠️ جوجل ردّت بنجاح لكن من غير نص (السبب: ${rs}). لو الصورة أو السؤال حساس جرّب صياغة تانية.` : `⚠️ Google answered but sent no text (reason: ${rs}). If the image or question is sensitive, try rewording.`;
+  }
+  return isAr ? '⚠️ جوجل ردّت بنجاح لكن من غير أي نص ومن غير سبب. جرّب تاني، ولو اتكررت افتح /api/gemini/health?probe=1 على الموقع.' : '⚠️ Google answered successfully but sent no text and no reason. Try again; if it repeats, open /api/gemini/health?probe=1 on the site.';
 }
 
 export async function geminiFetch(
@@ -730,6 +747,7 @@ export async function geminiFetch(
   const keys = opts.byokKey ? [opts.byokKey] : GEMINI_KEYS();
   let lastStatus = 0;
   aiFailure.status = 0;
+  aiFailure.reason = '';
   // Adaptive timeout: 60s for large multimodal/audio payloads, 25s for standard vision/chat
   const reqTimeoutMs = opts.timeoutMs ?? (body.length > 500_000 || opts.category === 'transcription' ? 60000 : 25000);
 
@@ -888,7 +906,8 @@ export async function generateText(prompt: string, system?: string, opts: { byok
   const { res } = await geminiFetch('generateContent', body, { byokKey: opts.byokKey });
   if (res) {
     const j: any = await res.json().catch(() => null);
-    const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const txt = geminiText(j);
+    if (!txt) aiFailure.reason = geminiEmptyReason(j);
     if (txt) return txt;
   }
   return fallbackChat([

@@ -44,6 +44,22 @@ checks.push(['quiz error messages cover signin, limit, overloaded, config, empty
 const cl = fs.readFileSync('src/services/gemini.ts', 'utf8');
 checks.push(['browser chat fallback no longer says busy for unknown failures', !/AI is busy right now/.test(cl.split('export async function generateAdaptiveResponse(')[1].split('\n}\n')[0])]);
 
+// --- health endpoint: names only, no secrets, real upstream status ---
+process.env.GEMINI_API_KEY = 'SECRET-TEST-KEY-123';
+const aux = await import('../api/gemini/auxiliary.js');
+const mkRes = () => { const r: any = { headers: {} as any, code: 0, body: null as any }; r.setHeader = (k: string, v: string) => { r.headers[k] = v; }; r.status = (c: number) => { r.code = c; return r; }; r.json = (b: any) => { r.body = b; return r; }; return r; };
+globalThis.fetch = (async () => new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED', message: 'SECRET-TEST-KEY-123 is bad', details: [{ reason: 'API_KEY_INVALID' }] } }), { status: 403 })) as any;
+const hr = mkRes();
+await aux.healthHandler({ headers: {}, query: { probe: '1' }, url: '/api/gemini/health?probe=1' }, hr);
+globalThis.fetch = realFetch;
+const hjson = JSON.stringify(hr.body);
+checks.push(['health reports env names as booleans', hr.code === 200 && hr.body?.envPresent?.GEMINI_API_KEY === true && hr.body?.envPresent?.GROQ_API_KEY === false]);
+checks.push(['health never prints a key or provider message text', !hjson.includes('SECRET-TEST-KEY-123')]);
+checks.push(['health reports the real upstream status per model', Object.values(hr.body?.probe || {}).length === 3 && Object.values(hr.body.probe).every((v: any) => v.httpStatus === 403 && v.googleStatus === 'PERMISSION_DENIED' && v.googleReason === 'API_KEY_INVALID')]);
+checks.push(['an OK reply with no text is named, not unknown', ai.geminiEmptyReason({ candidates: [{ finishReason: 'SAFETY' }] }) === 'SAFETY' && ai.geminiText({ candidates: [{ content: { parts: [{ text: 'a', thought: true }, { text: 'b' }, { text: 'c' }] } }] }) === 'bc']);
+const vj = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+checks.push(['/api/gemini/health is routed to the existing auxiliary function', vj.rewrites.some((r: any) => r.source === '/api/gemini/health' && r.destination.startsWith('/api/gemini/auxiliary'))]);
+
 let failed = 0;
 for (const [n, ok] of checks) { console.log(`${ok ? 'PASS' : 'FAIL'} ai failure messages: ${n}`); if (!ok) failed++; }
 console.log(`AI failure messages verification: ${checks.length - failed} passed, ${failed} failed`);
