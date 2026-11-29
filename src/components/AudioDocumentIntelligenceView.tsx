@@ -113,6 +113,9 @@ interface AudioDocumentIntelligenceViewProps {
   toggleTheme?: () => void;
 }
 
+const textHasTableRows = (text: string): boolean =>
+  text.split('\n').some((line) => line.includes('|') || line.includes('\t'));
+
 export default function AudioDocumentIntelligenceView({
   profile,
   onNavigateBack,
@@ -219,10 +222,18 @@ export default function AudioDocumentIntelligenceView({
   useEffect(() => {
     setReadingHistory(getDocumentReadingHistory());
     setSavedVocabulary(getSavedVocabulary());
-    setParsedTable(parseTableStructure(sampleTableText, isAr ? 'ar' : 'en'));
     setVerbalizedMath(verbalizeMathExpression(sampleMathText, isAr ? 'ar' : 'en'));
     setBrailleOutput(convertTextToBrailleUnicode(brailleInputText));
   }, []);
+
+  // The table reader works on the document loaded in the Reader tab. With no
+  // document it shows a sample table and says so, instead of pretending.
+  const tableSourceIsDocument = Boolean((docText || '').trim());
+  const documentHasTable = tableSourceIsDocument && textHasTableRows(docText);
+  useEffect(() => {
+    setParsedTable(parseTableStructure(tableSourceIsDocument ? docText : sampleTableText, isAr ? 'ar' : 'en'));
+    setTableSelectedCell({ row: 0, col: 0 });
+  }, [docText, tableSourceIsDocument, isAr, sampleTableText]);
 
   // Keyboard accessibility shortcuts: Space (Play/Pause), Escape (Stop speech), R (Replay)
   useEffect(() => {
@@ -1857,7 +1868,26 @@ export default function AudioDocumentIntelligenceView({
                   </h2>
                 </div>
 
-                {parsedTable && (
+                <p className="text-[#94A3B8] text-xs leading-relaxed">
+                  {isAr
+                    ? 'بيقرا الجدول اللي في المستند اللي فتحته خلية خلية. استخدم الأسهم للتنقل، وكل خلية بتتقرا لوحدها.'
+                    : L('Reads the table in your loaded document one cell at a time. Use the arrows to move; each cell is announced on its own.')}
+                </p>
+                <p className="text-[#4B9FE1] text-xs font-bold" data-testid="table-source">
+                  {tableSourceIsDocument
+                    ? (isAr ? `الجدول من المستند: ${docTitle}` : `Table from your document: ${docTitle}`)
+                    : (isAr ? 'جدول تجريبي — مفيش مستند محمّل. حمّل مستند من قارئ المستندات عشان تقرا جدوله.' : L('Sample table — no document loaded. Upload one in the Reader tab to read its table.'))}
+                </p>
+
+                {tableSourceIsDocument && !documentHasTable && (
+                  <p className="text-[#94A3B8] text-xs leading-relaxed font-bold" data-testid="table-none">
+                    {isAr
+                      ? 'مفيش جدول في المستند ده. لو الجدول صورة جوه المستند، محتاج تحويل الصفحة لنص الأول.'
+                      : L('No table found in this document. If the table is an image inside the document, the page has to be converted to text first.')}
+                  </p>
+                )}
+
+                {parsedTable && (!tableSourceIsDocument || documentHasTable) && (
                   <div className="space-y-3 text-xs">
                     <p className="text-[#94A3B8] leading-relaxed">{parsedTable.tableSummary}</p>
 
@@ -1915,6 +1945,12 @@ export default function AudioDocumentIntelligenceView({
                   <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
                 </h2>
 
+                <p className="text-[#94A3B8] text-xs leading-relaxed">
+                  {isAr
+                    ? 'اكتب أو الصق معادلة بصيغة LaTeX، واضغط "انطق المعادلة" عشان تسمعها بالكلام.'
+                    : L('Type or paste a LaTeX equation, then press Verbalize to hear it read out in words.')}
+                </p>
+
                 <div className="space-y-3 text-xs">
                   <input
                     type="text"
@@ -1971,6 +2007,12 @@ export default function AudioDocumentIntelligenceView({
                   <span>{isAr ? 'تنزيل ملف .BRF' : L('Download .BRF')}</span>
                 </button>
               </div>
+
+              <p className="text-[#94A3B8] text-xs leading-relaxed">
+                {isAr
+                  ? 'اكتب أي نص عشان يتحول لرموز برايل يونيكود تقدر تعرضها على شاشة برايل، وتنزلها كملف .BRF.'
+                  : L('Type any text to turn it into Unicode Braille for a refreshable display, and download it as a .BRF file.')}
+              </p>
 
               <div className="space-y-3 text-xs">
                 <input
