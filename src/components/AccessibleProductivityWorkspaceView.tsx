@@ -50,6 +50,7 @@ import {
   Edit3,
   Eye,
   Menu,
+  Upload,
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { AttendanceTrackerPanel } from './AttendanceTrackerPanel';
@@ -203,6 +204,51 @@ export default function AccessibleProductivityWorkspaceView({
     typeof evaluateSpreadsheetFormula
   > | null>(null);
   const [cellOverwriteWarning, setCellOverwriteWarning] = useState<string | null>(null);
+
+  // CSV / TSV import, parsed in the browser. The file never leaves the device.
+  const sheetUploadRef = useRef<HTMLInputElement>(null);
+  const [isReadingSheet, setIsReadingSheet] = useState(false);
+
+  const handleSheetUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsReadingSheet(true);
+    try {
+      const text = await file.text();
+      const name = file.name.replace(/\.[^.]+$/, '') || (isAr ? 'جدول بيانات' : L('Spreadsheet'));
+      const parsed = parseCsvOrTsv(text, name);
+      setSpreadsheetModel(parsed);
+      setSelectedCell({ row: 0, col: 0 });
+      setCellEditValue('');
+      toast.success(
+        isAr
+          ? `تم قراءة الملف: ${parsed.totalRows} صفوف و ${parsed.totalColumns} أعمدة`
+          : L(`File read: ${parsed.totalRows} rows and ${parsed.totalColumns} columns`)
+      );
+      speakText(
+        isAr
+          ? `تم قراءة الملف: ${parsed.totalRows} صفوف و ${parsed.totalColumns} أعمدة`
+          : L(`File read: ${parsed.totalRows} rows and ${parsed.totalColumns} columns`)
+      );
+    } catch {
+      toast.error(isAr ? 'تعذر قراءة الملف. تأكد أنه ملف CSV أو نصي.' : L('Could not read the file. Make sure it is a CSV or text file.'));
+    } finally {
+      setIsReadingSheet(false);
+      if (sheetUploadRef.current) sheetUploadRef.current.value = '';
+    }
+  };
+
+  const handleAddRow = () => {
+    const width = Math.max(spreadsheetModel.headers.length, 3);
+    setSpreadsheetModel((prev) => ({
+      ...prev,
+      rows: [...prev.rows, Array.from({ length: width }, () => '')],
+      totalRows: prev.totalRows + 1,
+      totalColumns: Math.max(prev.totalColumns, width),
+    }));
+    setSelectedCell({ row: spreadsheetModel.rows.length, col: 0 });
+    speakText(isAr ? `تمت إضافة صف ${spreadsheetModel.rows.length + 1}` : L(`Row ${spreadsheetModel.rows.length + 1} added`));
+  };
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 5. CHART DESCRIPTION STATE
@@ -1249,9 +1295,42 @@ export default function AccessibleProductivityWorkspaceView({
                       `الأبعاد: ${spreadsheetModel.totalColumns} أعمدة × ${spreadsheetModel.totalRows} صفوف (${spreadsheetModel.totalRows * spreadsheetModel.totalColumns} خلية)`
                     )}
                   </p>
+                  <p className="text-xs text-[#94A3B8] mt-2 leading-relaxed max-w-md">
+                    {localize(
+                      profile.language,
+                      'Read a table or explain one: upload a CSV file, or add rows and type. Then pick a cell to edit it, or ask a formula like =AVERAGE(B1:B4) and listen to the answer.',
+                      'اقرأ جدول أو اشرحه: ارفع ملف CSV، أو أضف صفوف واكتب فيها. بعدين اختار خلية لتعديلها، أو اسأل صيغة زي =AVERAGE(B1:B4) واسمع النتيجة.'
+                    )}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={sheetUploadRef}
+                    type="file"
+                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    onChange={handleSheetUpload}
+                    className="hidden"
+                    data-testid="sheet-upload"
+                    aria-label={localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => sheetUploadRef.current?.click()}
+                    disabled={isReadingSheet}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Upload .CSV', 'رفع ملف CSV')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddRow}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Add Row', 'إضافة صف')}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
