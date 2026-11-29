@@ -52,7 +52,7 @@ import {
   Menu,
   Upload,
 } from 'lucide-react';
-import { downscaleImageFile, readImageWithPrompt, parseJsonReply } from '../lib/visionRead';
+import { downscaleImageFile, readImageWithPrompt, parseJsonReply, askTextWithPrompt } from '../lib/visionRead';
 import { UserProfile } from '../types';
 import { AttendanceTrackerPanel } from './AttendanceTrackerPanel';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -187,9 +187,70 @@ export default function AccessibleProductivityWorkspaceView({
   // Starts empty: no invented topic presented as the user's own.
   const [presentationTopic, setPresentationTopic] = useState('');
   const [slideCount, setSlideCount] = useState(4);
-  const [presentationModel, setPresentationModel] = useState<PresentationModel>(() =>
-    createPresentationFromTopic(presentationTopic, 4, langKey)
-  );
+  // No deck until she builds one. Empty model, no template slides.
+  const [presentationModel, setPresentationModel] = useState<PresentationModel>(() => ({
+    id: 'pres-empty',
+    title: '',
+    slides: [],
+    createdAt: new Date().toISOString(),
+  }));
+  const [presentationNotes, setPresentationNotes] = useState('');
+  const [deckStatus, setDeckStatus] = useState<'idle' | 'working' | 'error'>('idle');
+  const [deckError, setDeckError] = useState<string | null>(null);
+  const [editingSlide, setEditingSlide] = useState(false);
+  const updateSlide = (idx: number, patch: Partial<PresentationModel['slides'][number]>) =>
+    setPresentationModel((m) => ({ ...m, slides: m.slides.map((sl, i) => (i === idx ? { ...sl, ...patch } : sl)) }));
+  const handleBuildDeck = async () => {
+    const topic = presentationTopic.trim();
+    if (!topic) {
+      toast.info(localize(profile.language, 'Type a topic first', 'اكتب موضوع العرض أولاً'));
+      speakText(isAr ? 'اكتب موضوع العرض أولاً' : L('Type a topic first'));
+      return;
+    }
+    setDeckStatus('working');
+    setDeckError(null);
+    const prompt =
+      `Create a slide deck outline for a presentation. Topic: "${topic}". Number of slides: ${slideCount}. ` +
+      `Write the slide text in ${isAr ? 'Arabic' : 'English'}. ` +
+      (presentationNotes.trim() ? `Base the content ONLY on these notes from the user, and do not add facts that are not in them:\n---\n${presentationNotes.trim().slice(0, 6000)}\n---\n` : 'Use only general, widely known points. Do not invent statistics, names, dates or quotes. ') +
+      'Each slide has a short title, 2 to 4 short bullet points, and speaker notes of 1 to 3 sentences. ' +
+      'Reply with ONLY JSON in this shape: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"..."}]}';
+    const res = await askTextWithPrompt(prompt);
+    const parsed = res.ok && res.text
+      ? parseJsonReply<{ title?: string; slides?: Array<{ title?: string; bullets?: string[]; notes?: string }> }>(res.text)
+      : null;
+    const rawSlides = Array.isArray(parsed?.slides) ? parsed!.slides! : [];
+    const slides = rawSlides
+      .filter((sl) => sl && String(sl.title || '').trim())
+      .slice(0, 8)
+      .map((sl, i, arr) => ({
+        slideNumber: i + 1,
+        title: String(sl.title).trim(),
+        bulletPoints: (Array.isArray(sl.bullets) ? sl.bullets : []).map((b) => String(b).trim()).filter(Boolean).slice(0, 6),
+        speakerNotes: String(sl.notes || '').trim(),
+        layout: (i === 0 ? 'title' : i === arr.length - 1 ? 'summary' : 'content') as 'title' | 'content' | 'summary',
+      }));
+    if (slides.length === 0) {
+      setDeckStatus('error');
+      setDeckError(
+        isAr
+          ? 'التوليد ماحصلش. الخدمة ماردتش بشكل مفهوم، ومفيش شرايح متألفة معروضة. جرّب تاني.'
+          : L('Building did not work. The service did not answer in a usable way, and no made-up slides are shown. Try again.')
+      );
+      return;
+    }
+    setPresentationModel({
+      id: `pres-${Date.now()}`,
+      title: String(parsed?.title || topic).trim() || topic,
+      slides,
+      createdAt: new Date().toISOString(),
+    });
+    setCurrentSlideIndex(0);
+    setEditingSlide(false);
+    setDeckStatus('idle');
+    toast.success(localize(profile.language, 'Created presentation slides', 'تم إنشاء شرائح العرض'));
+    speakText(isAr ? 'تم تجهيز شرائح العرض التقديمي. راجعها قبل ما تستخدمها.' : L('Presentation slides prepared. Check them before you use them.'));
+  };
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isExportingPptx, setIsExportingPptx] = useState(false);
 
@@ -1241,7 +1302,7 @@ export default function AccessibleProductivityWorkspaceView({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={isExportingPptx}
+                    disabled={isExportingPptx || presentationModel.slides.length === 0}
                     onClick={handleDownloadPptx}
                     className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
@@ -1254,6 +1315,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </button>
                   <button
                     type="button"
+                    disabled={presentationModel.slides.length === 0}
                     onClick={() => {
                       const html = exportPresentationToHtmlDeck(presentationModel);
                       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -1267,7 +1329,7 @@ export default function AccessibleProductivityWorkspaceView({
                       URL.revokeObjectURL(url);
                       toast.success(localize(profile.language, 'Exported HTML Deck', 'تم تحميل العرض كصفحة ويب ميسرة'));
                     }}
-                    className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] font-bold text-xs flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 disabled:opacity-50 text-[#4B9FE1] border border-[#24476F] font-bold text-xs flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <FileDown className="w-4 h-4" />
                     <span>{localize(profile.language, 'HTML Deck', 'صفحة HTML ميسرة')}</span>
@@ -1296,24 +1358,29 @@ export default function AccessibleProductivityWorkspaceView({
                 </select>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!presentationTopic.trim()) {
-                      toast.info(localize(profile.language, 'Type a topic first', 'اكتب موضوع العرض أولاً'));
-                      speakText(isAr ? 'اكتب موضوع العرض أولاً' : L('Type a topic first'));
-                      return;
-                    }
-                    const pres = createPresentationFromTopic(presentationTopic, slideCount, langKey);
-                    setPresentationModel(pres);
-                    setCurrentSlideIndex(0);
-                    toast.success(localize(profile.language, 'Created presentation slides', 'تم إنشاء شرائح العرض'));
-                    speakText(isAr ? 'تم تجهيز شرائح العرض التقديمي' : L('Presentation slides prepared'));
-                  }}
+                  disabled={deckStatus === 'working'}
+                  onClick={handleBuildDeck}
                   className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Build Presentation', 'توليد العرض')}</span>
+                  <span>{deckStatus === 'working' ? localize(profile.language, 'Building...', 'جاري التوليد...') : localize(profile.language, 'Build Presentation', 'توليد العرض')}</span>
                 </button>
               </div>
+              <textarea
+                value={presentationNotes}
+                onChange={(e) => setPresentationNotes(e.target.value)}
+                rows={3}
+                aria-label={localize(profile.language, 'Optional notes to base the slides on', 'ملاحظات اختيارية تبني عليها الشرايح')}
+                placeholder={localize(profile.language, 'Optional: paste your notes here and the slides will use only them.', 'اختياري: الصق ملاحظاتك هنا والشرايح هتعتمد عليها بس.')}
+                className="w-full px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+              />
+              <p className="text-xs text-[#A9C4DD]">
+                {localize(profile.language, 'The topic and notes are sent to an AI service to write the slides. They are not saved by Rafiqi. AI slides can contain mistakes. Check and edit them before you present.', 'الموضوع والملاحظات بيتبعتوا لخدمة ذكاء اصطناعي عشان تكتب الشرايح. رفيقي مابيحفظهاش. شرايح الذكاء الاصطناعي ممكن فيها أخطاء. راجعها وعدّلها قبل ما تعرضها.')}
+              </p>
+              {deckError && <p role="alert" className="text-xs text-rose-300">{deckError}</p>}
+              {presentationModel.slides.length === 0 && !deckError && (
+                <p className="text-xs text-[#94A3B8]">{localize(profile.language, 'No slides yet. Type a topic and press Build Presentation.', 'لسه مفيش شرايح. اكتب الموضوع ودوس توليد العرض.')}</p>
+              )}
             </div>
 
             {/* Screen Reader Sequential Slide Navigator */}
@@ -1378,6 +1445,47 @@ export default function AccessibleProductivityWorkspaceView({
                   )}
                   className="p-6 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/60 space-y-4 shadow-xl"
                 >
+                  <button
+                    type="button"
+                    onClick={() => setEditingSlide((v) => !v)}
+                    className="px-3.5 py-2 rounded-xl bg-[#17355C] border border-[#24476F] text-[#4B9FE1] text-xs font-bold cursor-pointer"
+                  >
+                    {editingSlide ? localize(profile.language, 'Done editing', 'تم التعديل') : localize(profile.language, 'Edit this slide', 'عدّل الشريحة دي')}
+                  </button>
+                  {editingSlide ? (
+                    <div className="space-y-3">
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Slide title', 'عنوان الشريحة')}
+                        <input
+                          aria-label={localize(profile.language, 'Slide title', 'عنوان الشريحة')}
+                          value={presentationModel.slides[currentSlideIndex].title}
+                          onChange={(e) => updateSlide(currentSlideIndex, { title: e.target.value })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Bullet points (one per line)', 'النقاط (نقطة في كل سطر)')}
+                        <textarea
+                          aria-label={localize(profile.language, 'Bullet points', 'النقاط')}
+                          rows={5}
+                          value={presentationModel.slides[currentSlideIndex].bulletPoints.join('\n')}
+                          onChange={(e) => updateSlide(currentSlideIndex, { bulletPoints: e.target.value.split('\n') })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Speaker notes', 'ملاحظات المتحدث')}
+                        <textarea
+                          aria-label={localize(profile.language, 'Speaker notes', 'ملاحظات المتحدث')}
+                          rows={4}
+                          value={presentationModel.slides[currentSlideIndex].speakerNotes}
+                          onChange={(e) => updateSlide(currentSlideIndex, { speakerNotes: e.target.value })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <>
                   <h3 className="text-xl sm:text-2xl font-black text-[#F8FAFC] pb-2 border-b border-[#24476F]">
                     {presentationModel.slides[currentSlideIndex].title}
                   </h3>
@@ -1402,6 +1510,8 @@ export default function AccessibleProductivityWorkspaceView({
                     </strong>
                     <p className="leading-relaxed">{presentationModel.slides[currentSlideIndex].speakerNotes}</p>
                   </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
