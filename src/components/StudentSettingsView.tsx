@@ -216,8 +216,19 @@ export default function StudentSettingsView({
   const [fontSizeScale, setFontSizeScale] = useState<'normal' | 'medium' | 'large' | 'extra-large'>(
     () => profile.accessibilityPassport?.fontSizeScale || 'medium'
   );
-  const [contrastMode, setContrastMode] = useState<'dark' | 'light' | 'contrast'>(() => {
-    if (profile.accessibilityPassport?.highContrast) return 'contrast';
+  // High contrast was removed as a theme option. A saved high-contrast
+  // preference now falls back to dark blue instead of leaving the page in a
+  // theme the user can no longer change.
+  const [contrastMode, setContrastMode] = useState<'dark' | 'light'>(() => {
+    try {
+      const hadHighContrast =
+        Boolean(profile.accessibilityPassport?.highContrast) ||
+        localStorage.getItem('rafiqi_high_contrast') === 'true';
+      if (hadHighContrast) {
+        localStorage.setItem('rafiqi_high_contrast', 'false');
+        document.documentElement.classList.remove('high-contrast');
+      }
+    } catch {}
     return isDarkMode ? 'dark' : 'light';
   });
   const [screenReader, setScreenReader] = useState<boolean>(
@@ -399,9 +410,7 @@ export default function StudentSettingsView({
 
   // Sync contrast mode when isDarkMode prop changes
   useEffect(() => {
-    if (contrastMode !== 'contrast') {
-      setContrastMode(isDarkMode ? 'dark' : 'light');
-    }
+    setContrastMode(isDarkMode ? 'dark' : 'light');
   }, [isDarkMode]);
 
   // Synchronize CSS custom properties
@@ -451,7 +460,7 @@ export default function StudentSettingsView({
         const updatedPassport: AccessibilityPassport = {
           ...existingPassport,
           fontSizeScale,
-          highContrast: contrastMode === 'contrast',
+          highContrast: false,
           autoSpeak: screenReader,
           reduceMotion,
           audioSpeed,
@@ -479,7 +488,7 @@ export default function StudentSettingsView({
           localStorage.setItem('rafiqi_settings_last_saved', formatted);
           localStorage.setItem('rafiqi_settings_voice', voiceSelection);
           localStorage.setItem('rafiqi_font_scale', fontSizeScale);
-          localStorage.setItem('rafiqi_high_contrast', String(contrastMode === 'contrast'));
+          localStorage.setItem('rafiqi_high_contrast', 'false');
           localStorage.setItem('rafiqi_reduce_motion', String(reduceMotion));
           localStorage.setItem('rafiqi_auto_save_settings', String(autoSave));
           localStorage.setItem('rafiqi_personal_shortcuts', JSON.stringify(shortcutsList));
@@ -881,7 +890,7 @@ export default function StudentSettingsView({
                         {localize(profile.language, 'Display Theme & Contrast', 'السمة وتباين الألوان')}
                       </label>
                       <div className="grid grid-cols-3 gap-2">
-                        {(['dark', 'light', 'contrast'] as const).map((mode) => (
+                        {(['dark', 'light'] as const).map((mode) => (
                           <button
                             key={mode}
                             type="button"
@@ -899,7 +908,6 @@ export default function StudentSettingsView({
                           >
                             {mode === 'dark' && (isAr ? 'داكن أزرق' : L('Dark Blue'))}
                             {mode === 'light' && (isAr ? 'فاتح' : L('Light'))}
-                            {mode === 'contrast' && (isAr ? 'عالي التباين' : L('High Contrast'))}
                           </button>
                         ))}
                       </div>
