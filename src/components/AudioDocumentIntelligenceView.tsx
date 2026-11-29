@@ -57,7 +57,7 @@ import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
-import { speak, cancelSpeech } from '../lib/tts';
+import { speak, cancelSpeech, whenVoicesReady } from '../lib/tts';
 import { toast } from './Toast';
 import { BrandLogo } from './ui/BrandLogo';
 import {
@@ -816,28 +816,41 @@ export default function AudioDocumentIntelligenceView({
     // one long utterance, which looked like "Read Page Aloud does nothing".
     // Some PDFs store Arabic as shaped presentation glyphs that speech engines cannot pronounce; fold them to normal letters.
     const pieces = splitTextForSpeech(text.replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]+/g, (m) => m.normalize('NFKC')));
+    runSpeechPieces(pieces, text.slice(0, 100), isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `);
+  };
+
+  // Speaks pieces one after another. Errors are shown only if nothing has started yet;
+  // once speech has really started, a late hiccup just stops quietly with a short note.
+  const runSpeechPieces = async (pieces: string[], announceText: string, announceHeader: string) => {
     const runId = ++readAloudRunRef.current;
+    let started = false;
     setIsReadingDocAloud(true);
     setReadAloudError(null);
-    const announceHeader = isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `;
-    announce(announceHeader + text.slice(0, 100));
+    announce(announceHeader + announceText);
 
     const fail = (reason?: string) => {
       if (runId !== readAloudRunRef.current) return;
       readAloudRunRef.current += 1;
       setIsReadingDocAloud(false);
-      const noSpeech = reason === 'unsupported';
-      const msg = noSpeech
-        ? (isAr
-            ? 'المتصفح ده مبيدعمش القراءة الصوتية. جرّب Chrome، أو اقرأ النص المكتوب تحت.'
-            : L('This browser cannot read text aloud. Try Chrome, or read the text shown below.'))
-        : (isAr
-            ? 'مفيش صوت اشتغل. غالباً جهازك مفيهوش صوت عربي، أو الصوت مكتوم. افتح إعدادات الجهاز > اللغة والإدخال > تحويل النص إلى كلام وثبّت صوت عربي، وتأكد إن مستوى الصوت مش صفر، وبعدين اضغط قراءة الصفحة تاني.'
-            : L('No sound started. Your phone may have no voice installed for this language, or the volume is off. Open phone Settings > Text-to-speech, install a voice, check the volume, then tap Read Page Aloud again.'));
+      let msg: string;
+      if (reason === 'unsupported') {
+        msg = isAr
+          ? 'المتصفح ده مبيدعمش القراءة الصوتية. جرّب Chrome، أو اقرأ النص المكتوب تحت.'
+          : L('This browser cannot read text aloud. Try Chrome, or read the text shown below.');
+      } else if (started) {
+        msg = isAr ? 'القراءة وقفت في النص. اضغط قراءة الصفحة تاني.' : L('Reading stopped partway. Tap Read Page Aloud again.');
+      } else {
+        msg = isAr
+          ? 'مفيش صوت اشتغل. اتأكد إن مستوى صوت الوسائط مش صفر، وإن صوت عربي متثبت في إعدادات تحويل النص إلى كلام، وبعدين اضغط قراءة الصفحة تاني.'
+          : L('No sound started. Check the media volume is up and a voice is installed in the phone Text-to-speech settings, then tap Read Page Aloud again.');
+      }
       setReadAloudError(msg);
       toast.error(msg);
       announce(msg);
     };
+
+    // Phones often have no voice list at the first call; wait briefly for it.
+    try { await whenVoicesReady(1500); } catch { /* ignore */ }
 
     const speakPiece = (i: number) => {
       if (runId !== readAloudRunRef.current) return;
@@ -846,9 +859,12 @@ export default function AudioDocumentIntelligenceView({
         return;
       }
       try {
-        speak(pieces[i], isAr ? 'Arabic' : 'English', {
+        // Pick the voice language from the piece itself so mixed Arabic/English pages read correctly.
+        const pieceLang = /[\u0600-\u06FF]/.test(pieces[i]) ? 'Arabic' : (/[A-Za-z]/.test(pieces[i]) ? 'English' : (isAr ? 'Arabic' : 'English'));
+        speak(pieces[i], pieceLang, {
           rate: speechRate,
-          onEnd: () => speakPiece(i + 1),
+          onStart: () => { started = true; },
+          onEnd: () => { started = true; speakPiece(i + 1); },
           onError: fail,
         });
       } catch {
@@ -856,6 +872,11 @@ export default function AudioDocumentIntelligenceView({
       }
     };
     speakPiece(0);
+  };
+
+  const testVoice = () => {
+    const phrase = isAr ? 'ده اختبار للصوت. لو سامعني يبقى الصوت شغال.' : 'This is a voice test. If you can hear this, speech works.';
+    runSpeechPieces([phrase], '', isAr ? 'اختبار الصوت' : 'Voice test');
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -1681,6 +1702,14 @@ export default function AudioDocumentIntelligenceView({
                     >
                       <VolumeX className="w-4 h-4" />
                       <span>{isAr ? 'إيقاف' : L('Stop')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={testVoice}
+                      data-testid="voice-test"
+                      className="px-3 py-2 rounded-xl bg-[#112C4F] text-white border border-[#24476F] cursor-pointer font-bold"
+                    >
+                      {isAr ? 'جرّب الصوت' : L('Test voice')}
                     </button>
                     <span role="status" aria-live="polite" data-testid="read-aloud-state" className="w-full text-xs font-bold text-white">
                       {isReadingDocAloud

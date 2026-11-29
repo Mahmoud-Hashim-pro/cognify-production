@@ -116,7 +116,8 @@ function isAndroid(): boolean {
  */
 function applyVoice(utterance: SpeechSynthesisUtterance, voice?: SpeechSynthesisVoice): void {
   if (!voice) return;
-  utterance.lang = voice.lang;
+  // Android reports tags like ar_XA; the engine wants ar-XA.
+  utterance.lang = (voice.lang || '').replace(/_/g, '-');
   if (!isAndroid()) utterance.voice = voice;
 }
 
@@ -280,7 +281,8 @@ export function buildUtterance(
     if (voice) {
       applyVoice(utterance, voice);
     } else {
-      utterance.lang = "ar-EG";
+      // Google speech on Android only knows plain "ar" (or ar-XA); ar-EG with no matching voice ends in silence.
+      utterance.lang = isAndroid() ? "ar" : "ar-EG";
     }
     utterance.rate = 0.97;
     utterance.pitch = 1.0;
@@ -465,7 +467,12 @@ export function speak(
 
   if (isExplicitArabic || hasArabicChars) {
     const arabicVoice = pickVoice("ar-EG") || pickVoice("ar-SA") || pickVoice("ar");
-    if (!arabicVoice) {
+    // An empty voice list usually means the voices have not loaded yet (common on
+    // Android at first call), and Android Chrome can speak Arabic by language tag
+    // alone, so only go straight to the online stream where we know there is no local voice.
+    const voicesLoaded = !!(typeof window !== "undefined" && "speechSynthesis" in window &&
+      (window.speechSynthesis.getVoices().length > 0 || cachedVoices.length > 0));
+    if (!arabicVoice && voicesLoaded && !isAndroid()) {
       // Browser/OS lacks native Arabic TTS engine -> play high-fidelity Arabic audio directly
       const audioFallbackStarted = playArabicAudioFallback(text, cb);
       if (audioFallbackStarted) return;
@@ -556,7 +563,7 @@ export function speak(
       try { synth.cancel(); } catch { /* ignore */ }
       const langTag = (utterance.lang || "en-US").slice(0, 2);
       if (!playRemoteAudioFallback(text, langTag, cb)) cb?.onError?.("silent-fail");
-    }, isAndroid() ? 1300 : 600);
+    }, isAndroid() ? 3500 : 600);
   };
 
   if (synth.speaking || synth.pending) {
@@ -633,4 +640,26 @@ export function unlockSpeechSynthesis(): void {
 export function isSpeaking(): boolean {
   if (isSimulatedSpeaking) return true;
   return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
+}
+
+/** Resolve once the browser has loaded its voice list (or after timeoutMs). Phones often return an empty list at first call. */
+export function whenVoicesReady(timeoutMs = 1500): Promise<void> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return Promise.resolve();
+  const synth = window.speechSynthesis;
+  if (synth.getVoices().length > 0 || cachedVoices.length > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (done) return; done = true; cachedVoices = synth.getVoices(); resolve(); };
+    const prev = synth.onvoiceschanged;
+    synth.onvoiceschanged = (e: any) => { cachedVoices = synth.getVoices(); try { (prev as any)?.call(synth, e); } catch { /* ignore */ } finish(); };
+    setTimeout(finish, timeoutMs);
+  });
+}
+
+/** Describe what the device offers for a language, for a visible "test voice" report. */
+export function describeVoicesFor(prefix: string): string {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return "no speech support";
+  const all = window.speechSynthesis.getVoices();
+  const match = all.filter((v) => (v.lang || "").toLowerCase().replace(/_/g, "-").startsWith(prefix));
+  return `${all.length} voices, ${match.length} for ${prefix}` + (match[0] ? ` (${match[0].name} ${match[0].lang})` : "");
 }
