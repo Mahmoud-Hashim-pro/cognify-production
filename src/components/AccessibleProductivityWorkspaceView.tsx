@@ -145,34 +145,9 @@ export default function AccessibleProductivityWorkspaceView({
   const [voiceDoc, setVoiceDoc] = useState<VoiceDocument>({
     id: 'doc_1',
     title: isAr ? 'مستند عمل ميسر جديد' : L('New Accessible Workspace Document'),
-    blocks: [
-      {
-        id: 'b1',
-        type: 'heading1',
-        text: isAr ? 'خطة العمل والمستهدفات الأسبوعية' : L('Weekly Project Action Plan'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b2',
-        type: 'paragraph',
-        text: isAr
-          ? 'تم إعداد هذا المستند باستخدام نظام الإملاء الميسر في منصة رفيقي لضمان أعلى درجات سهولة الوصول.'
-          : L('Drafted using Rafiqi accessible dictation suite ensuring full non-visual navigation.'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b3',
-        type: 'bullet',
-        text: isAr ? 'مراجعة الملاحظات الأكاديمية وجدول الاختبارات' : L('Review academic milestones and exam dates'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b4',
-        type: 'bullet',
-        text: isAr ? 'صياغة التقرير الإداري وإرساله للمشرف' : L('Draft summary report for department lead'),
-        createdAt: new Date().toISOString(),
-      },
-    ],
+    // Starts empty: the workspace must never show sample text as if the user
+    // had written it. The empty state below tells them to dictate or type.
+    blocks: [],
     language: isAr ? 'ar' : 'en',
     updatedAt: new Date().toISOString(),
   });
