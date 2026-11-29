@@ -971,6 +971,7 @@ export const FR_UI: Record<string, string> = {
  "Not specified": "Non précisé",
  "Notes for Next Session:": "Notes pour la prochaine séance :",
  "Notice: Document contains scanned images requiring OCR extraction.": "Avis : le document contient des images numérisées nécessitant une extraction OCR.",
+ "This page is a scanned image with no selectable text, so there is nothing to read aloud.": "Cette page est une image numérisée sans texte sélectionnable : il n'y a rien à lire à voix haute.",
  "Observed Sensory Trigger": "Déclencheur sensoriel observé",
  "One-Touch Quick Responses (Instant Voice)": "Réponses rapides en un geste (voix instantanée)",
  "Open 3D Sign Language Studio": "Ouvrir le studio 3D de la langue des signes",

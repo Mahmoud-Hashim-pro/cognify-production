@@ -650,8 +650,19 @@ export default function AudioDocumentIntelligenceView({
     const page = docPages[currentPage - 1];
     if (!page) return;
 
+    const text = (page.text || '').trim();
+    if (!text) {
+      // A scanned page has no extracted text, so speech would be a silent no-op.
+      const emptyMsg = isAr
+        ? 'الصفحة دي صورة ممسوحة من غير نص قابل للتحديد، فمفيش نص يتقري بصوت عالي.'
+        : L('This page is a scanned image with no selectable text, so there is nothing to read aloud.');
+      toast.warning(emptyMsg);
+      announce(emptyMsg);
+      setIsReadingDocAloud(false);
+      return;
+    }
+
     setIsReadingDocAloud(true);
-    const text = page.text;
     const announceHeader = isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `;
     announce(announceHeader + text.slice(0, 100));
     speak(text, isAr ? 'Arabic' : 'English', {
@@ -809,7 +820,7 @@ export default function AudioDocumentIntelligenceView({
       <nav
         role="tablist"
         aria-label={isAr ? 'أقسام ذكاء الصوت والمستندات' : L('Intelligence subphases')}
-        className="flex flex-nowrap items-center gap-2 px-3 sm:px-4 py-2 bg-[#112C4F] border-b border-[#24476F] overflow-x-auto custom-scrollbar"
+        className="shrink-0 flex flex-nowrap items-center gap-2 px-3 sm:px-4 py-2 bg-[#112C4F] border-b border-[#24476F] overflow-x-auto custom-scrollbar"
       >
         {[
           { id: 'lecture' as const, labelAr: 'تفريغ ومحاضرات ذكية', labelEn: 'Lecture Intelligence', shortAr: 'محاضرات', shortEn: 'Lecture', Icon: Mic },
@@ -1370,7 +1381,7 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Reading Modes & Consent Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 text-xs">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span className="text-[#94A3B8] font-bold text-xs">{isAr ? 'نمط القراءة:' : L('Reading Mode:')}</span>
                   {[
                     { id: 'verbatim' as const, labelAr: 'حرفي', labelEn: 'Verbatim' },
@@ -1420,7 +1431,7 @@ export default function AudioDocumentIntelligenceView({
               {/* Reading Controls Bar */}
               {docPages.length > 0 && (
                 <div data-testid="reading-controls" className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-white">
                       {isAr ? `الصفحة ${currentPage} من ${docPages.length}` : `Page ${currentPage} of ${docPages.length}`}
                     </span>
@@ -1442,7 +1453,7 @@ export default function AudioDocumentIntelligenceView({
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={readCurrentPageAloud}
@@ -1467,7 +1478,7 @@ export default function AudioDocumentIntelligenceView({
               {/* Page Content Display */}
               {docPages.length > 0 && (
                 <div className="p-5 rounded-2xl bg-[#0A2342] border border-[#24476F] text-xs text-[#94A3B8] leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text">
-                  <h4 className="text-white font-bold text-sm mb-3">{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
+                  <h4 className="text-white font-bold text-sm mb-3 break-words [overflow-wrap:anywhere]">{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
                   <p className="whitespace-pre-wrap">{docPages[currentPage - 1]?.text}</p>
                 </div>
               )}
@@ -1535,6 +1546,50 @@ export default function AudioDocumentIntelligenceView({
            ═══════════════════════════════════════════════════════════════ */}
         {activeTab === 'ask_content' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Shared document state. Ask, Quiz and Study Notes all read the document
+                opened in the Reader tab, so say which one that is (or that there is
+                none) and offer the upload right here instead of sending the user back
+                to another tab to guess. */}
+            <div
+              data-testid="ask-document-status"
+              className="lg:col-span-2 p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 text-xs"
+            >
+              <div role="status" aria-live="polite" className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-[#4B9FE1] shrink-0" aria-hidden="true" />
+                <span className="text-white font-bold break-words [overflow-wrap:anywhere]">
+                  {docPages.length > 0
+                    ? (isAr
+                        ? `المستند الحالي: ${docTitle} (${docPages.length} صفحة)`
+                        : `Current document: ${docTitle} (${docPages.length} ${docPages.length === 1 ? 'page' : 'pages'})`)
+                    : (isAr
+                        ? 'مفيش مستند محمّل لحد دلوقتي. الأدوات دي بتشتغل على مستند بتفتحه من هنا.'
+                        : L('No document loaded yet. These tools work on a document you upload here.'))}
+                </span>
+              </div>
+              <input
+                ref={docInputRef}
+                type="file"
+                data-testid="ask-doc-upload-input"
+                accept=".pdf,.docx,.epub,.txt"
+                onChange={handleDocUpload}
+                className="hidden"
+                id="ask-document-file-input"
+                aria-label={isAr ? 'اختر ملف مستند' : L('Choose document file')}
+              />
+              <button
+                type="button"
+                onClick={() => docInputRef.current?.click()}
+                className="shrink-0 min-h-[44px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+              >
+                <Upload className="w-4 h-4" aria-hidden="true" />
+                <span>
+                  {docPages.length > 0
+                    ? (isAr ? 'تغيير المستند' : L('Change document'))
+                    : (isAr ? 'رفع مستند' : L('Upload document'))}
+                </span>
+              </button>
+            </div>
+
             {/* Ask Document Q&A */}
             <section
               data-testid="ask-content-panel"

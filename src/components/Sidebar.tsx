@@ -158,7 +158,11 @@ export default function Sidebar({
     action: () => {
       onClose?.();
       if (onSelectSection) {
+        // The app owns the destination: it opens the section's first tool and
+        // writes the matching hash. Writing `#<section>` here afterwards used
+        // to overwrite that route, so the tap landed back on the section grid.
         onSelectSection(sec.id);
+        return;
       }
       setCurrentView('disability');
       window.location.hash = `#${sec.id}`;

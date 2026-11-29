@@ -57,7 +57,12 @@ export interface AudioTranscriptSegment {
 }
 
 // Maximum upload limits
-export const MAX_DOCUMENT_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+// Raised from 25 MB. The reader parses documents in the browser, so this is a
+// memory budget, not a server limit: the whole file is decoded into a string
+// (2 bytes per character) before parsing, so a 50 MB PDF already needs well
+// over 100 MB of JS heap on the device. 50 MB keeps that inside what a phone
+// tab can hold; larger files would freeze or crash the tab on Android.
+export const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const MAX_AUDIO_SIZE_BYTES = 50 * 1024 * 1024;    // 50 MB
 export const RECOMMENDED_CHUNK_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
