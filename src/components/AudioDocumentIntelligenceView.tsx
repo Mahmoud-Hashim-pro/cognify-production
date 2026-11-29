@@ -57,7 +57,7 @@ import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
-import { speak, cancelSpeech, whenVoicesReady } from '../lib/tts';
+import { speak, cancelSpeech, whenVoicesReady, splitTextForSpeech } from '../lib/tts';
 import { toast } from './Toast';
 import { BrandLogo } from './ui/BrandLogo';
 import {
@@ -118,31 +118,6 @@ const textHasTableRows = (text: string): boolean =>
   text.split('\n').some((line) => line.includes('|') || line.includes('\t'));
 
 
-/** Split text into short sentence-sized pieces (about 200 characters) for reliable speech on phones. */
-export function splitTextForSpeech(text: string, max = 200): string[] {
-  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?\u061F\u060C\n]+[.!?\u061F\u060C]?\s*/g) || [];
-  const out: string[] = [];
-  let cur = '';
-  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
-  for (const sen of sentences) {
-    if (sen.length > max) {
-      push();
-      const words = sen.split(' ');
-      for (const w of words) {
-        if ((cur + ' ' + w).length > max) push();
-        cur = cur ? cur + ' ' + w : w;
-      }
-      push();
-    } else if ((cur + sen).length > max) {
-      push();
-      cur = sen;
-    } else {
-      cur += sen;
-    }
-  }
-  push();
-  return out;
-}
 
 export default function AudioDocumentIntelligenceView({
   profile,

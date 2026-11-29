@@ -462,7 +462,7 @@ function reportTtsFailure(reason: string): void {
   } catch { /* ignore */ }
 }
 
-export function speak(
+function speakPiece(
   text: string,
   language?: string,
   cb?: SpeakCallbacks,
@@ -579,8 +579,75 @@ export function speak(
   }
 }
 
+/** Split text into short sentence-sized pieces (about 200 characters) for reliable speech on phones. */
+export function splitTextForSpeech(text: string, max = 200): string[] {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?\u061F\u060C\n]+[.!?\u061F\u060C]?\s*/g) || [];
+  const out: string[] = [];
+  let cur = '';
+  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  for (const sen of sentences) {
+    if (sen.length > max) {
+      push();
+      const words = sen.split(' ');
+      for (const w of words) {
+        if ((cur + ' ' + w).length > max) push();
+        cur = cur ? cur + ' ' + w : w;
+      }
+      push();
+    } else if ((cur + sen).length > max) {
+      push();
+      cur = sen;
+    } else {
+      cur += sen;
+    }
+  }
+  push();
+  return out;
+}
+
+let speakRunId = 0;
+
+/**
+ * Speak text aloud with the phone's own voice. Every screen uses this one path, so voice choice,
+ * rate and behavior are the same everywhere. Long text is read in short pieces (Android drops or
+ * cuts one long utterance), and each piece picks Arabic or English from its own letters so mixed
+ * pages sound right. French is left as asked.
+ */
+export function speak(
+  text: string,
+  language?: string,
+  cb?: SpeakCallbacks,
+): void {
+  const clean = cleanForSpeech(text || "");
+  const pieces = clean.length > 220 ? splitTextForSpeech(clean) : [];
+  if (pieces.length <= 1) {
+    speakRunId += 1;
+    speakPiece(text, language, cb);
+    return;
+  }
+  const runId = ++speakRunId;
+  const isArOrEn = language === undefined || ["Arabic", "Egyptian Ammiya", "ar", "ar-SA", "ar-EG", "English", "en", "en-US"].includes(language);
+  let started = false;
+  const next = (i: number) => {
+    if (runId !== speakRunId) return;
+    if (i >= pieces.length) { cb?.onEnd?.(); return; }
+    const piece = pieces[i];
+    const pieceLang = isArOrEn
+      ? (/[\u0600-\u06FF]/.test(piece) ? "Arabic" : (/[A-Za-z]/.test(piece) ? "English" : language))
+      : language;
+    speakPiece(piece, pieceLang, {
+      rate: cb?.rate, pitch: cb?.pitch, volume: cb?.volume,
+      onStart: () => { if (!started) { started = true; cb?.onStart?.(); } },
+      onEnd: () => next(i + 1),
+      onError: (err) => { if (runId === speakRunId) { speakRunId += 1; cb?.onError?.(err); } },
+    });
+  };
+  next(0);
+}
+
 /** Stop any ongoing speech. */
 export function cancelSpeech(): void {
+  speakRunId += 1;
   isSimulatedSpeaking = false;
   activeAudioPriority = AudioPriority.BACKGROUND_STATUS;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
