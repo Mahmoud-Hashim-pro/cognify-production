@@ -749,8 +749,8 @@ export default function AudioDocumentIntelligenceView({
 
         if (pdfRes.isScanned) {
           const scanWarn = isAr
-            ? 'تنبيه: المستند ممسوح ضوئياً ويحتوي على صور صفحات بدون نصوص قابلة للتحديد مباشرة.'
-            : L('Notice: Document contains scanned images requiring OCR extraction.');
+            ? 'المستند ده صور صفحات ممسوحة من غير نص. اضغط زرار "اقرأ صفحات المستند بالذكاء الاصطناعي" عشان يتقري.'
+            : L('This document is scanned page images with no text. Tap "Read the scanned pages with AI" to have it read.');
           toast.warning(scanWarn);
           announce(scanWarn);
         } else {
@@ -768,11 +768,16 @@ export default function AudioDocumentIntelligenceView({
     if (!text) {
       // A scanned page has no extracted text, so speech would be a silent no-op.
       const emptyMsg = isAr
-        ? 'الصفحة دي صورة ممسوحة من غير نص قابل للتحديد، فمفيش نص يتقري بصوت عالي.'
-        : L('This page is a scanned image with no selectable text, so there is nothing to read aloud.');
+        ? 'الصفحة دي صورة ممسوحة من غير نص. اضغط زرار "اقرأ صفحات المستند بالذكاء الاصطناعي" الأول، وبعدها اضغط قراءة الصفحة.'
+        : L('This page is a scanned image with no text. Tap "Read the scanned pages with AI" first, then tap Read Page Aloud.');
       toast.warning(emptyMsg);
       announce(emptyMsg);
       setIsReadingDocAloud(false);
+      try {
+        const el = document.querySelector<HTMLButtonElement>('[data-testid="pdf-ocr-run"]');
+        el?.scrollIntoView({ block: 'center' });
+        el?.focus();
+      } catch {}
       return;
     }
 
@@ -1483,7 +1488,7 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Scanned OCR Notice */}
               {isDocScanned && (
-                <div className="p-3.5 rounded-2xl bg-[#0C5A8F]/20 border border-[#0C5A8F]/40 text-[#7DD3FC] text-xs space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[#E8F4FD] dark:bg-[#0C5A8F]/20 border border-[#1769AA]/50 text-[#0C4A6E] dark:text-[#7DD3FC] text-xs space-y-2">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="w-5 h-5 shrink-0" />
                     <span className="leading-relaxed">
@@ -1617,7 +1622,40 @@ export default function AudioDocumentIntelligenceView({
               {docPages.length > 0 && (
                 <div className="p-5 rounded-2xl bg-[#0A2342] border border-[#24476F] text-xs text-[#94A3B8] leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text">
                   <h4 className="text-white font-bold text-sm mb-3 break-words [overflow-wrap:anywhere]">{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
-                  <p className="whitespace-pre-wrap">{docPages[currentPage - 1]?.text}</p>
+                  {(docPages[currentPage - 1]?.text || '').trim() ? (
+                    <p className="whitespace-pre-wrap">{docPages[currentPage - 1]?.text}</p>
+                  ) : (
+                    <div className="space-y-3" data-testid="empty-page-state">
+                      <p className="text-[#F8FAFC] font-bold">
+                        {isDocScanned
+                          ? (isAr ? 'الصفحة دي صورة ممسوحة، ومفيش نص متقري منها لسه.' : L('This page is a scanned image and no text has been read from it yet.'))
+                          : (isAr ? 'مفيش نص في الصفحة دي.' : L('There is no text on this page.'))}
+                      </p>
+                      {isDocScanned && (
+                        <>
+                          <p>
+                            {isAr
+                              ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للذكاء الاصطناعي عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
+                              : L('Pressing the button sends the document pages (first 20 at most) to the AI to be read. Do not send a document with private data.')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={runPdfOcr}
+                            disabled={pdfOcrStatus === 'running'}
+                            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>
+                              {pdfOcrStatus === 'running'
+                                ? (isAr ? 'جاري القراءة...' : L('Reading...'))
+                                : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
+                            </span>
+                          </button>
+                          {pdfOcrNote && <p className="font-bold" role="status">{pdfOcrNote}</p>}
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </section>

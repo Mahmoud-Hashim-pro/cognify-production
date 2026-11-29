@@ -88,6 +88,7 @@
     "firebase": "^12.15.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.0.0",
     "react-aria": "^3.52.1",
     "react-aria-components": "^1.21.1",
