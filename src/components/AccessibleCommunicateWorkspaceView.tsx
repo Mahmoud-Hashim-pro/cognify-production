@@ -61,7 +61,6 @@ import {
   AssistanceProviderType,
   createInitialAssistanceSession,
   updateAssistanceSessionState,
-  verifyAssistanceConsent,
   parseHandwrittenText,
   HandwritingParseResult,
   analyzeCommunicationForm,
@@ -117,8 +116,6 @@ export default function AccessibleCommunicateWorkspaceView({
 
   // ── 1. HUMAN ASSISTANCE STATE ──
   const [session, setSession] = useState<HumanAssistanceSession>(() => createInitialAssistanceSession('trusted_contact'));
-  const [consentCamera, setConsentCamera] = useState(false);
-  const [consentMic, setConsentMic] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<AssistanceProviderType>('trusted_contact');
 
   // ── 2. HANDWRITING READER STATE ──
@@ -192,22 +189,6 @@ export default function AccessibleCommunicateWorkspaceView({
 
   // Human Assistance Actions
   const handleStartAssistanceRequest = () => {
-    const consentCheck = verifyAssistanceConsent({
-      userAgreed: true,
-      shareCamera: consentCamera,
-      shareMicrophone: consentMic,
-      consentTimestamp: Date.now(),
-    });
-
-    if (!consentCheck.isApproved) {
-      const msg = isAr
-        ? 'يرجى تحديد الموافقة الصريحة على مشاركة الكاميرا والميكروفون قبل بدء الاتصال.'
-        : L('Please provide explicit consent to share camera and microphone before connecting.');
-      toast.error(msg);
-      speakText(msg);
-      return;
-    }
-
     // Human assistance is NOT a live service yet. Never fake a connection:
     // a blind user must never believe a real human is watching their camera.
     // Record that consent was reviewed, keep the session idle, and say plainly
@@ -524,35 +505,15 @@ export default function AccessibleCommunicateWorkspaceView({
                     </div>
                   </div>
 
-                  {/* Informed Consent Checkboxes */}
-                  <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
-                    <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#4B9FE1]" />
-                      <span>{localize(profile.language, 'Explicit Privacy Consent (Mandatory)', 'الموافقة الصريحة على مشاركة الوسائط (إلزامية)')}</span>
-                    </h4>
-
-                    <label className="flex items-center gap-3 text-xs text-[#94A3B8] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={consentCamera}
-                        onChange={(e) => setConsentCamera(e.target.checked)}
-                        aria-label={localize(profile.language, 'Share camera feed with companion', 'بث كاميرا الهاتف للمرافق')}
-                        className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] border-[#24476F] bg-[#112C4F]"
-                      />
-                      <span>{localize(profile.language, 'I explicitly agree to share my real-time camera feed with the sighted companion.', 'أوافق صراحة على بث كاميرا الهاتف للمرافق المبصر أثناء المكالمة فقط.')}</span>
-                    </label>
-
-                    <label className="flex items-center gap-3 text-xs text-[#94A3B8] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={consentMic}
-                        onChange={(e) => setConsentMic(e.target.checked)}
-                        aria-label={localize(profile.language, 'Share microphone for voice conversation', 'مشاركة الميكروفون للمحادثة الصوتية')}
-                        className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] border-[#24476F] bg-[#112C4F]"
-                      />
-                      <span>{localize(profile.language, 'I explicitly agree to share my microphone audio for two-way voice conversation.', 'أوافق صراحة على فتح الميكروفون للتحدث الصوتي المتبادل أثناء المكالمة.')}</span>
-                    </label>
-                  </div>
+                  {/* One plain line instead of consent checkboxes: the browser's own
+                      camera and microphone prompt is the real permission gate. */}
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    {localize(
+                      profile.language,
+                      'When you connect, your camera and microphone are shared with the person you are talking to, for that call only. Your browser will ask your permission first.',
+                      'لما تتوصل، الكاميرا والميكروفون بيتشاركوا مع الشخص اللي بتتكلم معاه، للمكالمة دي بس. المتصفح هيسألك إذنك الأول.'
+                    )}
+                  </p>
 
                   {/* Connect Button */}
                   <button
