@@ -194,9 +194,9 @@ export const VISUAL_TOOLS: VisualToolConfig[] = [
     waitingEn: 'Identifying banknote denomination and currency...',
     waitingAr: 'جاري فحص وقراءة فئة العملة النقدية...',
     waitingFr: 'Identification de la coupure en cours...',
-    demoSampleEn: 'Banknote detected: Two Hundred Egyptian Pounds (200 EGP). The bill is genuine and in good condition with the denomination clearly visible.',
-    demoSampleAr: 'تم فحص العملة: مئتا جنيه مصري (200 ج.م). العملة الورقية واضحة المعالم وبحالة جيدة والفئة محددة بدقة.',
-    demoSampleFr: 'Billet identifié : deux cents livres égyptiennes (200 EGP). La coupure est authentique et en bon état.',
+    demoSampleEn: 'Denomination read: Two Hundred Egyptian Pounds (200 EGP). A photo cannot verify authenticity - check with a bank or shop if you are unsure.',
+    demoSampleAr: 'تم قراءة الفئة: مئتا جنيه مصري (200 ج.م). الصورة ما تقدرش تتأكد إن العملة سليمة، فاسأل بنك أو محل لو مش متأكد.',
+    demoSampleFr: 'Coupure lue : deux cents livres égyptiennes (200 EGP). Une photo ne peut pas confirmer l\'authenticité.',
   },
   {
     id: 'read',
@@ -1568,7 +1568,7 @@ Examine the captured image with extreme precision and state:
 1. Denomination & Currency: Name the denomination and currency once, clearly (e.g., 200 Egyptian Pounds, 20 US Dollars, 50 Euros).
 2. Never guess: if you are not 100% certain (fold, blur, partial note, bad light), say "I'm not sure, please bring the note closer, unfold it and try again."
 3. Multiple banknotes: read each one separately, and only give a total if you are certain about every note.
-4. Authenticity: if the note looks suspicious, say "I can't confirm this note is genuine."
+4. Authenticity: a photo cannot verify whether a note is genuine. Never call a note genuine or fake; say "I can only read the denomination; a photo can't confirm whether it is genuine."
 5. If no banknote is clear: say "No clear currency detected in frame. Please unfold the banknote and ensure good lighting."
 Deliver 1-2 conversational sentences without markdown asterisks (**) or robotic headings.`;
       }
