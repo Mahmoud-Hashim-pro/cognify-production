@@ -161,6 +161,10 @@ export function parseRoute(hashString: string): RouteState {
 
   if (primaryView === 'disability') {
     const rawTab = segments[1] as DisabilityTab | undefined;
+    if (rawTab && (rawTab === 'deaf' || rawTab === 'bridge' || rawTab === 'radar')) {
+      // The deaf/hearing suite was removed; old links land on the hub.
+      return { view: 'disability', tab: 'hub' };
+    }
     if (rawTab && (VALID_DISABILITY_TABS as readonly string[]).includes(rawTab)) {
       if (rawTab === 'vision' && segments[2]) {
         return { view: 'disability', tab: 'vision', params: { tool: segments[2] } };
@@ -171,7 +175,7 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   if (primaryView === 'video') {
-    return { view: 'video', tab: 'deaf' };
+    return { view: 'disability', tab: 'hub' };
   }
 
   if ((VALID_VIEWS as readonly string[]).includes(primaryView)) {

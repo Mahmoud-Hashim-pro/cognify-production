@@ -77,7 +77,7 @@ export async function runNavigationAndAuthVerification(): Promise<{ passed: numb
     assert(r2.view === 'disability' && r2.tab === 'vision', 'Parses #disability/vision nested suite route');
 
     const r3 = parseRoute('#disability/deaf');
-    assert(r3.view === 'disability' && r3.tab === 'deaf', 'Parses #disability/deaf nested hearing route');
+    assert(r3.view === 'disability' && r3.tab === 'hub', 'Old #disability/deaf link lands on the hub (hearing suite removed)');
 
     const r4 = parseRoute('#chat');
     assert(r4.view === 'chat' && !r4.tab, 'Parses #chat primary view');
@@ -317,13 +317,15 @@ export async function runNavigationAndAuthVerification(): Promise<{ passed: numb
   {
     for (const view of VALID_VIEWS) {
       const parsed = parseRoute(`#${view}`);
-      assert(parsed.view === (view === 'intelligence' ? 'profile' : view === 'privacy' ? 'privacy_security' : view),
+      const expectedView = view === 'intelligence' ? 'profile' : view === 'privacy' ? 'privacy_security' : view === 'video' ? 'disability' : view;
+      assert(parsed.view === expectedView,
         `Route verification passes for view: ${view}`);
     }
 
     for (const tab of VALID_DISABILITY_TABS) {
       const parsed = parseRoute(`#disability/${tab}`);
-      assert(parsed.view === 'disability' && parsed.tab === tab,
+      const removedTab = tab === 'deaf' || tab === 'bridge' || tab === 'radar';
+      assert(parsed.view === 'disability' && parsed.tab === (removedTab ? 'hub' : tab),
         `Nested tab verification passes for tab: disability/${tab}`);
     }
   }

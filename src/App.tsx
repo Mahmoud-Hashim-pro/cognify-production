@@ -680,7 +680,7 @@ export default function App() {
           data.accessibilityMode = preLoginMode as AccessibilityMode;
           if (preLoginDis) data.disabilityType = preLoginDis;
           try {
-            const mappedTab = preLoginMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
+            const mappedTab = 'vision';
             localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
           setDoc(doc(db, path), cleanDataForFirestore({ 
@@ -785,7 +785,7 @@ export default function App() {
           }
 
           try {
-            const mappedTab = accessibilityMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
+            const mappedTab = 'vision';
             localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
 

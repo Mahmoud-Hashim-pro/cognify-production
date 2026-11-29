@@ -541,7 +541,6 @@ export default function Sidebar({
                     if (!raw || raw === 'None') return t('Assistive Learning', 'التعلم الميسر');
                     const labels: Record<string, [string, string]> = {
                       Visual: ['Visual', 'إعاقة بصرية'],
-                      Hearing: ['Hearing', 'إعاقة سمعية'],
                       Motor: ['Motor', 'إعاقة حركية'],
                       Cognitive: ['Cognitive', 'إعاقة ذهنية'],
                     };

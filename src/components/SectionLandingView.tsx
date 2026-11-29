@@ -693,31 +693,6 @@ export default function SectionLandingView({
         </section>
       )}
 
-      {sectionId === 'communicate' && (
-        <section
-          aria-label={isAr ? 'حدود لغة الإشارة المعتمدة' : L('Verified Sign Language Boundary')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
-            isDarkMode
-              ? 'bg-[#151D2A] border-[#24476F] text-slate-200'
-              : 'bg-slate-50 border-slate-200 text-slate-800'
-          }`}
-        >
-          <div className="p-2 rounded-xl bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#4B9FE1] shrink-0">
-            <Info className="w-5 h-5" />
-          </div>
-          <div className="space-y-1 text-start">
-            <h2 className="text-sm font-bold">
-              {isAr ? 'منظومة السمع والتعبير: اعتماد القاموس الإشاري الموثق' : L('Verified Egyptian Sign Language & Honest Validation Boundary')}
-            </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
-              {isAr
-                ? 'استوديو لغة الإشارة يعتمد على القاموس المنهجي المعتمد. لا ندعي اكتمال الترجمة الإشارية الحرة غير الموثقة، ونوضح بدقة الحدود التقنية الحالية.'
-                : L('Sign Language features are powered by verified educational dictionaries. We do not claim complete or unvalidated open translation without verified data provenance.')}
-            </p>
-          </div>
-        </section>
-      )}
-
       {sectionId === 'personalize' && (
         <section
           aria-label={isAr ? 'إتاحة شاملة دون شروط إفصاح' : L('Universal Accessibility Guarantee')}

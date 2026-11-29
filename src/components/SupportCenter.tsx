@@ -177,10 +177,6 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
           <div className="space-y-2 mt-4 pt-4 border-t border-rafiqi-border-dark/60 text-xs text-slate-300 text-start leading-relaxed">
             <div className="flex items-start gap-2">
-              <span className="text-rafiqi-focus font-bold shrink-0">🤟 {t('Sign Language Strategy:', 'استراتيجية لغة الإشارة:')}</span>
-              <span className="text-slate-400">{t('Currently operating on fingerspelling approximation; expanding to a verified 50-word ArSL lexical dictionary in partnership with accredited Deaf associations.', 'نعتمد حالياً على التهجئة الحرفية الدقيقة، وجاري التوسع لمعجم معتمد يضم 50+ كلمة إشارية أساسية بالشراكة مع جمعيات رعاية الصم.')}</span>
-            </div>
-            <div className="flex items-start gap-2">
               <span className="text-sky-400 font-bold shrink-0">🚨 {t('Emergency SOS Delivery:', 'نداء الاستغاثة SOS:')}</span>
               <span className="text-slate-400">{t('Multi-channel dispatch with verified status checks and automatic direct dialing fallback if network is unreachable.', 'إرسال متعدد القنوات مع فحص حقيقي لردود السيرفر والتحويل المباشر لطلب النجدة في حال انقطاع الشبكة.')}</span>
             </div>

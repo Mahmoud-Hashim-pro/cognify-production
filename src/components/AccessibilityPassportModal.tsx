@@ -7,7 +7,6 @@ import {
   Type,
   Sliders,
   Eye,
-  Ear,
   Globe,
 } from 'lucide-react';
 import { UserProfile, AccessibilityPassport, AccessibilityMode } from '../types';
@@ -155,13 +154,12 @@ export default function AccessibilityPassportModal({
     setIsSaving(true);
     let cat = passport.primaryCategory as string;
     let resolvedMode: AccessibilityMode = profile.accessibilityMode;
-    if (cat === 'Deaf') resolvedMode = 'Vocal-Deaf';
-    else if (cat === 'Visual') resolvedMode = 'Visual';
+    if (cat === 'Visual') resolvedMode = 'Visual';
     else if (cat === 'None') resolvedMode = 'None';
     else if (passport.primaryMode && passport.primaryMode !== 'None') resolvedMode = passport.primaryMode;
 
     try {
-      const mappedTab = resolvedMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
+      const mappedTab = 'vision';
       localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
       localStorage.setItem('rafiqi_font_scale', passport.fontSizeScale || 'normal');
       localStorage.setItem('rafiqi_high_contrast', String(passport.highContrast || false));
@@ -245,10 +243,9 @@ export default function AccessibilityPassportModal({
             <span id="passport-focus-label" className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
               {t('1. Primary Accessibility Focus:', '1. النمط الأساسي للاحتياج والوصول:', '1. Profil Principal :')}
             </span>
-            <div role="radiogroup" aria-labelledby="passport-focus-label" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div role="radiogroup" aria-labelledby="passport-focus-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 { id: 'Visual', Icon: Eye, label: t('Vision & Perception', 'الرؤية والإدراك', 'Vision & Perception') },
-                { id: 'Deaf', Icon: Ear, label: t('Hearing & Communication', 'السمع والتواصل', 'Audition & Communication') },
                 { id: 'None', Icon: Globe, label: t('Standard Experience', 'الواجهة القياسية', 'Standard') },
               ].map((item) => (
                 <button

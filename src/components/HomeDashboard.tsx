@@ -33,7 +33,6 @@ import {
   HelpCircle, 
   Plus, 
   Activity, 
-  Ear,
   LifeBuoy,
   Search,
   X
@@ -245,31 +244,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         },
       ];
     }
-    if (mode === 'Vocal-Deaf') {
-      return [
-        {
-          id: 'live_captions',
-          title: t('Live Speech Captions', 'التفريغ النصي المباشر'),
-          desc: t('High-contrast real-time captions with noise immunity.', 'كابشن فوري عالي التباين مقاوم للضوضاء.'),
-          icon: Mic,
-          action: () => onSelectTab('deaf'),
-        },
-        {
-          id: 'sign_dictionary',
-          title: t('Verified Sign Dictionary', 'قاموس لغة الإشارة المعتمد'),
-          desc: t('Search expert-reviewed Egyptian sign phrases.', 'بحث فوري في قاموس لغة الإشارة المصرية.'),
-          icon: Ear,
-          action: () => onSelectSection('communicate'),
-        },
-        {
-          id: 'sound_radar',
-          title: t('Acoustic Sound Radar', 'رادار الأصوات المحيطة'),
-          desc: t('Vibrational and visual safety sound alerts.', 'تنبيهات بصرية واهتزازية للأصوات الخطرة.'),
-          icon: Activity,
-          action: () => onSelectTab('deaf'),
-        },
-      ];
-    }
     if (mode === 'Speech') {
       return [
         {
@@ -303,13 +277,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         desc: t('Real-time visual scene and camera guidance.', 'توجيه بصري ذكي ومباشر بالكاميرا.'),
         icon: Eye,
         action: () => onSelectTab('vision'),
-      },
-      {
-        id: 'live_captions',
-        title: t('Live Captions', 'التفريغ النصي للكلام'),
-        desc: t('Instant multilingual speech-to-text.', 'تحويل الكلام إلى نصوص مقروءة فوراً.'),
-        icon: Mic,
-        action: () => onSelectTab('deaf'),
       },
       {
         id: 'book_studio',
@@ -491,29 +458,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
             </div>
             <ArrowRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-
-          {/* Action 2: Live Captions inside Section 5 (Communicate) */}
-          <button
-            type="button"
-            onClick={() => onSelectTab('deaf')}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:border-[#1769AA] text-white' 
-                : 'border-slate-200 bg-white hover:border-[#1769AA] text-slate-900'
-            } shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-            aria-label={t('Live Captions (Section 5)', 'التفريغ الصوتي المباشر (القسم 5)')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
-                <Mic className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 text-start">
-                <span className="line-clamp-2 break-words block leading-tight">{t('Live Captions', 'التفريغ الصوتي المباشر')}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">{t('Communicate', 'التواصل والتعبير')}</span>
-              </div>
-            </div>
-            <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
           {/* Action 3: Accessibility Passport inside Section 6 (Personalize) */}

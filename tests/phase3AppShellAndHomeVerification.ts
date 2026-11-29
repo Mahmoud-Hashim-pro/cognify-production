@@ -136,7 +136,7 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(homeDashboardCode.includes('Launch Visual Assistant') || homeDashboardCode.includes('تشغيل المساعد البصري'), 'HomeDashboard dominant primary action must be Launch Visual Assistant');
 
   // Secondary Quick Actions
-  assert(homeDashboardCode.includes('Live Captions') || homeDashboardCode.includes('التفريغ الصوتي المباشر'), 'HomeDashboard secondary actions must include Live Captions');
+  assert(!homeDashboardCode.includes("onSelectTab('deaf')"), 'HomeDashboard has no link to the removed captions/hearing suite');
   assert(homeDashboardCode.includes('Accessibility Passport') || homeDashboardCode.includes('جواز التسهيلات الموحد'), 'HomeDashboard secondary actions must include Passport');
 
   // Exactly Six Section Cards
@@ -157,8 +157,8 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   // Preference-Driven Recommendations
   assert(homeDashboardCode.includes('recommendedTools') && homeDashboardCode.includes('profile.accessibilityMode'),
     'HomeDashboard must personalize recommendations according to accessibility mode');
-  assert(homeDashboardCode.includes('Visual') && homeDashboardCode.includes('Vocal-Deaf'),
-    'HomeDashboard supports Visual and Vocal-Deaf personalized tools');
+  assert(homeDashboardCode.includes('Visual') && !homeDashboardCode.includes('Vocal-Deaf'),
+    'HomeDashboard supports Visual personalized tools only (hearing suite removed)');
 
   // Quick Access Shortcuts to Settings and Support
   assert(homeDashboardCode.includes('Support') || homeDashboardCode.includes('الدعم والمساعدة'), 'HomeDashboard must provide quick access to Support');
