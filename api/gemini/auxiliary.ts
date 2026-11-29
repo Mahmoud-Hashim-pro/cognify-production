@@ -13,6 +13,7 @@ import {
   aiBusyMessage,
   GEMINI_MODELS,
   GEMINI_KEYS,
+  numberedGeminiEnvNames,
   geminiText,
   geminiEmptyReason,
   aiFailure,
@@ -162,6 +163,7 @@ export async function healthHandler(req: any, res: any) {
     deploymentEnvironment: process.env.VERCEL_ENV || 'unknown',
     envPresent,
     geminiKeyCount: keys.length,
+    numberedGeminiVarsFound: numberedGeminiEnvNames().length,
     modelsTried: GEMINI_MODELS,
     note: 'Env var names are shown as true/false only. Add ?probe=1 to test each model once.',
   };

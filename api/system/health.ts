@@ -15,6 +15,7 @@
 import { applyCorsHeaders } from '../_lib/cors.js';
 import { getOrGenerateTraceId, attachTraceId, X_COGNIFY_TRACE_ID } from '../_lib/tracing.js';
 import { verifyRequestAuth } from '../_lib/authGuard.js';
+import { GEMINI_KEYS } from '../_lib/ai.js';
 
 export interface MemoryStats {
   rss: number;
@@ -119,7 +120,7 @@ export function getSystemHealthReport(traceId?: string): SystemHealthPayload {
   }
 
   // Active providers health check - strictly server-side keys
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const geminiKey = GEMINI_KEYS()[0];
   const nvidiaKey = process.env.NVIDIA_API_KEY;
   const groqKey = process.env.GROQ_API_KEY;
   const xaiKey = process.env.XAI_API_KEY;

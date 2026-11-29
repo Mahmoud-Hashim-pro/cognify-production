@@ -35,8 +35,19 @@ export const GEMINI_KEYS = () => {
     process.env.GOOGLE_API_KEY ||
     process.env.GOOGLE_GEMINI_API_KEY ||
     '';
-  return splitKeys(raw);
+  return Array.from(new Set([...splitKeys(raw), ...numberedGeminiEnvNames().flatMap((n) => splitKeys(process.env[n]))]));
 };
+
+/**
+ * Names of extra env vars that hold Gemini keys, e.g. Gemini_API_Key_3 (any case, optional number).
+ * The four standard names are read separately above. Sorted by number so the order is stable.
+ */
+export function numberedGeminiEnvNames(env: Record<string, string | undefined> = process.env): string[] {
+  const standard = new Set(['GEMINI_API_KEY', 'VITE_GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GEMINI_API_KEY']);
+  return Object.keys(env)
+    .filter((n) => /^gemini_api_key(_?\d+)?$/i.test(n) && !standard.has(n) && Boolean(env[n] && String(env[n]).trim()))
+    .sort((a, b) => (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0) || a.localeCompare(b));
+}
 export const NVIDIA_KEYS = () => splitKeys(process.env.NVIDIA_API_KEY);
 export const GROQ_KEYS = () => splitKeys(process.env.GROQ_API_KEY);
 export const XAI_KEYS = () => splitKeys(process.env.XAI_API_KEY);
@@ -751,7 +762,7 @@ export async function geminiFetch(
   // Adaptive timeout: 60s for large multimodal/audio payloads, 25s for standard vision/chat
   const reqTimeoutMs = opts.timeoutMs ?? (body.length > 500_000 || opts.category === 'transcription' ? 60000 : 25000);
 
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   const authPath = opts.byokKey ? 'BYOK' : (keys.length > 0 ? 'server key' : 'none');
   console.log(`[Rafiqi AI Diagnostic: Fetch] Expected env present: ${envPresent} (GEMINI_API_KEY: ${Boolean(process.env.GEMINI_API_KEY)}, VITE_GEMINI_API_KEY: ${Boolean(process.env.VITE_GEMINI_API_KEY)}, GOOGLE_API_KEY: ${Boolean(process.env.GOOGLE_API_KEY)}), Auth path selected: ${authPath}`);
 
@@ -986,7 +997,7 @@ export async function guard(
   const hasServerKeys = GEMINI_KEYS().length > 0 || FALLBACK_KEYS().length > 0;
   const hasValidClientByok = Boolean(clientByok && clientByok.length >= 10);
   const authPath = hasValidClientByok ? 'BYOK' : (hasServerKeys ? 'server key' : 'none');
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   console.log(`[Rafiqi AI Diagnostic: Guard] Expected env present: ${envPresent}, Selected auth path: ${authPath}`);
 
   if (!hasServerKeys && !hasValidClientByok) {

@@ -60,6 +60,26 @@ checks.push(['an OK reply with no text is named, not unknown', ai.geminiEmptyRea
 const vj = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
 checks.push(['/api/gemini/health is routed to the existing auxiliary function', vj.rewrites.some((r: any) => r.source === '/api/gemini/health' && r.destination.startsWith('/api/gemini/auxiliary'))]);
 
+// --- numbered / mixed-case key names ---
+{
+  const env: Record<string, string> = { Gemini_API_Key_10: 'k10', Gemini_API_Key_3: 'k3', GEMINI_API_KEY_7: 'k7', gemini_api_key: 'kplain', GEMINI_API_KEY: 'std', Gemini_API_Key_8: ' ', OTHER_KEY_1: 'no' };
+  const names = ai.numberedGeminiEnvNames(env);
+  checks.push(['numbered/mixed-case Gemini key names are found in numeric order, blanks and other names ignored', JSON.stringify(names) === JSON.stringify(['gemini_api_key', 'Gemini_API_Key_3', 'GEMINI_API_KEY_7', 'Gemini_API_Key_10'])]);
+  const saved = { ...process.env };
+  delete process.env.GEMINI_API_KEY;
+  process.env.Gemini_API_Key_3 = 'AAA';
+  process.env.Gemini_API_Key_7 = 'BBB,AAA';
+  const ks = ai.GEMINI_KEYS();
+  checks.push(['GEMINI_KEYS collects numbered vars, splits lists and removes duplicates', JSON.stringify(ks) === JSON.stringify(['AAA', 'BBB']) || (ks.includes('AAA') && ks.includes('BBB') && ks.length === 2)]);
+  process.env.GEMINI_API_KEY = 'STD';
+  checks.push(['the standard name still works and comes first', ai.GEMINI_KEYS()[0] === 'STD']);
+  const hr2 = mkRes();
+  await aux.healthHandler({ headers: {}, query: {}, url: '/api/gemini/health' }, hr2);
+  checks.push(['health shows only a count of key variables, never values', hr2.body?.geminiKeyCount === 3 && !JSON.stringify(hr2.body).includes('AAA') && !JSON.stringify(hr2.body).includes('BBB')]);
+  delete process.env.Gemini_API_Key_3; delete process.env.Gemini_API_Key_7;
+  process.env.GEMINI_API_KEY = saved.GEMINI_API_KEY || '';
+}
+
 let failed = 0;
 for (const [n, ok] of checks) { console.log(`${ok ? 'PASS' : 'FAIL'} ai failure messages: ${n}`); if (!ok) failed++; }
 console.log(`AI failure messages verification: ${checks.length - failed} passed, ${failed} failed`);
