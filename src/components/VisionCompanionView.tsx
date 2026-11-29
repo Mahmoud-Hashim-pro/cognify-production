@@ -1442,18 +1442,11 @@ export default function VisionCompanionView({
     setObservationTimestamp(Date.now());
     setObservationType('previous');
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.resume();
-    }
-
     const voiceLang = lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English';
-    setTimeout(() => {
-      speak(sampleText, voiceLang, {
-        onStart: () => setIsSpeaking(true),
-        onEnd: () => setIsSpeaking(false),
-      });
-    }, 60);
+    speak(sampleText, voiceLang, {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+    });
   }, [companionLang, activeTool]);
 
   const describeScene = async (
@@ -1816,20 +1809,13 @@ Examine what is visible in front of the camera right now with utmost precision:
       }
 
       // Read aloud automatically
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-      }
-
       const voiceLang = targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English';
-      setTimeout(() => {
-        speak(cleaned, voiceLang, {
-          rate: speechRate,
-          onStart: () => setIsSpeaking(true),
-          onEnd: () => setIsSpeaking(false),
-          onError: () => setIsSpeaking(false),
-        });
-      }, 60);
+      speak(cleaned, voiceLang, {
+        rate: speechRate,
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+        onError: () => setIsSpeaking(false),
+      });
     } catch (err: any) {
       if (!isMountedRef.current || currentReqId !== activeRequestIdRef.current || abortController.signal.aborted || err?.name === 'AbortError') {
         return;
@@ -1877,20 +1863,16 @@ Examine what is visible in front of the camera right now with utmost precision:
 
   const replaySpeech = () => {
     if (!lastDescription) return;
-    cancelSpeech();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.resume();
-    }
     const voiceLang = companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English';
     const cleaned = cleanVisionDescription(lastDescription, companionLang);
-    setTimeout(() => {
-      speak(cleaned, voiceLang, {
-        rate: speechRate,
-        onStart: () => setIsSpeaking(true),
-        onEnd: () => setIsSpeaking(false),
-        onError: () => setIsSpeaking(false),
-      });
-    }, 60);
+    // speak() cancels anything already playing itself, so no extra cancel()
+    // here: back-to-back cancel()+speak() is what goes silent on Android.
+    speak(cleaned, voiceLang, {
+      rate: speechRate,
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const toggleSpeech = () => {

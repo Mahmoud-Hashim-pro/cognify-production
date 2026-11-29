@@ -102,6 +102,24 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
   };
 }
 
+/** Chrome on Android has its own speech-synthesis quirks (see speak()). */
+function isAndroid(): boolean {
+  return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "");
+}
+
+/**
+ * Apply the chosen voice to an utterance.
+ *
+ * Android Chrome can silently refuse an utterance whose `voice` object came
+ * from a stale engine list (the voice list survives engine restarts), so there
+ * we hand the engine only the language tag and let it pick the voice itself.
+ */
+function applyVoice(utterance: SpeechSynthesisUtterance, voice?: SpeechSynthesisVoice): void {
+  if (!voice) return;
+  utterance.lang = voice.lang;
+  if (!isAndroid()) utterance.voice = voice;
+}
+
 function pickVoice(targetLang: string): SpeechSynthesisVoice | undefined {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return undefined;
   const live = window.speechSynthesis.getVoices();
@@ -129,22 +147,70 @@ function pickVoice(targetLang: string): SpeechSynthesisVoice | undefined {
   return best;
 }
 
-/** Fallback to native Google/Web audio stream if the client OS lacks an Arabic TTS voice. */
-export function playArabicAudioFallback(text: string, cb?: SpeakCallbacks): boolean {
+/**
+ * Split text into pieces the remote TTS endpoint accepts (it returns nothing
+ * useful past ~200 characters) without cutting words in half.
+ */
+const REMOTE_TTS_MAX_CHARS = 180;
+function splitForRemoteTts(text: string): string[] {
+  let rest = cleanForSpeech(text);
+  const parts: string[] = [];
+  while (rest.length > REMOTE_TTS_MAX_CHARS) {
+    const window = rest.slice(0, REMOTE_TTS_MAX_CHARS);
+    let cut = Math.max(
+      window.lastIndexOf(". "), window.lastIndexOf("\u061F "), window.lastIndexOf("? "),
+      window.lastIndexOf("! "), window.lastIndexOf("\u060C "), window.lastIndexOf(", "),
+    );
+    if (cut < REMOTE_TTS_MAX_CHARS * 0.4) cut = window.lastIndexOf(" ");
+    if (cut <= 0) cut = REMOTE_TTS_MAX_CHARS - 1;
+    parts.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if (rest) parts.push(rest);
+  // Hard cap: a huge reply must not fire dozens of network requests.
+  return parts.filter(Boolean).slice(0, 12);
+}
+
+/**
+ * Last-resort playback through a remote TTS stream, used when the device has no
+ * voice for the language or the local engine produces no sound at all (the
+ * usual cause of a "play" button that does nothing on Android).
+ */
+export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCallbacks): boolean {
   if (typeof window === "undefined" || !text.trim()) return false;
   try {
-    const clean = cleanForSpeech(text).slice(0, 180);
-    if (!clean) return false;
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(clean)}&tl=ar&client=tw-ob`;
-    const audio = new Audio(url);
-    cb?.onStart?.();
-    audio.onended = () => cb?.onEnd?.();
-    audio.onerror = () => cb?.onError?.('audio-fallback-fail');
-    audio.play().catch(() => cb?.onError?.('audio-play-blocked'));
+    const chunks = splitForRemoteTts(text);
+    if (!chunks.length) return false;
+    const tl = lang.toLowerCase().startsWith("ar") ? "ar" : lang.toLowerCase().startsWith("fr") ? "fr" : "en";
+    let index = 0;
+    let started = false;
+    const playNext = () => {
+      if (index >= chunks.length) {
+        cb?.onEnd?.();
+        return;
+      }
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunks[index])}&tl=${tl}&client=tw-ob`;
+      index += 1;
+      const audio = new Audio(url);
+      audio.onended = playNext;
+      audio.onerror = () => cb?.onError?.("audio-fallback-fail");
+      audio.play().then(() => {
+        if (!started) {
+          started = true;
+          cb?.onStart?.();
+        }
+      }).catch(() => cb?.onError?.("audio-play-blocked"));
+    };
+    playNext();
     return true;
   } catch {
     return false;
   }
+}
+
+/** Fallback to native Google/Web audio stream if the client OS lacks an Arabic TTS voice. */
+export function playArabicAudioFallback(text: string, cb?: SpeakCallbacks): boolean {
+  return playRemoteAudioFallback(text, "ar", cb);
 }
 
 /** Gentle prep for Arabic speech: real pauses at line breaks, a breath inside very long run-on sentences, no tatweel. */
@@ -180,8 +246,7 @@ export function buildUtterance(
     utterance.lang = defaultLang;
     const voice = pickVoice("fr-FR") || pickVoice("fr") || pickVoice("fr-CA") || pickVoice("fr-BE");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
       utterance.lang = "fr-FR";
     }
@@ -192,8 +257,7 @@ export function buildUtterance(
     utterance.lang = defaultLang;
     const voice = pickVoice("en-US") || pickVoice("en-GB") || pickVoice("en");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
       utterance.lang = "en-US";
     }
@@ -214,8 +278,7 @@ export function buildUtterance(
     utterance.lang = defaultLang;
     const voice = pickVoice(defaultLang) || pickVoice("ar-SA") || pickVoice("ar-EG") || pickVoice("ar");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
       utterance.lang = "ar-EG";
     }
@@ -464,21 +527,48 @@ export function speak(
     cb?.onError?.("synth-error");
   };
 
-  window.speechSynthesis.cancel();
-  // Small delay works around a Chrome bug where speak() right after cancel() is dropped.
-  setTimeout(() => {
-    window.speechSynthesis.speak(utterance);
+  const synth = window.speechSynthesis;
+
+  // Android Chrome sometimes keeps the engine flagged as paused after a tab
+  // switch or a cancel, and then queues every utterance without playing it.
+  try {
+    if (synth.paused) synth.resume();
+  } catch { /* ignore */ }
+
+  const queue = () => {
+    try {
+      synth.speak(utterance);
+    } catch {
+      cleanup();
+      cb?.onError?.("synth-error");
+      return;
+    }
     // Some browsers/webviews drop speak() entirely (no event fires at all) when
-    // it's blocked — most commonly the very first call outside a user gesture,
-    // or no voice is installed for the requested language. Detect that silent
-    // failure instead of pretending the phrase was spoken.
+    // it's blocked, when no voice is installed for the requested language, or
+    // when the engine never comes up. Android's TTS engine can take over a
+    // second to start cold, so give it longer there before calling it silent.
     setTimeout(() => {
-      if (!started && !finished && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-        cleanup();
-        cb?.onError?.("silent-fail");
-      }
-    }, 500);
-  }, 60);
+      if (started || finished) return;
+      if (synth.speaking || synth.pending) return;
+      cleanup();
+      // Nothing came out locally: play the text through the remote TTS stream
+      // instead of leaving the button silent.
+      try { synth.cancel(); } catch { /* ignore */ }
+      const langTag = (utterance.lang || "en-US").slice(0, 2);
+      if (!playRemoteAudioFallback(text, langTag, cb)) cb?.onError?.("silent-fail");
+    }, isAndroid() ? 1300 : 600);
+  };
+
+  if (synth.speaking || synth.pending) {
+    // Chromium drops a speak() queued in the same task as cancel(); on Android
+    // that race is wider, so leave the engine a longer beat before re-queueing.
+    synth.cancel();
+    setTimeout(queue, isAndroid() ? 180 : 60);
+  } else {
+    // Nothing is playing: queue straight from the caller's click. Deferring
+    // this behind a timer is what made the first press do nothing on Android.
+    queue();
+  }
 }
 
 /** Stop any ongoing speech. */
@@ -526,6 +616,12 @@ export function isSpeechPaused(): boolean {
 export function unlockSpeechSynthesis(): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
+    // Warms the engine and its voice list on every platform.
+    window.speechSynthesis.getVoices();
+    // Chrome on Android can leave a zero-length utterance stuck in the queue,
+    // which mutes every speak() that follows. The gesture unlock it emulates
+    // only matters on iOS/Safari, so don't queue it on Android at all.
+    if (isAndroid()) return;
     const unlock = new SpeechSynthesisUtterance("");
     unlock.volume = 0;
     window.speechSynthesis.speak(unlock);
