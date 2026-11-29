@@ -78,7 +78,7 @@ export async function runPhase10MobilityTests() {
   assert(flagshipFeat?.targetView === 'mobility', 'feat_mobility_workspace routes to targetView="mobility"');
   assert(flagshipFeat?.isPrimaryAction === true, 'feat_mobility_workspace is marked as primary flagship action');
 
-  // Check 7 Sub-features
+  // Check 6 Sub-features
   const subFeatureIds = [
     'feat_place_description',
     'feat_sign_direction_reader',
@@ -86,7 +86,6 @@ export async function runPhase10MobilityTests() {
     'feat_public_transit_assistant',
     'feat_accessible_places_directory',
     'feat_navigation_gps_integration',
-    'feat_indoor_navigation_boundary',
   ];
   for (const id of subFeatureIds) {
     const feat = moveSection?.features.find((f) => f.id === id);

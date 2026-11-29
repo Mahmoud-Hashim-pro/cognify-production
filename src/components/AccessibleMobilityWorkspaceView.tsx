@@ -50,6 +50,7 @@ import { localize, isArabicLocale, L } from '../lib/translations';
 import { getAuthHeaders } from '../services/gemini';
 import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
+import MobilityCameraTool from './MobilityCameraTool';
 import {
   getMobilitySafetyAdvisory,
   MOBILITY_SAFETY_DISCLAIMER_AR,
@@ -77,10 +78,9 @@ export type MobilityToolId =
   | 'entrance_door'
   | 'transit_assistant'
   | 'places_directory'
-  | 'gps_nav'
-  | 'indoor_boundary';
+  | 'gps_nav';
 
-const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'places_directory', 'gps_nav', 'indoor_boundary'];
+const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'places_directory', 'gps_nav'];
 
 
 interface AccessibleMobilityWorkspaceViewProps {
@@ -110,45 +110,7 @@ export default function AccessibleMobilityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. PLACE & SCENE DESCRIPTION STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  const [sceneInputText, setSceneInputText] = useState(
-    isAr
-      ? 'مدخل رئيسي واسع أمامي، مكتب استعلامات على اليمين، درج سلالم، ومصعد كهربائي على اليسار.'
-      : L('Spacious main entrance straight ahead, information counter to the right, staircase, and elevator to the left.')
-  );
-  const [visibilityQuality, setVisibilityQuality] = useState<'clear' | 'glare' | 'low_light' | 'partially_obstructed'>('clear');
-  const [placeAnalysis, setPlaceAnalysis] = useState(() =>
-    analyzePlaceEnvironment(sceneInputText, visibilityQuality)
-  );
-  const [followUpQuestion, setFollowUpQuestion] = useState('');
-  const [followUpAnswer, setFollowUpAnswer] = useState<string | null>(null);
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // 2. SIGN & DIRECTION READER STATE
-  // ─────────────────────────────────────────────────────────────────────────────
-  const [signInputText, setSignInputText] = useState(
-    isAr ? 'قاعة 304 — قسم الحاسب الآلي' : L('Room 304 — Computer Science Dept')
-  );
-  const [parsedSign, setParsedSign] = useState<ParsedSignResult>(() =>
-    parseDirectionalSign(signInputText)
-  );
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // 3. ENTRANCE & DOOR ASSISTANCE STATE
-  // ─────────────────────────────────────────────────────────────────────────────
-  const [doorTypeInput, setDoorTypeInput] = useState(isAr ? 'الباب الزجاجي الرئيسي' : L('Main Glass Door'));
-  const [doorClockPos, setDoorClockPos] = useState<RelativeClockPosition>('12_oclock');
-  const [doorwayResult, setDoorwayResult] = useState<DoorAssistanceResult>(() =>
-    evaluateDoorwayAssistance(doorTypeInput, doorClockPos, false)
-  );
-
-  // ─────────────────────────────────────────────────────────────────────────────
-  // 4. PUBLIC TRANSPORT ASSISTANT STATE
-  // ─────────────────────────────────────────────────────────────────────────────
-  const [transitSignInput, setTransitSignInput] = useState(isAr ? 'أتوبيس 104 — التحرير' : L('Bus 104 — Tahrir'));
-  const [transitConfidence, setTransitConfidence] = useState(0.8);
-  const [transitResult, setTransitResult] = useState<TransitMatchResult>(() =>
-    parseTransitSign(transitSignInput, transitConfidence)
-  );
+  const [camText, setCamText] = useState<string | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 5. ACCESSIBLE PLACES DIRECTORY STATE
@@ -424,33 +386,6 @@ export default function AccessibleMobilityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // SCENE FOLLOW-UP QUESTION HANDLER
   // ─────────────────────────────────────────────────────────────────────────────
-  const handleSceneFollowUp = (q: string) => {
-    if (!q.trim()) return;
-    const cleanQ = q.toLowerCase();
-
-    let ansAr = '';
-    let ansEn = '';
-
-    if (cleanQ.includes('استقبال') || cleanQ.includes('counter') || cleanQ.includes('reception')) {
-      ansAr = 'مكتب الاستقبال يقع في اتجاه الساعة 2 في الأمام جهة اليمين، وهو قريب منك نسبياً.';
-      ansEn = 'The information counter is at approximately 2 o\'clock (front right), in the near ground.';
-    } else if (cleanQ.includes('درج') || cleanQ.includes('سلم') || cleanQ.includes('stairs')) {
-      ansAr = 'يوجد درج سلالم في اتجاه الساعة 3 إلى يمينك مباشرة. يرجى توخي الحذر واستكشاف أول درجة بالعصا البيضاء.';
-      ansEn = 'Staircase is located at 3 o\'clock directly to your right. Please verify the edge carefully with your cane.';
-    } else if (cleanQ.includes('مصعد') || cleanQ.includes('elevator') || cleanQ.includes('lift')) {
-      ansAr = 'المصعد الكهربائي يقع في اتجاه الساعة 10 في الأمام جهة اليسار.';
-      ansEn = 'The elevator is located at approximately 10 o\'clock (front left).';
-    } else if (cleanQ.includes('باب') || cleanQ.includes('مدخل') || cleanQ.includes('door') || cleanQ.includes('entrance')) {
-      ansAr = 'المدخل الرئيسي يقع أمامك مباشرة في اتجاه الساعة 12 في المسافة المتوسطة.';
-      ansEn = 'The main entrance is straight ahead at 12 o\'clock in the mid-ground.';
-    } else {
-      ansAr = `بناءً على المشهد المرصود: تظهر معالم المكان (مدخل، مكتب، درج، مصعد). تفاصيل سؤالك (${q}) لم يتم رصدها بوضوح في الإطار الحالي.`;
-      ansEn = `Based on current view: landmarks include entrance, counter, stairs, and lift. Specific details for (${q}) are not clearly identified.`;
-    }
-
-    setFollowUpAnswer(isAr ? ansAr : ansEn);
-    speakText(isAr ? ansAr : ansEn);
-  };
 
   // Tools definition
   const tools: Array<{ id: MobilityToolId; titleAr: string; titleEn: string; icon: any }> = [
@@ -460,11 +395,9 @@ export default function AccessibleMobilityWorkspaceView({
     { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', icon: Bus },
     { id: 'places_directory', titleAr: 'دليل الأماكن المهيأة', titleEn: 'Places Directory', icon: Building },
     { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', icon: Navigation },
-    { id: 'indoor_boundary', titleAr: 'الملاحة الداخلية ونقاط الاستدلال', titleEn: 'Indoor Boundary', icon: Layers },
   ];
 
   const safetyAdvisory = getMobilitySafetyAdvisory();
-  const indoorBoundary = getIndoorNavigationBoundary();
 
   return (
     <div
@@ -481,7 +414,6 @@ export default function AccessibleMobilityWorkspaceView({
         className="sr-only"
       >
         {isSpeaking ? (isAr ? 'جاري القراءة الصوتية للإرشادات...' : L('Speaking orientation guidance...')) : ''}
-        {followUpAnswer || ''}
       </div>
 
       {/* ── HEADER ── */}
@@ -562,19 +494,11 @@ export default function AccessibleMobilityWorkspaceView({
                     icon: <Volume2 className="w-4 h-4" />,
                     onSelect: () => {
                 const textToRead =
-                  activeTool === 'place_desc'
-                    ? placeAnalysis.spokenSummaryAr
-                    : activeTool === 'sign_reader'
-                    ? parsedSign.inferredDirectionGuidanceAr
-                    : activeTool === 'entrance_door'
-                    ? doorwayResult.spokenWarningAr
-                    : activeTool === 'transit_assistant'
-                    ? transitResult.spokenTextAr
-                    : activeTool === 'places_directory'
-                    ? `دليل الأماكن المهيأة يحتوي على ${filteredPlaces.length} موقع موثق.`
+                  activeTool === 'places_directory'
+                    ? (isAr ? `دليل الأماكن فيه ${realPlaces.length} مكان.` : L(`The directory lists ${realPlaces.length} places.`))
                     : activeTool === 'gps_nav'
-                    ? (userCoords ? `إحداثياتك الحالية محددة بدقة ${gpsAccuracyMeters} متراً.` : 'يرجى تفعيل زر تحديد الموقع.')
-                    : indoorBoundary.disclaimerAr;
+                    ? (userCoords ? (isAr ? `إحداثياتك الحالية محددة بدقة ${gpsAccuracyMeters} متراً.` : L(`Your location is set to within ${gpsAccuracyMeters} meters.`)) : (isAr ? 'فعّل زر تحديد الموقع.' : L('Turn on the locate button.')))
+                    : (camText || (isAr ? 'لسه مفيش نتيجة. اختار صورة.' : L('No result yet. Choose a photo.')));
                 speakText(textToRead);
                     },
                   },
@@ -633,450 +557,10 @@ export default function AccessibleMobilityWorkspaceView({
 
       {/* ── MAIN CONTENT ── */}
       <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
-        {/* ═════════════════════════════════════════════════════════════════════
-            1. PLACE & SCENE DESCRIPTION TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'place_desc' && (
-          <section
-            aria-label={localize(profile.language, 'Place and Landmark Description', 'وصف المكان والمعالم المحيطة')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Compass className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Visible Environment & Landmarks', 'وصف البيئة المحيطة والمعالم البارزة')}</span>
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
-                    {localize(
-                      profile.language,
-                      'Identifies entrances, counters, stairs, and doors using qualitative clock-face orientation.',
-                      'رصد المداخل والأبواب ومكاتب الاستقبال بنظام اتجاهات الساعة النوعي دون افتعال مسافات رقمية.'
-                    )}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <select
-                    value={visibilityQuality}
-                    onChange={(e) => {
-                      const v = e.target.value as any;
-                      setVisibilityQuality(v);
-                      setPlaceAnalysis(analyzePlaceEnvironment(sceneInputText, v));
-                    }}
-                    className="min-h-[44px] px-3 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
-                  >
-                    <option value="clear">{isAr ? 'رؤية واضحة' : L('Clear View')}</option>
-                    <option value="glare">{isAr ? 'وهج / انعكاس ضوء' : L('Direct Glare')}</option>
-                    <option value="low_light">{isAr ? 'إضاءة خافتة' : L('Low Light')}</option>
-                    <option value="partially_obstructed">{isAr ? 'حجب جزئي للرؤية' : L('Partially Obstructed')}</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Spoken Overview Summary Card */}
-              <div
-                role="region"
-                aria-label={localize(profile.language, 'Scene summary', 'ملخص المشهد')}
-                className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#4B9FE1] uppercase">
-                    {localize(profile.language, 'Auditory Orientation Summary', 'الملخص التوجيهي للمشهد')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speakText(placeAnalysis.spokenSummaryAr)}
-                    className="text-xs text-[#4B9FE1] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>{localize(profile.language, 'Listen', 'استماع')}</span>
-                  </button>
-                </div>
-                <p className="text-sm text-[#F8FAFC] leading-relaxed">
-                  {isAr ? placeAnalysis.overviewAr : L(placeAnalysis.overviewEn)}
-                </p>
-                {placeAnalysis.uncertaintyNotesAr && (
-                  <p className="text-xs text-amber-400 font-bold">
-                    {isAr ? placeAnalysis.uncertaintyNotesAr : L(placeAnalysis.uncertaintyNotesEn)}
-                  </p>
-                )}
-              </div>
-
-              {/* Detected Landmarks Grid */}
-              <div className="space-y-3 pt-2 border-t border-[#24476F]">
-                <h3 className="text-xs font-bold text-[#94A3B8] uppercase">
-                  {localize(profile.language, 'Identified Orientation Landmarks', 'المعالم التي تم رصدها واتجاهاتها')}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {placeAnalysis.landmarks.map((lm) => (
-                    <article
-                      key={lm.id}
-                      className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-2 hover:border-[#1769AA]/50 transition-all"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-sm text-[#F8FAFC]">
-                          {isAr ? lm.labelAr : L(lm.labelEn)}
-                        </span>
-                        <span className="text-xs font-bold text-[#4B9FE1] bg-[#1769AA]/15 px-2.5 py-0.5 rounded-full border border-[#1769AA]/30">
-                          {isAr ? lm.positionTextAr : L(lm.positionTextEn)}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-[#94A3B8]">
-                        <span>{localize(profile.language, 'Distance:', 'المسافة النوعية:')}</span>
-                        <span className="text-[#CBD5E1] font-semibold">
-                          {lm.distanceTier === 'near'
-                            ? (isAr ? 'قريب منك' : L('Near'))
-                            : (isAr ? 'في المسافة المتوسطة' : L('Mid-ground'))}
-                        </span>
-                      </div>
-                      {lm.accessibilityNotesAr && (
-                        <p className="text-xs text-amber-300 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
-                          {isAr ? lm.accessibilityNotesAr : L(lm.accessibilityNotesEn)}
-                        </p>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </div>
-
-              {/* Conversational Follow-up Q&A */}
-              <div className="p-4 rounded-xl bg-[#17355C]/60 border border-[#24476F] space-y-3 pt-4">
-                <span className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 text-[#4B9FE1]" />
-                  <span>{localize(profile.language, 'Ask a follow-up question about this place:', 'اسأل سؤالاً توضيحياً عن هذا المكان:')}</span>
-                </span>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    value={followUpQuestion}
-                    onChange={(e) => setFollowUpQuestion(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSceneFollowUp(followUpQuestion);
-                    }}
-                    placeholder={
-                      isAr
-                        ? 'مثال: "أين مكتب الاستقبال؟" أو "هل يوجد درج على يميني؟"'
-                        : L('e.g. "Where is the counter?" or "Are there stairs near me?"')
-                    }
-                    className="flex-1 min-h-[44px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleSceneFollowUp(followUpQuestion)}
-                    className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer"
-                  >
-                    {localize(profile.language, 'Ask Assistant', 'إرسال السؤال')}
-                  </button>
-                </div>
-
-                {followUpAnswer && (
-                  <div role="status" className="p-3 rounded-lg bg-[#0A2342] border border-[#24476F] text-xs text-[#CBD5E1] space-y-1">
-                    <span className="font-bold text-emerald-400 block">
-                      {localize(profile.language, 'Assistant Answer:', 'إجابة المساعد:')}
-                    </span>
-                    <p className="leading-relaxed">{followUpAnswer}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ═════════════════════════════════════════════════════════════════════
-            2. SIGN & DIRECTION READER TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'sign_reader' && (
-          <section
-            aria-label={localize(profile.language, 'Signs and Direction Reader', 'قارئ اللافتات واللوحات')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Signpost className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Sign & Direction Optical Reader', 'قارئ اللافتات واللوحات الإرشادية')}</span>
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
-                    {localize(
-                      profile.language,
-                      'Strictly separates verbatim OCR text from inferred directional advice.',
-                      'يفصل النص الحرفي المكتوب على اللافتة بدقة عن أي تفسيرات أو إرشادات اتجاهية مستنتجة.'
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {/* Sign Input Box */}
-              <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#24476F]">
-                <input
-                  type="text"
-                  value={signInputText}
-                  onChange={(e) => setSignInputText(e.target.value)}
-                  placeholder={
-                    isAr
-                      ? 'أدخل النص المقروء من اللافتة (مثال: "قاعة 304" أو "مخرج طوارئ ←" أو "الدور الثاني")'
-                      : L('Enter sign text (e.g. "Room 304", "Emergency Exit ->", or "Floor 2")')
-                  }
-                  className="flex-1 min-h-[44px] px-4 py-2.5 bg-[#0A2342] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const res = parseDirectionalSign(signInputText);
-                    setParsedSign(res);
-                    toast.success(localize(profile.language, 'Sign parsed', 'تم فحص اللافتة'));
-                    speakText(isAr ? res.inferredDirectionGuidanceAr : L(res.inferredDirectionGuidanceEn));
-                  }}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer"
-                >
-                  {localize(profile.language, 'Analyze Sign', 'تحليل اللافتة')}
-                </button>
-              </div>
-
-              {/* Analysis Result Display */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                {/* 1. Verbatim Detected Text Card */}
-                <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-wide">
-                      {localize(profile.language, 'Verbatim Detected Text (OCR)', 'النص المكتوب على اللافتة حرفياً')}
-                    </span>
-                    <span className="text-xs font-bold text-[#94A3B8] bg-[#17355C] px-2 py-0.5 rounded">
-                      {parsedSign.signType}
-                    </span>
-                  </div>
-                  <p className="text-xl font-black text-[#F8FAFC] tracking-tight p-3 bg-[#112C4F] rounded-lg border border-[#24476F]">
-                    {parsedSign.rawDetectedText}
-                  </p>
-                  <p className="text-xs text-[#94A3B8]">
-                    {localize(
-                      profile.language,
-                      'This is the exact string identified on the physical sign.',
-                      'هذا هو النص المطابق لما هو مكتوب فعلياً على اللافتة دون أي تأويل.'
-                    )}
-                  </p>
-                </div>
-
-                {/* 2. Inferred Direction Guidance Card */}
-                <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-2">
-                  <span className="text-xs font-bold text-[#4B9FE1] uppercase tracking-wide">
-                    {localize(profile.language, 'Directional Guidance & Caveats', 'الإرشادات والتنبيهات الاتجاهية المستنتجة')}
-                  </span>
-                  <div className="p-3 bg-[#112C4F] rounded-lg border border-[#24476F] text-xs text-[#CBD5E1] leading-relaxed">
-                    {isAr ? parsedSign.inferredDirectionGuidanceAr : L(parsedSign.inferredDirectionGuidanceEn)}
-                  </div>
-                  <p className="text-xs text-amber-300/90 font-medium">
-                    {localize(
-                      profile.language,
-                      'Notice: Inferred directions are AI interpretations; verify with tactile navigation markers.',
-                      'تنبيه: التوجيه المستنتج هو قراءة تحليلية مساعدة؛ يرجى فحص المسار بالعصا دائماً.'
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ═════════════════════════════════════════════════════════════════════
-            3. ENTRANCE & DOOR ASSISTANCE TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'entrance_door' && (
-          <section
-            aria-label={localize(profile.language, 'Entrance and Door Assistance', 'مرشد المداخل والأبواب')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <DoorOpen className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Entrance & Doorway Assistant', 'مرشد المداخل والأبواب الميسر')}</span>
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
-                    {localize(
-                      profile.language,
-                      'Relative direction without false claims of safety or unverified metric depth.',
-                      'تحديد موقع المداخل بالساعة النوعية دون ادعاء أمان مسبق أو تخمين مسافات بالأمتار.'
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {/* Door Configuration */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#24476F]">
-                <div>
-                  <label className="block text-xs font-bold text-[#94A3B8] mb-1">
-                    {localize(profile.language, 'Observed Door / Entrance Type', 'نوع الباب / المدخل المرصود')}
-                  </label>
-                  <input
-                    type="text"
-                    value={doorTypeInput}
-                    onChange={(e) => setDoorTypeInput(e.target.value)}
-                    aria-label={localize(profile.language, 'Observed Door / Entrance Type', 'نوع الباب / المدخل المرصود')}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#94A3B8] mb-1">
-                    {localize(profile.language, 'Clock-Face Relative Direction', 'الاتجاه النسبي بالساعة')}
-                  </label>
-                  <select
-                    value={doorClockPos}
-                    onChange={(e) => {
-                      const pos = e.target.value as RelativeClockPosition;
-                      setDoorClockPos(pos);
-                      setDoorwayResult(evaluateDoorwayAssistance(doorTypeInput, pos, false));
-                    }}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
-                  >
-                    <option value="12_oclock">{formatClockPosition('12_oclock', langKey)}</option>
-                    <option value="1_oclock">{formatClockPosition('1_oclock', langKey)}</option>
-                    <option value="2_oclock">{formatClockPosition('2_oclock', langKey)}</option>
-                    <option value="3_oclock">{formatClockPosition('3_oclock', langKey)}</option>
-                    <option value="9_oclock">{formatClockPosition('9_oclock', langKey)}</option>
-                    <option value="10_oclock">{formatClockPosition('10_oclock', langKey)}</option>
-                    <option value="11_oclock">{formatClockPosition('11_oclock', langKey)}</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Door Result Card */}
-              <div className="p-5 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/50 space-y-3 shadow-md">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-black text-lg text-[#F8FAFC]">{doorwayResult.labelAr}</h3>
-                  <span className="text-xs font-bold text-[#4B9FE1] bg-[#1769AA]/20 px-3 py-1 rounded-full border border-[#1769AA]/40">
-                    {isAr ? doorwayResult.relativeOrientationAr : L(doorwayResult.relativeOrientationEn)}
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#CBD5E1] space-y-1">
-                  <span className="font-bold text-amber-400 block">
-                    {localize(profile.language, 'Accessibility Feature Verification:', 'حالة فحص ميزات الإتاحة:')}
-                  </span>
-                  <p className="leading-relaxed">
-                    {isAr ? doorwayResult.accessibilityStateAr : L(doorwayResult.accessibilityStateEn)}
-                  </p>
-                </div>
-
-                <p className="text-xs text-amber-200 font-bold bg-amber-500/10 p-3 rounded-xl border border-amber-500/30">
-                  {isAr ? doorwayResult.spokenWarningAr : L(doorwayResult.spokenWarningEn)}
-                </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ═════════════════════════════════════════════════════════════════════
-            4. PUBLIC TRANSPORT ASSISTANT TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'transit_assistant' && (
-          <section
-            aria-label={localize(profile.language, 'Public Transport Assistant', 'مساعد وسائل النقل والمواصلات')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Bus className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Bus & Transit Sign Reader', 'قارئ خطوط الحافلات ووسائل النقل')}</span>
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
-                    {localize(
-                      profile.language,
-                      'Reads bus numbers and destination boards with honest uncertainty disclosures.',
-                      'قراءة أرقام خطوط الحافلات والوجهات مع إعلان صريح لعدم التيقن ومنع تلفيق مواعيد الوصول.'
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              {/* Transit Input Form */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-[#24476F]">
-                <div className="sm:col-span-8">
-                  <input
-                    type="text"
-                    value={transitSignInput}
-                    onChange={(e) => setTransitSignInput(e.target.value)}
-                    placeholder={
-                      isAr
-                        ? 'أدخل لافتة الحافلة (مثال: "أتوبيس 104 — التحرير" أو "خط 25")'
-                        : L('Enter bus sign (e.g. "Bus 104 — Tahrir" or "Route 25")')
-                    }
-                    className="w-full min-h-[44px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
-                  />
-                </div>
-                <div className="sm:col-span-4 flex gap-2">
-                  <select
-                    value={transitConfidence}
-                    onChange={(e) => {
-                      const c = Number(e.target.value);
-                      setTransitConfidence(c);
-                      setTransitResult(parseTransitSign(transitSignInput, c));
-                    }}
-                    className="flex-1 min-h-[44px] px-2 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
-                  >
-                    <option value={0.95}>{isAr ? 'وضوح عالي (95%)' : L('High Clarity (95%)')}</option>
-                    <option value={0.7}>{isAr ? 'وضوح متوسط/ضبابي (70%)' : L('Blurry/Uncertain (70%)')}</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const res = parseTransitSign(transitSignInput, transitConfidence);
-                      setTransitResult(res);
-                      speakText(isAr ? res.spokenTextAr : L(res.spokenTextEn));
-                    }}
-                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer"
-                  >
-                    {localize(profile.language, 'Parse', 'فحص')}
-                  </button>
-                </div>
-              </div>
-
-              {/* Recognition Result Card */}
-              <div className="p-5 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/50 space-y-3 shadow-md">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#F8FAFC]">
-                      {transitResult.routeNumber
-                        ? `${isAr ? 'خط رقم' : L('Route')}: ${transitResult.routeNumber}`
-                        : localize(profile.language, 'Route unverified', 'الرقم غير محدد')}
-                    </span>
-                    {transitResult.destinationDetected && (
-                      <span className="text-xs text-[#4B9FE1]">
-                        — {transitResult.destinationDetected}
-                      </span>
-                    )}
-                  </div>
-                  {transitResult.isUncertain ? (
-                    <span className="text-xs font-bold text-amber-400 bg-amber-500/15 px-3 py-1 rounded-full border border-amber-500/30 flex items-center gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      {localize(profile.language, 'Uncertain Match', 'مطابقة غير مؤكدة')}
-                    </span>
-                  ) : (
-                    <span className="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5" />
-                      {localize(profile.language, 'Clear Sign', 'لافتة واضحة')}
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs text-[#CBD5E1] leading-relaxed bg-[#112C4F] p-3.5 rounded-xl border border-[#24476F]">
-                  {isAr ? transitResult.guidanceTextAr : L(transitResult.guidanceTextEn)}
-                </p>
-
-                {/* Telemetry disclosure */}
-                <div className="p-3 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8]">
-                  <p>{isAr ? transitResult.telemetryNoticeAr : L(transitResult.telemetryNoticeEn)}</p>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+        {activeTool === 'place_desc' && <MobilityCameraTool isAr={isAr} kind="place" onResult={setCamText} />}
+        {activeTool === 'sign_reader' && <MobilityCameraTool isAr={isAr} kind="sign" onResult={setCamText} />}
+        {activeTool === 'entrance_door' && <MobilityCameraTool isAr={isAr} kind="entrance" onResult={setCamText} />}
+        {activeTool === 'transit_assistant' && <MobilityCameraTool isAr={isAr} kind="transit" onResult={setCamText} />}
 
         {/* ═════════════════════════════════════════════════════════════════════
             5. ACCESSIBLE PLACES DIRECTORY TAB
@@ -1200,7 +684,7 @@ export default function AccessibleMobilityWorkspaceView({
             6. NAVIGATION & EXTERNAL GPS TAB
            ═════════════════════════════════════════════════════════════════════ */}
         {activeTool === 'gps_nav' && (
-          <section
+          <section role="region"
             aria-label={localize(profile.language, 'Navigation and GPS Integration', 'الملاحة وتكامل الخرائط')}
             className="space-y-4"
           >
@@ -1322,61 +806,6 @@ export default function AccessibleMobilityWorkspaceView({
                     'يقوم رفيقي بفتح الوجهة المحددة مباشرة في تطبيق الملاحة المعتمد بهاتفك لضمان الحصول على إرشادات منعطف بمنعطف مجربة.'
                   )}
                 </p>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ═════════════════════════════════════════════════════════════════════
-            7. INDOOR NAVIGATION BOUNDARY TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'indoor_boundary' && (
-          <section
-            aria-label={localize(profile.language, 'Indoor Navigation Technical Boundary', 'حدود الملاحة الداخلية')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-[#1769AA]/20 text-[#4B9FE1]">
-                  <Layers className="w-6 h-6" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC]">
-                    {localize(profile.language, 'Indoor Positioning Architecture & Boundary', 'بنية وحدود الملاحة الداخلية')}
-                  </h2>
-                  <span className="text-xs text-amber-400 font-semibold">
-                    {localize(profile.language, 'Future Infrastructure Integration Boundary', 'حدود تكامل البنية التحتية المستقبلية')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Transparent Disclosure */}
-              <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-3 text-xs text-[#CBD5E1]">
-                <p className="leading-relaxed font-semibold text-amber-200">
-                  {isAr ? indoorBoundary.disclaimerAr : L(indoorBoundary.disclaimerEn)}
-                </p>
-
-                <div className="space-y-2 pt-2 border-t border-[#24476F]">
-                  <span className="font-bold text-[#F8FAFC] block">
-                    {localize(profile.language, 'Required Physical Infrastructure Standards:', 'معايير البنية التحتية الفيزيائية المطلوبة:')}
-                  </span>
-                  <ul className="space-y-1">
-                    {indoorBoundary.technologySupported.map((tech, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <span className="text-[#1769AA] font-bold">•</span>
-                        <span>{tech}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] leading-relaxed">
-                {localize(
-                  profile.language,
-                  'Currently operational in Rafiqi: Optical landmark reading, room sign recognition, and qualitative entrance orientation. No simulated or fictional indoor coordinates are presented.',
-                  'يعتمد رفيقي حالياً على: قراءة اللافتات والمعالم البصرية، وتحديد اتجاهات المداخل بالساعة الإرشادية. لا يتم عرض أي إحداثيات داخلية مصطنعة حمايةً لأمانك.'
-                )}
               </div>
             </div>
           </section>
