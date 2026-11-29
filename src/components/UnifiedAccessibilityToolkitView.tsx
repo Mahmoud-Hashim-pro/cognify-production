@@ -1070,6 +1070,11 @@ export default function UnifiedAccessibilityToolkitView({
                               "{evidenceResult.evidenceQuote}"
                             </blockquote>
                           )}
+                          {evidenceResult.evidenceQuote && !evidenceResult.foundInDocument && (
+                            <p role="alert" className="text-xs text-rose-300">
+                              {localize(profile.language, 'This quote could not be found word for word in your document. Do not rely on this answer.', 'الاقتباس ده ماتلقاش بنصه في مستندك. ماتعتمدش على الإجابة دي.')}
+                            </p>
+                          )}
                           <div className="flex items-center gap-3 text-xs text-stone-400">
                             <span>
                               {localize(profile.language, 'Page', 'الصفحة')}: <strong className="text-indigo-400">{evidenceResult.pageNumber}</strong>
@@ -1080,7 +1085,7 @@ export default function UnifiedAccessibilityToolkitView({
                               </span>
                             )}
                             <span>
-                              {localize(profile.language, 'Certainty', 'الدقة')}: {evidenceResult.confidence}%
+                              {localize(profile.language, 'Certainty', 'الدقة')}: {evidenceResult.confidence > 0 ? `${evidenceResult.confidence}%` : localize(profile.language, 'unknown', 'غير معروفة')}
                             </span>
                           </div>
                         </div>

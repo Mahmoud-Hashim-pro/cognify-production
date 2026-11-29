@@ -104,7 +104,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
   const giveConsent = () => {
     try { localStorage.setItem(CONSENT_KEY, '1'); } catch { /* noop */ }
     setConsent(true);
-    say(isArabic ? 'تم تسجيل موافقتك. الصور بتتخزن على جهازك بس.' : L('Consent recorded. Photos stay on your device only.'));
+    say(isArabic ? 'تم تسجيل موافقتك. الصور بتتحفظ على جهازك. ولما تسأل مين ده، الصور بتتبعت لخدمة ذكاء اصطناعي للمقارنة.' : L('Consent recorded. Photos are saved on your device. When you ask who this is, they are sent to an AI service for the comparison.'));
   };
 
   const addFromCamera = () => {
