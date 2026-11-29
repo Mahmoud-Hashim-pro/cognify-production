@@ -381,12 +381,12 @@ Strict Rules:
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchedSegment && matchRatio >= 0.6) {
       cleanAns = isAr
-        ? `بناءً على ما ورد في المحاضرة [${matchedSegment.timestamp}]: ${matchedSegment.text}`
-        : `According to the lecture [${matchedSegment.timestamp}]: ${matchedSegment.text}`;
+        ? `الذكاء الاصطناعي مش متاح دلوقتي فمقدرتش أجاوب. أقرب جزء في المحاضرة [${matchedSegment.timestamp}]: ${matchedSegment.text}`
+        : `The AI is not available right now, so I could not answer. Closest part of the lecture [${matchedSegment.timestamp}]: ${matchedSegment.text}`;
     } else {
       cleanAns = isAr
-        ? 'لم يتم ذكر هذه المعلومة في المحاضرة.'
-        : L('This information was not mentioned in the lecture.');
+        ? 'الذكاء الاصطناعي مش متاح دلوقتي ومفيش جزء قريب من سؤالك. جرّب تاني.'
+        : L('The AI is not available right now and no nearby part of the lecture matches your question. Please try again.');
     }
   }
   const notFoundPatterns = [
@@ -887,12 +887,12 @@ Strict Rules:
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchingPage) {
       cleanAns = isAr
-        ? `بناءً على ما ورد في المستند (صفحة ${matchingPage.pageNum}): ${matchingPage.text}`
-        : `According to the document (Page ${matchingPage.pageNum}): ${matchingPage.text}`;
+        ? `الذكاء الاصطناعي مش متاح دلوقتي فمقدرتش أجاوب. أقرب فقرة في المستند (صفحة ${matchingPage.pageNum}): ${matchingPage.text}`
+        : `The AI is not available right now, so I could not answer. Closest passage in the document (page ${matchingPage.pageNum}): ${matchingPage.text}`;
     } else {
       cleanAns = isAr
-        ? 'هذه المعلومة غير موجودة في المستند المرفق.'
-        : L('This information cannot be found in the provided document.');
+        ? 'الذكاء الاصطناعي مش متاح دلوقتي ومفيش فقرة قريبة من سؤالك. جرّب تاني.'
+        : L('The AI is not available right now and no nearby passage matches your question. Please try again.');
     }
   }
   const notFoundPatterns = [
@@ -937,10 +937,10 @@ export function assertRealAiReply(raw: string, isAr: boolean): void {
 }
 
 /** Ask the AI for a JSON task. Failures say why: signed out, limit, busy, not set up, or unreachable. */
-async function runAiJsonTask(prompt: string, isAr: boolean, what: 'quiz' | 'notes'): Promise<string> {
+async function runAiJsonTask(prompt: string, isAr: boolean, what: 'quiz' | 'notes' | 'vocab'): Promise<string> {
   const r: AiTaskResult = await askTextTask(prompt);
   if (r.ok && r.text) return r.text;
-  const nothing = isAr ? (what === 'quiz' ? ' لم يتم إنشاء أي أسئلة.' : ' لم يتم إنشاء مذكرة.') : (what === 'quiz' ? ' No questions were created.' : ' No notes were created.');
+  const nothing = isAr ? (what === 'quiz' ? ' لم يتم إنشاء أي أسئلة.' : what === 'vocab' ? ' لم يتم حفظ أي شرح.' : ' لم يتم إنشاء مذكرة.') : (what === 'quiz' ? ' No questions were created.' : what === 'vocab' ? ' No definition was saved.' : ' No notes were created.');
   const msgs: Record<string, [string, string]> = {
     signin: ['ميزات الذكاء الاصطناعي محتاجة تسجيل دخول. سجّل دخولك وجرّب تاني.', 'AI features need you to be signed in. Sign in and try again.'],
     limit: ['وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب بعد شوية.', 'The AI usage limit has been reached for now. Try again in a little while.'],
@@ -1242,37 +1242,35 @@ Respond with valid JSON only:
   "translation": "Arabic translation if English, or English translation if Arabic"
 }`;
 
-  try {
-    const rawRes = await generateAdaptiveResponse(
-      prompt,
-      { ...profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-    const jsonStr = rawRes.replace(/```json/gi, '').replace(/```/g, '').trim();
-    const match = jsonStr.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return {
-        id: `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        word: cleanTerm,
-        definition: parsed.definition || cleanTerm,
-        pronunciation: parsed.pronunciation,
-        translation: parsed.translation,
-        contextSentence,
-        language: lang,
-        addedTimestamp: Date.now(),
-      };
-    }
-  } catch {}
-
+  const rawRes = await runAiJsonTask(prompt, isAr, 'vocab');
+  const parsed = parseVocabularyResponse(rawRes, isAr);
   return {
-    id: `vocab-${Date.now()}`,
+    id: `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     word: cleanTerm,
-    definition: isAr ? `شرح مبسط لمصطلح "${cleanTerm}"` : `Explanation for term "${cleanTerm}"`,
+    definition: parsed.definition,
+    pronunciation: parsed.pronunciation,
+    translation: parsed.translation,
     contextSentence,
     language: lang,
     addedTimestamp: Date.now(),
+  };
+}
+
+/** Reads the AI's definition reply. Throws when there is no real definition (never invents one). */
+export function parseVocabularyResponse(raw: string, isAr: boolean): { definition: string; pronunciation?: string; translation?: string } {
+  assertRealAiReply(raw, isAr);
+  const jsonStr = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+  const match = jsonStr.match(/\{[\s\S]*\}/);
+  let parsed: any = null;
+  try { parsed = match ? JSON.parse(match[0]) : null; } catch { parsed = null; }
+  const definition = typeof parsed?.definition === 'string' ? parsed.definition.trim() : '';
+  if (!definition) {
+    throw new Error(isAr ? 'الذكاء الاصطناعي ما رجّعش شرح واضح للكلمة. لم يتم حفظ أي شرح. جرّب تاني.' : L('The AI did not return a clear definition. No definition was saved. Please try again.'));
+  }
+  return {
+    definition,
+    pronunciation: typeof parsed.pronunciation === 'string' ? parsed.pronunciation : undefined,
+    translation: typeof parsed.translation === 'string' ? parsed.translation : undefined,
   };
 }
 

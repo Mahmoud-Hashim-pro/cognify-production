@@ -45,6 +45,7 @@ import {
   getChapterAnnouncement,
   generateStudyNotes,
   lookupVocabularyTerm,
+  parseVocabularyResponse,
   CLOUD_PROCESSING_PRIVACY_NOTICE_AR,
   CLOUD_PROCESSING_PRIVACY_NOTICE_EN,
   type LectureChapter,
@@ -494,9 +495,16 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     assert(notesThrows, 'parseStudyNotesResponse throws on a non-notes reply');
 
     // Vocabulary term lookup & storage
-    const vocabItem = await lookupVocabularyTerm('النيوكليوتيدات', 'الحمض النووي DNA يتكون من نيوكليوتيدات', 'ar');
-    assert(vocabItem.word === 'النيوكليوتيدات', 'lookupVocabularyTerm preserves term');
-    assert(typeof vocabItem.definition === 'string' && vocabItem.definition.length > 5, 'lookupVocabularyTerm extracts definition');
+    let vocabThrows = false;
+    try { await lookupVocabularyTerm('النيوكليوتيدات', 'الحمض النووي DNA يتكون من نيوكليوتيدات', 'ar'); } catch { vocabThrows = true; }
+    assert(vocabThrows, 'lookupVocabularyTerm throws when the AI is unreachable instead of inventing a definition');
+    const pv = parseVocabularyResponse('{"definition":"جزء من الحمض النووي","pronunciation":"نيوكليوتيدات","translation":"nucleotides"}', true);
+    assert(pv.definition.length > 5 && pv.translation === 'nucleotides', 'parseVocabularyResponse reads a real definition');
+    let pvBad = false;
+    try { parseVocabularyResponse('{}', false); } catch { pvBad = true; }
+    assert(pvBad, 'parseVocabularyResponse throws on a reply without a definition');
+    const vocabItem = { id: 'vocab-test-1', word: 'النيوكليوتيدات', definition: pv.definition, language: 'ar' as const, addedTimestamp: Date.now() };
+    assert(vocabItem.word === 'النيوكليوتيدات', 'vocabulary item keeps the term');
 
     saveVocabularyWord(vocabItem);
     const savedVocab = getSavedVocabulary();

@@ -563,7 +563,7 @@ export default function AudioDocumentIntelligenceView({
       setLookupResult({
         word: item.word,
         definition: item.definition,
-        translation: item.translation || (isAr ? 'متوفر' : L('Available')),
+        translation: item.translation || '',
       });
       const msg = isAr
         ? `تم العثور على شرح "${item.word}" وإضافته إلى قاموس مفرداتك المحفوظة.`
