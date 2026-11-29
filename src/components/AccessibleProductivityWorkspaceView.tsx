@@ -162,20 +162,12 @@ export default function AccessibleProductivityWorkspaceView({
   // 2. WRITING & EMAIL ASSISTANT STATE
   // ─────────────────────────────────────────────────────────────────────────────
   const [emailInput, setEmailInput] = useState<EmailAssistantInput>({
-    recipient: isAr ? 'أ.د. محمود هاشم' : L('Prof. Dr. Mahmoud Hashim'),
-    purpose: isAr ? 'طلب تمديد موعد تسليم المشروع البحثي' : L('Requesting extension for thesis assignment submission'),
-    keyPoints: isAr
-      ? [
-          'إنجاز 80% من التحليل التجريبي للبيانات',
-          'الحاجة لثلاثة أيام إضافية لتدقيق الجداول البارزة',
-          'التزام تام بتسليم المسودة النهائية يوم الخميس القادم',
-        ]
-      : [
-          'Completed 80% of experimental data collection',
-          'Require 3 extra days to finalize accessible figures',
-          'Full commitment to submit final version next Thursday',
-        ],
-    deadlineOrNextStep: isAr ? 'يوم الخميس القادم الساعة الرابعة عصراً' : L('Next Thursday at 4:00 PM'),
+    // Starts blank: the assistant must not present a made-up letter request as
+    // the user's own. Placeholders in the fields show what goes where.
+    recipient: '',
+    purpose: '',
+    keyPoints: [],
+    deadlineOrNextStep: '',
     tone: 'formal',
     dialect: isAr ? 'msa' : 'english',
     length: 'medium',
@@ -200,27 +192,17 @@ export default function AccessibleProductivityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // 4. EXCEL ASSISTANT STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  const sampleCsvData = isAr
-    ? `اسم المقرر,الدرجة,الساعات,المعدل المرجح
-برمجة الويب,92,3,276
-الذكاء الاصطناعي,88,4,352
-تراكيب البيانات,95,3,285
-نظم قواعد البيانات,90,3,270`
-    : L(`Course Name,Grade,Credits,Weighted Score
-Web Development,92,3,276
-Artificial Intelligence,88,4,352
-Data Structures,95,3,285
-Database Systems,90,3,270`);
-
+  // Starts as an empty sheet (headers A, B, C, no rows) so no invented grades
+  // appear as the user's own data.
   const [spreadsheetModel, setSpreadsheetModel] = useState<SpreadsheetModel>(() =>
-    parseCsvOrTsv(sampleCsvData, isAr ? 'سجل الدرجات والمقررات' : L('Grade & Course Registry'))
+    parseCsvOrTsv('', isAr ? 'جدول بيانات جديد' : L('New Spreadsheet'))
   );
-  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 1 });
-  const [cellEditValue, setCellEditValue] = useState('92');
-  const [formulaInput, setFormulaInput] = useState('=AVERAGE(B1:B4)');
+  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
+  const [cellEditValue, setCellEditValue] = useState('');
+  const [formulaInput, setFormulaInput] = useState('');
   const [evaluatedFormulaResult, setEvaluatedFormulaResult] = useState<ReturnType<
     typeof evaluateSpreadsheetFormula
-  > | null>(() => evaluateSpreadsheetFormula('=AVERAGE(B1:B4)', spreadsheetModel));
+  > | null>(null);
   const [cellOverwriteWarning, setCellOverwriteWarning] = useState<string | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -871,6 +853,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.recipient}
                     onChange={(e) => setEmailInput({ ...emailInput, recipient: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Prof. Ahmed / HR manager', 'مثال: أ.د. أحمد / مدير الموارد البشرية')}
                     aria-label={localize(profile.language, 'Recipient Name / Title', 'اسم أو صفة المستلم')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />
@@ -884,6 +867,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.purpose}
                     onChange={(e) => setEmailInput({ ...emailInput, purpose: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Ask for an extension on the assignment', 'مثال: طلب تمديد موعد تسليم الواجب')}
                     aria-label={localize(profile.language, 'Core Purpose / Subject', 'الغرض الرئيسي من الرسالة')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />
@@ -963,6 +947,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.deadlineOrNextStep || ''}
                     onChange={(e) => setEmailInput({ ...emailInput, deadlineOrNextStep: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Next Thursday at 4 PM', 'مثال: الخميس القادم الساعة 4 عصراً')}
                     aria-label={localize(profile.language, 'Deadline or Desired Action', 'الموعد النهائي أو الإجراء المطلوب')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />

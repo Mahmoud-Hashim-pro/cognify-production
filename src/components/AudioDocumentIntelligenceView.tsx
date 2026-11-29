@@ -192,12 +192,12 @@ export default function AudioDocumentIntelligenceView({
   );
   const [parsedTable, setParsedTable] = useState<ParsedTableData | null>(null);
   const [tableSelectedCell, setTableSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
-  const [sampleMathText, setSampleMathText] = useState<string>('\\frac{a + b}{c} = \\sqrt{x^2 + y^2}');
+  const [sampleMathText, setSampleMathText] = useState<string>('');
   const [verbalizedMath, setVerbalizedMath] = useState<string>('');
   const [lookupWord, setLookupWord] = useState<string>('');
   const [lookupResult, setLookupResult] = useState<{ word: string; definition: string; translation: string } | null>(null);
   const [savedVocabulary, setSavedVocabulary] = useState<VocabularyWordItem[]>([]);
-  const [brailleInputText, setBrailleInputText] = useState<string>('مرحباً رفيقي');
+  const [brailleInputText, setBrailleInputText] = useState<string>('');
   const [brailleOutput, setBrailleOutput] = useState<string>('');
 
   // Phase 7 State additions
@@ -1956,6 +1956,7 @@ export default function AudioDocumentIntelligenceView({
                     type="text"
                     value={sampleMathText}
                     onChange={(e) => setSampleMathText(e.target.value)}
+                    placeholder={isAr ? 'مثال: \\frac{a + b}{c} = \\sqrt{x^2 + y^2}' : 'e.g. \\frac{a + b}{c} = \\sqrt{x^2 + y^2}'}
                     className="w-full px-4 py-2.5 rounded-xl bg-[#0A2342] border border-[#24476F] text-white font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-[#1769AA]"
                     aria-label={isAr ? 'صيغة المعادلة الرياضية' : L('Mathematical expression formula')}
                   />
