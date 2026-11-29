@@ -90,3 +90,23 @@ export function parseJsonReply<T>(text: string): T | null {
     return null;
   }
 }
+
+/** Send a text-only prompt to the app's own AI route and get text back. */
+export async function askTextWithPrompt(prompt: string): Promise<VisionReadResult> {
+  try {
+    const headers = await getAuthHeaders();
+    const res = await fetch('/api/gemini/generateContent', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ parts: [{ text: prompt }] }),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) return { ok: false, reason: 'error' };
+    const data = await res.json();
+    const text = String(data?.result || '').trim();
+    if (!text) return { ok: false, reason: 'unavailable' };
+    return { ok: true, text };
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+}
