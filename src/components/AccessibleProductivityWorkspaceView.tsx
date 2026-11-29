@@ -52,6 +52,7 @@ import {
   Menu,
   Upload,
 } from 'lucide-react';
+import { downscaleImageFile, readImageWithPrompt, parseJsonReply } from '../lib/visionRead';
 import { UserProfile } from '../types';
 import { AttendanceTrackerPanel } from './AttendanceTrackerPanel';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -273,21 +274,137 @@ export default function AccessibleProductivityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // 5. CHART DESCRIPTION STATE
   // ─────────────────────────────────────────────────────────────────────────────
+  // Starts empty: the chart tool describes a chart the user brings, never a sample.
   const [chartModel, setChartModel] = useState<ChartModel>({
-    title: isAr ? 'تطور معدل التحصيل الدراسي عبر الفصول' : L('Academic Growth Across Semesters'),
+    title: '',
     chartType: 'column',
-    xAxisTitle: isAr ? 'الفصل الدراسي' : L('Academic Semester'),
-    yAxisTitle: isAr ? 'نسبة الإنجاز %' : L('Achievement %'),
-    units: '%',
-    dataPoints: [
-      { label: isAr ? 'خريف 2024' : 'Fall 2024', value: 74 },
-      { label: isAr ? 'ربيع 2025' : 'Spring 2025', value: 82 },
-      { label: isAr ? 'خريف 2025' : 'Fall 2025', value: 89 },
-      { label: isAr ? 'ربيع 2026' : 'Spring 2026', value: 95 },
-    ],
+    xAxisTitle: '',
+    yAxisTitle: '',
+    units: '',
+    dataPoints: [],
   });
 
   const chartAnalysis = useMemo(() => describeChartData(chartModel), [chartModel]);
+
+  // Chart input: a picture of the chart, or its numbers typed in.
+  const chartImageRef = useRef<HTMLInputElement>(null);
+  const [chartNumbersInput, setChartNumbersInput] = useState('');
+  const [isReadingChart, setIsReadingChart] = useState(false);
+  const [chartReadNote, setChartReadNote] = useState<string | null>(null);
+  const [chartAiText, setChartAiText] = useState<string | null>(null);
+
+  const handleUseChartNumbers = () => {
+    const points = chartNumbersInput
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const parts = line.split(/[,;\t]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
+        const value = Number((parts[parts.length - 1] || '').replace(/[^0-9.\-]/g, ''));
+        return { label: parts.slice(0, -1).join(' ') || parts[0] || '', value };
+      })
+      .filter((p) => p.label && Number.isFinite(p.value));
+
+    if (points.length === 0) {
+      setChartReadNote(
+        isAr
+          ? 'مفيش أرقام مفهومة. اكتب كل سطر كده: الاسم، القيمة (مثال: خريف 2024, 74).'
+          : L('No readable numbers. Write one line per point, like: Fall 2024, 74.')
+      );
+      return;
+    }
+
+    setChartReadNote(null);
+    setChartAiText(null);
+    setChartModel((prev) => ({
+      ...prev,
+      title: prev.title || (isAr ? 'مخطط من أرقامك' : L('Chart from your numbers')),
+      dataPoints: points,
+    }));
+    toast.success(
+      isAr ? `تم قراءة ${points.length} نقاط من أرقامك` : L(`Read ${points.length} points from your numbers`)
+    );
+  };
+
+  const handleChartImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsReadingChart(true);
+    setChartReadNote(null);
+    setChartAiText(null);
+    try {
+      const dataUrl = await downscaleImageFile(file, 1400, 0.85);
+      const result = await readImageWithPrompt(
+        dataUrl,
+        [
+          'Read the chart in this image.',
+          'Reply with JSON only, in this exact shape:',
+          '{"title":string,"chartType":"column|bar|line|pie|other","xAxisTitle":string,"yAxisTitle":string,"units":string,"dataPoints":[{"label":string,"value":number}],"description":string}',
+          'Rules: include only data points you can actually read from the image.',
+          'If you cannot read the chart, reply exactly {"error":"cannot_read"}.',
+          'Never invent numbers, labels or titles.',
+        ].join(' ')
+      );
+
+      if (!result.ok) {
+        setChartReadNote(
+          result.reason === 'too-large'
+            ? (isAr ? 'الصورة كبيرة. جرّب صورة أصغر.' : L('The image is too large. Try a smaller picture.'))
+            : (isAr
+                ? 'تعذر قراءة الصورة دلوقتي. جرّب تاني، أو اكتب أرقام الرسم بنفسك.'
+                : L('Could not read the image right now. Try again, or type the numbers yourself.'))
+        );
+        return;
+      }
+
+      const parsed = parseJsonReply<{
+        title?: string;
+        chartType?: string;
+        xAxisTitle?: string;
+        yAxisTitle?: string;
+        units?: string;
+        dataPoints?: { label?: string; value?: number }[];
+        description?: string;
+        error?: string;
+      }>(result.text || '');
+
+      const points = (parsed?.dataPoints || [])
+        .map((p) => ({ label: String(p.label || '').trim(), value: Number(p.value) }))
+        .filter((p) => p.label && Number.isFinite(p.value));
+
+      if (parsed?.error || points.length === 0) {
+        setChartAiText(parsed?.description || null);
+        setChartReadNote(
+          isAr
+            ? 'الموديل مقالش إنه قرأ الرسم. الأداة مش هتخترع أرقام: جرّب صورة أوضح أو اكتب الأرقام بنفسك.'
+            : L('The model did not report reading the chart. The tool will not invent numbers: try a clearer picture, or type the numbers yourself.')
+        );
+        return;
+      }
+
+      const allowedTypes = ['column', 'bar', 'line', 'pie', 'other'];
+      setChartModel((prev) => ({
+        ...prev,
+        title: parsed?.title || (isAr ? 'مخطط من صورتك' : L('Chart from your picture')),
+        chartType: (allowedTypes.includes(String(parsed?.chartType)) ? parsed?.chartType : prev.chartType) as typeof prev.chartType,
+        xAxisTitle: parsed?.xAxisTitle || '',
+        yAxisTitle: parsed?.yAxisTitle || '',
+        units: parsed?.units || '',
+        dataPoints: points,
+      }));
+      setChartAiText(parsed?.description || null);
+      setChartReadNote(
+        isAr
+          ? `اتقرأ ${points.length} نقاط من الصورة. راجعها قبل ما تعتمد عليها.`
+          : L(`Read ${points.length} points from the picture. Check them before relying on them.`)
+      );
+    } catch {
+      setChartReadNote(isAr ? 'تعذر فتح الصورة.' : L('Could not open the picture.'));
+    } finally {
+      setIsReadingChart(false);
+      if (chartImageRef.current) chartImageRef.current.value = '';
+    }
+  };
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 6. SMART FORM FILLING STATE
@@ -1572,6 +1689,101 @@ export default function AccessibleProductivityWorkspaceView({
             aria-label={localize(profile.language, 'Chart and Visual Description', 'واصف الرسوم البيانية')}
             className="space-y-4"
           >
+            {/* What the tool needs from the user first */}
+            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
+                {localize(
+                  profile.language,
+                  'Give the tool a chart: upload a picture of one, or type its numbers. It then reads the values out loud and shows them as a table. Nothing is described until you add real data.',
+                  'ادّي الأداة رسم بياني: ارفع صورة لرسم، أو اكتب أرقامه. بعدها بتقرا القيم بصوت وتوريك جدول. مفيش أي وصف قبل ما تضيف بيانات حقيقية.'
+                )}
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="chart-image-input" className="block text-xs font-bold text-[#F8FAFC]">
+                    {localize(profile.language, 'A picture of the chart', 'صورة للرسم البياني')}
+                  </label>
+                  <p className="text-xs text-amber-300 leading-relaxed">
+                    {localize(
+                      profile.language,
+                      'The picture is sent to the AI model to be read. Do not photograph anything private.',
+                      'الصورة بتتبعت لموديل الذكاء الاصطناعي عشان تتقرأ. متصوّريش حاجة خاصة.'
+                    )}
+                  </p>
+                  <input
+                    id="chart-image-input"
+                    ref={chartImageRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleChartImage}
+                    className="hidden"
+                    data-testid="chart-image-input"
+                    aria-label={localize(profile.language, 'Choose a picture of the chart', 'اختيار صورة للرسم البياني')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => chartImageRef.current?.click()}
+                    disabled={isReadingChart}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>
+                      {isReadingChart
+                        ? localize(profile.language, 'Reading the picture...', 'جاري قراءة الصورة...')
+                        : localize(profile.language, 'Choose a chart picture', 'اختيار صورة الرسم')}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="chart-numbers-input" className="block text-xs font-bold text-[#F8FAFC]">
+                    {localize(profile.language, 'Or type the numbers', 'أو اكتب الأرقام')}
+                  </label>
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    {localize(profile.language, 'One line per point: name, value.', 'كل سطر نقطة واحدة: الاسم، القيمة.')}
+                  </p>
+                  <textarea
+                    id="chart-numbers-input"
+                    rows={3}
+                    value={chartNumbersInput}
+                    onChange={(e) => setChartNumbersInput(e.target.value)}
+                    placeholder={'Fall 2024, 74\nSpring 2025, 82'}
+                    aria-label={localize(profile.language, 'Chart numbers, one point per line', 'أرقام الرسم البياني، نقطة في كل سطر')}
+                    className="w-full p-3 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC] font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleUseChartNumbers}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                  >
+                    <Table className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Use these numbers', 'استخدم الأرقام دي')}</span>
+                  </button>
+                </div>
+              </div>
+
+              {chartReadNote && (
+                <p className="text-xs font-bold text-amber-300 leading-relaxed" data-testid="chart-read-note">
+                  {chartReadNote}
+                </p>
+              )}
+              {chartAiText && (
+                <p className="text-xs text-[#94A3B8] leading-relaxed" data-testid="chart-ai-text">
+                  {chartAiText}
+                </p>
+              )}
+            </div>
+
+            {chartModel.dataPoints.length === 0 ? (
+              <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg text-center space-y-2">
+                <BarChart3 className="w-10 h-10 mx-auto text-[#24476F]" />
+                <p className="text-sm font-semibold text-[#94A3B8]">
+                  {localize(profile.language, 'No chart yet. Add a picture or its numbers above.', 'مفيش رسم بياني لسه. ارفع صورة أو اكتب الأرقام فوق.')}
+                </p>
+              </div>
+            ) : (
+            <>
             <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -1699,6 +1911,8 @@ export default function AccessibleProductivityWorkspaceView({
                 </p>
               </div>
             </div>
+            </>
+            )}
           </section>
         )}
 
