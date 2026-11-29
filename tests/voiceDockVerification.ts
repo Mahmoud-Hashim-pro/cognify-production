@@ -8,7 +8,7 @@ const checks: Array<[string, boolean]> = [
   ['keyboard / screen reader click toggles', /e\.detail !== 0/.test(src) && /onClick=\{handleClick\}/.test(src)],
   ['aria-pressed present', /aria-pressed=/.test(src)],
   ['aria-label mentions tap mode', /tap once to start/.test(src)],
-  ['mic is in a fixed dock, not floating', /data-voice-dock/.test(src) && !/fixed bottom-4 end-4 z-\[70\]/.test(src)],
+  ['mic is a small floating corner button with no full-width bar', /data-voice-dock/.test(src) && /fixed end-3/.test(src) && /safe-area-inset-bottom/.test(src) && !/border-t border-\[#24476F\]/.test(src)],
   ['dock mounted inside the layout column after main', /<\/main>\s*\{\/\* Global blind-first controls/.test(app)],
   ['minimum 56px target kept', /minWidth: 56, minHeight: 56/.test(src)],
 ];

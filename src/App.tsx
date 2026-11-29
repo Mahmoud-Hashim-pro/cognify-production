@@ -382,6 +382,19 @@ export default function App() {
     }
   }, [isDarkMode]);
 
+  // The header theme selector flips the `dark` class on <html> directly.
+  // Keep the React theme state in step with it, otherwise components that read
+  // isDarkMode stay dark (navy bars, dark search field) while the page is light.
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
   // Universal Accessibility Settings Sync (Font Scale, High Contrast, Reduced Motion)
   useEffect(() => {
     try {

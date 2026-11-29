@@ -291,19 +291,16 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
           }}
         />
       )}
-      {/* Fixed voice dock: a built-in row at the bottom of the layout (not a floating overlay) */}
+      {/* Small floating voice button in the screen corner: no bar behind it.
+          It sits on the opposite side from the accessibility eye button, above the
+          phone's safe area. The written instructions live in the button's aria-label. */}
       <div
         role="region"
         aria-label={isArabic ? 'التحكم الصوتي' : L('Voice control')}
         data-voice-dock
-        className="shrink-0 w-full flex items-center justify-end gap-3 px-4 max-md:ps-[68px] py-1.5 sm:py-2 bg-[#0B1F3A] border-t border-[#24476F]"
+        className="fixed end-3 z-[60] pointer-events-none"
+        style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
       >
-        {/* The written hint is decorative (aria-hidden); on phones it is dropped so
-            the dock does not eat a strip of the content area. The button's own
-            aria-label still carries the same instructions to screen readers. */}
-        <span className="hidden sm:block text-sm flex-1 text-start" style={{ color: "#E2E8F0" }} aria-hidden="true">
-          {isArabic ? 'اضغط مطولا واتكلم، أو اضغط مرة للبدء ومرة للإيقاف' : L('Hold to talk, or tap once to start and once to stop')}
-        </span>
       <button
         type="button"
         aria-label={
@@ -318,12 +315,12 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         onPointerCancel={handlePressEnd}
         onPointerLeave={handlePressEnd}
         onContextMenu={(e) => e.preventDefault()}
-        className={`w-14 h-14 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white flex items-center justify-center shadow-xl border-2 transition-all select-none touch-none ${
+        className={`pointer-events-auto w-14 h-14 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white flex items-center justify-center shadow-xl border-2 transition-all select-none touch-none ${
           voice.status === 'listening'
             ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
             : voice.status === 'processing'
             ? 'bg-sky-500 border-sky-200'
-            : 'bg-teal-600 border-teal-300 hover:bg-teal-500'
+            : 'bg-[#1769AA] border-white hover:bg-[#0D4778]'
         } text-white`}
         style={{ minWidth: 56, minHeight: 56 }}
       >
