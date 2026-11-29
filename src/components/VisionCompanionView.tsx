@@ -369,6 +369,7 @@ import { cleanVisionDescription } from '../lib/visionCleaner';
 export { exportToWordDocument, DOC_HISTORY_KEY } from './DocumentStudioModal';
 export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
 import DocumentStudioModal from './DocumentStudioModal';
+import HandwritingReader from './HandwritingReader';
 import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
 
@@ -576,6 +577,7 @@ export default function VisionCompanionView({
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [showHandwriting, setShowHandwriting] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
   // Camera acquisition helper with prompt detection, proper timer cleanup, and prevention of retry cascades
@@ -2279,6 +2281,24 @@ Examine what is visible in front of the camera right now with utmost precision:
               );
             })}
           </div>
+        </section>
+
+        {/* ── Handwriting / prescription reader (shared component) ── */}
+        <section
+          aria-label={t('Handwriting and prescription reader', 'قارئ الخط اليدوي والروشتات')}
+          className="p-4 rounded-3xl bg-[#082344] border border-[#07558A] shadow-lg space-y-3 text-start"
+        >
+          <button
+            type="button"
+            aria-expanded={showHandwriting}
+            onClick={() => setShowHandwriting((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showHandwriting
+              ? t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي')
+              : t('Read handwriting or a prescription', 'اقرأ خط يدوي أو روشتة')}
+          </button>
+          {showHandwriting && <HandwritingReader isAr={companionLang === 'ar'} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
