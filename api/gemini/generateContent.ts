@@ -93,6 +93,7 @@ export default async function handler(req: any, res: any) {
       return;
     }
 
+    let providerStatus = 0;
     // 2. Execute with in-flight deduplication to avoid double-spend on rapid triggers
     const finalResult = await deduplicateInflight(cacheKey, async () => {
       const body = JSON.stringify({
@@ -102,7 +103,8 @@ export default async function handler(req: any, res: any) {
         generationConfig: hasMedia || isAudio ? { temperature: 0.2, topP: 0.8 } : { temperature: 0.7, topP: 0.95 },
       });
       const timeoutMs = isAudio ? 60000 : 25000;
-      const { res: gres } = await geminiFetch('generateContent', body, { category, timeoutMs, byokKey: req.byokKey });
+      const { res: gres, status: gStatus } = await geminiFetch('generateContent', body, { category, timeoutMs, byokKey: req.byokKey });
+      providerStatus = gStatus || 0;
       if (gres) {
         const j: any = await gres.json().catch(() => null);
         const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -126,9 +128,14 @@ export default async function handler(req: any, res: any) {
       return '';
     });
 
+    // An empty result is reported with the provider's HTTP status so the app can say why (key, model, limit, timeout).
+    if (!finalResult) {
+      res.status(200).json({ result: '', code: 'AI_EMPTY', providerStatus });
+      return;
+    }
     res.status(200).json({ result: finalResult });
   } catch (err: any) {
     console.error('[api] generateContent:', err);
-    res.status(200).json({ result: '' });
+    res.status(200).json({ result: '', code: 'AI_ERROR' });
   }
 }

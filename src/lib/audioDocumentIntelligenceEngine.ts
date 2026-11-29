@@ -947,7 +947,11 @@ async function runAiJsonTask(prompt: string, isAr: boolean, what: 'quiz' | 'note
     overloaded: ['خدمة الذكاء الاصطناعي عليها ضغط دلوقتي. جرّب بعد دقيقة.', 'The AI service is busy right now. Try again in a minute.'],
     config: ['خدمة الذكاء الاصطناعي مش متظبطة على السيرفر (مفتاح الذكاء الاصطناعي ناقص).', 'The AI service is not set up on the server (the AI key is missing).'],
     error: [`خدمة الذكاء الاصطناعي رجّعت خطأ (${r.status || '؟'}).`, `The AI service returned an error (${r.status || '?'}).`],
-    unavailable: ['مقدرتش أوصل لخدمة الذكاء الاصطناعي. اتأكد من الإنترنت وجرّب تاني.', 'Could not reach the AI service. Check your connection and try again.'],
+    empty: [
+      `السيرفر وصل لكن الذكاء الاصطناعي ما رجّعش نص (رد مزود الذكاء: ${r.providerStatus || 'مفيش رد أو انتهت المهلة'}). غالباً مفتاح الذكاء الاصطناعي على السيرفر غلط أو ناقص، أو الحد خلص، أو المهلة انتهت.`,
+      `The server answered, but the AI gave no text (AI provider status: ${r.providerStatus || 'no reply or timed out'}). Usually the AI key on the server is wrong or missing, the provider limit is used up, or it timed out.`,
+    ],
+    unavailable: [r.status === -1 ? 'الذكاء الاصطناعي اتأخر أكتر من 55 ثانية. جرّب بنص أقصر أو تاني.' : 'مقدرتش أوصل لخدمة الذكاء الاصطناعي من المتصفح (الشبكة أو رد مش مفهوم). اتأكد من الإنترنت وجرّب تاني.', r.status === -1 ? 'The AI took longer than 55 seconds. Try again.' : 'The browser could not get a usable reply from the AI service (network or an unreadable reply). Check your connection and try again.'],
   };
   const pair = msgs[r.reason || 'unavailable'] || msgs.unavailable;
   throw new Error((isAr ? pair[0] : L(pair[1])) + nothing);

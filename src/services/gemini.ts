@@ -310,7 +310,7 @@ async function* generateGroqStream(
   }
 
   if (!res || !res.body) {
-    yield { text: "⚠️ AI is busy right now. Please try again in a moment.", done: true, error: true };
+    yield { text: "⚠️ No AI key is available in the browser and the server did not answer. Please try again.", done: true, error: true };
     return;
   }
 
@@ -1222,17 +1222,17 @@ export async function generateAdaptiveResponse(
   const isAr = isArabicLocale(profile.language);
 
   // Direct (no-backend) path: stream from Gemini/Groq and collect the full text.
-  const direct = async (): Promise<string> => {
+  const direct = async (why = ''): Promise<string> => {
     let text = "";
     for await (const chunk of generateAdaptiveResponseStream(message, profile, history, attachments, signal, studentState)) {
       if (chunk.text) text = chunk.text;
     }
     return text || (isAr
-      ? "⚠️ الذكاء مشغول دلوقتي. جرّب تاني 🙏"
-      : "⚠️ The AI is busy right now. Please try again in a moment 🙏");
+      ? `⚠️ ما جاليش رد من الذكاء الاصطناعي${why ? ` (${why})` : ''}. جرّب تاني 🙏`
+      : `⚠️ No answer came back from the AI${why ? ` (${why})` : ''}. Please try again 🙏`);
   };
 
-  if (backendUp === false) return direct();
+  if (backendUp === false) return direct('السيرفر مش متاح / server unavailable');
 
   try {
     let headers = await getAuthHeaders();
@@ -1283,7 +1283,7 @@ export async function generateAdaptiveResponse(
           return isAr ? '⚠️ فيه مشكلة في إعدادات الذكاء الاصطناعي عندنا. الفريق هيصلحها، جرّب بعد شوية 🙏' : '⚠️ There is a problem with our AI setup. The team will fix it, please try again later 🙏';
         }
       }
-      return direct();
+      return direct(isHtml ? 'السيرفر رجّع صفحة بدل رد / server returned a page, not an answer' : `HTTP ${res.status}`);
     }
     const data = await res.json();
     return data.result;
@@ -1291,6 +1291,6 @@ export async function generateAdaptiveResponse(
     if (err?.name === 'AbortError') {
       throw err;
     }
-    return direct();
+    return direct('تعذّر الاتصال بالسيرفر / could not reach the server');
   }
 }

@@ -687,22 +687,39 @@ export function buildOpenAIMessages(message: string, system: string, history: Ms
 /** Why the last Gemini call failed (0 = unknown, -1 = timed out / network, else the HTTP status). Used only to pick a kind message. */
 export const aiFailure = { status: 0 };
 
-/** Short, kind message for users when no AI provider answered. Never includes provider errors or secrets. */
+/**
+ * Short, honest message for users when no AI provider answered. Names the real cause
+ * (no key, bad key, model not found, limit, timeout, provider error) and says "busy"
+ * only for a real 503 overload. Never includes provider error text or secrets.
+ */
 export function aiBusyMessage(isAr: boolean): string {
   const st = aiFailure.status;
+  const noKeys = GEMINI_KEYS().length === 0 && FALLBACK_KEYS().length === 0;
+  if (noKeys) {
+    return isAr ? '⚠️ مفيش مفتاح ذكاء اصطناعي متظبط على السيرفر ده (GEMINI_API_KEY ناقص). الفريق لازم يضيفه في إعدادات البيئة.' : '⚠️ No AI key is set on this server (GEMINI_API_KEY is missing). It must be added in the environment settings.';
+  }
   if (st === 429) {
-    return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now. Please try again in a little while 🙏';
+    return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي (429). جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now (429). Please try again in a little while 🙏';
   }
   if (st === 400) {
-    return isAr ? '⚠️ الذكاء الاصطناعي ما قدرش يقبل الطلب ده (ممكن الصورة كبيرة أو مش واضحة). جرّب صورة أصغر أو أوضح 🙏' : '⚠️ The AI could not accept this request (the image may be too large or unclear). Try a smaller or clearer one 🙏';
+    return isAr ? '⚠️ الذكاء الاصطناعي ما قدرش يقبل الطلب ده (400). ممكن الصورة أو النص كبير أو مش واضح 🙏' : '⚠️ The AI could not accept this request (400). The image or text may be too large or unclear 🙏';
   }
-  if (st === 401 || st === 403 || st === 404) {
-    return isAr ? '⚠️ فيه مشكلة في إعدادات الذكاء الاصطناعي عندنا. الفريق هيصلحها، جرّب بعد شوية 🙏' : '⚠️ There is a problem with our AI setup. The team will fix it, please try again later 🙏';
+  if (st === 401 || st === 403) {
+    return isAr ? `⚠️ مفتاح الذكاء الاصطناعي على السيرفر مرفوض (${st}): غلط أو منتهي أو متقفل. لازم يتغير في إعدادات البيئة.` : `⚠️ The AI key on the server was rejected (${st}): wrong, expired or blocked. It must be replaced in the environment settings.`;
+  }
+  if (st === 404) {
+    return isAr ? '⚠️ موديل الذكاء الاصطناعي مش موجود للمفتاح ده (404). لازم تتحدّث أسماء الموديلات.' : '⚠️ The AI model was not found for this key (404). The model names need updating.';
   }
   if (st === -1) {
-    return isAr ? '⚠️ الذكاء الاصطناعي اتأخر في الرد. جرّب تاني بعد لحظات 🙏' : '⚠️ The AI took too long to answer. Please try again in a moment 🙏';
+    return isAr ? '⚠️ الذكاء الاصطناعي اتأخر في الرد أو الاتصال بيه فشل. جرّب تاني بعد لحظات 🙏' : '⚠️ The AI took too long to answer or the connection to it failed. Please try again in a moment 🙏';
   }
-  return isAr ? '⚠️ الذكاء الاصطناعي مشغول دلوقتي. جرّب تاني 🙏' : '⚠️ The AI is busy right now. Please try again in a moment 🙏';
+  if (st === 503) {
+    return isAr ? '⚠️ الذكاء الاصطناعي مشغول دلوقتي (503). جرّب تاني 🙏' : '⚠️ The AI is busy right now (503). Please try again in a moment 🙏';
+  }
+  if (st >= 500) {
+    return isAr ? `⚠️ مزود الذكاء الاصطناعي رجّع خطأ (${st}). جرّب تاني بعد شوية 🙏` : `⚠️ The AI provider returned an error (${st}). Please try again shortly 🙏`;
+  }
+  return isAr ? '⚠️ الذكاء الاصطناعي ما رجّعش رد ومعرفناش السبب. جرّب تاني 🙏' : '⚠️ The AI gave no answer and the reason is unknown. Please try again 🙏';
 }
 
 export async function geminiFetch(

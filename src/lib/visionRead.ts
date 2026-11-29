@@ -115,8 +115,10 @@ export type AiTaskResult = {
   ok: boolean;
   text?: string;
   /** signin = 401, limit = 429, overloaded = 503, config = 503 without a key, error = other HTTP failure, unavailable = no reply / network */
-  reason?: 'signin' | 'limit' | 'overloaded' | 'config' | 'error' | 'unavailable';
+  reason?: 'signin' | 'limit' | 'overloaded' | 'config' | 'error' | 'unavailable' | 'empty';
   status?: number;
+  /** HTTP status the AI provider (Google) gave the server, when the server reports it. */
+  providerStatus?: number;
 };
 
 /**
@@ -142,9 +144,10 @@ export async function askTextTask(prompt: string, timeoutMs = 55000): Promise<Ai
     }
     const data = await res.json();
     const text = String(data?.result || '').trim();
-    if (!text) return { ok: false, reason: 'unavailable', status: res.status };
+    if (!text) return { ok: false, reason: 'empty', status: res.status, providerStatus: Number(data?.providerStatus) || 0 };
     return { ok: true, text, status: res.status };
-  } catch {
-    return { ok: false, reason: 'unavailable' };
+  } catch (e: any) {
+    // The browser could not get a usable reply: network down, 55 s wait ran out, or the reply was not JSON.
+    return { ok: false, reason: 'unavailable', status: e?.name === 'TimeoutError' ? -1 : 0 };
   }
 }
