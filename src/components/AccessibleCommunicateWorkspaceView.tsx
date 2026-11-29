@@ -65,8 +65,6 @@ import {
   HandwritingParseResult,
   analyzeCommunicationForm,
   FormExplanationResult,
-  transcribeVoiceMessage,
-  VoiceMessageTranscriptionResult,
   describeSocialMessageImage,
   SocialImageDescriptionResult,
   draftSocialReplyMessage,
@@ -75,6 +73,7 @@ import {
   evaluatePaymentGuidance,
   PaymentGuidanceResult,
 } from '../lib/communicateEngine';
+import { transcribeAudioLecture, generateLectureSummary } from '../lib/audioTranscriptionEngine';
 
 export type CommunicateToolId =
   | 'human_assist'
@@ -142,11 +141,18 @@ export default function AccessibleCommunicateWorkspaceView({
   );
   const [isReviewConfirmed, setIsReviewConfirmed] = useState(false);
 
-  // ── 4. VOICE MESSAGE STATE ──
-  const [voiceResult, setVoiceResult] = useState<VoiceMessageTranscriptionResult | null>(() =>
-    transcribeVoiceMessage('audio_voice_note_01.m4a', 32, undefined, 0.94, 'Arabic')
-  );
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  // ── 4. VOICE NOTE STATE ──
+  // Nothing is shown until she picks a real recording: no sample transcript.
+  const [voiceFile, setVoiceFile] = useState<File | null>(null);
+  const [voiceAudioUrl, setVoiceAudioUrl] = useState<string | null>(null);
+  const [voiceDuration, setVoiceDuration] = useState<number | null>(null);
+  const [voiceStatus, setVoiceStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+  const [voiceProgress, setVoiceProgress] = useState<string>('');
+  const [voiceTranscript, setVoiceTranscript] = useState<string | null>(null);
+  const [voiceSummary, setVoiceSummary] = useState<string | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [isVoiceCopied, setIsVoiceCopied] = useState(false);
+  const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // ── 5. SOCIAL ASSISTANT STATE ──
   const [socialImageDescription, setSocialImageDescription] = useState<SocialImageDescriptionResult | null>(() =>
@@ -190,7 +196,90 @@ export default function AccessibleCommunicateWorkspaceView({
   const stopAudio = () => {
     stopSpeaking();
     setIsSpeaking(false);
-    setIsPlayingAudio(false);
+    if (voiceAudioRef.current) voiceAudioRef.current.pause();
+  };
+
+  // The recording is sent whole in one request, so the real ceiling is the
+  // 3 MB the AI route accepts (4 MB of base64). Checked before sending.
+  const VOICE_NOTE_MAX_BYTES = 3 * 1024 * 1024;
+  const VOICE_NOTE_FORMATS = ['.m4a', '.mp3', '.wav', '.ogg'];
+
+  const countUnclearParts = (text: string): number =>
+    (text.match(/\[(غير مسموع|غير واضح|inaudible|unclear)\]/gi) || []).length;
+
+  const handleVoiceFilePicked = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    if (!VOICE_NOTE_FORMATS.some((ext) => lowerName.endsWith(ext))) {
+      const msg = isAr
+        ? 'الملف ده مش بصيغة صوت بنقبلها. اختار ملف m4a أو mp3 أو wav أو ogg.'
+        : L('That file is not one of the accepted audio formats. Choose an m4a, mp3, wav or ogg file.');
+      setVoiceError(msg);
+      toast.error(msg);
+      speakText(msg);
+      return;
+    }
+
+    if (file.size > VOICE_NOTE_MAX_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      const msg = isAr
+        ? `حجم الملف ${sizeMb} ميجا، والحد الأقصى 3 ميجا، لأن التسجيل كله بيتبعت للخدمة في طلب واحد. قسّم التسجيل أو استخدم رسالة أقصر.`
+        : L(`This file is ${sizeMb} MB. The limit is 3 MB, because the whole recording is sent to the AI service in one request. Split it or use a shorter note.`);
+      setVoiceError(msg);
+      toast.error(msg);
+      speakText(msg);
+      return;
+    }
+
+    if (voiceAudioUrl) URL.revokeObjectURL(voiceAudioUrl);
+    setVoiceFile(file);
+    setVoiceAudioUrl(URL.createObjectURL(file));
+    setVoiceDuration(null);
+    setVoiceTranscript(null);
+    setVoiceSummary(null);
+    setVoiceError(null);
+    setIsVoiceCopied(false);
+    setVoiceStatus('working');
+    setVoiceProgress(isAr ? 'جاري إرسال التسجيل للتفريغ...' : L('Sending the recording to be transcribed...'));
+
+    try {
+      const result = await transcribeAudioLecture(file, file.name, {
+        language: isAr ? 'ar' : 'en',
+        profile,
+        onProgress: (_pct, message) => setVoiceProgress(message || ''),
+      });
+      const transcript = (result.transcript || '').trim();
+      if (!transcript) {
+        const msg = isAr
+          ? 'الخدمة ردت من غير أي نص، فمفيش تفريغ نعرضه. جرّب تسجيل أوضح أو أقرب للميكروفون.'
+          : L('The service came back with no text, so there is nothing to show. Try a clearer recording, closer to the microphone.');
+        setVoiceStatus('error');
+        setVoiceError(msg);
+        toast.error(msg);
+        return;
+      }
+      setVoiceTranscript(transcript);
+      setVoiceStatus('done');
+      setVoiceProgress('');
+
+      try {
+        const summary = await generateLectureSummary(transcript, 'short', isAr ? 'ar' : 'en', profile);
+        setVoiceSummary((summary || '').trim() || null);
+      } catch {
+        setVoiceSummary(null);
+      }
+    } catch (err: any) {
+      setVoiceStatus('error');
+      const msg = isAr
+        ? 'التفريغ ماحصلش. الخدمة ماردتش أو حصل خطأ في الشبكة، ومفيش نص متألف معروض هنا. جرّب تاني.'
+        : L('Transcription did not happen. The service did not answer or the network failed, and no invented text is shown here. Try again.');
+      setVoiceError(msg);
+      toast.error(msg);
+      console.warn('Voice note transcription failed:', err);
+    }
   };
 
   // Human Assistance Actions
@@ -736,7 +825,7 @@ export default function AccessibleCommunicateWorkspaceView({
         )}
 
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* TOOL 4: VOICE MESSAGE TOOLS                                       */}
+        {/* TOOL 4: VOICE NOTE TRANSCRIPTION                                  */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'voice_notes' && (
           <div className="space-y-4">
@@ -752,65 +841,167 @@ export default function AccessibleCommunicateWorkspaceView({
                   <p className="text-xs text-[#94A3B8] mt-0.5">
                     {localize(
                       profile.language,
-                      'Transcribes incoming voice messages in Arabic and English while keeping the original audio safe.',
-                      'يحول الرسائل الصوتية لنص مكتوب مع تلخيصها والاحتفاظ بالملف الصوتي الأصلي.'
+                      'Pick a voice note from your phone or computer and Rafiqi writes it out and summarises it.',
+                      'اختار رسالة صوتية من تليفونك أو الكمبيوتر ورفيقي يكتبها لك ويكتب ملخصها.'
                     )}
                   </p>
                 </div>
               </div>
 
-              {/* Privacy Disclosure */}
-              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-center gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0" />
-                <p>{voiceResult?.externalProcessingNoticeAr}</p>
+              {/* What actually happens to the recording */}
+              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0 mt-0.5" />
+                <p className="leading-relaxed">
+                  {localize(
+                    profile.language,
+                    'Your recording leaves this device to be transcribed by the AI service. Rafiqi does not keep the audio after the request, and the transcript is only shown on this screen, not saved to your account. Nothing is transcribed until you pick a file.',
+                    'التسجيل بيطلع من جهازك عشان خدمة الذكاء الاصطناعي تفرغه. رفيقي مش بيحتفظ بالصوت بعد الطلب، والنص بيتعرض على الشاشة دي بس ومش بيتحفظ في حسابك. مفيش أي تفريغ بيحصل قبل ما تختار ملف.'
+                  )}
+                </p>
               </div>
 
-              {/* Voice Message Content Card */}
-              {voiceResult && (
+              {/* File picker */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="voice-note-upload"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer transition-all"
+                >
+                  <Mic className="w-4 h-4" />
+                  <span>
+                    {voiceFile
+                      ? localize(profile.language, 'Choose a different recording', 'اختار تسجيل تاني')
+                      : localize(profile.language, 'Choose a voice note', 'اختار رسالة صوتية')}
+                  </span>
+                </label>
+                <input
+                  id="voice-note-upload"
+                  type="file"
+                  accept=".m4a,.mp3,.wav,.ogg,audio/m4a,audio/mp3,audio/mpeg,audio/wav,audio/ogg"
+                  onChange={handleVoiceFilePicked}
+                  className="sr-only"
+                />
+                <p className="text-xs text-[#94A3B8]">
+                  {localize(profile.language, 'm4a, mp3, wav or ogg · up to 3 MB', 'm4a أو mp3 أو wav أو ogg · بحد أقصى 3 ميجا')}
+                </p>
+              </div>
+
+              {/* Honest failure */}
+              {voiceError && (
+                <div role="alert" className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-xs text-[#F8FAFC] flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-rose-300 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">{voiceError}</p>
+                </div>
+              )}
+
+              {/* The picked recording, played for real */}
+              {voiceFile && (
+                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#F8FAFC] break-all">{voiceFile.name}</h4>
+                    <p className="text-xs text-[#94A3B8]">
+                      {(voiceFile.size / 1024).toFixed(0)} KB
+                      {voiceDuration && Number.isFinite(voiceDuration)
+                        ? localize(
+                            profile.language,
+                            ` · ${Math.floor(voiceDuration / 60)}:${String(Math.round(voiceDuration % 60)).padStart(2, '0')}`,
+                            ` · ${Math.floor(voiceDuration / 60)}:${String(Math.round(voiceDuration % 60)).padStart(2, '0')}`
+                          )
+                        : ''}
+                    </p>
+                  </div>
+                  <audio
+                    ref={voiceAudioRef}
+                    controls
+                    src={voiceAudioUrl || undefined}
+                    onLoadedMetadata={(e) => setVoiceDuration(e.currentTarget.duration)}
+                    className="w-full"
+                  />
+                </div>
+              )}
+
+              {/* Progress while working */}
+              {voiceStatus === 'working' && (
+                <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>{voiceProgress || localize(profile.language, 'Working...', 'جاري العمل...')}</span>
+                </p>
+              )}
+
+              {/* Real transcript and summary */}
+              {voiceTranscript && (
                 <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-4">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
                     <div>
-                      <h4 className="text-sm font-bold text-[#F8FAFC]">{voiceResult.fileName}</h4>
-                      <p className="text-xs text-[#94A3B8]">
-                        {localize(
-                          profile.language,
-                          `Duration: ${voiceResult.durationSeconds}s · Confidence: ${Math.round(voiceResult.confidenceScore * 100)}%`,
-                          `المدة: ${voiceResult.durationSeconds} ثانية · نسبة الثقة: ${Math.round(voiceResult.confidenceScore * 100)}%`
-                        )}
+                      <h4 className="text-sm font-bold text-[#F8FAFC]">
+                        {localize(profile.language, 'What the recording says', 'اللي مكتوب في التسجيل')}
+                      </h4>
+                      <p className="text-xs text-[#94A3B8] mt-0.5">
+                        {countUnclearParts(voiceTranscript) > 0
+                          ? localize(
+                              profile.language,
+                              `${countUnclearParts(voiceTranscript)} part(s) were unclear and are marked in the text.`,
+                              `${countUnclearParts(voiceTranscript)} جزء مش واضح في التسجيل ومعلّم في النص.`
+                            )
+                          : localize(
+                              profile.language,
+                              'Nothing was marked unclear by the transcriber.',
+                              'مفيش جزء معلّم كغير واضح في النص.'
+                            )}
                       </p>
                     </div>
-
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsPlayingAudio(!isPlayingAudio);
-                          speakText(voiceResult.transcriptText);
-                        }}
-                        className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
+                        onClick={() => speakText(voiceTranscript)}
+                        className="px-3 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>{localize(profile.language, 'Play Original Audio', 'تشغيل الصوت الأصلي')}</span>
+                        <span>{localize(profile.language, 'Read the text aloud', 'اقرأ النص بصوت عالي')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(voiceTranscript);
+                            setIsVoiceCopied(true);
+                            setTimeout(() => setIsVoiceCopied(false), 2000);
+                          } catch {
+                            toast.error(localize(profile.language, 'Copy did not work on this device.', 'النسخ مش شغال على الجهاز ده.'));
+                          }
+                        }}
+                        className="px-3 py-2 rounded-xl bg-[#112C4F] hover:bg-[#0D2542] border border-[#24476F] text-[#A9C4DD] text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
+                      >
+                        {isVoiceCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>
+                          {isVoiceCopied
+                            ? localize(profile.language, 'Copied', 'تم النسخ')
+                            : localize(profile.language, 'Copy text', 'انسخ النص')}
+                        </span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Summary Box */}
-                  <div className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1.5">
-                    <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>{localize(profile.language, 'AI Summary', 'ملخص الرسالة الذكي')}</span>
-                    </h5>
-                    <p className="text-xs text-[#F8FAFC] leading-relaxed">{voiceResult.summaryText}</p>
-                  </div>
+                  {voiceSummary && (
+                    <div className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1.5">
+                      <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>{localize(profile.language, 'Summary of the note', 'ملخص الرسالة')}</span>
+                      </h5>
+                      <p className="text-xs text-[#F8FAFC] leading-relaxed">{voiceSummary}</p>
+                    </div>
+                  )}
+                  {!voiceSummary && voiceStatus === 'done' && (
+                    <p className="text-xs text-[#94A3B8]">
+                      {localize(profile.language, 'The summary did not come back. The text above is complete.', 'الملخص ماجاش. النص اللي فوق كامل.')}
+                    </p>
+                  )}
 
-                  {/* Full Transcript */}
                   <div className="space-y-1.5">
                     <h5 className="text-xs font-bold text-[#94A3B8]">
-                      {localize(profile.language, 'Full Transcript', 'النص الكامل المفرغ:')}
+                      {localize(profile.language, 'Full text', 'النص الكامل')}
                     </h5>
-                    <p className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed">
-                      {voiceResult.transcriptText}
+                    <p className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">
+                      {voiceTranscript}
                     </p>
                   </div>
                 </div>
