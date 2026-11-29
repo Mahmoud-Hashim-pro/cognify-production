@@ -1028,6 +1028,12 @@ export default function UnifiedAccessibilityToolkitView({
                     </label>
                   </div>
 
+                  <p className="text-xs text-sky-300">
+                    {localize(profile.language,
+                      'Privacy: the file is read on your device. When you ask a question, the document text (or the page images of a scanned PDF) is sent to the AI service to find the answer. Do not upload documents you are not allowed to share.',
+                      'الخصوصية: الملف بيتقرأ على جهازك. لما تسأل، نص المستند (أو صور صفحات الـ PDF الممسوح) بيتبعت لخدمة الذكاء الاصطناعي عشان تلاقي الإجابة. ماترفعش مستندات مش مسموح تشاركها.')}
+                  </p>
+
                   {pdfFileName && (
                     <div className="text-xs text-stone-400">
                       {localize(profile.language, 'Loaded document', 'المستند الحالي')}: <span className="text-white font-bold">{pdfFileName}</span>
