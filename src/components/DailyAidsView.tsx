@@ -123,7 +123,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
         </div>
 
         {/* Add reminder */}
-        <section aria-label={isArabic ? 'إضافة تذكير' : L('Add a reminder')} className="rounded-3xl bg-slate-900 border-2 border-teal-700 p-5 space-y-4">
+        <section aria-label={isArabic ? 'إضافة تذكير' : L('Add a reminder')} className="rounded-3xl bg-slate-900 border-2 border-[#1769AA] p-5 space-y-4">
           <h2 className="text-2xl font-black flex items-center gap-2">
             <Plus className="w-7 h-7" aria-hidden="true" />
             {isArabic ? 'تذكير جديد' : L('New reminder')}
@@ -137,7 +137,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
                 aria-checked={kind === k.id}
                 onClick={() => setKind(k.id)}
                 className={`min-h-[72px] rounded-2xl text-lg font-bold flex flex-col items-center justify-center gap-1 border-2 ${
-                  kind === k.id ? 'bg-teal-700 border-teal-400' : 'bg-slate-800 border-slate-600'
+                  kind === k.id ? 'bg-[#1769AA] border-[#4B9FE1]' : 'bg-slate-800 border-slate-600'
                 }`}
               >
                 {k.icon}
@@ -167,7 +167,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
           <button
             type="button"
             onClick={add}
-            className="w-full min-h-[80px] rounded-3xl bg-teal-600 hover:bg-teal-500 text-2xl font-black active:scale-[0.98]"
+            className="w-full min-h-[80px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-2xl font-black active:scale-[0.98]"
           >
             {isArabic ? 'سجل التذكير' : L('Save reminder')}
           </button>

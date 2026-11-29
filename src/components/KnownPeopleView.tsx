@@ -174,7 +174,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
     return (
       <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="mx-auto w-full max-w-xl px-4 py-4 pb-24 flex flex-col gap-4">
-          <ShieldCheck className="w-16 h-16 text-teal-400" aria-hidden="true" />
+          <ShieldCheck className="w-16 h-16 text-[#4B9FE1]" aria-hidden="true" />
           <h1 className="text-3xl font-black">{isArabic ? 'التعرف على الأشخاص المعروفين' : L('Known people recognition')}</h1>
           <p className="text-xl leading-relaxed" role="note">
             {isArabic
@@ -184,7 +184,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
           <button
             type="button"
             onClick={giveConsent}
-            className="w-full min-h-[90px] rounded-3xl bg-teal-600 hover:bg-teal-500 text-2xl font-black active:scale-[0.98]"
+            className="w-full min-h-[90px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-2xl font-black active:scale-[0.98]"
           >
             {isArabic ? 'موافق — فعّل الميزة' : L('I agree — enable it')}
           </button>
@@ -229,7 +229,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
             type="button"
             onClick={() => void identify()}
             disabled={busy}
-            className="w-full min-h-[100px] rounded-3xl bg-teal-600 hover:bg-teal-500 text-3xl font-black active:scale-[0.98] disabled:opacity-50"
+            className="w-full min-h-[100px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-3xl font-black active:scale-[0.98] disabled:opacity-50"
           >
             {busy ? (isArabic ? 'بقارن...' : L('Comparing...')) : (isArabic ? 'مين ده؟' : L('Who is this?'))}
           </button>
