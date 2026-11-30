@@ -1453,3 +1453,10 @@ html.high-contrast button:focus-visible {
 
 /* No sideways scrolling: long words, URLs and pre-wrapped text break instead of widening the page. */
 .whitespace-pre-wrap, .whitespace-pre-line { overflow-wrap: anywhere; }
+
+/* Admin Hub light: any remaining dark wine/near-black surface, at any opacity */
+.admin-light [class*="bg-[#080409"], .admin-light [class*="bg-[#0E0610"], .admin-light [class*="bg-[#150917"], .admin-light [class*="bg-[#0A2342"], .admin-light [class*="bg-[#082344"] { background-color: #FFFFFF !important; }
+.admin-light [class*="bg-[#4A1224"], .admin-light [class*="bg-[#16395E"], .admin-light [class*="bg-[#0D2542"] { background-color: #EAF4FC !important; }
+.admin-light [class*="border-[#4A1224"], .admin-light [class*="border-[#16395E"] { border-color: #CBDCEC !important; }
+.admin-light [class*="divide-[#4A1224"] > :not(:last-child) { border-color: #DCE7F3 !important; }
+.admin-light [class*="text-[#"][class*="38BDF8"] { color: #075985 !important; }
