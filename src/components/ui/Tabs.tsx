@@ -77,7 +77,7 @@ export const Tabs: React.FC<TabsProps> = ({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'flex items-center gap-1.5 overflow-x-auto no-scrollbar font-sans select-none',
+        'flex items-center flex-wrap gap-1.5 font-sans select-none',
         variant === 'contained' && 'p-1.5 rounded-2xl bg-rafiqi-primary-light/40 dark:bg-rafiqi-surface-dark border border-rafiqi-primary/20 dark:border-rafiqi-border-dark',
         variant === 'underline' && 'border-b border-rafiqi-border-light dark:border-rafiqi-border-dark gap-4',
         className

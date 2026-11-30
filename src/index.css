@@ -1450,3 +1450,6 @@ html.high-contrast button:focus-visible {
 .admin-light [class*="bg-indigo-950"], .admin-light [class*="bg-emerald-950"], .admin-light [class*="bg-rose-950"], .admin-light [class*="bg-sky-950"] { background-color: #EAF4FC !important; }
 .admin-light .text-purple-300, .admin-light .text-purple-400, .admin-light .text-violet-300, .admin-light .text-violet-400, .admin-light .text-fuchsia-300, .admin-light .text-fuchsia-400 { color: #6B21A8 !important; }
 .admin-light .bg-indigo-500.text-slate-950 { color: #FFFFFF !important; }
+
+/* No sideways scrolling: long words, URLs and pre-wrapped text break instead of widening the page. */
+.whitespace-pre-wrap, .whitespace-pre-line { overflow-wrap: anywhere; }

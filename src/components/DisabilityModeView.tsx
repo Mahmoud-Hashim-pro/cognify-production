@@ -1969,7 +1969,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     <div
                       role="tablist"
                       aria-label={localize(profile.language, 'Tool Categories', 'تصنيفات الأدوات')}
-                      className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 pt-1"
+                      className="flex items-center flex-wrap gap-2 pb-1 pt-1"
                     >
                       {DASHBOARD_CATEGORIES.map((cat) => {
                         const isSelected = selectedCategory === cat.id;

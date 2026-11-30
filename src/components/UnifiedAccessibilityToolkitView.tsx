@@ -514,7 +514,7 @@ export default function UnifiedAccessibilityToolkitView({
           e.preventDefault();
           tabs[n]?.focus();
         }}
-        className={`px-3 py-2 border-b flex flex-nowrap overflow-x-auto custom-scrollbar items-center gap-1.5 shrink-0 ${
+        className={`px-3 py-2 border-b flex flex-wrap items-center gap-1.5 shrink-0 ${
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-50 border-stone-200'
         }`}
       >
