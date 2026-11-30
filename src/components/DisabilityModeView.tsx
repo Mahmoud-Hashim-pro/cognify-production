@@ -87,6 +87,12 @@ export type DisabilityTab =
   | 'progress'
   | 'admin';
 
+// Tabs kept in the type for old links only: they no longer have a screen.
+// An old hash like #disability/video lands on the hub instead of a blank page.
+const LEGACY_TABS_WITHOUT_SCREEN: DisabilityTab[] = ['video', 'studio', 'bridge', 'radar', 'deaf'];
+const normalizeDisabilityTab = (tab?: DisabilityTab): DisabilityTab | undefined =>
+  tab && LEGACY_TABS_WITHOUT_SCREEN.includes(tab) ? 'hub' : tab;
+
 export type DashboardCategory =
   | 'all'
   | 'vision'
@@ -260,7 +266,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
 
   const [activeTab, setActiveTab] = useState<DisabilityTab>(() => {
     const directTab = currentTab || detectDirectDisabilityTab(profile);
-    return directTab;
+    return normalizeDisabilityTab(directTab) || 'hub';
   });
   const [showPassportModal, setShowPassportModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<DashboardCategory>('all');
@@ -409,7 +415,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   // Sync activeTab whenever parent updates currentTab
   useEffect(() => {
     if (currentTab && currentTab !== activeTab) {
-      setActiveTab(currentTab);
+      setActiveTab(normalizeDisabilityTab(currentTab) || 'hub');
     }
   }, [currentTab, activeTab]);
 
@@ -421,7 +427,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     if (currentMode && currentMode !== lastProfileModeRef.current) {
       lastProfileModeRef.current = currentMode;
       const directTab = currentTab || detectDirectDisabilityTab(profile);
-      setActiveTab(directTab);
+      setActiveTab(normalizeDisabilityTab(directTab) || 'hub');
     }
   }, [profile?.accessibilityMode, profile?.disabilityType, currentTab]);
 
