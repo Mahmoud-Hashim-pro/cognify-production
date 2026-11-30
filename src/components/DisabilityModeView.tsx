@@ -317,7 +317,26 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     };
   }, []);
 
+  const lastOpenedSectionRef = useRef<ProductSectionId | null>(null);
+
   const handleSelectSection = useCallback((sectionId: ProductSectionId | null) => {
+    // Coming back from a section returns focus to the card she opened, so a
+    // screen reader continues from where she left instead of the top of the page.
+    if (sectionId) {
+      lastOpenedSectionRef.current = sectionId;
+    } else if (lastOpenedSectionRef.current) {
+      const previous = lastOpenedSectionRef.current;
+      // The hub re-renders first; retry briefly until the card is in the DOM.
+      const focusCard = (tries: number) => {
+        const el = document.getElementById(`section-card-${previous}`);
+        if (el) {
+          el.focus({ preventScroll: true });
+          return;
+        }
+        if (tries < 12) window.setTimeout(() => focusCard(tries + 1), 60);
+      };
+      window.setTimeout(() => focusCard(0), 60);
+    }
     if (sectionId && onOpenSectionTool) {
       onOpenSectionTool(sectionId);
       return;

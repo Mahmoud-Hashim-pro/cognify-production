@@ -445,6 +445,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             return (
               <div
                 key={sec.id}
+                id={`section-card-${sec.id}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => onSelectSection(sec.id)}
