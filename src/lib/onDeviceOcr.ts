@@ -63,15 +63,7 @@ export async function ocrScannedPdf(file: File, options: OcrBookOptions = {}): P
   const totalPages = doc.numPages;
   const lastPage = Math.min(endPage ?? totalPages, totalPages);
 
-  const worker: TesseractWorker = await (await import('tesseract.js')).createWorker('ara+eng', 1, {
-    workerPath: '/tesseract/worker.min.js',
-    corePath: '/tesseract/tesseract-core-lstm.wasm.js',
-    langPath: '/tesseract',
-    gzip: true,
-    // Tesseract requires a logger function; page-level progress is reported
-    // by this module itself, so this one stays quiet.
-    logger: () => {},
-  });
+  const worker = await createOcrWorker();
 
   const pages: OcrPageResult[] = [];
   const lowConfidencePages: number[] = [];
@@ -116,6 +108,35 @@ export async function ocrScannedPdf(file: File, options: OcrBookOptions = {}): P
   }
 
   return { pages, totalPages, lowConfidencePages };
+}
+
+/** Creates the on-device OCR worker with the bundled language data. */
+export async function createOcrWorker(): Promise<TesseractWorker> {
+  return (await import('tesseract.js')).createWorker('ara+eng', 1, {
+    workerPath: '/tesseract/worker.min.js',
+    corePath: '/tesseract/tesseract-core-lstm.wasm.js',
+    langPath: '/tesseract',
+    gzip: true,
+    // Tesseract requires a logger function; page-level progress is reported
+    // by this module itself, so this one stays quiet.
+    logger: () => {},
+  });
+}
+
+/** OCRs one image (data URL) with an existing worker. Used by camera pages. */
+export async function ocrImageDataUrl(
+  worker: TesseractWorker,
+  imageDataUrl: string
+): Promise<OcrPageResult> {
+  const { data: ocr } = await worker.recognize(imageDataUrl);
+  const text = (ocr.text || '').trim();
+  const confidence = typeof ocr.confidence === 'number' ? Math.round(ocr.confidence) : 0;
+  return {
+    page: 0,
+    text,
+    confidence,
+    lowConfidence: text.length > 0 && confidence < LOW_CONFIDENCE_THRESHOLD,
+  };
 }
 
 /** A stable key for a book, used for the local resume record. */

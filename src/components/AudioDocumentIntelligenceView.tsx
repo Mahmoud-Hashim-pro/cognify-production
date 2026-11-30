@@ -52,6 +52,7 @@ import {
   Mic,
   Lightbulb,
   Microscope,
+  Camera,
 } from 'lucide-react';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -105,6 +106,7 @@ import {
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
 import { takePendingSharedFile } from '../lib/shareTarget';
 import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
+import { saveDocumentFile, getDocumentFile, deleteDocumentFile, clearDocumentFiles } from '../lib/documentLibrary';
 
 export type IntelligenceTab = 'lecture' | 'reader' | 'ask_content' | 'advanced';
 
@@ -185,6 +187,11 @@ export default function AudioDocumentIntelligenceView({
     return btoa(binary);
   };
 
+  // Local copy key of the document currently open (see documentLibrary).
+  const currentFileKeyRef = useRef<string | null>(null);
+  // Word count of the open document, kept so page saves don't re-count a long book.
+  const docWordCountRef = useRef(0);
+
   // ── Free on-device OCR for long scanned books ──
   // No paid API and no network: Tesseract runs in the browser with bundled
   // Arabic + English data. Pages with low confidence are marked, not trusted.
@@ -199,6 +206,54 @@ export default function AudioDocumentIntelligenceView({
     const msg = isAr ? 'وقفنا القراءة. الصفحات اللي خلصت محفوظة وهنكمل من بعدها لما ترجع.' : L('Reading stopped. Finished pages are saved and will resume from there.');
     setLocalOcrNote(msg);
     announce(msg);
+  };
+
+  // ── Multi-page camera scanning (free, on-device) ──
+  // Each photo becomes a page in the reader. OCR runs on the device with the
+  // same bundled Tesseract data, so a whole book can be photographed page by
+  // page with no network and no cost.
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [cameraPagesBusy, setCameraPagesBusy] = useState(false);
+  const [cameraPagesNote, setCameraPagesNote] = useState<string>('');
+
+  const handleCameraPage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCameraPagesBusy(true);
+    const adding = isAr ? 'بنقرا الصفحة اللي صورتها على الجهاز...' : L('Reading the page you photographed on this device...');
+    setCameraPagesNote(adding);
+    announce(adding);
+    let worker: any = null;
+    try {
+      const { downscaleImageFile } = await import('../lib/visionRead');
+      const dataUrl = await downscaleImageFile(file, 1800, 0.92);
+      const ocrModule = await import('../lib/onDeviceOcr');
+      worker = await ocrModule.createOcrWorker();
+      const result = await ocrModule.ocrImageDataUrl(worker, dataUrl);
+      const pageNum = docPages.length + 1;
+      const pageText = result.lowConfidence
+        ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${result.text}`
+        : result.text;
+      const nextPages = [...docPages, { pageNum, text: pageText, isScanned: false }];
+      setDocPages(nextPages);
+      setDocText(nextPages.map((p) => p.text).join('\n\n'));
+      setIsDocScanned(false);
+      const msg = isAr
+        ? `تمت إضافة صفحة ${pageNum}. ${nextPages.length} صفحة في المستند دلوقتي. صوّر الصفحة اللي بعدها أو اضغط قراءة الصفحة.`
+        : L(`Page ${pageNum} added. ${nextPages.length} pages in the document now. Photograph the next page or tap Read Page.`);
+      setCameraPagesNote(msg);
+      announce(msg);
+    } catch {
+      const msg = isAr
+        ? 'مقدرناش نقرا الصفحة دي على الجهاز. جرّبي صورة أوضح أو إضاءة أحسن.'
+        : L('Could not read this page on the device. Try a clearer photo or better light.');
+      setCameraPagesNote(msg);
+      announce(msg);
+    } finally {
+      try { await worker?.terminate(); } catch { /* ignore */ }
+      setCameraPagesBusy(false);
+    }
   };
 
   const runLocalOcr = async () => {
@@ -780,12 +835,26 @@ export default function AudioDocumentIntelligenceView({
       return;
     }
     pendingResumeRef.current = { title: item.title, page: item.lastPageNumber };
-    const msg = isAr
-      ? `لحماية خصوصيتك مبنحفظش نص المستند. اختار الملف "${item.title}" تاني وهنفتحه عند صفحة ${item.lastPageNumber}.`
-      : L(`For your privacy the document text is not saved. Choose "${item.title}" again and it will open at page ${item.lastPageNumber}.`);
-    toast.info(msg);
-    announce(msg);
-    docInputRef.current?.click();
+    announce(isAr ? `بنفتح "${item.title}"...` : L(`Opening "${item.title}"...`));
+
+    // Reopen the stored copy of the file if we kept one on this device.
+    void (async () => {
+      let stored: File | null = null;
+      if (item.fileKey) {
+        try { stored = await getDocumentFile(item.fileKey); } catch { stored = null; }
+      }
+      if (stored) {
+        pendingResumeRef.current = { title: item.title, page: item.lastPageNumber };
+        await processDocFile(stored);
+        return;
+      }
+      const msg = isAr
+        ? `النسخة المحفوظة من "${item.title}" مش موجودة على الجهاز ده. اختاري نفس الملف من جديد وهنفتحه عند صفحة ${item.lastPageNumber}.`
+        : L(`The saved copy of "${item.title}" is not on this device. Choose the same file again and it will open at page ${item.lastPageNumber}.`);
+      toast.info(msg);
+      announce(msg);
+      docInputRef.current?.click();
+    })();
   };
 
   useEffect(() => {
@@ -807,6 +876,26 @@ export default function AudioDocumentIntelligenceView({
     announce(msg);
   }, [docPages, docTitle]);
 
+  // Save the page she is actually reading, so a history entry reopens there
+  // instead of always landing on page 1.
+  useEffect(() => {
+    if (!readingConsent) return;
+    if (!docTitle || docPages.length === 0) return;
+    if (currentPage <= 1) return; // opening already saved page 1
+    saveDocumentReadingProgress({
+      id: `doc-${docTitle}`,
+      title: docTitle,
+      fileType: docType,
+      lastPageNumber: currentPage,
+      lastParagraphIndex: 0,
+      lastOpenedTimestamp: Date.now(),
+      progressPercentage: Math.round((currentPage / docPages.length) * 100),
+      wordCount: docWordCountRef.current,
+      fileKey: currentFileKeyRef.current || undefined,
+    }, true);
+    setReadingHistory(getDocumentReadingHistory());
+  }, [currentPage, docPages.length, docTitle, docType, readingConsent]);
+
   const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -827,6 +916,15 @@ export default function AudioDocumentIntelligenceView({
     setDocTitle(file.name);
     announce(isAr ? `جارٍ قراءة المستند "${file.name}"...` : `Reading document "${file.name}"...`);
 
+    // Keep a local copy of the file (this device only) so the reading-history
+    // entry can reopen it later, but only when the user allowed remembering.
+    currentFileKeyRef.current = null;
+    if (readingConsent) {
+      try {
+        currentFileKeyRef.current = await saveDocumentFile(file);
+      } catch { /* storage unavailable: history will ask for the file again */ }
+    }
+
     const arrayBuf = await file.arrayBuffer();
 
     if (file.name.toLowerCase().endsWith('.epub')) {
@@ -841,6 +939,7 @@ export default function AudioDocumentIntelligenceView({
         setDocPages(pages);
         setCurrentPage(1);
         setIsDocScanned(false);
+        docWordCountRef.current = epubRes.wordCount;
 
         // Save reading history with user consent
         saveDocumentReadingProgress({
@@ -852,6 +951,7 @@ export default function AudioDocumentIntelligenceView({
           lastOpenedTimestamp: Date.now(),
           progressPercentage: 0,
           wordCount: epubRes.wordCount,
+          fileKey: currentFileKeyRef.current || undefined,
         }, readingConsent);
         setReadingHistory(getDocumentReadingHistory());
 
@@ -872,6 +972,7 @@ export default function AudioDocumentIntelligenceView({
         setDocPages(pages);
         setCurrentPage(1);
         setIsDocScanned(false);
+        docWordCountRef.current = docxRes.wordCount;
 
         saveDocumentReadingProgress({
           id: `doc-${Date.now()}`,
@@ -882,6 +983,7 @@ export default function AudioDocumentIntelligenceView({
           lastOpenedTimestamp: Date.now(),
           progressPercentage: 0,
           wordCount: docxRes.wordCount,
+          fileKey: currentFileKeyRef.current || undefined,
         }, readingConsent);
         setReadingHistory(getDocumentReadingHistory());
 
@@ -897,6 +999,7 @@ export default function AudioDocumentIntelligenceView({
         setDocPages(pdfRes.pages);
         setCurrentPage(1);
         setIsDocScanned(pdfRes.isScanned);
+        docWordCountRef.current = pdfRes.text.split(/\s+/).filter(Boolean).length;
         // Keep the bytes only when the model can take them (3 MB cap), so a
         // scanned document can be read on request.
         setDocPdfBase64(file.size <= 3 * 1024 * 1024 ? arrayBufferToBase64(arrayBuf) : null);
@@ -912,6 +1015,7 @@ export default function AudioDocumentIntelligenceView({
           lastOpenedTimestamp: Date.now(),
           progressPercentage: 0,
           wordCount: pdfRes.text.split(/\s+/).length,
+          fileKey: currentFileKeyRef.current || undefined,
         }, readingConsent);
         setReadingHistory(getDocumentReadingHistory());
 
@@ -1791,6 +1895,37 @@ export default function AudioDocumentIntelligenceView({
                         </button>
                       )}
                     </div>
+                    {/* Multi-page camera scanning: photograph pages one by one */}
+                    <div className="pt-2 space-y-2">
+                      <p className="leading-relaxed">
+                        {isAr
+                          ? 'أو صوّري الكتاب صفحة صفحة: كل صورة بتتحول لصفحة في المستند، والقراءة بتحصل على الجهاز من غير نت.'
+                          : L('Or photograph the book page by page: each photo becomes a page in the document, read on this device with no network.')}
+                      </p>
+                      <input
+                        ref={cameraInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleCameraPage}
+                        className="hidden"
+                        id="camera-page-input"
+                        aria-label={isAr ? 'صوّر صفحة' : L('Photograph a page')}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => cameraInputRef.current?.click()}
+                        disabled={cameraPagesBusy}
+                        data-testid="camera-page-add"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها للمستند' : L('Photograph a page and add it'))}</span>
+                      </button>
+                      {cameraPagesNote && (
+                        <p className="font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
+                      )}
+                    </div>
                     {localOcrNote && (
                       <p className="font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
                     )}
@@ -1830,19 +1965,19 @@ export default function AudioDocumentIntelligenceView({
                   <input
                     type="checkbox"
                     checked={readingConsent}
-                    aria-label={isAr ? 'تذكر موضع القراءة بموافقتي' : L('Remember reading position with my consent')}
+                    aria-label={isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
                     onChange={(e) => {
                       setReadingConsent(e.target.checked);
                       announce(
                         e.target.checked
-                          ? (isAr ? 'تم تفعيل حفظ موضع القراءة بموافقتك.' : L('Reading progress persistence enabled with your consent.'))
-                          : (isAr ? 'تم إيقاف حفظ موضع القراءة لحماية الخصوصية.' : L('Reading progress persistence disabled for privacy.'))
+                          ? (isAr ? 'تم تفعيل حفظ موضع القراءة ونسخة الملف على هذا الجهاز بموافقتك.' : L('Reading progress and an on-device copy of the file will be kept, with your consent.'))
+                          : (isAr ? 'تم إيقاف حفظ موضع القراءة ونسخة الملف. الملف مش هيتخزن على الجهاز.' : L('Reading progress and the on-device file copy are off. The file will not be stored.'))
                       );
                     }}
                     className="rounded text-[#1769AA] focus:ring-[#1769AA]"
                   />
                   <span>
-                    {isAr ? 'تذكر موضع القراءة بموافقتي' : L('Remember reading position with my consent')}
+                    {isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
                   </span>
                 </label>
               </div>
@@ -1972,6 +2107,7 @@ export default function AudioDocumentIntelligenceView({
                     onClick={() => {
                       clearDocumentReadingHistory();
                       setReadingHistory([]);
+                      void clearDocumentFiles();
                     }}
                     className="text-xs text-[#C43D4D] hover:underline cursor-pointer"
                   >
@@ -2004,6 +2140,7 @@ export default function AudioDocumentIntelligenceView({
                         type="button"
                         onClick={() => {
                           removeDocumentReadingHistoryItem(item.id);
+                          if (item.fileKey) void deleteDocumentFile(item.fileKey);
                           setReadingHistory(getDocumentReadingHistory());
                         }}
                         aria-label={isAr ? `حذف ${item.title} من السجل` : L(`Remove ${item.title} from history`)}

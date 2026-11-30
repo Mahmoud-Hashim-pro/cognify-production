@@ -726,6 +726,8 @@ export interface DocumentReadingHistoryItem {
   lastOpenedTimestamp: number;
   progressPercentage: number;
   wordCount: number;
+  /** Key of the stored copy of the file (see documentLibrary), when kept. */
+  fileKey?: string;
 }
 
 export const DOCUMENT_READING_HISTORY_KEY = 'rafiqi_document_reading_history_v1';
@@ -743,7 +745,9 @@ export function saveDocumentReadingProgress(
   try {
     const raw = localStorage.getItem(DOCUMENT_READING_HISTORY_KEY);
     let list: DocumentReadingHistoryItem[] = raw ? JSON.parse(raw) : [];
-    list = list.filter((i) => i.id !== item.id);
+    // One entry per document: reopening the same file updates its entry instead
+    // of adding a duplicate row to the history.
+    list = list.filter((i) => i.id !== item.id && !(i.title === item.title && i.fileType === item.fileType));
     const enrichedItem: DocumentReadingHistoryItem = {
       ...item,
       lastOpenedTimestamp: item.lastOpenedTimestamp || Date.now(),
