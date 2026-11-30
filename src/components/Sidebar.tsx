@@ -165,7 +165,7 @@ export default function Sidebar({
       setCurrentView('disability');
       window.location.hash = `#${sec.id}`;
     },
-    active: currentView === 'disability' && currentSection === sec.id,
+    active: (currentView === 'disability' && currentSection === sec.id) || (sec.id === 'personalize' && (currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'))),
   }));
 
   // ── GROUP 3: WORKSPACE (MY PROGRESS & ASSISTIVE CHAT) ──
@@ -198,19 +198,6 @@ export default function Sidebar({
         window.location.hash = '#support';
       },
       active: currentView === 'support',
-    },
-    {
-      id: 'settings',
-      label: t('Settings', 'الإعدادات'),
-      icon: Settings,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        onSelectDisabilityTab?.('settings');
-        setCurrentView('settings');
-        window.location.hash = '#settings';
-      },
-      active: currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'),
     },
   ];
 
@@ -552,25 +539,6 @@ export default function Sidebar({
             )}
           </button>
 
-          {!isCollapsed && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose?.();
-                setCurrentView('settings');
-                window.location.hash = '#settings';
-              }}
-              className={`min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl transition-all shrink-0 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
-                currentView === 'settings'
-                  ? 'bg-[#1769AA]/20 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/40'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-[#1769AA] hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-              title={t('Settings', 'الإعدادات')}
-              aria-label={t('Settings', 'الإعدادات')}
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
         </div>
 
         {/* Logout row */}
