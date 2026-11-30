@@ -184,7 +184,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       if (activeTab === 'deaf') {
         return {
           sectionTitle: t('5. Communicate', '5. التواصل والتعبير'),
-          subTab: t('Captions & Sign', 'التفريغ ولغة الإشارة'),
+          subTab: t('Live Captions', 'التفريغ المباشر'),
         };
       }
       if (activeTab === 'chat') {

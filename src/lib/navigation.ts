@@ -342,7 +342,7 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       case 'deaf':
       case 'bridge':
       case 'radar':
-        return isAr ? 'استوديو لغة الإشارة والسمع 3D' : L('3D Sign & Hearing Studio');
+        return isAr ? 'مركز التواصل' : L('Communication Hub');
       case 'caregiver':
         return isAr ? 'بوابة المعلم والأسرة' : L('Caregiver & Educator Hub');
       case 'chat':

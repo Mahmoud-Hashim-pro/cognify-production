@@ -1793,21 +1793,6 @@ ${currentDoc.summary}
                             <span>{isVoiceCommandActive ? (companionLang === 'ar' ? 'أوامر صوتية: شغالة' : 'Voice Active') : (companionLang === 'ar' ? 'تحكم صوتي بدون لمس' : 'Hands-Free')}</span>
                           </button>
 
-                          {/* 3D Sign Language Avatar Lecture Interpreter */}
-                          <button
-                            type="button"
-                            onClick={handleSignLanguageLecture}
-                            className={`px-3 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-lg active:scale-95 transition-all ${
-                              showSignAvatarInDoc
-                                ? 'bg-purple-700 text-white ring-2 ring-purple-400'
-                                : 'bg-purple-900/60 hover:bg-purple-800 text-purple-200 border border-purple-500/40'
-                            }`}
-                            title="ترجمة المحاضرة بلغة الإشارة ثلاثية الأبعاد (للصم وضعاف السمع)"
-                          >
-                            <Accessibility className="w-4 h-4" />
-                            <span>{companionLang === 'ar' ? 'ترجمة إشارة (3D)' : 'Sign (3D)'}</span>
-                          </button>
-
                           {/* Download as Word (.docx) Button */}
                           <button
                             type="button"

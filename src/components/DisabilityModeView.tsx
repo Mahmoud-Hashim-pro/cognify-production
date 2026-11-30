@@ -176,8 +176,8 @@ export const DASHBOARD_CATEGORIES: {
     id: 'hearing',
     titleEn: 'Hearing & Audio',
     titleAr: 'السمع والصوت',
-    descEn: 'Live speech captions, 3D sign language studio, and adaptive AAC communication',
-    descAr: 'التفريغ الفوري للكلام، استوديو لغة الإشارة 3D، وتفريغ المحاضرات',
+    descEn: 'Live speech captions, audio tools, and adaptive communication',
+    descAr: 'التفريغ الفوري للكلام، أدوات الصوت، وتفريغ المحاضرات',
     icon: Ear,
   },
   {
