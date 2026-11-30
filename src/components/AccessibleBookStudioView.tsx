@@ -1266,7 +1266,7 @@ export default function AccessibleBookStudioView({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 mt-6 border-t border-stone-200 dark:border-stone-800 text-xs">
                   <div>
                     <span className="text-stone-400 block text-xs">{isArLocale ? 'نوع القالب:' : L('Template:')}</span>
-                    <span className="font-bold">{TEMPLATE_PRESETS[metadata.template].labelAr}</span>
+                    <span className="font-bold">{isArLocale ? TEMPLATE_PRESETS[metadata.template].labelAr : TEMPLATE_PRESETS[metadata.template].labelEn}</span>
                   </div>
                   <div>
                     <span className="text-stone-400 block text-xs">{isArLocale ? 'الأبواب والأقسام:' : L('Sections:')}</span>
@@ -1304,7 +1304,9 @@ export default function AccessibleBookStudioView({
                     <span>{isArLocale ? 'مراجعة هيكل المستند والمحتوى الفعلي' : L('Document Content Inspector')}</span>
                   </div>
                   <span className="text-xs text-stone-400">
-                    {isArLocale ? 'قراءة متسقة بالكامل لقارئات الشاشة (Screen Readers)' : L('Accessible reading order verified')}
+                    {stats.sectionsCount > 0
+                      ? (isArLocale ? 'قراءة متسقة بالكامل لقارئات الشاشة (Screen Readers)' : L('Accessible reading order verified'))
+                      : (isArLocale ? 'أضف محتوى عشان نتحقق من ترتيب القراءة' : L('Add content to check the reading order'))}
                   </span>
                 </div>
 
