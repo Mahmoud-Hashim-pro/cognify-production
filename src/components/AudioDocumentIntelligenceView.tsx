@@ -104,6 +104,7 @@ import {
 } from '../lib/documentExtractor';
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
 import { takePendingSharedFile } from '../lib/shareTarget';
+import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
 
 export type IntelligenceTab = 'lecture' | 'reader' | 'ask_content' | 'advanced';
 
@@ -182,6 +183,115 @@ export default function AudioDocumentIntelligenceView({
       binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)) as unknown as number[]);
     }
     return btoa(binary);
+  };
+
+  // ── Free on-device OCR for long scanned books ──
+  // No paid API and no network: Tesseract runs in the browser with bundled
+  // Arabic + English data. Pages with low confidence are marked, not trusted.
+  const [localOcrStatus, setLocalOcrStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [localOcrNote, setLocalOcrNote] = useState<string>('');
+  const localOcrAbortRef = useRef<AbortController | null>(null);
+
+  const stopLocalOcr = () => {
+    localOcrAbortRef.current?.abort();
+    localOcrAbortRef.current = null;
+    setLocalOcrStatus('idle');
+    const msg = isAr ? 'وقفنا القراءة. الصفحات اللي خلصت محفوظة وهنكمل من بعدها لما ترجع.' : L('Reading stopped. Finished pages are saved and will resume from there.');
+    setLocalOcrNote(msg);
+    announce(msg);
+  };
+
+  const runLocalOcr = async () => {
+    if (!docFile || localOcrStatus === 'running') return;
+    const key = bookResumeKey(docFile);
+    let resumeFrom = 1;
+    let savedPages: OcrPageResult[] = [];
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed?.pages) && parsed.pages.length > 0) {
+          savedPages = parsed.pages;
+          resumeFrom = Math.max(...savedPages.map((p: OcrPageResult) => p.page)) + 1;
+        }
+      }
+    } catch { /* ignore a broken record */ }
+
+    const controller = new AbortController();
+    localOcrAbortRef.current = controller;
+    setLocalOcrStatus('running');
+
+    const collected: OcrPageResult[] = [...savedPages];
+    if (savedPages.length > 0) {
+      const resumeMsg = isAr
+        ? `لقينا ${savedPages.length} صفحة مقروءة قبل كده، هنكمّل من صفحة ${resumeFrom}.`
+        : L(`${savedPages.length} pages were already read; continuing from page ${resumeFrom}.`);
+      announce(resumeMsg);
+    }
+    const startMsg = isAr
+      ? 'جاري قراءة الكتاب على الجهاز. ده مجاني وبيشتغل من غير نت، بس بياخد وقت. الصفحات هتظهر واحدة واحدة.'
+      : L('Reading the book on this device. Free and offline, but it takes a while. Pages appear as they finish.');
+    setLocalOcrNote(startMsg);
+    announce(startMsg);
+
+    const renderPages = (pages: OcrPageResult[]) => {
+      const sorted = [...pages].sort((a, b) => a.page - b.page);
+      setDocPages(sorted.map((p) => ({
+        pageNum: p.page,
+        text: p.lowConfidence
+          ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${p.text}`
+          : p.text,
+        isScanned: false,
+      })));
+      setDocText(sorted.map((p) => p.text).join('\n\n'));
+      setIsDocScanned(false);
+    };
+
+    try {
+      const result = await ocrScannedPdf(docFile, {
+        startPage: resumeFrom,
+        signal: controller.signal,
+        onPage: (page, totalPages) => {
+          collected.push(page);
+          renderPages(collected);
+          if (page.page % 5 === 0 || page.page === totalPages) {
+            const progressMsg = isAr
+              ? `تمت قراءة ${page.page} صفحة من ${totalPages}.`
+              : L(`Read ${page.page} of ${totalPages} pages.`);
+            setLocalOcrNote(progressMsg);
+            announce(progressMsg);
+          }
+          if (page.page % 5 === 0) {
+            try { localStorage.setItem(key, JSON.stringify({ pages: collected, savedAt: Date.now() })); } catch { /* storage full */ }
+          }
+        },
+      });
+
+      renderPages(collected);
+      try { localStorage.removeItem(key); } catch { /* ignore */ }
+
+      const lowCount = result.lowConfidencePages.length;
+      const doneMsg = isAr
+        ? `خلصنا ${collected.length} صفحة.${lowCount > 0 ? ` ${lowCount} صفحة ثقتها منخفضة ومعلّمة في النص.` : ''}`
+        : L(`Finished ${collected.length} pages.${lowCount > 0 ? ` ${lowCount} pages have low confidence and are marked in the text.` : ''}`);
+      setLocalOcrNote(doneMsg);
+      announce(doneMsg);
+      setLocalOcrStatus('done');
+    } catch (err: any) {
+      if (controller.signal.aborted) {
+        setLocalOcrStatus('idle');
+        return;
+      }
+      const failMsg = isAr
+        ? 'القراءة على الجهاز وقفت. الصفحات اللي خلصت محفوظة، وتقدري تجربي تاني وهنكمل من بعدها.'
+        : L('On-device reading stopped. Finished pages are saved; try again and it will continue from there.');
+      setLocalOcrNote(failMsg);
+      announce(failMsg);
+      setLocalOcrStatus('error');
+      try { localStorage.setItem(key, JSON.stringify({ pages: collected, savedAt: Date.now() })); } catch { /* ignore */ }
+    } finally {
+      localOcrAbortRef.current = null;
+    }
   };
 
   const runPdfOcr = async () => {
@@ -1648,6 +1758,43 @@ export default function AudioDocumentIntelligenceView({
                   {pdfOcrNote && (
                     <p className="font-bold leading-relaxed" data-testid="pdf-ocr-note">{pdfOcrNote}</p>
                   )}
+
+                  {/* Free on-device OCR: no paid API, works offline, whole book */}
+                  <div className="pt-3 mt-3 border-t border-[#1769AA]/30 space-y-2">
+                    <p className="leading-relaxed">
+                      {isAr
+                        ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
+                        : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={runLocalOcr}
+                        disabled={localOcrStatus === 'running' || !docFile}
+                        data-testid="local-ocr-run"
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 disabled:opacity-60"
+                      >
+                        <FileText className="w-4 h-4" />
+                        <span>
+                          {localOcrStatus === 'running'
+                            ? (isAr ? 'جاري القراءة على الجهاز...' : L('Reading on this device...'))
+                            : (isAr ? 'اقرأ الكتاب كله على الجهاز (مجاني)' : L('Read the whole book on this device (free)'))}
+                        </span>
+                      </button>
+                      {localOcrStatus === 'running' && (
+                        <button
+                          type="button"
+                          onClick={stopLocalOcr}
+                          className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                        >
+                          {isAr ? 'إيقاف' : L('Stop')}
+                        </button>
+                      )}
+                    </div>
+                    {localOcrNote && (
+                      <p className="font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
+                    )}
+                  </div>
                 </div>
               )}
 
