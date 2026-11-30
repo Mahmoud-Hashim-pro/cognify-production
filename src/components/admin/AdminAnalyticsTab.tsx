@@ -81,31 +81,6 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
           </div>
         </div>
 
-        {/* Account Paths */}
-        <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
-          <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4 flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-sky-400" /> Enrolment Paths
-          </h3>
-          <div className="space-y-3.5">
-            {(['Normal', 'Special Needs', 'Graduation Project'] as AccountPath[]).map(sec => {
-              const count = sectionCounts[sec] || 0;
-              const pct = users.length ? Math.round((count / users.length) * 100) : 0;
-              const meta = SECTION_META[sec];
-              return (
-                <div key={sec} className="space-y-1.5">
-                  <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-200">{meta.label}</span>
-                    <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
-                  </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-sky-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Language Preferences */}
         <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4 flex items-center gap-2">

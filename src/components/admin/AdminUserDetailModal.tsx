@@ -247,7 +247,7 @@ export default function AdminUserDetailModal({
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 font-bold text-slate-300">
-                        <UserIcon className="w-3.5 h-3.5 text-slate-400" /> Normal User
+                        <UserIcon className="w-3.5 h-3.5 text-slate-400" /> User
                       </span>
                     )}
                   </div>

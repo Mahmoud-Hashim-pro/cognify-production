@@ -1338,3 +1338,115 @@ html.high-contrast button:focus-visible {
 }
 .tool-light input::placeholder, .tool-light textarea::placeholder,
 :root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
+
+/* ── Admin Hub light theme ───────────────────────────────────────────────
+   The Admin Hub is written with a fixed navy palette. In light mode its root
+   gets .admin-light and these rules map each navy token to the site's
+   one-blue light palette (white and pale blue surfaces, dark readable text). */
+.admin-light { color-scheme: light; background-color: #F5F9FD !important; color: #0F172A; }
+.admin-light .bg-\[\#0A2342\],
+.admin-light .bg-\[\#0A2342\]\/80,
+.admin-light .bg-\[\#0A2342\]\/60 { background-color: #F5F9FD !important; }
+.admin-light .bg-\[\#082344\],
+.admin-light .bg-\[\#082344\]\/70,
+.admin-light .bg-\[\#082344\]\/90,
+.admin-light .bg-\[\#082344\]\/95,
+.admin-light .bg-\[\#080409\],
+.admin-light .bg-\[\#0E0610\],
+.admin-light .bg-\[\#0E0610\]\/95 { background-color: #FFFFFF !important; }
+.admin-light .bg-\[\#0D2542\],
+.admin-light .bg-\[\#0D2542\]\/70,
+.admin-light .bg-\[\#150917\]\/40,
+.admin-light .bg-\[\#16395E\]\/30,
+.admin-light .bg-\[\#16395E\]\/40,
+.admin-light .bg-\[\#16395E\]\/60 { background-color: #EAF4FC !important; }
+.admin-light .bg-\[\#4A1224\]\/30,
+.admin-light .bg-\[\#4A1224\]\/40 { background-color: #FDF1F2 !important; }
+.admin-light .bg-slate-700,
+.admin-light .bg-slate-800,
+.admin-light .bg-slate-800\/20,
+.admin-light .bg-slate-800\/30,
+.admin-light .bg-slate-800\/40,
+.admin-light .bg-slate-800\/50,
+.admin-light .bg-slate-800\/60,
+.admin-light .bg-slate-800\/80,
+.admin-light .bg-slate-800\/90,
+.admin-light .hover\:bg-slate-800:hover,
+.admin-light .hover\:bg-slate-800\/50:hover,
+.admin-light .hover\:bg-slate-800\/60:hover,
+.admin-light .hover\:bg-slate-800\/40:hover,
+.admin-light .hover\:bg-slate-800\/90:hover { background-color: #E1ECF7 !important; }
+.admin-light .border-\[\#16395E\],
+.admin-light .border-\[\#16395E\]\/50,
+.admin-light .border-\[\#16395E\]\/60,
+.admin-light .border-\[\#16395E\]\/50\/70,
+.admin-light .border-slate-600,
+.admin-light .border-slate-700,
+.admin-light .border-slate-800,
+.admin-light .border-slate-900 { border-color: #CBDCEC !important; }
+.admin-light .border-\[\#4A1224\]\/50,
+.admin-light .border-\[\#4A1224\]\/60 { border-color: #F3C6CC !important; }
+.admin-light .divide-slate-800\/60 > :not(:last-child) { border-color: #DCE7F3 !important; }
+.admin-light .text-white,
+.admin-light .hover\:text-white:hover,
+.admin-light .hover\:text-slate-100:hover { color: #0F172A !important; }
+.admin-light .text-slate-100,
+.admin-light .text-slate-200 { color: #1E293B !important; }
+.admin-light .text-slate-300,
+.admin-light .text-slate-400,
+.admin-light .text-slate-500 { color: #475569 !important; }
+.admin-light .text-\[\#38BDF8\],
+.admin-light .text-sky-300,
+.admin-light .text-sky-400 { color: #075985 !important; }
+.admin-light .text-\[\#00AEB8\],
+.admin-light .text-cyan-300,
+.admin-light .text-cyan-400 { color: #0E7490 !important; }
+.admin-light .text-\[\#4B9FE1\] { color: #1769AA !important; }
+.admin-light .text-emerald-300,
+.admin-light .text-emerald-400 { color: #047857 !important; }
+.admin-light .text-rose-300,
+.admin-light .text-rose-400 { color: #BE123C !important; }
+.admin-light .text-indigo-300,
+.admin-light .text-indigo-400 { color: #3730A3 !important; }
+.admin-light .text-amber-300,
+.admin-light .text-amber-400 { color: #92400E !important; }
+.admin-light input,
+.admin-light textarea,
+.admin-light select { color: #0F172A; }
+.admin-light .placeholder\:text-slate-500::placeholder { color: #64748B !important; }
+/* Solid colored buttons and tabs keep white text */
+.admin-light .bg-rose-500.text-white, .admin-light .bg-rose-600.text-white,
+.admin-light .bg-indigo-600.text-white, .admin-light .bg-emerald-600.text-white,
+.admin-light .bg-cyan-600.text-white, .admin-light .bg-\[\#1769AA\].text-white,
+.admin-light .bg-\[\#00AEB8\].text-white, .admin-light .bg-sky-600.text-white,
+.admin-light .bg-emerald-500.text-white, .admin-light .bg-red-600.text-white {
+  color: #FFFFFF !important;
+}
+.admin-light .bg-rose-500\/40.text-white { color: #9F1239 !important; }
+
+/* Admin Hub: never scroll sideways on phones. Tables stack as cards, code blocks wrap. */
+@media (max-width: 767px) {
+  .admin-stack { overflow-x: hidden; }
+  .admin-stack .overflow-x-auto { overflow-x: visible !important; }
+  .admin-stack table, .admin-stack tbody, .admin-stack tr, .admin-stack td { display: block; width: 100%; max-width: 100%; }
+  .admin-stack thead { display: none; }
+  .admin-stack tr { border-bottom: 1px solid rgb(100 130 170 / 0.25); padding: 0.5rem 0; }
+  .admin-stack td, .admin-stack th { white-space: normal !important; overflow-wrap: anywhere; padding: 0.35rem 1rem !important; text-align: left !important; }
+  .admin-stack pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible !important; }
+  .admin-stack select, .admin-stack input { max-width: 100%; }
+}
+
+/* Admin Hub light: gradients and near-black surfaces become the one-blue light palette */
+.admin-light .bg-gradient-to-r.from-sky-400,
+.admin-light .bg-gradient-to-r.via-\[\#1769AA\],
+.admin-light .bg-gradient-to-r.via-\[\#00AEB8\],
+.admin-light .bg-gradient-to-r.via-\[\#38BDF8\] { background-image: none !important; background-color: #1769AA !important; color: #FFFFFF !important; }
+.admin-light [class*="from-slate-9"],
+.admin-light [class*="from-emerald-950"],
+.admin-light [class*="from-indigo-950"],
+.admin-light [class*="from-rose-950"] { background-image: none !important; background-color: #FFFFFF !important; }
+.admin-light .bg-slate-900, .admin-light .bg-slate-950,
+.admin-light .bg-slate-900\/60, .admin-light .bg-slate-900\/80, .admin-light .bg-slate-950\/50 { background-color: #F1F5F9 !important; }
+.admin-light [class*="bg-indigo-950"], .admin-light [class*="bg-emerald-950"], .admin-light [class*="bg-rose-950"], .admin-light [class*="bg-sky-950"] { background-color: #EAF4FC !important; }
+.admin-light .text-purple-300, .admin-light .text-purple-400, .admin-light .text-violet-300, .admin-light .text-violet-400, .admin-light .text-fuchsia-300, .admin-light .text-fuchsia-400 { color: #6B21A8 !important; }
+.admin-light .bg-indigo-500.text-slate-950 { color: #FFFFFF !important; }

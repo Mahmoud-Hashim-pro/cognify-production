@@ -68,7 +68,7 @@ export default function AdminPasswordResetModal({
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-slate-300 bg-slate-800 px-2 py-0.5 rounded border border-[#16395E]/50">
-                    <UserIcon className="w-2.5 h-2.5" /> Normal User
+                    <UserIcon className="w-2.5 h-2.5" /> User
                   </span>
                 )}
                 <span className="text-xs font-mono text-slate-500">UID: {user.uid.slice(0, 8)}…</span>

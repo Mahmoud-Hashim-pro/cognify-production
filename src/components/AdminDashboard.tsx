@@ -11,7 +11,7 @@ import {
 } from "../lib/roles";
 import {
   Loader2, Users, Search, Activity, Menu, ShieldAlert, Trash2,
-  Crown, UserMinus, Brain, Heart, GraduationCap,
+  Crown, UserMinus,
   Accessibility, Eye, User as UserIcon, Copy, Download,
   Building2, X, Sliders, FileJson, BarChart2,
   ArrowLeft, Database, Terminal, Key, Check, AlertCircle
@@ -58,12 +58,6 @@ interface AdminDashboardProps {
 }
 
 // Visual identity for each enrolment section
-const SECTION_META: Record<AccountPath, { label: string; Icon: typeof Brain; cls: string }> = {
-  'Normal': { label: 'Normal', Icon: Brain, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
-  'Special Needs': { label: 'Special Needs', Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
-  'Graduation Project': { label: 'Graduation', Icon: GraduationCap, cls: 'bg-sky-500/15 text-sky-400 border border-sky-400/70' },
-};
-const SECTION_ORDER: (AccountPath | 'all')[] = ['all', 'Normal', 'Special Needs', 'Graduation Project'];
 
 /** ISO string of the user's MOST-RECENT activity signal */
 function newestActiveIso(u?: UserProfile | null): string | undefined {
@@ -93,7 +87,6 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   const [loading, setLoading] = useState(true);
   const [usersError, setUsersError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sectionFilter, setSectionFilter] = useState<AccountPath | 'all'>('all');
   const [roleFilter, setRoleFilter] = useState<'all' | 'superadmin' | 'normal'>('all');
   const [onlyOnlineFilter, setOnlyOnlineFilter] = useState(false);
   const [passwordModalUser, setPasswordModalUser] = useState<UserProfile | null>(null);
@@ -128,6 +121,18 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   const [auditLimit, setAuditLimit] = useState<number>(50);
 
   const isMountedRef = useRef(true);
+
+  // Follow the app theme (.dark on <html>) so the hub can use the light palette.
+  const [isDarkTheme, setIsDarkTheme] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDarkTheme(root.classList.contains('dark'));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, []);
 
   // Auto-refresh presence calculation every 30 seconds so online indicators stay real-time
   useEffect(() => {
@@ -378,7 +383,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     const label = u.name || u.email;
     if (!window.confirm(makeSuper
       ? `Promote "${label}" to SUPER ADMIN USER?\n\nThey will receive full infrastructure, user administration, and audit permissions.`
-      : `Demote "${label}" to NORMAL USER?\n\nTheir administrative and elevated privileges will be revoked.`)) return;
+      : `Demote "${label}" to USER?\n\nTheir administrative and elevated privileges will be revoked.`)) return;
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), {
@@ -386,7 +391,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
         isAdmin: makeSuper ? true : false,
       });
       toast.success(
-        makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a Normal User.`,
+        makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a User.`,
         "Role Updated"
       );
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
@@ -564,13 +569,6 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   const superAdminCount = useMemo(() => users.filter(u => isSuperAdminUser(u)).length, [users]);
   const normalUserCount = useMemo(() => users.filter(u => !isSuperAdminUser(u)).length, [users]);
 
-  // Enrolment Section Counts
-  const sectionCounts: Record<AccountPath, number> = useMemo(() => {
-    const counts: Record<AccountPath, number> = { 'Normal': 0, 'Special Needs': 0, 'Graduation Project': 0 };
-    users.forEach(u => { counts[sectionOf(u)] = (counts[sectionOf(u)] || 0) + 1; });
-    return counts;
-  }, [users]);
-
   // Administrators list
   const adminUsers = users.filter(isAdminUser);
   const knownAdminEmails = new Set(adminUsers.map(u => norm(u.email)));
@@ -593,13 +591,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       (u.university && u.university.toLowerCase().includes(term)) ||
       (u.faculty && u.faculty.toLowerCase().includes(term)) ||
       (u.disabilityType && u.disabilityType.toLowerCase().includes(term));
-    const matchesSection = sectionFilter === 'all' || sectionOf(u) === sectionFilter;
     const matchesOnline = !onlyOnlineFilter || getUserPresenceStatus(u).status === 'online';
     const matchesRole =
       roleFilter === 'all' ||
       (roleFilter === 'superadmin' && isSuperAdminUser(u)) ||
       (roleFilter === 'normal' && !isSuperAdminUser(u));
-    return matchesSearch && matchesSection && matchesOnline && matchesRole;
+    return matchesSearch && matchesOnline && matchesRole;
   });
 
   if (!isAdmin) {
@@ -615,7 +612,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   return (
     <div
       data-security-zone={adminView === 'database' ? 'database-dashboard' : 'admin-dashboard'}
-      className="flex-1 flex flex-col bg-[#0A2342] text-slate-100 relative overflow-hidden custom-scrollbar font-sans selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen"
+      className={`flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#0A2342] text-slate-100 relative overflow-hidden custom-scrollbar font-sans ${isDarkTheme ? "" : "admin-light"} admin-stack selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen`}
     >
       {/* Background Nagm Gradient Accents */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -669,7 +666,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       )}
 
       {/* ── HEADER ───────────────────────────────────────────────────────────── */}
-      <header className="flex items-center gap-4 p-5 md:p-8 shrink-0 border-b border-[#16395E]/60 bg-[#0A2342]/80 backdrop-blur-xl shadow-lg z-20">
+      <header className="flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-4 p-4 md:p-8 shrink-0 min-w-0 border-b border-[#16395E]/60 bg-[#0A2342]/80 backdrop-blur-xl shadow-lg z-20">
         {onNavigateBack && (
           <button
             onClick={onNavigateBack}
@@ -689,9 +686,9 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-gradient-to-tr from-emerald-500/20 via-indigo-500/20 to-rose-600/20 border border-white/10 shadow-inner">
+        <div className="basis-full md:basis-0 flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-3 rounded-2xl shrink-0 bg-gradient-to-tr from-emerald-500/20 via-indigo-500/20 to-rose-600/20 border border-white/10 shadow-inner">
               {adminView === 'database' ? (
                 <Database className="w-6 h-6 text-emerald-400" />
               ) : adminView === 'security' ? (
@@ -710,8 +707,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <Users className="w-6 h-6 text-[#4B9FE1]" />
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">
                   Rafiqi Admin Hub
                 </h2>
@@ -721,7 +718,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   </span>
                 )}
               </div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 break-words">
                 {adminView === 'database' ? 'Infrastructure & Database Operations (Frankfurt europe-west1)' :
                  adminView === 'security' ? 'Security & DevTools Inspect Telemetry Stream' :
                  adminView === 'accessibility' ? 'Accessibility Center · Special Needs Command' :
@@ -735,11 +732,11 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           </div>
 
           {/* Navigation Tabs Pill */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl backdrop-blur-md overflow-x-auto custom-scrollbar">
+          <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-1 p-1 w-full sm:w-auto max-w-full bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl backdrop-blur-md">
               <button
                 onClick={() => setAdminView('directory')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                   adminView === 'directory' ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
@@ -747,7 +744,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               </button>
               <button
                 onClick={() => setAdminView('accessibility')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                   adminView === 'accessibility' ? 'bg-rose-500 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
@@ -755,7 +752,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               </button>
               <button
                 onClick={() => setAdminView('analytics')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                   adminView === 'analytics' ? 'bg-indigo-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                 }`}
               >
@@ -764,7 +761,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {isAdmin && (
                 <button
                   onClick={() => setAdminView('database')}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                     adminView === 'database' ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
@@ -779,7 +776,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {isInspectOwner && (
                 <button
                   onClick={() => setAdminView('security')}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all relative ${
+                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 relative ${
                     adminView === 'security' ? 'bg-rose-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
@@ -795,7 +792,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <>
                   <button
                     onClick={() => setAdminView('tenancy')}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                       adminView === 'tenancy' ? 'bg-cyan-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                     }`}
                   >
@@ -803,7 +800,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   </button>
                   <button
                     onClick={() => setAdminView('api')}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                       adminView === 'api' ? 'bg-sky-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                     }`}
                   >
@@ -811,7 +808,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   </button>
                   <button
                     onClick={() => setAdminView('resilience')}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
                       adminView === 'resilience' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                     }`}
                   >
@@ -938,7 +935,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           <button
                             onClick={() => handleToggleSuperAdmin(a, false)}
                             disabled={busyUid === a.uid}
-                            title="Demote to Normal User"
+                            title="Remove Super Admin"
                             className="p-1.5 rounded-xl text-rose-400 hover:bg-rose-500/20 transition-colors disabled:opacity-50 shrink-0"
                           >
                             {busyUid === a.uid ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />}
@@ -950,53 +947,26 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 </div>
               </section>
 
-              {/* Enrolment Sections Metric Cards */}
-              <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  onClick={() => setSectionFilter('all')}
-                  aria-pressed={sectionFilter === 'all'}
-                  className={`flex items-center gap-4 p-5 rounded-3xl border text-left transition-all backdrop-blur-xl ${
-                    sectionFilter === 'all'
-                      ? 'bg-[#16395E]/40 border-[#1769AA]/50 ring-2 ring-[#1769AA]/20 shadow-xl'
-                      : 'bg-[#082344]/70 border-[#16395E]/60 hover:border-[#16395E]/50'
-                  }`}
-                >
-                  <div className="p-3 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] border border-[#1769AA]/30">
+              {/* Users summary cards (all non-super-admin accounts are shown as ordinary Users) */}
+              <section className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-3xl border min-w-0 backdrop-blur-xl bg-[#16395E]/40 border-[#1769AA]/50 ring-2 ring-[#1769AA]/20 shadow-xl">
+                  <div className="p-3 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] border border-[#1769AA]/30 shrink-0">
                     <Users className="w-6 h-6" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-2xl md:text-3xl font-black text-white leading-none">{users.length}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">Total Users</div>
-                    <div className="text-xs text-slate-500 mt-1 font-mono">
-                      {sectionCounts['Normal']} N · {sectionCounts['Special Needs']} SN · {sectionCounts['Graduation Project']} G
-                    </div>
+                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">Total</div>
                   </div>
-                </button>
-
-                {(['Normal', 'Special Needs', 'Graduation Project'] as AccountPath[]).map((sec) => {
-                  const meta = SECTION_META[sec];
-                  const active = sectionFilter === sec;
-                  return (
-                    <button
-                      key={sec}
-                      onClick={() => setSectionFilter(active ? 'all' : sec)}
-                      aria-pressed={active}
-                      className={`flex items-center gap-4 p-5 rounded-3xl border text-left transition-all backdrop-blur-xl ${
-                        active
-                          ? 'bg-slate-800/80 border-slate-600 ring-2 ring-white/10 shadow-xl'
-                          : 'bg-[#082344]/70 border-[#16395E]/60 hover:border-[#16395E]/50'
-                      }`}
-                    >
-                      <div className={`p-3 rounded-2xl ${meta.cls}`}>
-                        <meta.Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div className="text-2xl md:text-3xl font-black text-white leading-none">{sectionCounts[sec]}</div>
-                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{meta.label}</div>
-                      </div>
-                    </button>
-                  );
-                })}
+                </div>
+                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-3xl border min-w-0 backdrop-blur-xl bg-[#082344]/70 border-[#16395E]/60">
+                  <div className="p-3 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] border border-[#1769AA]/30 shrink-0">
+                    <UserIcon className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-2xl md:text-3xl font-black text-white leading-none">{normalUserCount}</div>
+                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">Users</div>
+                  </div>
+                </div>
               </section>
 
               {/* Controls Bar */}
@@ -1012,10 +982,10 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       className="w-full pl-11 pr-4 py-3 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl overflow-x-auto custom-scrollbar">
+                  <div className="flex items-center gap-1.5 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl flex-wrap max-w-full">
                     <button
                       onClick={() => setRoleFilter('all')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap ${
+                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                         roleFilter === 'all' ? 'bg-slate-700 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
                     >
@@ -1023,7 +993,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     </button>
                     <button
                       onClick={() => setRoleFilter('superadmin')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1 ${
+                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
                         roleFilter === 'superadmin' ? 'bg-sky-500 text-slate-950 font-black shadow-lg shadow-sky-500/20' : 'text-sky-400 hover:text-sky-300 hover:bg-sky-500/10'
                       }`}
                     >
@@ -1031,18 +1001,18 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     </button>
                     <button
                       onClick={() => setRoleFilter('normal')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1 ${
+                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
                         roleFilter === 'normal' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
                     >
-                      <UserIcon className="w-3 h-3" /> Normal Users ({normalUserCount})
+                      <UserIcon className="w-3 h-3" /> Users ({normalUserCount})
                     </button>
 
                     <div className="w-px h-5 bg-slate-800 my-auto mx-1" />
 
                     <button
                       onClick={() => setOnlyOnlineFilter(prev => !prev)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                         onlyOnlineFilter
                           ? 'bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/20'
                           : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
@@ -1055,17 +1025,6 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       </span>
                       Online Now ({onlineUsersCount})
                     </button>
-                    {SECTION_ORDER.map((sec) => (
-                      <button
-                        key={sec}
-                        onClick={() => setSectionFilter(sec)}
-                        className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap ${
-                          sectionFilter === sec ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                        }`}
-                      >
-                        {sec === 'all' ? 'All' : SECTION_META[sec].label}
-                      </button>
-                    ))}
                   </div>
                 </div>
 
@@ -1099,12 +1058,11 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 </div>
               ) : (
                 <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
+                  <div className="md:overflow-x-auto">
+                    <table className="w-full text-left border-collapse max-md:block">
+                      <thead className="max-md:hidden">
                         <tr className="bg-[#082344]/95 text-xs uppercase font-black tracking-widest text-slate-400 border-b border-[#16395E]/60">
                           <th className="p-4">User &amp; Profile Photo</th>
-                          <th className="p-4">Section &amp; Disability</th>
                           <th className="p-4">System Role</th>
                           <th className="p-4">Points</th>
                           <th className="p-4">Score</th>
@@ -1113,16 +1071,16 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           <th className="p-4 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="text-sm font-medium text-slate-200 divide-y divide-slate-800/60">
+                      <tbody className="text-sm font-medium text-slate-200 divide-y divide-slate-800/60 max-md:block">
                         {filteredUsers.length > 0 ? filteredUsers.map((u) => {
                           const presence = getUserPresenceStatus(u);
                           return (
                           <tr
                             key={u.uid}
                             onClick={() => setSelectedUserForModal(u)}
-                            className="hover:bg-slate-800/40 transition-colors cursor-pointer group"
+                            className="hover:bg-slate-800/40 transition-colors cursor-pointer group max-md:block max-md:border-b max-md:border-[#16395E]/60"
                           >
-                            <td className="p-4">
+                            <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex items-center gap-3">
                                 <div
                                   className="relative group/avatar cursor-pointer shrink-0"
@@ -1178,24 +1136,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </div>
                               </div>
                             </td>
-                            <td className="p-4">
-                              {(() => {
-                                const meta = SECTION_META[sectionOf(u)] || SECTION_META['Normal'];
-                                return (
-                                  <div className="flex flex-col gap-1">
-                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider max-w-fit ${meta.cls}`}>
-                                      <meta.Icon className="w-3 h-3" /> {meta.label}
-                                    </span>
-                                    {sectionOf(u) === 'Special Needs' && u.disabilityType && (
-                                      <span className="text-xs font-bold text-rose-400">
-                                        {u.disabilityType}
-                                      </span>
-                                    )}
-                                  </div>
-                                );
-                              })()}
-                            </td>
-                            <td className="p-4">
+                            <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1.5 items-start">
                                 {isSuperAdminUser(u) ? (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/70 shadow-sm shadow-sky-500/10">
@@ -1203,7 +1144,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-800/90 text-slate-300 border border-[#16395E]/50/70">
-                                    <UserIcon className="w-3 h-3 text-slate-400" /> Normal User
+                                    <UserIcon className="w-3 h-3 text-slate-400" /> User
                                   </span>
                                 )}
                                 <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
@@ -1219,9 +1160,9 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </div>
                               </div>
                             </td>
-                            <td className="p-4 font-black text-white">{u.points || 0}</td>
-                            <td className="p-4 font-black text-slate-300">{u.iqScore || '--'}</td>
-                            <td className="p-4">
+                            <td className="max-md:block max-md:!py-2 p-4 font-black text-white">{u.points || 0}</td>
+                            <td className="max-md:block max-md:!py-2 p-4 font-black text-slate-300">{u.iqScore || '--'}</td>
+                            <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${presence.dotCls}`} />
@@ -1232,8 +1173,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </span>
                               </div>
                             </td>
-                            <td className="p-4 text-xs text-slate-300 truncate max-w-[180px]" title={u.email}>{u.email}</td>
-                            <td className="p-4 text-right" onClick={(e) => e.stopPropagation()}>
+                            <td className="max-md:block max-md:!py-2 p-4 text-xs text-slate-300 truncate max-w-[180px] max-md:max-w-full max-md:whitespace-normal max-md:break-all" title={u.email}>{u.email}</td>
+                            <td className="max-md:block max-md:!py-2 p-4 text-right" onClick={(e) => e.stopPropagation()}>
                               <div className="flex items-center justify-end gap-1.5 flex-wrap">
                                 <button
                                   onClick={() => setSelectedUserForModal(u)}
@@ -1270,7 +1211,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     <button
                                       onClick={() => handleToggleSuperAdmin(u, false)}
                                       disabled={busyUid === u.uid}
-                                      title="Demote to Normal User"
+                                      title="Remove Super Admin"
                                       className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
                                     >
                                       {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserMinus className="w-3 h-3" />} Make Normal

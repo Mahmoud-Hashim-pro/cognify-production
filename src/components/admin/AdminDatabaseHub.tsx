@@ -1189,7 +1189,7 @@ export default function AdminDatabaseHub({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+        <div className="flex items-center gap-2 flex-wrap pb-1">
           {[
             { id: 'all', label: 'All Quotas', count: sparkQuotas.items.length },
             { id: 'firestore', label: 'Cloud Firestore', count: sparkQuotas.items.filter(i => i.category === 'firestore').length },
