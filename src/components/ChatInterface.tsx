@@ -1861,7 +1861,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[40px] px-3.5 py-1.5 rounded-full border border-[#24476F] text-[#C7D8EA] text-xs font-semibold hover:border-[#1769AA] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[40px] px-3.5 py-1.5 rounded-full border border-[#24476F] text-[#CBD5E1] text-xs font-semibold hover:border-[#1769AA] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
@@ -1963,43 +1963,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             </div>
                           ) : (
                             <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
-                              {/* Assistant Header Row */}
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <div className="flex items-center gap-1.5 px-2.5 py-0.5 bg-[#112C4F] border border-[#24476F] rounded-lg text-[#4B9FE1] text-xs font-bold">
-                                  <Bot className="w-3.5 h-3.5 text-[#4B9FE1]" />
-                                  <span>{localize(profile.language, 'AI Tutor', 'المعلم الذكي')}</span>
-                                </div>
-
-                                {(() => {
-                                  const pStyle = m.pedagogyStyle || activePedagogyStyle;
-                                  const pMeta = PEDAGOGY_STYLES.find(st => st.id === pStyle);
-                                  if (!pMeta) return null;
-                                  return (
-                                    <span
-                                      title={localize(profile.language, pMeta.descriptionEn, pMeta.descriptionAr)}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#24476F] bg-[#17355C] text-[#94A3B8] text-xs font-medium"
-                                    >
-                                      <span>{pMeta.id === 'analogies' ? '💡' : pMeta.id === 'scaffolded' ? '🪜' : '⚡'}</span>
-                                      <span>{localize(profile.language, pMeta.labelEn, pMeta.labelAr)}</span>
-                                    </span>
-                                  );
-                                })()}
-
-                                {'speechSynthesis' in window && (
-                                  <button 
-                                    onClick={() => handleSpeak(m)}
-                                    className={`text-xs font-bold transition-all px-2.5 py-0.5 rounded-lg border flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
-                                      speakingMessageId === m.id
-                                        ? 'bg-rose-600 text-white border-rose-500 shadow-sm animate-pulse'
-                                        : 'bg-[#112C4F] text-[#94A3B8] hover:text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
-                                    }`}
-                                  >
-                                    <Volume2 className="w-3.5 h-3.5" />
-                                    <span>{speakingMessageId === m.id ? localize(profile.language, 'Stop', 'إيقاف') : localize(profile.language, 'Speak', 'استماع')}</span>
-                                  </button>
-                                )}
-                              </div>
-
                               {/* Assistant Message Bubble */}
                               <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
                                 <MarkdownMessage 
@@ -2042,8 +2005,33 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 </div>
                               )}
 
-                              {/* Assistant Message Actions Toolbar */}
+                              {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
+                              {m.id !== 'welcome' && (
                               <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                                {/* Listen (icon only): audio stays one tap away on every answer */}
+                                {'speechSynthesis' in window && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSpeak(m)}
+                                    aria-label={
+                                      speakingMessageId === m.id
+                                        ? localize(profile.language, 'Stop reading this answer', 'إيقاف قراءة هذه الإجابة')
+                                        : localize(profile.language, 'Listen to this answer', 'استماع لهذه الإجابة')
+                                    }
+                                    title={
+                                      speakingMessageId === m.id
+                                        ? localize(profile.language, 'Stop', 'إيقاف')
+                                        : localize(profile.language, 'Listen', 'استماع')
+                                    }
+                                    className={`w-9 h-9 rounded-lg border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                      speakingMessageId === m.id
+                                        ? 'bg-rose-600 text-white border-rose-500 shadow-sm animate-pulse'
+                                        : 'text-[#94A3B8] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
+                                    }`}
+                                  >
+                                    {speakingMessageId === m.id ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => handleReactToMessage(m.id, 'up')}
@@ -2115,6 +2103,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تانٍ')}</span>
                                 </button>
                               </div>
+                              )}
 
                             </div>
                           )}
@@ -2255,6 +2244,38 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                         </button>
+
+                        {/* Listen to the latest answer (icon only, beside the input) */}
+                        {'speechSynthesis' in window && (() => {
+                          const lastAnswer = [...messages].reverse().find(
+                            (m) => m.role !== 'user' && m.id !== 'welcome' && !!m.content
+                          );
+                          const isSpeaking = !!lastAnswer && speakingMessageId === lastAnswer.id;
+                          return (
+                            <button
+                              type="button"
+                              disabled={!lastAnswer}
+                              onClick={() => lastAnswer && handleSpeak(lastAnswer)}
+                              aria-label={
+                                isSpeaking
+                                  ? localize(profile.language, 'Stop reading the last answer', 'إيقاف قراءة آخر إجابة')
+                                  : localize(profile.language, 'Listen to the last answer', 'استماع لآخر إجابة')
+                              }
+                              title={
+                                isSpeaking
+                                  ? localize(profile.language, 'Stop', 'إيقاف')
+                                  : localize(profile.language, 'Listen', 'استماع')
+                              }
+                              className={`w-10 h-10 min-w-[40px] rounded-xl flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                isSpeaking
+                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
+                                  : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
+                              }`}
+                            >
+                              {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                            </button>
+                          );
+                        })()}
 
                         {/* Send or Stop Generation Button */}
                         {isLoading ? (
@@ -2475,10 +2496,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     </div>
                   </form>
 
-                  {/* Disclaimer */}
-                  <p className="text-center text-xs text-[#64748B] tracking-wide">
-                    {localize(profile.language, 'Rafiqi can make mistakes. Check important information.', 'رفيقي ممكن يخطئ. راجِع المعلومات المهمة.')}
-                  </p>
                 </div>
               </div>
 
