@@ -220,6 +220,19 @@ export function recognizeEducationalQuestions(rawText: string): RecognizedQuesti
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
+    // 0. A chapter, unit or markdown heading ends the current question,
+    // so its title is never glued onto the previous question's prompt.
+    if (
+      /^(?:الفصل\s+(?:الأول|الثاني|الثالث|الرابع|الخامس|\d+)|الوحدة\s+(?:الأولى|الثانية|الثالثة|الرابعة|\d+)|Chapter\s+\d+|Unit\s+\d+)\s*[:.-]?/i.test(line) ||
+      /^#{1,3}\s+\S/.test(line)
+    ) {
+      if (current && current.prompt) {
+        questions.push(finalizeRecognizedQuestion(current, ++qNum));
+      }
+      current = null;
+      continue;
+    }
+
     // 1. Detect Question Start: "س 1:", "س1-", "Q1:", "Question 1:", "1.", "(1)", "1 -", "سؤال:"
     const qHeaderMatch = line.match(
       /^(?:(?:س\s*|سؤال\s*|q\s*|question\s*)(\d+)[:.-]|(\d+)[\.\)\-]\s+|سؤال[:.-]\s*)(.+)$/i

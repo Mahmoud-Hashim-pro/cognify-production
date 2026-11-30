@@ -187,7 +187,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
         {/* Lighting check */}
         <div className={`p-5 rounded-3xl border space-y-3 ${cardCls}`}>
           <div className="flex items-center gap-2">
-            <Sun className="w-5 h-5 text-amber-400" aria-hidden="true" />
+            <Sun className="w-5 h-5 text-sky-400" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
               {isArabic ? 'فحص الإضاءة المحيطة' : L('Ambient lighting check')}
             </h3>
@@ -276,7 +276,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
           </p>
           <div className="flex flex-wrap gap-2">
             {recommendations.highContrastRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-[11px] font-bold">
                 {isArabic ? '⬛ وضع التباين العالي' : L('⬛ High-contrast mode')}
               </span>
             )}

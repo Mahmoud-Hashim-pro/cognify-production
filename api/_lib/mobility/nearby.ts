@@ -42,7 +42,7 @@ export default async function handler(req: any, res: any) {
     node(around:300,${lat},${lon})[shop][name];
     node(around:300,${lat},${lon})[public_transport][name];
     node(around:300,${lat},${lon})[tourism][name];
-  );out tags 12;`;
+  );out center tags 12;`;
 
   try {
     const upstream = await fetch(OVERPASS_URL, {
@@ -61,15 +61,33 @@ export default async function handler(req: any, res: any) {
     const data: any = await upstream.json();
     const seen = new Set<string>();
     const places: string[] = [];
+    const items: Array<{
+      name: string;
+      wheelchair: string | null;
+      lat: number | null;
+      lon: number | null;
+      osmUrl: string | null;
+    }> = [];
     for (const el of data?.elements || []) {
       const name = el?.tags?.['name:ar'] || el?.tags?.name;
       if (name && !seen.has(name)) {
         seen.add(name);
         places.push(String(name));
+        const lat = typeof el.lat === 'number' ? el.lat : el?.center?.lat ?? null;
+        const lon = typeof el.lon === 'number' ? el.lon : el?.center?.lon ?? null;
+        const osmType = el.type === 'node' ? 'node' : el.type === 'way' ? 'way' : el.type === 'relation' ? 'relation' : null;
+        items.push({
+          name: String(name),
+          // Only the tag OSM actually carries; null means nobody recorded it.
+          wheelchair: el?.tags?.wheelchair ? String(el.tags.wheelchair) : null,
+          lat,
+          lon,
+          osmUrl: osmType && el.id ? `https://www.openstreetmap.org/${osmType}/${el.id}` : null,
+        });
         if (places.length >= 8) break;
       }
     }
-    res.status(200).json({ places });
+    res.status(200).json({ places, items });
   } catch (err) {
     console.error('[nearby] upstream failure', err);
     res.status(502).json({ error: 'Places provider unavailable' });

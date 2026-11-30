@@ -35,8 +35,19 @@ export const GEMINI_KEYS = () => {
     process.env.GOOGLE_API_KEY ||
     process.env.GOOGLE_GEMINI_API_KEY ||
     '';
-  return splitKeys(raw);
+  return Array.from(new Set([...splitKeys(raw), ...numberedGeminiEnvNames().flatMap((n) => splitKeys(process.env[n]))]));
 };
+
+/**
+ * Names of extra env vars that hold Gemini keys, e.g. Gemini_API_Key_3 (any case, optional number).
+ * The four standard names are read separately above. Sorted by number so the order is stable.
+ */
+export function numberedGeminiEnvNames(env: Record<string, string | undefined> = process.env): string[] {
+  const standard = new Set(['GEMINI_API_KEY', 'VITE_GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GEMINI_API_KEY']);
+  return Object.keys(env)
+    .filter((n) => /^gemini_api_key(_?\d+)?$/i.test(n) && !standard.has(n) && Boolean(env[n] && String(env[n]).trim()))
+    .sort((a, b) => (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0) || a.localeCompare(b));
+}
 export const NVIDIA_KEYS = () => splitKeys(process.env.NVIDIA_API_KEY);
 export const GROQ_KEYS = () => splitKeys(process.env.GROQ_API_KEY);
 export const XAI_KEYS = () => splitKeys(process.env.XAI_API_KEY);
@@ -63,7 +74,11 @@ export const orderedFallbackKeys = (category: TaskCategory = 'fast'): string[] =
 
 // Prefer the explicit Flash release: it is consistently quick for normal chat,
 // while "latest" can switch behind the alias and introduce avoidable latency.
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+// Gemini 2.5 Flash is deprecated (2026-12-01): requests are auto-routed to
+// Gemini 3.5 Flash-Lite, which is Google's documented replacement. The old
+// 2.0/1.5 fallbacks were shut down in 2026 (Jun 1 / Sep 29 2025) and only
+// burned latency on a dead endpoint before failing over.
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
 export const GEMINI_MODEL = GEMINI_MODELS[0];
 
 /** Endpoint + model for an OpenAI-compatible key, resolved by its prefix. */
@@ -681,24 +696,58 @@ export function buildOpenAIMessages(message: string, system: string, history: Ms
 
 /** POST to Gemini, rotating keys and models on 429/503. Returns the first OK response. */
 /** Why the last Gemini call failed (0 = unknown, -1 = timed out / network, else the HTTP status). Used only to pick a kind message. */
-export const aiFailure = { status: 0 };
+export const aiFailure = { status: 0, reason: '' };
 
-/** Short, kind message for users when no AI provider answered. Never includes provider errors or secrets. */
+/** All answer text in a Gemini reply (skips "thought" parts). The answer is not always in parts[0]. */
+export function geminiText(j: any): string {
+  const parts = j?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts.filter((p: any) => p && typeof p.text === 'string' && !p.thought).map((p: any) => p.text).join('');
+}
+
+/** Why Gemini sent no text although the call succeeded (block reason or finish reason). '' when unknown. */
+export function geminiEmptyReason(j: any): string {
+  const r = j?.promptFeedback?.blockReason || j?.candidates?.[0]?.finishReason || (j && !j.candidates ? 'NO_CANDIDATES' : '');
+  return typeof r === 'string' && r !== 'STOP' ? r.slice(0, 40) : '';
+}
+
+/**
+ * Short, honest message for users when no AI provider answered. Names the real cause
+ * (no key, bad key, model not found, limit, timeout, provider error) and says "busy"
+ * only for a real 503 overload. Never includes provider error text or secrets.
+ */
 export function aiBusyMessage(isAr: boolean): string {
   const st = aiFailure.status;
+  const noKeys = GEMINI_KEYS().length === 0 && FALLBACK_KEYS().length === 0;
+  if (noKeys) {
+    return isAr ? '⚠️ مفيش مفتاح ذكاء اصطناعي متظبط على السيرفر ده (GEMINI_API_KEY ناقص). الفريق لازم يضيفه في إعدادات البيئة.' : '⚠️ No AI key is set on this server (GEMINI_API_KEY is missing). It must be added in the environment settings.';
+  }
   if (st === 429) {
-    return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now. Please try again in a little while 🙏';
+    return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي (429). جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now (429). Please try again in a little while 🙏';
   }
   if (st === 400) {
-    return isAr ? '⚠️ الذكاء الاصطناعي ما قدرش يقبل الطلب ده (ممكن الصورة كبيرة أو مش واضحة). جرّب صورة أصغر أو أوضح 🙏' : '⚠️ The AI could not accept this request (the image may be too large or unclear). Try a smaller or clearer one 🙏';
+    return isAr ? '⚠️ الذكاء الاصطناعي ما قدرش يقبل الطلب ده (400). ممكن الصورة أو النص كبير أو مش واضح 🙏' : '⚠️ The AI could not accept this request (400). The image or text may be too large or unclear 🙏';
   }
-  if (st === 401 || st === 403 || st === 404) {
-    return isAr ? '⚠️ فيه مشكلة في إعدادات الذكاء الاصطناعي عندنا. الفريق هيصلحها، جرّب بعد شوية 🙏' : '⚠️ There is a problem with our AI setup. The team will fix it, please try again later 🙏';
+  if (st === 401 || st === 403) {
+    return isAr ? `⚠️ مفتاح الذكاء الاصطناعي على السيرفر مرفوض (${st}): غلط أو منتهي أو متقفل. لازم يتغير في إعدادات البيئة.` : `⚠️ The AI key on the server was rejected (${st}): wrong, expired or blocked. It must be replaced in the environment settings.`;
+  }
+  if (st === 404) {
+    return isAr ? '⚠️ موديل الذكاء الاصطناعي مش موجود للمفتاح ده (404). لازم تتحدّث أسماء الموديلات.' : '⚠️ The AI model was not found for this key (404). The model names need updating.';
   }
   if (st === -1) {
-    return isAr ? '⚠️ الذكاء الاصطناعي اتأخر في الرد. جرّب تاني بعد لحظات 🙏' : '⚠️ The AI took too long to answer. Please try again in a moment 🙏';
+    return isAr ? '⚠️ الذكاء الاصطناعي اتأخر في الرد أو الاتصال بيه فشل. جرّب تاني بعد لحظات 🙏' : '⚠️ The AI took too long to answer or the connection to it failed. Please try again in a moment 🙏';
   }
-  return isAr ? '⚠️ الذكاء الاصطناعي مشغول دلوقتي. جرّب تاني 🙏' : '⚠️ The AI is busy right now. Please try again in a moment 🙏';
+  if (st === 503) {
+    return isAr ? '⚠️ الذكاء الاصطناعي مشغول دلوقتي (503). جرّب تاني 🙏' : '⚠️ The AI is busy right now (503). Please try again in a moment 🙏';
+  }
+  if (st >= 500) {
+    return isAr ? `⚠️ مزود الذكاء الاصطناعي رجّع خطأ (${st}). جرّب تاني بعد شوية 🙏` : `⚠️ The AI provider returned an error (${st}). Please try again shortly 🙏`;
+  }
+  if (aiFailure.reason) {
+    const rs = aiFailure.reason;
+    return isAr ? `⚠️ جوجل ردّت بنجاح لكن من غير نص (السبب: ${rs}). لو الصورة أو السؤال حساس جرّب صياغة تانية.` : `⚠️ Google answered but sent no text (reason: ${rs}). If the image or question is sensitive, try rewording.`;
+  }
+  return isAr ? '⚠️ جوجل ردّت بنجاح لكن من غير أي نص ومن غير سبب. جرّب تاني، ولو اتكررت افتح /api/gemini/health?probe=1 على الموقع.' : '⚠️ Google answered successfully but sent no text and no reason. Try again; if it repeats, open /api/gemini/health?probe=1 on the site.';
 }
 
 export async function geminiFetch(
@@ -709,10 +758,11 @@ export async function geminiFetch(
   const keys = opts.byokKey ? [opts.byokKey] : GEMINI_KEYS();
   let lastStatus = 0;
   aiFailure.status = 0;
+  aiFailure.reason = '';
   // Adaptive timeout: 60s for large multimodal/audio payloads, 25s for standard vision/chat
   const reqTimeoutMs = opts.timeoutMs ?? (body.length > 500_000 || opts.category === 'transcription' ? 60000 : 25000);
 
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   const authPath = opts.byokKey ? 'BYOK' : (keys.length > 0 ? 'server key' : 'none');
   console.log(`[Rafiqi AI Diagnostic: Fetch] Expected env present: ${envPresent} (GEMINI_API_KEY: ${Boolean(process.env.GEMINI_API_KEY)}, VITE_GEMINI_API_KEY: ${Boolean(process.env.VITE_GEMINI_API_KEY)}, GOOGLE_API_KEY: ${Boolean(process.env.GOOGLE_API_KEY)}), Auth path selected: ${authPath}`);
 
@@ -867,7 +917,8 @@ export async function generateText(prompt: string, system?: string, opts: { byok
   const { res } = await geminiFetch('generateContent', body, { byokKey: opts.byokKey });
   if (res) {
     const j: any = await res.json().catch(() => null);
-    const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const txt = geminiText(j);
+    if (!txt) aiFailure.reason = geminiEmptyReason(j);
     if (txt) return txt;
   }
   return fallbackChat([
@@ -946,7 +997,7 @@ export async function guard(
   const hasServerKeys = GEMINI_KEYS().length > 0 || FALLBACK_KEYS().length > 0;
   const hasValidClientByok = Boolean(clientByok && clientByok.length >= 10);
   const authPath = hasValidClientByok ? 'BYOK' : (hasServerKeys ? 'server key' : 'none');
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   console.log(`[Rafiqi AI Diagnostic: Guard] Expected env present: ${envPresent}, Selected auth path: ${authPath}`);
 
   if (!hasServerKeys && !hasValidClientByok) {

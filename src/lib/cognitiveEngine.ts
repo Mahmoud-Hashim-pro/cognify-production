@@ -275,7 +275,7 @@ export function generateStroopTrial(): StroopTrial {
     { name: 'red', hex: '#ef4444', textAr: 'أحمر' },
     { name: 'blue', hex: '#3b82f6', textAr: 'أزرق' },
     { name: 'green', hex: '#10b981', textAr: 'أخضر' },
-    { name: 'yellow', hex: '#f59e0b', textAr: 'أصفر' },
+    { name: 'yellow', hex: '#38BDF8', textAr: 'أصفر' },
   ];
 
   const wordItem = colors[Math.floor(Math.random() * colors.length)];
@@ -507,12 +507,12 @@ export const CUISENAIRE_RODS: Record<number, CuisenaireRod> = {
   2: { value: 2, colorHex: '#ef4444', nameEn: 'Red (2)', nameAr: 'أحمر (2)', widthPercent: 20 },
   3: { value: 3, colorHex: '#10b981', nameEn: 'Light Green (3)', nameAr: 'أخضر فاتح (3)', widthPercent: 30 },
   4: { value: 4, colorHex: '#a855f7', nameEn: 'Purple (4)', nameAr: 'بنفسجي (4)', widthPercent: 40 },
-  5: { value: 5, colorHex: '#eab308', nameEn: 'Yellow (5)', nameAr: 'أصفر (5)', widthPercent: 50 },
+  5: { value: 5, colorHex: '#38BDF8', nameEn: 'Yellow (5)', nameAr: 'أصفر (5)', widthPercent: 50 },
   6: { value: 6, colorHex: '#059669', nameEn: 'Dark Green (6)', nameAr: 'أخضر غامق (6)', widthPercent: 60 },
   7: { value: 7, colorHex: '#0f172a', nameEn: 'Black (7)', nameAr: 'أسود (7)', widthPercent: 70 },
-  8: { value: 8, colorHex: '#92400e', nameEn: 'Brown (8)', nameAr: 'بني (8)', widthPercent: 80 },
+  8: { value: 8, colorHex: '#075985', nameEn: 'Brown (8)', nameAr: 'بني (8)', widthPercent: 80 },
   9: { value: 9, colorHex: '#3b82f6', nameEn: 'Blue (9)', nameAr: 'أزرق (9)', widthPercent: 90 },
-  10: { value: 10, colorHex: '#ea580c', nameEn: 'Orange (10)', nameAr: 'برتقالي (10)', widthPercent: 100 },
+  10: { value: 10, colorHex: '#0284C7', nameEn: 'Orange (10)', nameAr: 'برتقالي (10)', widthPercent: 100 },
 };
 
 export interface VisualArithmeticProblem {

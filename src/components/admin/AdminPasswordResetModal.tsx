@@ -27,12 +27,12 @@ export default function AdminPasswordResetModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="password-reset-title"
-        className="bg-[#0D2542] border border-amber-500/40 rounded-[28px] shadow-2xl shadow-amber-500/10 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200"
+        className="bg-[#0D2542] border border-sky-400/70 rounded-[28px] shadow-2xl shadow-sky-500/10 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200"
       >
         {/* Header */}
         <div className="p-6 border-b border-[#16395E]/60 flex items-center justify-between bg-[#0A2342]/70">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-2xl shadow-inner">
+            <div className="p-2.5 bg-sky-500/20 text-sky-400 border border-sky-400/70 rounded-2xl shadow-inner">
               <Key className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
@@ -45,7 +45,7 @@ export default function AdminPasswordResetModal({
             onClick={onClose}
             disabled={isSending}
             aria-label="Close password reset modal"
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none"
+            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -55,7 +55,7 @@ export default function AdminPasswordResetModal({
         <div className="p-6 space-y-5">
           {/* Target user card */}
           <div className="p-4 bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 to-rose-600/20 text-amber-300 font-black text-lg flex items-center justify-center border border-amber-500/30 shrink-0 shadow-inner">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-rose-600/20 text-sky-300 font-black text-lg flex items-center justify-center border border-sky-400/70 shrink-0 shadow-inner">
               {(user.name || user.email || '?').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -63,7 +63,7 @@ export default function AdminPasswordResetModal({
               <div className="text-xs text-slate-400 truncate">{user.email}</div>
               <div className="flex items-center gap-2 mt-1">
                 {isSuperAdminUser(user) ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                  <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-400/70">
                     <Crown className="w-2.5 h-2.5" /> Super Admin User
                   </span>
                 ) : (
@@ -77,9 +77,9 @@ export default function AdminPasswordResetModal({
           </div>
 
           {/* Informative notice */}
-          <div className="p-4 bg-[#0A2342]/50 border border-amber-500/20 rounded-2xl space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
-              <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-4 bg-[#0A2342]/50 border border-sky-400/70 rounded-2xl space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-sky-300">
+              <Lock className="w-4 h-4 text-sky-400 shrink-0" />
               <span>Official Firebase Password Reset Protocol</span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
@@ -106,7 +106,7 @@ export default function AdminPasswordResetModal({
             <button
               onClick={() => onSendReset(user)}
               disabled={isSending}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50 active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-sky-500/20 disabled:opacity-50 active:scale-95"
             >
               {isSending ? (
                 <>

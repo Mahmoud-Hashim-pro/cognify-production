@@ -189,7 +189,7 @@ Their custom reasoning: "${pov}"
 Is their reasoning somewhat logical, creative, or functionally identifying the trick/anomaly? 
 Reply with EXACTLY ONE WORD: either "YES" or "NO".`;
     const response = await genContent({
-       model: "gemini-2.5-flash",
+       model: "gemini-3.5-flash-lite",
        contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text?.trim().toUpperCase().includes("YES") ?? true;
@@ -245,7 +245,7 @@ Input: ${JSON.stringify(
       questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
     )}`;
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
     });
     const parsed = extractJsonArray(response.text?.trim() || "");
@@ -294,7 +294,7 @@ Return ONLY a JSON array; each item:
 {"id": number, "type": "mcq" | "open", "text": string, "options": string[] (4 for mcq, [] for open), "correctAnswer": string (the exact correct option for mcq, or a concise model answer for open)}`;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ text: prompt }],
       config: { responseMimeType: "application/json" },
     });
@@ -344,7 +344,7 @@ Respond in this EXACT format:
 `;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text || "Failed to generate comparison. Please try again.";
@@ -369,7 +369,7 @@ ${context || 'No recent conversation.'}
 Proactively generate 3 highly relevant study materials, actionable insights, or next steps tailored specifically to their profile and current focus. Format as a concise, engaging markdown list.`;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text || "No insights available at the moment.";
@@ -387,7 +387,7 @@ export async function generateLogicResponse(
 ) {
   try {
     const ai = getAI();
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite";
     
     const systemInstruction = `
 You are the Cognify Advanced Logic Tutor, a production-grade AI designed to train logic and analytical skills focusing on "${moduleName}".
@@ -451,7 +451,8 @@ Make the experience feel like sitting with a brilliant, patient mentor who is st
       config: {
         systemInstruction,
         temperature: 0.4,
-        thinkingConfig: { thinkingBudget: -1 }
+        // Gemini 2.5's `thinkingBudget: -1` is gone in Gemini 3: the model's
+        // own default thinking level applies (ThinkingConfig.thinkingLevel).
       }
     });
 

@@ -140,8 +140,10 @@ export async function runDocumentAndAudioTranscriptionVerification(): Promise<{ 
     const unsupportedFormat = validateUploadFile({ name: 'archive.iso', size: 1024 });
     assert(!unsupportedFormat.valid && unsupportedFormat.error === 'UNSUPPORTED_FORMAT', 'Unsupported format rejected with helpful message');
 
-    const oversizedDoc = validateUploadFile({ name: 'huge_book.pdf', size: 30 * 1024 * 1024 });
-    assert(!oversizedDoc.valid && oversizedDoc.error === 'FILE_TOO_LARGE', 'Oversized document (> 25MB) rejected');
+    // Derived from the constant so raising the limit cannot silently leave this
+    // test asserting the old number.
+    const oversizedDoc = validateUploadFile({ name: 'huge_book.pdf', size: MAX_DOCUMENT_SIZE_BYTES + 1024 * 1024 });
+    assert(!oversizedDoc.valid && oversizedDoc.error === 'FILE_TOO_LARGE', 'Oversized document (above the configured limit) rejected');
 
     const oversizedAudio = validateUploadFile({ name: 'long_lecture.wav', size: 60 * 1024 * 1024 });
     assert(!oversizedAudio.valid && oversizedAudio.error === 'FILE_TOO_LARGE', 'Oversized audio (> 50MB) rejected');

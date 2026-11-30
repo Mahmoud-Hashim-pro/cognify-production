@@ -272,8 +272,8 @@ export async function runPhase2AuthAndOnboardingVerification(): Promise<{
     'Onboarding.tsx must offer optional Visual Companion mode'
   );
   assert(
-    onboardingCode.includes('Captions & Sign') || onboardingCode.includes('التفريغ ولغة الإشارة'),
-    'Onboarding.tsx must offer optional Captions & Sign mode'
+    !onboardingCode.includes('Captions & Sign'),
+    'Onboarding.tsx no longer offers the removed Captions & Sign mode'
   );
   assert(
     onboardingCode.includes('Speech & AAC') || onboardingCode.includes('التواصل والـ AAC'),

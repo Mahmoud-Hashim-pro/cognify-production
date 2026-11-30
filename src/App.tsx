@@ -86,11 +86,9 @@ const SupportCenter = lazyWithRetry(() => import("./components/SupportCenter"));
 const ChatInterface = lazyWithRetry(() => import("./components/ChatInterface"));
 const PrivacySecurityCenter = lazyWithRetry(() => import("./components/PrivacySecurityCenter"));
 const AccessibilityOverlay = lazyWithRetry(() => import("./components/AccessibilityOverlay"));
-const LiveCaptions = lazyWithRetry(() => import("./components/LiveCaptions"));
 const AccessibleBookStudioView = lazyWithRetry(() => import("./components/AccessibleBookStudioView"));
 const UnifiedAccessibilityToolkitView = lazyWithRetry(() => import("./components/UnifiedAccessibilityToolkitView"));
 const AudioDocumentIntelligenceView = lazyWithRetry(() => import("./components/AudioDocumentIntelligenceView"));
-const HearAndExpressView = lazyWithRetry(() => import("./components/HearAndExpressView"));
 const AccessibleProductivityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleProductivityWorkspaceView"));
 const AccessibleMobilityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleMobilityWorkspaceView"));
 const AccessibleCommunicateWorkspaceView = lazyWithRetry(() => import("./components/AccessibleCommunicateWorkspaceView"));
@@ -104,7 +102,7 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'hear_express', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
  'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', ] as const;
 
 export default function App() {
@@ -159,7 +157,6 @@ export default function App() {
   const [externalMessage, setExternalMessage] = useState("");
   const [currentAIResponse, setCurrentAIResponse] = useState("");
   const [isSTTActive, setIsSTTActive] = useState(false);
-  const [isLiveCaptionsOpen, setIsLiveCaptionsOpen] = useState(false);
   const [disabilityTab, setDisabilityTab] = useState<DisabilityTab>(() => {
     if (initialRouteRef.current.tab) return initialRouteRef.current.tab;
     if (typeof window !== 'undefined') {
@@ -384,6 +381,19 @@ export default function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [isDarkMode]);
+
+  // The header theme selector flips the `dark` class on <html> directly.
+  // Keep the React theme state in step with it, otherwise components that read
+  // isDarkMode stay dark (navy bars, dark search field) while the page is light.
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   // Universal Accessibility Settings Sync (Font Scale, High Contrast, Reduced Motion)
   useEffect(() => {
@@ -683,7 +693,7 @@ export default function App() {
           data.accessibilityMode = preLoginMode as AccessibilityMode;
           if (preLoginDis) data.disabilityType = preLoginDis;
           try {
-            const mappedTab = preLoginMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
+            const mappedTab = 'vision';
             localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
           setDoc(doc(db, path), cleanDataForFirestore({ 
@@ -788,7 +798,7 @@ export default function App() {
           }
 
           try {
-            const mappedTab = accessibilityMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
+            const mappedTab = 'vision';
             localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
 
@@ -1098,7 +1108,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <AlertCircle className="w-10 h-10 text-amber-400" />
+          <AlertCircle className="w-10 h-10 text-sky-400" />
           <p className="text-slate-300 text-sm leading-relaxed">
             Couldn't reach your profile. Check your connection and try again — your data is safe.
             <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
@@ -1279,15 +1289,6 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'hear_express':
-        return (
-          <HearAndExpressView
-            profile={activeProfile}
-            onNavigateBack={handleBack}
-            onOpenSignStudio={() => navigateTo('disability', 'deaf')}
-            isDarkMode={isDarkMode}
-          />
-        );
       case 'productivity':
         return (
           <AccessibleProductivityWorkspaceView
@@ -1321,7 +1322,6 @@ export default function App() {
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
-            onOpenHearingSuite={() => navigateTo('hear_express')}
             isDarkMode={isDarkMode}
           />
         );
@@ -1362,7 +1362,7 @@ export default function App() {
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
                 <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
@@ -1370,7 +1370,7 @@ export default function App() {
               <button 
                 type="button"
                 onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
                 aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
               >
                 <Menu className="w-6 h-6" />
@@ -1473,7 +1473,7 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#E5A93C] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#E5A93C]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
@@ -1550,7 +1550,6 @@ export default function App() {
               }}
               isDarkMode={isDarkMode}
               toggleTheme={toggleTheme}
-              openLiveCaptions={() => setIsLiveCaptionsOpen(true)}
               onClose={handleCloseMobileMenu}
               onLogout={handleLogout}
             />
@@ -1650,22 +1649,16 @@ export default function App() {
               onToggleListening={() => {
                 if (chatRef.current) {
                   chatRef.current.toggleSTT();
+                } else {
+                  // Voice typing lives in the chat. Say so and open it instead of doing nothing.
+                  const ar = /^(ar|arabic|egyptian)/i.test(String(profile.language || ''));
+                  toast.info(ar ? 'الكتابة بالصوت بتشتغل في المحادثة. هفتحلك المحادثة، اضغط الميكروفون هناك.' : 'Voice typing works in the chat. Opening it now, tap the microphone there.');
+                  navigateTo('chat');
                 }
               }}
             />
           </Suspense>
         )}
-
-        <AnimatePresence>
-          {isLiveCaptionsOpen && (
-            <Suspense fallback={null}>
-              <LiveCaptions
-                language={isArabicLocale(profile?.language) ? 'ar-EG' : 'en-US'}
-                onClose={() => setIsLiveCaptionsOpen(false)} 
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
 
 
 

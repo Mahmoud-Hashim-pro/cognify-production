@@ -113,8 +113,8 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
       <AnimatePresence>
         {toasts.map(item => {
           let Icon = Info;
-          let borderAccent = "border-s-4 border-s-[#E5A93C] border-[#4A1224]/60 shadow-[#4A1224]/40";
-          let iconColor = "text-[#E5A93C]";
+          let borderAccent = "border-s-4 border-s-[#38BDF8] border-[#4A1224]/60 shadow-[#4A1224]/40";
+          let iconColor = "text-[#38BDF8]";
 
           switch (item.type) {
             case "success":
@@ -129,8 +129,8 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               break;
             case "warning":
               Icon = AlertTriangle;
-              borderAccent = "border-s-4 border-s-amber-400 border-white/10 shadow-amber-950/40";
-              iconColor = "text-amber-400";
+              borderAccent = "border-s-4 border-s-sky-400 border-white/10 shadow-sky-950/40";
+              iconColor = "text-sky-400";
               break;
           }
 
@@ -144,7 +144,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, y: -10 }}
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#E5A93C]/10 ring-1 ring-[#E5A93C]/10 ${borderAccent}`}
+              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#38BDF8]/10 ring-1 ring-[#38BDF8]/10 ${borderAccent}`}
             >
               <div className="flex gap-3 w-full">
                 <div className="flex-shrink-0 mt-0.5">
@@ -179,7 +179,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                     onClick={() => removeToast(item.id)}
                     aria-label={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
                     title={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
-                    className="min-h-[36px] min-w-[36px] p-2 rounded-xl text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                    className="min-h-[36px] min-w-[36px] p-2 rounded-xl text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

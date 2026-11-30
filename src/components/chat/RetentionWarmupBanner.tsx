@@ -121,7 +121,7 @@ export default function RetentionWarmupBanner({
             <span className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
               primeConcept.riskLevel === 'high'
                 ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse'
-                : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                : 'bg-sky-500/20 border-sky-400/70 text-sky-300'
             }`}>
               {primeConcept.riskLevel === 'high'
                 ? (isAr ? 'خطر نسيان مرتفع' : isFr ? 'Risque élevé' : 'High decay risk')
@@ -141,7 +141,7 @@ export default function RetentionWarmupBanner({
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => onStartRefresher(primeConcept.conceptId, primeConcept.conceptName)}
-          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#E5A93C]/20 flex items-center gap-1 active:scale-95"
+          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#38BDF8]/20 flex items-center gap-1 active:scale-95"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>{isAr ? 'تحدي الـ 30 ثانية' : isFr ? 'Défi 30s' : '30s Refresher'}</span>

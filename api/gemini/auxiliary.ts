@@ -11,9 +11,16 @@ import {
   buildContents,
   geminiFetch,
   aiBusyMessage,
+  GEMINI_MODELS,
+  GEMINI_KEYS,
+  numberedGeminiEnvNames,
+  geminiText,
+  geminiEmptyReason,
+  aiFailure,
   fallbackChat,
 } from '../_lib/ai.js';
 import { applyCorsHeaders } from '../_lib/cors.js';
+import { checkDistributedRateLimit } from '../_lib/rateLimiter.js';
 
 export async function benchmarkComparisonHandler(req: any, res: any) {
   if (!applyCorsHeaders(req, res)) return;
@@ -87,7 +94,8 @@ export async function logicResponseHandler(req: any, res: any) {
     const { res: gres } = await geminiFetch('generateContent', body, { byokKey: req.byokKey });
     if (gres) {
       const j: any = await gres.json().catch(() => null);
-      const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const txt = geminiText(j);
+      if (!txt) aiFailure.reason = geminiEmptyReason(j);
       if (txt) { res.status(200).json({ result: txt }); return; }
     }
     const txt = await fallbackChat(buildOpenAIMessages(message, system, safeHistory));
@@ -139,8 +147,71 @@ ${convo || '(no recent messages)'}`;
   }
 }
 
+
+/**
+ * GET /api/gemini/health: which AI env var NAMES exist (true/false, never values) and, with ?probe=1,
+ * the real status Google gives to one tiny test call per model. No secrets, no key text, no user data.
+ */
+export async function healthHandler(req: any, res: any) {
+  if (!applyCorsHeaders(req, res)) return;
+  res.setHeader?.('Cache-Control', 'no-store');
+  const names = ['GEMINI_API_KEY', 'VITE_GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GEMINI_API_KEY', 'NVIDIA_API_KEY', 'GROQ_API_KEY', 'XAI_API_KEY'];
+  const envPresent: Record<string, boolean> = {};
+  for (const n of names) envPresent[n] = Boolean(process.env[n] && String(process.env[n]).trim());
+  const keys = GEMINI_KEYS();
+  const out: any = {
+    deploymentEnvironment: process.env.VERCEL_ENV || 'unknown',
+    envPresent,
+    geminiKeyCount: keys.length,
+    numberedGeminiVarsFound: numberedGeminiEnvNames().length,
+    modelsTried: GEMINI_MODELS,
+    note: 'Env var names are shown as true/false only. Add ?probe=1 to test each model once.',
+  };
+  const wantsProbe = String(req.query?.probe || (req.url || '').split('probe=')[1] || '').startsWith('1');
+  if (wantsProbe) {
+    const fwd = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+    const rl = await checkDistributedRateLimit(`health:${fwd}`, 3).catch(() => ({ allowed: true } as any));
+    if (rl && rl.allowed === false) {
+      out.probe = 'rate limited: try again in a minute';
+    } else if (keys.length === 0) {
+      out.probe = 'skipped: no Gemini key found in this deployment';
+    } else {
+      out.probe = {};
+      for (const model of GEMINI_MODELS) {
+        const t0 = Date.now();
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': keys[0] },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with the single word OK.' }] }], generationConfig: { maxOutputTokens: 16 } }),
+            signal: AbortSignal.timeout(15000),
+          });
+          const j: any = await r.json().catch(() => null);
+          const detail = Array.isArray(j?.error?.details) ? j.error.details.find((d: any) => d?.reason)?.reason : undefined;
+          const parts = j?.candidates?.[0]?.content?.parts;
+          out.probe[model] = {
+            httpStatus: r.status,
+            googleStatus: typeof j?.error?.status === 'string' ? j.error.status : undefined,
+            googleReason: typeof detail === 'string' ? detail : undefined,
+            finishReason: j?.candidates?.[0]?.finishReason,
+            blockReason: j?.promptFeedback?.blockReason,
+            returnedText: Array.isArray(parts) ? parts.some((p: any) => typeof p?.text === 'string' && p.text.trim() && !p.thought) : false,
+            ms: Date.now() - t0,
+          };
+        } catch (e: any) {
+          out.probe[model] = { httpStatus: 0, error: e?.name === 'TimeoutError' ? 'timed out after 15s' : 'could not connect to Google' };
+        }
+      }
+    }
+  }
+  res.status(200).json(out);
+}
+
 export default async function handler(req: any, res: any) {
   const url = (req.url || '').toLowerCase();
+  if (url.includes('/health') || req.query?.action === 'health') {
+    return healthHandler(req, res);
+  }
   if (url.includes('generatebenchmarkcomparison') || req.query?.action === 'benchmark') {
     return benchmarkComparisonHandler(req, res);
   }

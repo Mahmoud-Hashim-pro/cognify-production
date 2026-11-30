@@ -522,7 +522,6 @@ export default function UnifiedAccessibilityToolkitView({
           { id: 'see_understand' as const, labelAr: 'شاهد وافهم (ملصقات ومشاهد)', labelEn: 'See & Understand (Stickers & Scene)', Icon: Eye },
           { id: 'read_scan' as const, labelAr: 'اقرأ وامسح (سكانر و PDF)', labelEn: 'Read & Scan (Scanner & PDF)', Icon: ScanLine },
           { id: 'listen_transcribe' as const, labelAr: 'استمع وفرّغ (المحاضرات)', labelEn: 'Listen & Transcribe', Icon: Headphones },
-          { id: 'format_edu' as const, labelAr: 'استوديو الكتب والامتحانات', labelEn: 'Educational Book Studio', Icon: BookOpen },
           { id: 'environment' as const, labelAr: 'مساعد البيئة (إضاءة وضوضاء)', labelEn: 'Environment Assistant (Light & Noise)', Icon: Leaf },
           { id: 'cognitive_gym' as const, labelAr: 'صالة التفكير والتركيز', labelEn: 'Thinking & Focus Gym', Icon: Brain },
           { id: 'saved_activity' as const, labelAr: 'السجل والنتائج المحفوظة', labelEn: 'Saved Results & Activity', Icon: Clock },
@@ -832,7 +831,7 @@ export default function UnifiedAccessibilityToolkitView({
                             </span>
                           )}
                           {stickerResult.isAnimated && (
-                            <span className="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                            <span className="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/70 text-sky-300 text-xs font-bold">
                               {localize(profile.language, 'Animated WebP (Frame 1 analyzed)', 'ملصق متحرك (فُحص الإطار الأول)')}
                             </span>
                           )}
@@ -1028,6 +1027,12 @@ export default function UnifiedAccessibilityToolkitView({
                     </label>
                   </div>
 
+                  <p className="text-xs text-sky-300">
+                    {localize(profile.language,
+                      'Privacy: the file is read on your device. When you ask a question, the document text (or the page images of a scanned PDF) is sent to the AI service to find the answer. Do not upload documents you are not allowed to share.',
+                      'الخصوصية: الملف بيتقرأ على جهازك. لما تسأل، نص المستند (أو صور صفحات الـ PDF الممسوح) بيتبعت لخدمة الذكاء الاصطناعي عشان تلاقي الإجابة. ماترفعش مستندات مش مسموح تشاركها.')}
+                  </p>
+
                   {pdfFileName && (
                     <div className="text-xs text-stone-400">
                       {localize(profile.language, 'Loaded document', 'المستند الحالي')}: <span className="text-white font-bold">{pdfFileName}</span>
@@ -1070,6 +1075,11 @@ export default function UnifiedAccessibilityToolkitView({
                               "{evidenceResult.evidenceQuote}"
                             </blockquote>
                           )}
+                          {evidenceResult.evidenceQuote && !evidenceResult.foundInDocument && (
+                            <p role="alert" className="text-xs text-rose-300">
+                              {localize(profile.language, 'This quote could not be found word for word in your document. Do not rely on this answer.', 'الاقتباس ده ماتلقاش بنصه في مستندك. ماتعتمدش على الإجابة دي.')}
+                            </p>
+                          )}
                           <div className="flex items-center gap-3 text-xs text-stone-400">
                             <span>
                               {localize(profile.language, 'Page', 'الصفحة')}: <strong className="text-indigo-400">{evidenceResult.pageNumber}</strong>
@@ -1080,7 +1090,7 @@ export default function UnifiedAccessibilityToolkitView({
                               </span>
                             )}
                             <span>
-                              {localize(profile.language, 'Certainty', 'الدقة')}: {evidenceResult.confidence}%
+                              {localize(profile.language, 'Certainty', 'الدقة')}: {evidenceResult.confidence > 0 ? `${evidenceResult.confidence}%` : localize(profile.language, 'unknown', 'غير معروفة')}
                             </span>
                           </div>
                         </div>
@@ -1130,65 +1140,6 @@ export default function UnifiedAccessibilityToolkitView({
                       'مدمج بالكامل مع محرك تفريغ المحاضرات الصوتي المطور في المرحلة الثالثة.'
                     )}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onOpenBookStudio) onOpenBookStudio('', 'Lecture Notes');
-                      else window.location.hash = '#book_studio';
-                    }}
-                    className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm"
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Format Transcripts in Book Studio', 'تنسيق المحاضرة في استوديو الكتب')}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ═════════════════════════════════════════════════════════════════
-              CATEGORY 4: FORMAT EDUCATIONAL DOCUMENTS (BOOK STUDIO LINK)
-             ═════════════════════════════════════════════════════════════════ */}
-          {activeCategory === 'format_edu' && (
-            <div className="space-y-4">
-              <div
-                className={`p-6 rounded-3xl border ${
-                  isDarkMode ? 'bg-[#121B1E] border-stone-800' : 'bg-white border-stone-200'
-                } shadow-sm space-y-4`}
-              >
-                <div className="border-b pb-4 border-stone-200 dark:border-stone-800">
-                  <h2 className="text-base font-bold flex items-center gap-2 text-teal-600 dark:text-teal-400">
-                    <BookOpen className="w-5 h-5" />
-                    <span>{localize(profile.language, 'Accessible Educational Book Studio', 'استوديو الكتب والمستندات الميسرة')}</span>
-                  </h2>
-                  <p className="text-xs text-stone-400 mt-1">
-                    {localize(
-                      profile.language,
-                      '8 Educational Presets, Real Word (.docx) styles, TOC, cover page, and question recognition.',
-                      '8 قوالب تعليمية، وتنسيق Word (.docx) أصلي، وفهرس محتويات، والتعرف على الأسئلة لقارئات الشاشة.'
-                    )}
-                  </p>
-                </div>
-
-                <div className="text-center py-8 space-y-4">
-                  <p className="text-sm font-bold text-stone-300">
-                    {localize(
-                      profile.language,
-                      'Launch the dedicated Accessible Book Studio for non-visual editing and native DOCX generation.',
-                      'انتقل إلى استوديو الكتب التعليمية لتنسيق الفصول والأسئلة وتصدير ملفات DOCX الأصلية.'
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onOpenBookStudio) onOpenBookStudio();
-                      else window.location.hash = '#book_studio';
-                    }}
-                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-sm inline-flex items-center gap-2 shadow-lg active:scale-95 cursor-pointer"
-                  >
-                    <BookOpen className="w-5 h-5" />
-                    <span>{localize(profile.language, 'Open Book Studio Now', 'فتح استوديو الكتب الآن 📖')}</span>
-                  </button>
                 </div>
               </div>
             </div>
@@ -1423,7 +1374,7 @@ export default function UnifiedAccessibilityToolkitView({
                       >
                         <div
                           className={`h-2 rounded-full transition-all duration-500 ${
-                            pct >= 90 ? 'bg-amber-500' : 'bg-teal-500'
+                            pct >= 90 ? 'bg-sky-500' : 'bg-teal-500'
                           }`}
                           style={{ width: `${pct}%` }}
                         />

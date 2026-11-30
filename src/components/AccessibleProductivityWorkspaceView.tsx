@@ -43,14 +43,15 @@ import {
   Info,
   ChevronRight,
   ChevronLeft,
-  Layers,
   Send,
   FileDown,
   ShieldCheck,
   Edit3,
   Eye,
   Menu,
+  Upload,
 } from 'lucide-react';
+import { downscaleImageFile, readImageWithPrompt, parseJsonReply, askTextWithPrompt } from '../lib/visionRead';
 import { UserProfile } from '../types';
 import { AttendanceTrackerPanel } from './AttendanceTrackerPanel';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -110,7 +111,10 @@ export type ProductivityToolId =
   | 'form_filler'
   | 'attendance';
 
-const VALID_PRODUCTIVITY_TOOLS: readonly ProductivityToolId[] = ['voice_doc', 'writing_assistant', 'powerpoint_creator', 'excel_assistant', 'chart_describer', 'form_filler', 'attendance'];
+// 'form_filler' is intentionally not listed: the tool was removed from the UI at
+// the user's request. Its engine and screen stay in place, unreachable, so nothing
+// that shared them breaks; an old deep link falls back to Voice Docs.
+const VALID_PRODUCTIVITY_TOOLS: readonly ProductivityToolId[] = ['voice_doc', 'writing_assistant', 'powerpoint_creator', 'excel_assistant', 'chart_describer', 'attendance'];
 
 
 interface AccessibleProductivityWorkspaceViewProps {
@@ -145,34 +149,9 @@ export default function AccessibleProductivityWorkspaceView({
   const [voiceDoc, setVoiceDoc] = useState<VoiceDocument>({
     id: 'doc_1',
     title: isAr ? 'مستند عمل ميسر جديد' : L('New Accessible Workspace Document'),
-    blocks: [
-      {
-        id: 'b1',
-        type: 'heading1',
-        text: isAr ? 'خطة العمل والمستهدفات الأسبوعية' : L('Weekly Project Action Plan'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b2',
-        type: 'paragraph',
-        text: isAr
-          ? 'تم إعداد هذا المستند باستخدام نظام الإملاء الميسر في منصة رفيقي لضمان أعلى درجات سهولة الوصول.'
-          : L('Drafted using Rafiqi accessible dictation suite ensuring full non-visual navigation.'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b3',
-        type: 'bullet',
-        text: isAr ? 'مراجعة الملاحظات الأكاديمية وجدول الاختبارات' : L('Review academic milestones and exam dates'),
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: 'b4',
-        type: 'bullet',
-        text: isAr ? 'صياغة التقرير الإداري وإرساله للمشرف' : L('Draft summary report for department lead'),
-        createdAt: new Date().toISOString(),
-      },
-    ],
+    // Starts empty: the workspace must never show sample text as if the user
+    // had written it. The empty state below tells them to dictate or type.
+    blocks: [],
     language: isAr ? 'ar' : 'en',
     updatedAt: new Date().toISOString(),
   });
@@ -187,20 +166,12 @@ export default function AccessibleProductivityWorkspaceView({
   // 2. WRITING & EMAIL ASSISTANT STATE
   // ─────────────────────────────────────────────────────────────────────────────
   const [emailInput, setEmailInput] = useState<EmailAssistantInput>({
-    recipient: isAr ? 'أ.د. محمود هاشم' : L('Prof. Dr. Mahmoud Hashim'),
-    purpose: isAr ? 'طلب تمديد موعد تسليم المشروع البحثي' : L('Requesting extension for thesis assignment submission'),
-    keyPoints: isAr
-      ? [
-          'إنجاز 80% من التحليل التجريبي للبيانات',
-          'الحاجة لثلاثة أيام إضافية لتدقيق الجداول البارزة',
-          'التزام تام بتسليم المسودة النهائية يوم الخميس القادم',
-        ]
-      : [
-          'Completed 80% of experimental data collection',
-          'Require 3 extra days to finalize accessible figures',
-          'Full commitment to submit final version next Thursday',
-        ],
-    deadlineOrNextStep: isAr ? 'يوم الخميس القادم الساعة الرابعة عصراً' : L('Next Thursday at 4:00 PM'),
+    // Starts blank: the assistant must not present a made-up letter request as
+    // the user's own. Placeholders in the fields show what goes where.
+    recipient: '',
+    purpose: '',
+    keyPoints: [],
+    deadlineOrNextStep: '',
     tone: 'formal',
     dialect: isAr ? 'msa' : 'english',
     length: 'medium',
@@ -212,60 +183,280 @@ export default function AccessibleProductivityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
   // 3. POWERPOINT CREATOR STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  const [presentationTopic, setPresentationTopic] = useState(
-    isAr ? 'الذكاء الاصطناعي والتكنولوجيا المساعدة لذوي الإعاقة' : L('Assistive AI and Inclusive Technologies')
-  );
+  // Starts empty: no invented topic presented as the user's own.
+  const [presentationTopic, setPresentationTopic] = useState('');
   const [slideCount, setSlideCount] = useState(4);
-  const [presentationModel, setPresentationModel] = useState<PresentationModel>(() =>
-    createPresentationFromTopic(presentationTopic, 4, langKey)
-  );
+  // No deck until she builds one. Empty model, no template slides.
+  const [presentationModel, setPresentationModel] = useState<PresentationModel>(() => ({
+    id: 'pres-empty',
+    title: '',
+    slides: [],
+    createdAt: new Date().toISOString(),
+  }));
+  const [presentationNotes, setPresentationNotes] = useState('');
+  const [deckStatus, setDeckStatus] = useState<'idle' | 'working' | 'error'>('idle');
+  const [deckError, setDeckError] = useState<string | null>(null);
+  const [editingSlide, setEditingSlide] = useState(false);
+  const updateSlide = (idx: number, patch: Partial<PresentationModel['slides'][number]>) =>
+    setPresentationModel((m) => ({ ...m, slides: m.slides.map((sl, i) => (i === idx ? { ...sl, ...patch } : sl)) }));
+  const handleBuildDeck = async () => {
+    const topic = presentationTopic.trim();
+    if (!topic) {
+      toast.info(localize(profile.language, 'Type a topic first', 'اكتب موضوع العرض أولاً'));
+      speakText(isAr ? 'اكتب موضوع العرض أولاً' : L('Type a topic first'));
+      return;
+    }
+    setDeckStatus('working');
+    setDeckError(null);
+    const prompt =
+      `Create a slide deck outline for a presentation. Topic: "${topic}". Number of slides: ${slideCount}. ` +
+      `Write the slide text in ${isAr ? 'Arabic' : 'English'}. ` +
+      (presentationNotes.trim() ? `Base the content ONLY on these notes from the user, and do not add facts that are not in them:\n---\n${presentationNotes.trim().slice(0, 6000)}\n---\n` : 'Use only general, widely known points. Do not invent statistics, names, dates or quotes. ') +
+      'Each slide has a short title, 2 to 4 short bullet points, and speaker notes of 1 to 3 sentences. ' +
+      'Reply with ONLY JSON in this shape: {"title":"...","slides":[{"title":"...","bullets":["..."],"notes":"..."}]}';
+    const res = await askTextWithPrompt(prompt);
+    const parsed = res.ok && res.text
+      ? parseJsonReply<{ title?: string; slides?: Array<{ title?: string; bullets?: string[]; notes?: string }> }>(res.text)
+      : null;
+    const rawSlides = Array.isArray(parsed?.slides) ? parsed!.slides! : [];
+    const slides = rawSlides
+      .filter((sl) => sl && String(sl.title || '').trim())
+      .slice(0, 8)
+      .map((sl, i, arr) => ({
+        slideNumber: i + 1,
+        title: String(sl.title).trim(),
+        bulletPoints: (Array.isArray(sl.bullets) ? sl.bullets : []).map((b) => String(b).trim()).filter(Boolean).slice(0, 6),
+        speakerNotes: String(sl.notes || '').trim(),
+        layout: (i === 0 ? 'title' : i === arr.length - 1 ? 'summary' : 'content') as 'title' | 'content' | 'summary',
+      }));
+    if (slides.length === 0) {
+      setDeckStatus('error');
+      setDeckError(
+        isAr
+          ? 'التوليد ماحصلش. الخدمة ماردتش بشكل مفهوم، ومفيش شرايح متألفة معروضة. جرّب تاني.'
+          : L('Building did not work. The service did not answer in a usable way, and no made-up slides are shown. Try again.')
+      );
+      return;
+    }
+    setPresentationModel({
+      id: `pres-${Date.now()}`,
+      title: String(parsed?.title || topic).trim() || topic,
+      slides,
+      createdAt: new Date().toISOString(),
+    });
+    setCurrentSlideIndex(0);
+    setEditingSlide(false);
+    setDeckStatus('idle');
+    toast.success(localize(profile.language, 'Created presentation slides', 'تم إنشاء شرائح العرض'));
+    speakText(isAr ? 'تم تجهيز شرائح العرض التقديمي. راجعها قبل ما تستخدمها.' : L('Presentation slides prepared. Check them before you use them.'));
+  };
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isExportingPptx, setIsExportingPptx] = useState(false);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 4. EXCEL ASSISTANT STATE
   // ─────────────────────────────────────────────────────────────────────────────
-  const sampleCsvData = isAr
-    ? `اسم المقرر,الدرجة,الساعات,المعدل المرجح
-برمجة الويب,92,3,276
-الذكاء الاصطناعي,88,4,352
-تراكيب البيانات,95,3,285
-نظم قواعد البيانات,90,3,270`
-    : L(`Course Name,Grade,Credits,Weighted Score
-Web Development,92,3,276
-Artificial Intelligence,88,4,352
-Data Structures,95,3,285
-Database Systems,90,3,270`);
-
+  // Starts as an empty sheet (headers A, B, C, no rows) so no invented grades
+  // appear as the user's own data.
   const [spreadsheetModel, setSpreadsheetModel] = useState<SpreadsheetModel>(() =>
-    parseCsvOrTsv(sampleCsvData, isAr ? 'سجل الدرجات والمقررات' : L('Grade & Course Registry'))
+    parseCsvOrTsv('', isAr ? 'جدول بيانات جديد' : L('New Spreadsheet'))
   );
-  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 1 });
-  const [cellEditValue, setCellEditValue] = useState('92');
-  const [formulaInput, setFormulaInput] = useState('=AVERAGE(B1:B4)');
+  const [selectedCell, setSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
+  const [cellEditValue, setCellEditValue] = useState('');
+  const [formulaInput, setFormulaInput] = useState('');
   const [evaluatedFormulaResult, setEvaluatedFormulaResult] = useState<ReturnType<
     typeof evaluateSpreadsheetFormula
-  > | null>(() => evaluateSpreadsheetFormula('=AVERAGE(B1:B4)', spreadsheetModel));
+  > | null>(null);
   const [cellOverwriteWarning, setCellOverwriteWarning] = useState<string | null>(null);
+
+  // CSV / TSV import, parsed in the browser. The file never leaves the device.
+  const sheetUploadRef = useRef<HTMLInputElement>(null);
+  const [isReadingSheet, setIsReadingSheet] = useState(false);
+
+  const handleSheetUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error(isAr ? 'الملف أكبر من 5 ميجابايت. استخدم ملفاً أصغر.' : L('The file is larger than 5 MB. Use a smaller file.'));
+      if (sheetUploadRef.current) sheetUploadRef.current.value = '';
+      return;
+    }
+    setIsReadingSheet(true);
+    try {
+      if (/\.(xlsx|xls|xlsm|ods)$/i.test(file.name)) {
+        toast.error(isAr ? 'الملفات دي مش مدعومة هنا. احفظ الجدول كملف CSV وارفعه.' : L('This file type is not supported here. Save the table as a CSV file and upload that.'));
+        return;
+      }
+      const text = await file.text();
+      const name = file.name.replace(/\.[^.]+$/, '') || (isAr ? 'جدول بيانات' : L('Spreadsheet'));
+      const parsed = parseCsvOrTsv(text, name);
+      setSpreadsheetModel(parsed);
+      setSelectedCell({ row: 0, col: 0 });
+      setCellEditValue('');
+      toast.success(
+        isAr
+          ? `تم قراءة الملف: ${parsed.totalRows} صفوف و ${parsed.totalColumns} أعمدة`
+          : L(`File read: ${parsed.totalRows} rows and ${parsed.totalColumns} columns`)
+      );
+      speakText(
+        isAr
+          ? `تم قراءة الملف: ${parsed.totalRows} صفوف و ${parsed.totalColumns} أعمدة`
+          : L(`File read: ${parsed.totalRows} rows and ${parsed.totalColumns} columns`)
+      );
+    } catch {
+      toast.error(isAr ? 'تعذر قراءة الملف. تأكد أنه ملف CSV أو نصي.' : L('Could not read the file. Make sure it is a CSV or text file.'));
+    } finally {
+      setIsReadingSheet(false);
+      if (sheetUploadRef.current) sheetUploadRef.current.value = '';
+    }
+  };
+
+  const handleAddRow = () => {
+    const width = Math.max(spreadsheetModel.headers.length, 3);
+    setSpreadsheetModel((prev) => ({
+      ...prev,
+      rows: [...prev.rows, Array.from({ length: width }, () => '')],
+      totalRows: prev.totalRows + 1,
+      totalColumns: Math.max(prev.totalColumns, width),
+    }));
+    setSelectedCell({ row: spreadsheetModel.rows.length, col: 0 });
+    speakText(isAr ? `تمت إضافة صف ${spreadsheetModel.rows.length + 1}` : L(`Row ${spreadsheetModel.rows.length + 1} added`));
+  };
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 5. CHART DESCRIPTION STATE
   // ─────────────────────────────────────────────────────────────────────────────
+  // Starts empty: the chart tool describes a chart the user brings, never a sample.
   const [chartModel, setChartModel] = useState<ChartModel>({
-    title: isAr ? 'تطور معدل التحصيل الدراسي عبر الفصول' : L('Academic Growth Across Semesters'),
+    title: '',
     chartType: 'column',
-    xAxisTitle: isAr ? 'الفصل الدراسي' : L('Academic Semester'),
-    yAxisTitle: isAr ? 'نسبة الإنجاز %' : L('Achievement %'),
-    units: '%',
-    dataPoints: [
-      { label: isAr ? 'خريف 2024' : 'Fall 2024', value: 74 },
-      { label: isAr ? 'ربيع 2025' : 'Spring 2025', value: 82 },
-      { label: isAr ? 'خريف 2025' : 'Fall 2025', value: 89 },
-      { label: isAr ? 'ربيع 2026' : 'Spring 2026', value: 95 },
-    ],
+    xAxisTitle: '',
+    yAxisTitle: '',
+    units: '',
+    dataPoints: [],
   });
 
   const chartAnalysis = useMemo(() => describeChartData(chartModel), [chartModel]);
+
+  // Chart input: a picture of the chart, or its numbers typed in.
+  const chartImageRef = useRef<HTMLInputElement>(null);
+  const [chartNumbersInput, setChartNumbersInput] = useState('');
+  const [isReadingChart, setIsReadingChart] = useState(false);
+  const [chartReadNote, setChartReadNote] = useState<string | null>(null);
+  const [chartAiText, setChartAiText] = useState<string | null>(null);
+
+  const handleUseChartNumbers = () => {
+    const points = chartNumbersInput
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const parts = line.split(/[,;\t]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
+        const value = Number((parts[parts.length - 1] || '').replace(/[^0-9.\-]/g, ''));
+        return { label: parts.slice(0, -1).join(' ') || parts[0] || '', value };
+      })
+      .filter((p) => p.label && Number.isFinite(p.value));
+
+    if (points.length === 0) {
+      setChartReadNote(
+        isAr
+          ? 'مفيش أرقام مفهومة. اكتب كل سطر كده: الاسم، القيمة (مثال: خريف 2024, 74).'
+          : L('No readable numbers. Write one line per point, like: Fall 2024, 74.')
+      );
+      return;
+    }
+
+    setChartReadNote(null);
+    setChartAiText(null);
+    setChartModel((prev) => ({
+      ...prev,
+      title: prev.title || (isAr ? 'مخطط من أرقامك' : L('Chart from your numbers')),
+      dataPoints: points,
+    }));
+    toast.success(
+      isAr ? `تم قراءة ${points.length} نقاط من أرقامك` : L(`Read ${points.length} points from your numbers`)
+    );
+  };
+
+  const handleChartImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsReadingChart(true);
+    setChartReadNote(null);
+    setChartAiText(null);
+    try {
+      const dataUrl = await downscaleImageFile(file, 1400, 0.85);
+      const result = await readImageWithPrompt(
+        dataUrl,
+        [
+          'Read the chart in this image.',
+          'Reply with JSON only, in this exact shape:',
+          '{"title":string,"chartType":"column|bar|line|pie|other","xAxisTitle":string,"yAxisTitle":string,"units":string,"dataPoints":[{"label":string,"value":number}],"description":string}',
+          'Rules: include only data points you can actually read from the image.',
+          'If you cannot read the chart, reply exactly {"error":"cannot_read"}.',
+          'Never invent numbers, labels or titles.',
+        ].join(' ')
+      );
+
+      if (!result.ok) {
+        setChartReadNote(
+          result.reason === 'too-large'
+            ? (isAr ? 'الصورة كبيرة. جرّب صورة أصغر.' : L('The image is too large. Try a smaller picture.'))
+            : (isAr
+                ? 'تعذر قراءة الصورة دلوقتي. جرّب تاني، أو اكتب أرقام الرسم بنفسك.'
+                : L('Could not read the image right now. Try again, or type the numbers yourself.'))
+        );
+        return;
+      }
+
+      const parsed = parseJsonReply<{
+        title?: string;
+        chartType?: string;
+        xAxisTitle?: string;
+        yAxisTitle?: string;
+        units?: string;
+        dataPoints?: { label?: string; value?: number }[];
+        description?: string;
+        error?: string;
+      }>(result.text || '');
+
+      const points = (parsed?.dataPoints || [])
+        .map((p) => ({ label: String(p.label || '').trim(), value: Number(p.value) }))
+        .filter((p) => p.label && Number.isFinite(p.value));
+
+      if (parsed?.error || points.length === 0) {
+        setChartAiText(parsed?.description || null);
+        setChartReadNote(
+          isAr
+            ? 'الموديل مقالش إنه قرأ الرسم. الأداة مش هتخترع أرقام: جرّب صورة أوضح أو اكتب الأرقام بنفسك.'
+            : L('The model did not report reading the chart. The tool will not invent numbers: try a clearer picture, or type the numbers yourself.')
+        );
+        return;
+      }
+
+      const allowedTypes = ['column', 'bar', 'line', 'pie', 'other'];
+      setChartModel((prev) => ({
+        ...prev,
+        title: parsed?.title || (isAr ? 'مخطط من صورتك' : L('Chart from your picture')),
+        chartType: (allowedTypes.includes(String(parsed?.chartType)) ? parsed?.chartType : prev.chartType) as typeof prev.chartType,
+        xAxisTitle: parsed?.xAxisTitle || '',
+        yAxisTitle: parsed?.yAxisTitle || '',
+        units: parsed?.units || '',
+        dataPoints: points,
+      }));
+      setChartAiText(parsed?.description || null);
+      setChartReadNote(
+        isAr
+          ? `اتقرأ ${points.length} نقاط من الصورة. راجعها قبل ما تعتمد عليها.`
+          : L(`Read ${points.length} points from the picture. Check them before relying on them.`)
+      );
+    } catch {
+      setChartReadNote(isAr ? 'تعذر فتح الصورة.' : L('Could not open the picture.'));
+    } finally {
+      setIsReadingChart(false);
+      if (chartImageRef.current) chartImageRef.current.value = '';
+    }
+  };
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 6. SMART FORM FILLING STATE
@@ -495,7 +686,6 @@ Database Systems,90,3,270`);
     { id: 'powerpoint_creator', titleAr: 'صانع عروض PPTX', titleEn: 'PowerPoint PPTX', icon: Presentation },
     { id: 'excel_assistant', titleAr: 'مساعد إكسل والبيانات', titleEn: 'Excel & Data', icon: Table },
     { id: 'chart_describer', titleAr: 'واصف المخططات', titleEn: 'Chart Describer', icon: BarChart3 },
-    { id: 'form_filler', titleAr: 'مساعد النماذج', titleEn: 'Form Assistant', icon: CheckSquare },
     { id: 'attendance', titleAr: 'متتبع الحضور', titleEn: 'Attendance', icon: CalendarCheck },
   ];
 
@@ -694,17 +884,6 @@ Database Systems,90,3,270`);
                     <Download className="w-4 h-4" />
                     <span>{localize(profile.language, 'Download .DOCX', 'تحميل Word')}</span>
                   </button>
-
-                  {onOpenBookStudio && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenBookStudio(exportDocumentToPlainText(voiceDoc), voiceDoc.title)}
-                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#F8FAFC] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-                    >
-                      <Layers className="w-4 h-4 text-[#1769AA]" />
-                      <span>{localize(profile.language, 'Book Studio', 'استوديو الكتب')}</span>
-                    </button>
-                  )}
                 </div>
               </div>
 
@@ -896,6 +1075,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.recipient}
                     onChange={(e) => setEmailInput({ ...emailInput, recipient: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Prof. Ahmed / HR manager', 'مثال: أ.د. أحمد / مدير الموارد البشرية')}
                     aria-label={localize(profile.language, 'Recipient Name / Title', 'اسم أو صفة المستلم')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />
@@ -909,6 +1089,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.purpose}
                     onChange={(e) => setEmailInput({ ...emailInput, purpose: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Ask for an extension on the assignment', 'مثال: طلب تمديد موعد تسليم الواجب')}
                     aria-label={localize(profile.language, 'Core Purpose / Subject', 'الغرض الرئيسي من الرسالة')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />
@@ -988,6 +1169,7 @@ Database Systems,90,3,270`);
                     type="text"
                     value={emailInput.deadlineOrNextStep || ''}
                     onChange={(e) => setEmailInput({ ...emailInput, deadlineOrNextStep: e.target.value })}
+                    placeholder={localize(profile.language, 'e.g. Next Thursday at 4 PM', 'مثال: الخميس القادم الساعة 4 عصراً')}
                     aria-label={localize(profile.language, 'Deadline or Desired Action', 'الموعد النهائي أو الإجراء المطلوب')}
                     className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-[#F8FAFC]"
                   />
@@ -1100,7 +1282,7 @@ Database Systems,90,3,270`);
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={isExportingPptx}
+                    disabled={isExportingPptx || presentationModel.slides.length === 0}
                     onClick={handleDownloadPptx}
                     className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
@@ -1113,6 +1295,7 @@ Database Systems,90,3,270`);
                   </button>
                   <button
                     type="button"
+                    disabled={presentationModel.slides.length === 0}
                     onClick={() => {
                       const html = exportPresentationToHtmlDeck(presentationModel);
                       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -1126,7 +1309,7 @@ Database Systems,90,3,270`);
                       URL.revokeObjectURL(url);
                       toast.success(localize(profile.language, 'Exported HTML Deck', 'تم تحميل العرض كصفحة ويب ميسرة'));
                     }}
-                    className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] font-bold text-xs flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 disabled:opacity-50 text-[#4B9FE1] border border-[#24476F] font-bold text-xs flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <FileDown className="w-4 h-4" />
                     <span>{localize(profile.language, 'HTML Deck', 'صفحة HTML ميسرة')}</span>
@@ -1155,19 +1338,29 @@ Database Systems,90,3,270`);
                 </select>
                 <button
                   type="button"
-                  onClick={() => {
-                    const pres = createPresentationFromTopic(presentationTopic, slideCount, langKey);
-                    setPresentationModel(pres);
-                    setCurrentSlideIndex(0);
-                    toast.success(localize(profile.language, 'Created presentation slides', 'تم إنشاء شرائح العرض'));
-                    speakText(isAr ? 'تم تجهيز شرائح العرض التقديمي' : L('Presentation slides prepared'));
-                  }}
+                  disabled={deckStatus === 'working'}
+                  onClick={handleBuildDeck}
                   className="min-h-[44px] px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Build Presentation', 'توليد العرض')}</span>
+                  <span>{deckStatus === 'working' ? localize(profile.language, 'Building...', 'جاري التوليد...') : localize(profile.language, 'Build Presentation', 'توليد العرض')}</span>
                 </button>
               </div>
+              <textarea
+                value={presentationNotes}
+                onChange={(e) => setPresentationNotes(e.target.value)}
+                rows={3}
+                aria-label={localize(profile.language, 'Optional notes to base the slides on', 'ملاحظات اختيارية تبني عليها الشرايح')}
+                placeholder={localize(profile.language, 'Optional: paste your notes here and the slides will use only them.', 'اختياري: الصق ملاحظاتك هنا والشرايح هتعتمد عليها بس.')}
+                className="w-full px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+              />
+              <p className="text-xs text-[#A9C4DD]">
+                {localize(profile.language, 'The topic and notes are sent to an AI service to write the slides. They are not saved by Rafiqi. AI slides can contain mistakes. Check and edit them before you present.', 'الموضوع والملاحظات بيتبعتوا لخدمة ذكاء اصطناعي عشان تكتب الشرايح. رفيقي مابيحفظهاش. شرايح الذكاء الاصطناعي ممكن فيها أخطاء. راجعها وعدّلها قبل ما تعرضها.')}
+              </p>
+              {deckError && <p role="alert" className="text-xs text-rose-300">{deckError}</p>}
+              {presentationModel.slides.length === 0 && !deckError && (
+                <p className="text-xs text-[#94A3B8]">{localize(profile.language, 'No slides yet. Type a topic and press Build Presentation.', 'لسه مفيش شرايح. اكتب الموضوع ودوس توليد العرض.')}</p>
+              )}
             </div>
 
             {/* Screen Reader Sequential Slide Navigator */}
@@ -1232,6 +1425,47 @@ Database Systems,90,3,270`);
                   )}
                   className="p-6 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/60 space-y-4 shadow-xl"
                 >
+                  <button
+                    type="button"
+                    onClick={() => setEditingSlide((v) => !v)}
+                    className="px-3.5 py-2 rounded-xl bg-[#17355C] border border-[#24476F] text-[#4B9FE1] text-xs font-bold cursor-pointer"
+                  >
+                    {editingSlide ? localize(profile.language, 'Done editing', 'تم التعديل') : localize(profile.language, 'Edit this slide', 'عدّل الشريحة دي')}
+                  </button>
+                  {editingSlide ? (
+                    <div className="space-y-3">
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Slide title', 'عنوان الشريحة')}
+                        <input
+                          aria-label={localize(profile.language, 'Slide title', 'عنوان الشريحة')}
+                          value={presentationModel.slides[currentSlideIndex].title}
+                          onChange={(e) => updateSlide(currentSlideIndex, { title: e.target.value })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Bullet points (one per line)', 'النقاط (نقطة في كل سطر)')}
+                        <textarea
+                          aria-label={localize(profile.language, 'Bullet points', 'النقاط')}
+                          rows={5}
+                          value={presentationModel.slides[currentSlideIndex].bulletPoints.join('\n')}
+                          onChange={(e) => updateSlide(currentSlideIndex, { bulletPoints: e.target.value.split('\n') })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[#94A3B8]">
+                        {localize(profile.language, 'Speaker notes', 'ملاحظات المتحدث')}
+                        <textarea
+                          aria-label={localize(profile.language, 'Speaker notes', 'ملاحظات المتحدث')}
+                          rows={4}
+                          value={presentationModel.slides[currentSlideIndex].speakerNotes}
+                          onChange={(e) => updateSlide(currentSlideIndex, { speakerNotes: e.target.value })}
+                          className="mt-1 w-full px-3 py-2 bg-[#17355C] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <>
                   <h3 className="text-xl sm:text-2xl font-black text-[#F8FAFC] pb-2 border-b border-[#24476F]">
                     {presentationModel.slides[currentSlideIndex].title}
                   </h3>
@@ -1249,13 +1483,15 @@ Database Systems,90,3,270`);
                   <div
                     role="note"
                     aria-label={localize(profile.language, 'Speaker Notes', 'ملاحظات المتحدث')}
-                    className="p-4 rounded-xl bg-[#17355C] border-s-4 border-[#E5A93C] text-xs text-[#CBD5E1] space-y-1"
+                    className="p-4 rounded-xl bg-[#17355C] border-s-4 border-[#38BDF8] text-xs text-[#CBD5E1] space-y-1"
                   >
                     <strong className="block text-[#F8FAFC]">
                       {localize(profile.language, 'Speaker Notes & Screen Reader Guide:', 'ملاحظات المتحدث ودليل قارئ الشاشة:')}
                     </strong>
                     <p className="leading-relaxed">{presentationModel.slides[currentSlideIndex].speakerNotes}</p>
                   </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -1285,9 +1521,42 @@ Database Systems,90,3,270`);
                       `الأبعاد: ${spreadsheetModel.totalColumns} أعمدة × ${spreadsheetModel.totalRows} صفوف (${spreadsheetModel.totalRows * spreadsheetModel.totalColumns} خلية)`
                     )}
                   </p>
+                  <p className="text-xs text-[#94A3B8] mt-2 leading-relaxed max-w-md">
+                    {localize(
+                      profile.language,
+                      'Read a table or explain one: upload a CSV file, or add rows and type. Then pick a cell to edit it, or ask a formula like =AVERAGE(B1:B4) and listen to the answer.',
+                      'اقرأ جدول أو اشرحه: ارفع ملف CSV، أو أضف صفوف واكتب فيها. بعدين اختار خلية لتعديلها، أو اسأل صيغة زي =AVERAGE(B1:B4) واسمع النتيجة.'
+                    )}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={sheetUploadRef}
+                    type="file"
+                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    onChange={handleSheetUpload}
+                    className="hidden"
+                    data-testid="sheet-upload"
+                    aria-label={localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => sheetUploadRef.current?.click()}
+                    disabled={isReadingSheet}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddRow}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Add Row', 'إضافة صف')}</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -1391,17 +1660,17 @@ Database Systems,90,3,270`);
             {cellOverwriteWarning && (
               <div
                 role="alert"
-                className="p-4 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 text-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                className="p-4 rounded-xl bg-sky-500/15 border-2 border-sky-400/80 text-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3">
-                  <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+                  <AlertTriangle className="w-5 h-5 text-sky-400 shrink-0" />
                   <p className="text-xs font-bold leading-relaxed">{cellOverwriteWarning}</p>
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                   <button
                     type="button"
                     onClick={() => applyCellUpdate(selectedCell.row, selectedCell.col, cellEditValue)}
-                    className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm"
+                    className="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer shadow-sm"
                   >
                     {localize(profile.language, 'Confirm Overwrite', 'تأكيد الاستبدال')}
                   </button>
@@ -1510,6 +1779,101 @@ Database Systems,90,3,270`);
             aria-label={localize(profile.language, 'Chart and Visual Description', 'واصف الرسوم البيانية')}
             className="space-y-4"
           >
+            {/* What the tool needs from the user first */}
+            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+              <p className="text-xs text-[#94A3B8] leading-relaxed">
+                {localize(
+                  profile.language,
+                  'Give the tool a chart: upload a picture of one, or type its numbers. It then reads the values out loud and shows them as a table. Nothing is described until you add real data.',
+                  'ادّي الأداة رسم بياني: ارفع صورة لرسم، أو اكتب أرقامه. بعدها بتقرا القيم بصوت وتوريك جدول. مفيش أي وصف قبل ما تضيف بيانات حقيقية.'
+                )}
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="chart-image-input" className="block text-xs font-bold text-[#F8FAFC]">
+                    {localize(profile.language, 'A picture of the chart', 'صورة للرسم البياني')}
+                  </label>
+                  <p className="text-xs text-sky-300 leading-relaxed">
+                    {localize(
+                      profile.language,
+                      'The picture is sent to the AI model to be read. Do not photograph anything private.',
+                      'الصورة بتتبعت لموديل الذكاء الاصطناعي عشان تتقرأ. متصوّريش حاجة خاصة.'
+                    )}
+                  </p>
+                  <input
+                    id="chart-image-input"
+                    ref={chartImageRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleChartImage}
+                    className="hidden"
+                    data-testid="chart-image-input"
+                    aria-label={localize(profile.language, 'Choose a picture of the chart', 'اختيار صورة للرسم البياني')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => chartImageRef.current?.click()}
+                    disabled={isReadingChart}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>
+                      {isReadingChart
+                        ? localize(profile.language, 'Reading the picture...', 'جاري قراءة الصورة...')
+                        : localize(profile.language, 'Choose a chart picture', 'اختيار صورة الرسم')}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="chart-numbers-input" className="block text-xs font-bold text-[#F8FAFC]">
+                    {localize(profile.language, 'Or type the numbers', 'أو اكتب الأرقام')}
+                  </label>
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    {localize(profile.language, 'One line per point: name, value.', 'كل سطر نقطة واحدة: الاسم، القيمة.')}
+                  </p>
+                  <textarea
+                    id="chart-numbers-input"
+                    rows={3}
+                    value={chartNumbersInput}
+                    onChange={(e) => setChartNumbersInput(e.target.value)}
+                    placeholder={'Fall 2024, 74\nSpring 2025, 82'}
+                    aria-label={localize(profile.language, 'Chart numbers, one point per line', 'أرقام الرسم البياني، نقطة في كل سطر')}
+                    className="w-full p-3 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC] font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleUseChartNumbers}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                  >
+                    <Table className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Use these numbers', 'استخدم الأرقام دي')}</span>
+                  </button>
+                </div>
+              </div>
+
+              {chartReadNote && (
+                <p className="text-xs font-bold text-sky-300 leading-relaxed" data-testid="chart-read-note">
+                  {chartReadNote}
+                </p>
+              )}
+              {chartAiText && (
+                <p className="text-xs text-[#94A3B8] leading-relaxed" data-testid="chart-ai-text">
+                  {chartAiText}
+                </p>
+              )}
+            </div>
+
+            {chartModel.dataPoints.length === 0 ? (
+              <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg text-center space-y-2">
+                <BarChart3 className="w-10 h-10 mx-auto text-[#24476F]" />
+                <p className="text-sm font-semibold text-[#94A3B8]">
+                  {localize(profile.language, 'No chart yet. Add a picture or its numbers above.', 'مفيش رسم بياني لسه. ارفع صورة أو اكتب الأرقام فوق.')}
+                </p>
+              </div>
+            ) : (
+            <>
             <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -1587,7 +1951,7 @@ Database Systems,90,3,270`);
                   <span className="block text-xs font-bold text-[#94A3B8]">
                     {localize(profile.language, 'Lowest Observation', 'أدنى قيمة مسجلة')}
                   </span>
-                  <span className="text-lg font-black text-amber-400">
+                  <span className="text-lg font-black text-sky-400">
                     {chartAnalysis.comparisons.lowest.value} ({chartAnalysis.comparisons.lowest.label})
                   </span>
                 </div>
@@ -1637,6 +2001,8 @@ Database Systems,90,3,270`);
                 </p>
               </div>
             </div>
+            </>
+            )}
           </section>
         )}
 
@@ -1660,7 +2026,7 @@ Database Systems,90,3,270`);
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto">
                   <select
                     value={selectedFormTemplate.id}
                     onChange={(e) => {
@@ -1670,7 +2036,7 @@ Database Systems,90,3,270`);
                         setFormIsSubmittedConfirmed(false);
                       }
                     }}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
+                    className="min-h-[44px] w-full min-w-0 max-w-full truncate px-3 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC]"
                   >
                     {ACCESSIBLE_FORM_TEMPLATES.map((tpl) => (
                       <option key={tpl.id} value={tpl.id}>
@@ -1708,7 +2074,7 @@ Database Systems,90,3,270`);
                         </label>
 
                         {field.isSensitive && (
-                          <span className="text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
+                          <span className="text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-400/70 flex items-center gap-1">
                             <ShieldCheck className="w-3 h-3" />
                             {localize(profile.language, 'Sensitive Field (Manual Only)', 'بيانات حساسة (إدخال يدوي حصراً)')}
                           </span>
@@ -1867,17 +2233,17 @@ Database Systems,90,3,270`);
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#112C4F] border-2 border-amber-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-start"
+              className="bg-[#112C4F] border-2 border-sky-500 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 text-start"
             >
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-amber-500/20 text-amber-400">
+                <div className="p-3 rounded-2xl bg-sky-500/20 text-sky-400">
                   <AlertTriangle className="w-7 h-7" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-[#F8FAFC]">
                     {localize(profile.language, 'Safeguard Document Content', 'حماية محتوى المستند')}
                   </h3>
-                  <span className="text-xs text-amber-400 font-bold">
+                  <span className="text-xs text-sky-400 font-bold">
                     {localize(profile.language, 'Action Confirmation Required', 'مطلوب تأكيد صريح لحفظ العمل')}
                   </span>
                 </div>
@@ -1909,7 +2275,7 @@ Database Systems,90,3,270`);
                     setShowReplacementWarning(false);
                     setPendingVoiceAction(null);
                   }}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
                 >
                   {localize(profile.language, 'Yes, Proceed', 'نعم، متابعة الإجراء')}
                 </button>

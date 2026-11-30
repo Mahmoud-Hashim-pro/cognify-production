@@ -183,7 +183,7 @@ export default function ParentalConsentModal({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#4A1224]/60 pb-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-400/70 flex items-center justify-center text-sky-400 shrink-0">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
@@ -191,7 +191,7 @@ export default function ParentalConsentModal({
                 <h2 id="consent-title" className="text-base sm:text-lg font-black text-white">
                   {isAr ? 'بوابة موافقة ولي الأمر الرسمية' : L('Parental & Guardian Consent Gate')}
                 </h2>
-                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/20">
+                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded-full bg-sky-400/10 text-sky-300 border border-sky-400/70">
                   COPPA / GDPR-K
                 </span>
               </div>
@@ -206,17 +206,17 @@ export default function ParentalConsentModal({
             type="button"
             onClick={onCancel}
             aria-label={isAr ? 'إغلاق نافذة موافقة ولي الأمر' : L('Close parental consent modal')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors focus-visible:ring-3 focus-visible:ring-[#F59E0B] focus:outline-none cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-white/5 text-slate-400 hover:text-white transition-colors focus-visible:ring-3 focus-visible:ring-[#38BDF8] focus:outline-none cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Security / Privacy Assurance Notice */}
-        <div className="p-3.5 rounded-2xl bg-[#150917] border border-amber-500/20 mb-4 flex items-start gap-3">
-          <Lock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="p-3.5 rounded-2xl bg-[#150917] border border-sky-400/70 mb-4 flex items-start gap-3">
+          <Lock className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="text-xs text-slate-300 leading-relaxed space-y-1">
-            <p className="font-bold text-amber-200">
+            <p className="font-bold text-sky-200">
               {isAr ? 'خصوصية فائقة بدون تخزين للصور أو الفيديو' : L('Zero-Storage On-Device Processing')}
             </p>
             <p>
@@ -241,7 +241,7 @@ export default function ParentalConsentModal({
                 value={parentName}
                 onChange={(e) => setParentName(e.target.value)}
                 placeholder={isAr ? 'مثال: أحمد محمد' : L('e.g., John Doe')}
-                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-amber-400 text-xs focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-xs focus-visible:ring-2 focus-visible:ring-sky-400"
               />
             </div>
             <div>
@@ -255,7 +255,7 @@ export default function ParentalConsentModal({
                 value={parentEmail}
                 onChange={(e) => setParentEmail(e.target.value)}
                 placeholder={isAr ? 'parent@example.com' : L('parent@example.com')}
-                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-amber-400 text-xs focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-xs focus-visible:ring-2 focus-visible:ring-sky-400"
               />
             </div>
           </div>
@@ -276,9 +276,9 @@ export default function ParentalConsentModal({
                   aria-checked={relationship === item.id}
                   key={item.id}
                   onClick={() => setRelationship(item.id as any)}
-                  className={`py-2 px-2.5 rounded-xl border text-center transition-all focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none ${
+                  className={`py-2 px-2.5 rounded-xl border text-center transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none ${
                     relationship === item.id
-                      ? 'border-amber-400 bg-amber-400/10 text-amber-300 font-bold'
+                      ? 'border-sky-400 bg-sky-400/10 text-sky-300 font-bold'
                       : 'border-[#4A1224]/60 bg-[#080409] text-slate-400 hover:text-white'
                   }`}
                 >
@@ -294,15 +294,15 @@ export default function ParentalConsentModal({
               {isAr ? 'صلاحيات الحساسات المعتمدة من ولي الأمر:' : L('Authorized Sensor Permissions:')}
             </label>
             <div className="space-y-2">
-              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-amber-500/40">
+              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-sky-400/70">
                 <input
                   type="checkbox"
                   aria-label={isAr ? 'الكاميرا ومعالم الوجه' : L('Camera and facial landmarks')}
                   checked={allowCamera}
                   onChange={(e) => setAllowCamera(e.target.checked)}
-                  className="rounded text-amber-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
+                  className="rounded text-sky-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
                 />
-                <Camera className="w-4 h-4 text-amber-400 shrink-0" />
+                <Camera className="w-4 h-4 text-sky-400 shrink-0" />
                 <span className="text-slate-200">
                   {isAr
                     ? 'الكاميرا ومعالم الوجه (تتبع الإيماءات والرمش محلياً)'
@@ -310,13 +310,13 @@ export default function ParentalConsentModal({
                 </span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-amber-500/40">
+              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-sky-400/70">
                 <input
                   type="checkbox"
                   aria-label={isAr ? 'الميكروفون' : L('Microphone')}
                   checked={allowMic}
                   onChange={(e) => setAllowMic(e.target.checked)}
-                  className="rounded text-amber-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
+                  className="rounded text-sky-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
                 />
                 <Mic className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="text-slate-200">
@@ -326,13 +326,13 @@ export default function ParentalConsentModal({
                 </span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-amber-500/40">
+              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-sky-400/70">
                 <input
                   type="checkbox"
                   aria-label={isAr ? 'تتبع حركة بؤبؤ العين والتثبيت' : L('Gaze tracking and dwell calibration')}
                   checked={allowGaze}
                   onChange={(e) => setAllowGaze(e.target.checked)}
-                  className="rounded text-amber-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
+                  className="rounded text-sky-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
                 />
                 <Eye className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-slate-200">
@@ -342,13 +342,13 @@ export default function ParentalConsentModal({
                 </span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-amber-500/40">
+              <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#080409] border border-[#4A1224]/60 cursor-pointer hover:border-sky-400/70">
                 <input
                   type="checkbox"
                   aria-label={isAr ? 'المساعد التعليمي التكيفي بالذكاء الاصطناعي' : L('Adaptive educational tutoring with AI models')}
                   checked={allowAi}
                   onChange={(e) => setAllowAi(e.target.checked)}
-                  className="rounded text-amber-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
+                  className="rounded text-sky-500 focus:ring-0 bg-[#150917] border-[#4A1224]"
                 />
                 <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
                 <span className="text-slate-200">
@@ -362,16 +362,16 @@ export default function ParentalConsentModal({
 
           {/* Legal Acknowledgement Checkbox */}
           <div className="pt-2">
-            <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-500/5 border border-amber-500/30 cursor-pointer">
+            <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-sky-500/5 border border-sky-400/70 cursor-pointer">
               <input
                 type="checkbox"
                 required
                 aria-label={isAr ? 'الموافقة على شروط معالجة البيانات وسياسة الخصوصية' : L('Agreement to data processing terms and privacy policy')}
                 checked={agreedToTerms}
                 onChange={(e) => setAgreedToTerms(e.target.checked)}
-                className="mt-0.5 rounded text-amber-500 focus:ring-0 bg-[#080409] border-[#4A1224]"
+                className="mt-0.5 rounded text-sky-500 focus:ring-0 bg-[#080409] border-[#4A1224]"
               />
-              <span className="text-xs text-amber-100/90 leading-relaxed">
+              <span className="text-xs text-sky-100/90 leading-relaxed">
                 {isAr
                   ? 'أقر بصفتي ولي الأمر/الوصي القانوني بموافقتي الصريحة والمستنيرة على استخدام الطالب للأدوات المحددة، وعلمي بأن البيانات الحيوية لا تُخزن ولا تُشارك مع أي طرف خارجي.'
                   : L('I confirm that as parent/guardian, I provide informed verifiable consent for the child to use the authorized assistive tools, understanding that biometric sensor data remains strictly local.')}
@@ -384,14 +384,14 @@ export default function ParentalConsentModal({
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 rounded-xl border border-[#4A1224] text-slate-300 hover:bg-white/5 font-semibold transition-all text-xs focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none"
+              className="px-4 py-2 rounded-xl border border-[#4A1224] text-slate-300 hover:bg-white/5 font-semibold transition-all text-xs focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
             >
               {isAr ? 'إلغاء' : L('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !agreedToTerms}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>

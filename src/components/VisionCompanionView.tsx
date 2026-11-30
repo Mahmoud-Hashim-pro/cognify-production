@@ -60,7 +60,7 @@ import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
 import { generateAdaptiveResponse } from '../services/gemini';
-import { speak, cancelSpeech, unlockSpeechSynthesis } from '../lib/tts';
+import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
 import { hasMediaConsent, recordMediaConsent } from '../lib/mediaConsent';
 import MediaConsentGate from './MediaConsentGate';
 import { encryptVisionMemory, decryptVisionMemory } from '../lib/userCryptoEngine';
@@ -194,9 +194,9 @@ export const VISUAL_TOOLS: VisualToolConfig[] = [
     waitingEn: 'Identifying banknote denomination and currency...',
     waitingAr: 'جاري فحص وقراءة فئة العملة النقدية...',
     waitingFr: 'Identification de la coupure en cours...',
-    demoSampleEn: 'Banknote detected: Two Hundred Egyptian Pounds (200 EGP). The bill is genuine and in good condition with the denomination clearly visible.',
-    demoSampleAr: 'تم فحص العملة: مئتا جنيه مصري (200 ج.م). العملة الورقية واضحة المعالم وبحالة جيدة والفئة محددة بدقة.',
-    demoSampleFr: 'Billet identifié : deux cents livres égyptiennes (200 EGP). La coupure est authentique et en bon état.',
+    demoSampleEn: 'Denomination read: Two Hundred Egyptian Pounds (200 EGP). A photo cannot verify authenticity - check with a bank or shop if you are unsure.',
+    demoSampleAr: 'تم قراءة الفئة: مئتا جنيه مصري (200 ج.م). الصورة ما تقدرش تتأكد إن العملة سليمة، فاسأل بنك أو محل لو مش متأكد.',
+    demoSampleFr: 'Coupure lue : deux cents livres égyptiennes (200 EGP). Une photo ne peut pas confirmer l\'authenticité.',
   },
   {
     id: 'read',
@@ -369,6 +369,10 @@ import { cleanVisionDescription } from '../lib/visionCleaner';
 export { exportToWordDocument, DOC_HISTORY_KEY } from './DocumentStudioModal';
 export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
 import DocumentStudioModal from './DocumentStudioModal';
+import HandwritingReader from './HandwritingReader';
+import LabelReader from './LabelReader';
+import LiveTextCamera from './LiveTextCamera';
+import BarcodeReader from './BarcodeReader';
 import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
 
@@ -499,6 +503,24 @@ export default function VisionCompanionView({
   });
 
   const isAr = companionLang === 'ar';
+
+  // The assistant speaks with the phone's own voice only. When that gives no sound, say so on screen.
+  const [voiceFailure, setVoiceFailure] = useState<string | null>(null);
+  useEffect(() => {
+    const onFail = (e: Event) => {
+      const reason = (e as CustomEvent).detail?.reason;
+      const msg = reason === 'unsupported'
+        ? (companionLang === 'ar' ? 'المتصفح ده مبيدعمش القراءة الصوتية. جرّب Chrome.' : L('This browser cannot read aloud. Try Chrome.'))
+        : (companionLang === 'ar'
+            ? 'مفيش صوت اشتغل. اتأكد إن صوت الوسائط مش صفر وإن صوت عربي متثبت في إعدادات تحويل النص إلى كلام. الإجابة مكتوبة قدامك.'
+            : L('No sound started. Check the media volume and that a voice is installed in the phone Text-to-speech settings. The answer is written on screen.'));
+      setVoiceFailure(msg);
+      toast.error(msg);
+    };
+    window.addEventListener(TTS_FAILURE_EVENT, onFail);
+    return () => window.removeEventListener(TTS_FAILURE_EVENT, onFail);
+  }, [companionLang]);
+
   // Layout direction follows the APP UI language, not the tool's content language,
   // so the scrollbar side and navigation stay consistent with the rest of the app.
   const isAppRtl = isArabicLang(profile.language);
@@ -576,6 +598,10 @@ export default function VisionCompanionView({
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [showHandwriting, setShowHandwriting] = useState(false);
+  const [showLabel, setShowLabel] = useState(false);
+  const [showLive, setShowLive] = useState(false);
+  const [showBarcode, setShowBarcode] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
   // Camera acquisition helper with prompt detection, proper timer cleanup, and prevention of retry cascades
@@ -1442,18 +1468,11 @@ export default function VisionCompanionView({
     setObservationTimestamp(Date.now());
     setObservationType('previous');
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.resume();
-    }
-
     const voiceLang = lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English';
-    setTimeout(() => {
-      speak(sampleText, voiceLang, {
-        onStart: () => setIsSpeaking(true),
-        onEnd: () => setIsSpeaking(false),
-      });
-    }, 60);
+    speak(sampleText, voiceLang, {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+    });
   }, [companionLang, activeTool]);
 
   const describeScene = async (
@@ -1575,7 +1594,7 @@ Examine the captured image with extreme precision and state:
 1. Denomination & Currency: Name the denomination and currency once, clearly (e.g., 200 Egyptian Pounds, 20 US Dollars, 50 Euros).
 2. Never guess: if you are not 100% certain (fold, blur, partial note, bad light), say "I'm not sure, please bring the note closer, unfold it and try again."
 3. Multiple banknotes: read each one separately, and only give a total if you are certain about every note.
-4. Authenticity: if the note looks suspicious, say "I can't confirm this note is genuine."
+4. Authenticity: a photo cannot verify whether a note is genuine. Never call a note genuine or fake; say "I can only read the denomination; a photo can't confirm whether it is genuine."
 5. If no banknote is clear: say "No clear currency detected in frame. Please unfold the banknote and ensure good lighting."
 Deliver 1-2 conversational sentences without markdown asterisks (**) or robotic headings.`;
       }
@@ -1816,20 +1835,13 @@ Examine what is visible in front of the camera right now with utmost precision:
       }
 
       // Read aloud automatically
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-      }
-
       const voiceLang = targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English';
-      setTimeout(() => {
-        speak(cleaned, voiceLang, {
-          rate: speechRate,
-          onStart: () => setIsSpeaking(true),
-          onEnd: () => setIsSpeaking(false),
-          onError: () => setIsSpeaking(false),
-        });
-      }, 60);
+      speak(cleaned, voiceLang, {
+        rate: speechRate,
+        onStart: () => setIsSpeaking(true),
+        onEnd: () => setIsSpeaking(false),
+        onError: () => setIsSpeaking(false),
+      });
     } catch (err: any) {
       if (!isMountedRef.current || currentReqId !== activeRequestIdRef.current || abortController.signal.aborted || err?.name === 'AbortError') {
         return;
@@ -1877,20 +1889,16 @@ Examine what is visible in front of the camera right now with utmost precision:
 
   const replaySpeech = () => {
     if (!lastDescription) return;
-    cancelSpeech();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.resume();
-    }
     const voiceLang = companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English';
     const cleaned = cleanVisionDescription(lastDescription, companionLang);
-    setTimeout(() => {
-      speak(cleaned, voiceLang, {
-        rate: speechRate,
-        onStart: () => setIsSpeaking(true),
-        onEnd: () => setIsSpeaking(false),
-        onError: () => setIsSpeaking(false),
-      });
-    }, 60);
+    // speak() cancels anything already playing itself, so no extra cancel()
+    // here: back-to-back cancel()+speak() is what goes silent on Android.
+    speak(cleaned, voiceLang, {
+      rate: speechRate,
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const toggleSpeech = () => {
@@ -1968,6 +1976,15 @@ Examine what is visible in front of the camera right now with utmost precision:
       <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
         {announce}
       </div>
+
+      {voiceFailure && (
+        <div role="alert" data-testid="vision-voice-error" className="mb-3 p-3 rounded-xl bg-[#0D4778]/60 border border-[#1769AA] text-xs text-white leading-relaxed flex items-start justify-between gap-2">
+          <span>{voiceFailure}</span>
+          <button type="button" onClick={() => setVoiceFailure(null)} className="min-w-[44px] min-h-[44px] font-bold text-[#7DD3FC] cursor-pointer">
+            {companionLang === 'ar' ? 'إغلاق' : L('Close')}
+          </button>
+        </div>
+      )}
 
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
       <input
@@ -2066,7 +2083,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               }
               className={`px-3 py-1.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 userMode === 'beginner'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
               }`}
             >
@@ -2299,6 +2316,62 @@ Examine what is visible in front of the camera right now with utmost precision:
           </div>
         </section>
 
+        {/* ── Handwriting / prescription reader (shared component) ── */}
+        <section
+          aria-label={t('Handwriting and prescription reader', 'قارئ الخط اليدوي والروشتات')}
+          className="p-4 rounded-3xl bg-[#082344] border border-[#07558A] shadow-lg space-y-3 text-start"
+        >
+          <button
+            type="button"
+            aria-expanded={showHandwriting}
+            onClick={() => setShowHandwriting((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showHandwriting
+              ? t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي')
+              : t('Read handwriting or a prescription', 'اقرأ خط يدوي أو روشتة')}
+          </button>
+          {showHandwriting && <HandwritingReader isAr={companionLang === 'ar'} />}
+          <button
+            type="button"
+            aria-expanded={showLabel}
+            onClick={() => setShowLabel((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showLabel
+              ? t('Close label reader', 'إغلاق قارئ الملصقات')
+              : t('Read a food or medicine label', 'اقرأ ملصق أكل أو دواء')}
+          </button>
+          {showLabel && <LabelReader isAr={companionLang === 'ar'} />}
+          <button
+            type="button"
+            aria-expanded={showLive}
+            onClick={() => setShowLive((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showLive
+              ? t('Close live text reading', 'إغلاق القراءة المباشرة')
+              : t('Live text reading (camera)', 'قراءة النص مباشرة (كاميرا)')}
+          </button>
+          {showLive && (
+            <LiveTextCamera
+              isAr={companionLang === 'ar'}
+              ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
+            />
+          )}
+          <button
+            type="button"
+            aria-expanded={showBarcode}
+            onClick={() => setShowBarcode((v) => !v)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          >
+            {showBarcode
+              ? t('Close barcode reader', 'إغلاق قارئ الباركود')
+              : t('Read a product barcode', 'اقرأ باركود منتج')}
+          </button>
+          {showBarcode && <BarcodeReader isAr={companionLang === 'ar'} />}
+        </section>
+
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
         {activeTool === 'object' && (
           <section
@@ -2361,7 +2434,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 status === 'ready' && streamRef.current
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                   : status === 'starting-camera' || status === 'analyzing'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#0A2342] border-[#07558A] text-slate-400'
               }`}
             >
@@ -2370,7 +2443,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   status === 'ready' && streamRef.current
                     ? 'bg-emerald-400 animate-pulse'
                     : status === 'starting-camera' || status === 'analyzing'
-                    ? 'bg-amber-400 animate-ping'
+                    ? 'bg-sky-400 animate-ping'
                     : 'bg-slate-500'
                 }`}
               />
@@ -2460,9 +2533,9 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="visual-safety-notice"
           aria-label={t(L('Safety Notice'), 'تنبيه السلامة والأمان')}
-          className="hidden p-3.5 sm:p-4 rounded-2xl bg-[#092747] border border-amber-500/30 text-amber-200 text-xs flex items-start gap-3"
+          className="hidden p-3.5 sm:p-4 rounded-2xl bg-[#092747] border border-sky-400/70 text-sky-200 text-xs flex items-start gap-3"
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed opacity-90">
             {companionLang === 'ar' ? SAFETY_DISCLAIMER_AR : L(SAFETY_DISCLAIMER_EN)}
           </p>
@@ -2676,7 +2749,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'camera-in-use' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2709,7 +2782,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'unsupported' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2734,7 +2807,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'camera-denied' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <AlertTriangle className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2773,7 +2846,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   </>
                 ) : status === 'timeout' ? (
                   <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                    <div className="w-14 h-14 rounded-full bg-sky-500/20 border border-sky-400/70 flex items-center justify-center text-sky-400">
                       <Clock className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
@@ -2870,7 +2943,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── Accessible Safety Notice Banner ── */}
         <div className="rounded-2xl bg-[#092747]/90 border border-[#07558A] p-2 sm:p-3 flex flex-row items-center justify-between gap-2 text-xs text-[#B9CDE3]">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-3" aria-hidden="true" />
+            <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-3" aria-hidden="true" />
             <ClampedNotice isAr={companionLang === 'ar'}>
               <p className="leading-relaxed pt-3">
                 {companionLang === 'ar' ? SAFETY_DISCLAIMER_AR : L(SAFETY_DISCLAIMER_EN)}
@@ -3033,7 +3106,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       : observationType === 'uploaded'
                       ? 'bg-blue-500/15 border-blue-500/40 text-blue-300'
                       : observationType === 'uncertain'
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                      ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                       : observationType === 'previous'
                       ? 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
                       : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
@@ -3277,7 +3350,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         {t('Dates Verified', 'تواريخ محددة')}
                       </span>
                     ) : (
-                      <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                      <span className="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-xs font-bold">
                         {t('Needs Better Angle', 'تحتاج لتعديل الزاوية')}
                       </span>
                     )}
@@ -3303,8 +3376,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </div>
                   </div>
                   {currentExpiryResult.repositionGuidanceAr && !currentExpiryResult.isLegible && (
-                    <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentExpiryResult.repositionGuidanceAr
@@ -3312,8 +3385,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       </span>
                     </div>
                   )}
-                  <div className="p-2.5 rounded-xl bg-[#082344]/60 border border-amber-500/30 text-xs text-amber-400/90 flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-[#082344]/60 border border-sky-400/70 text-xs text-sky-400/90 flex items-start gap-2">
+                    <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                     <span>
                       {companionLang === 'ar'
                         ? currentExpiryResult.safetyDisclaimerAr
@@ -3362,8 +3435,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       : currentColorPatternResult.relationshipsEn}
                   </p>
                   {currentColorPatternResult.lightingWarningAr && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentColorPatternResult.lightingWarningAr
@@ -3401,7 +3474,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         >
                           <span className="font-bold text-[#F5F8FF]">{it.category}</span>
                           {it.isCutOff && (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 text-xs font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 text-xs font-bold">
                               {t('Partial View', 'عرض جزئي')}
                             </span>
                           )}
@@ -3410,8 +3483,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </div>
                   )}
                   {currentClothingResult.hasCutOffGarments && currentClothingResult.cutOffNoticeAr && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/70 text-xs text-sky-300 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                       <span>
                         {companionLang === 'ar'
                           ? currentClothingResult.cutOffNoticeAr

@@ -122,7 +122,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
           {[
             { label: L("Total users", "إجمالي المستخدمين"), value: members.length, Icon: Users, cls: "bg-primary-soft text-primary" },
             { label: L("Active · 7 days", "نشطون · ٧ أيام"), value: active7, Icon: Activity, cls: "bg-emerald-500/15 text-emerald-400" },
-            { label: L("Need follow-up", "محتاجون متابعة"), value: idle14.length, Icon: AlertTriangle, cls: "bg-amber-500/15 text-amber-400" },
+            { label: L("Need follow-up", "محتاجون متابعة"), value: idle14.length, Icon: AlertTriangle, cls: "bg-sky-500/15 text-sky-400" },
           ].map(({ label, value, Icon, cls }) => (
             <div key={label} className="bg-[#0E0610]/95 border border-[#4A1224]/60 shadow-lg backdrop-blur-md rounded-2xl p-4 flex items-center gap-3">
               <div className={`p-2.5 rounded-xl ${cls}`}><Icon className="w-5 h-5" /></div>
@@ -159,11 +159,11 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                     const DisIcon = DIS_ICON[u.disabilityType || 'Other'] || UserIcon;
                     const idle = d >= 14 && d !== Infinity;
                     return (
-                      <tr key={u.uid} className={idle ? "bg-amber-500/5 hover:bg-white/[0.02]" : "hover:bg-white/[0.02]"}>
+                      <tr key={u.uid} className={idle ? "bg-sky-500/5 hover:bg-white/[0.02]" : "hover:bg-white/[0.02]"}>
                         <td className="p-4 font-bold text-white">{u.name || u.email?.split('@')[0] || L("Unnamed", "بدون اسم")}</td>
                         <td className="p-4">
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-[#150917]/80 text-slate-200 border border-[#4A1224]/50/50">
-                            <DisIcon className="w-3.5 h-3.5 text-[#E5A93C]" /> {u.disabilityType || L("Other", "أخرى")}
+                            <DisIcon className="w-3.5 h-3.5 text-[#38BDF8]" /> {u.disabilityType || L("Other", "أخرى")}
                           </span>
                         </td>
                         <td className="p-4 text-xs font-bold text-slate-400">{u.accessibilityMode || '—'}</td>
@@ -175,7 +175,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                           ) : d === Infinity ? (
                             <span className="text-xs font-black uppercase text-slate-500">{L("Never", "لم يبدأ")}</span>
                           ) : (
-                            <span className="text-xs font-black uppercase text-amber-400 tabular-nums">
+                            <span className="text-xs font-black uppercase text-sky-400 tabular-nums">
                               {Math.floor(d)} {L("d idle", "يوم خمول")}
                             </span>
                           )}

@@ -15,6 +15,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/gemini/health",
+      "destination": "/api/gemini/auxiliary?action=health"
+    },
+    {
       "source": "/api/mobility/directions",
       "destination": "/api/mobility?action=directions"
     },

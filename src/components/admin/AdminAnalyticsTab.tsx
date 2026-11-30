@@ -16,7 +16,7 @@ function daysSinceActive(u?: UserProfile | null): number {
 const SECTION_META: Record<AccountPath, { label: string; Icon: typeof Brain; cls: string }> = {
   'Normal': { label: 'Normal', Icon: Brain, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
   'Special Needs': { label: 'Special Needs', Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
-  'Graduation Project': { label: 'Graduation', Icon: GraduationCap, cls: 'bg-amber-500/15 text-amber-400 border border-amber-500/30' },
+  'Graduation Project': { label: 'Graduation', Icon: GraduationCap, cls: 'bg-sky-500/15 text-sky-400 border border-sky-400/70' },
 };
 
 export interface AdminAnalyticsTabProps {
@@ -73,7 +73,7 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
                     <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
                   </div>
                   <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -84,7 +84,7 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
         {/* Account Paths */}
         <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4 flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-amber-400" /> Enrolment Paths
+            <GraduationCap className="w-4 h-4 text-sky-400" /> Enrolment Paths
           </h3>
           <div className="space-y-3.5">
             {(['Normal', 'Special Needs', 'Graduation Project'] as AccountPath[]).map(sec => {
@@ -98,7 +98,7 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
                     <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
                   </div>
                   <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-sky-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );

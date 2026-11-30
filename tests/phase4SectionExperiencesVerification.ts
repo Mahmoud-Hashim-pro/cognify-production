@@ -142,13 +142,8 @@ export function runPhase4SectionExperiencesVerification(): boolean {
 
   // 7. Section 5 (Communicate) specific requirements
   assert(
-    landingCode.includes('grp_hear_express'),
-    'Section 5: Hear & Express is kept as a subgroup inside Communicate'
-  );
-  assert(
-    landingCode.includes('Verified Egyptian Sign Language & Honest Validation Boundary') ||
-      landingCode.includes('اعتماد القاموس الإشاري الموثق'),
-    'Section 5: Honest validation boundary for Egyptian Sign Language is explicitly declared'
+    !landingCode.includes('grp_hear_express'),
+    'Section 5: the deaf/mute Hear & Express subgroup is gone from Communicate'
   );
 
   // 8. Section 6 (Personalize) specific requirements

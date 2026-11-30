@@ -1,0 +1,100 @@
+import React, { useState } from 'react';
+import { RefreshCw, Volume2 } from 'lucide-react';
+import { L } from '../lib/translations';
+import { speak, stopSpeaking } from '../lib/tts';
+import { askTextWithPrompt, readImageWithPrompt } from '../lib/visionRead';
+
+/**
+ * Ask a follow-up question about a scan the user just made. Sends the question
+ * (and the photo, when there is one) to the shared AI route. Starts empty.
+ */
+export default function FollowUpAsk({
+  isAr,
+  imageDataUrl,
+  contextText,
+}: {
+  isAr: boolean;
+  imageDataUrl?: string | null;
+  contextText: string;
+}) {
+  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+  const [question, setQuestion] = useState('');
+  const [turns, setTurns] = useState<{ q: string; a: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const ask = async () => {
+    const q = question.trim();
+    if (!q || busy) return;
+    setBusy(true);
+    setError(null);
+    const history = turns.map((t) => `Q: ${t.q}\nA: ${t.a}`).join('\n');
+    const prompt =
+      (isAr
+        ? 'أنت بتساعد شخص كفيف. جاوب على سؤاله عن الصورة أو النص ده بالعربية المصرية البسيطة وباختصار. لو الإجابة مش ظاهرة قل إنك مش متأكد ولا تخمن. ماتدّيش نصيحة طبية ولا تقول إن حاجة آمنة.'
+        : 'You are helping a blind person. Answer their question about this image or text in plain, short language. If the answer is not visible, say you are not sure and do not guess. Give no medical advice and never say something is safe.') +
+      `\n\nEarlier result:\n${contextText}\n` +
+      (history ? `\nEarlier questions:\n${history}\n` : '') +
+      `\nQuestion: ${q}`;
+    const res = imageDataUrl ? await readImageWithPrompt(imageDataUrl, prompt) : await askTextWithPrompt(prompt);
+    setBusy(false);
+    if (res.ok && res.text) {
+      setTurns((t) => [...t, { q, a: res.text as string }]);
+      setQuestion('');
+    } else {
+      setError(
+        isAr
+          ? 'الإجابة ماحصلتش. الخدمة ماردتش، ومفيش إجابة متألفة معروضة. جرّب تاني.'
+          : L('No answer. The service did not respond, and no invented answer is shown. Try again.')
+      );
+    }
+  };
+
+  const inputId = `followup-${React.useId()}`;
+  return (
+    <div className="space-y-2 pt-3 border-t border-[#24476F] text-start">
+      <label htmlFor={inputId} className="text-xs font-bold text-[#94A3B8]">
+        {loc('Ask a follow-up question about this', 'اسأل سؤال عن النتيجة دي')}
+      </label>
+      <div className="flex gap-2">
+        <input
+          id={inputId}
+          aria-label={loc('Ask a follow-up question about this', 'اسأل سؤال عن النتيجة دي')}
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') ask(); }}
+          className="flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+        />
+        <button
+          type="button"
+          onClick={ask}
+          disabled={busy || !question.trim()}
+          className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+        >
+          {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : loc('Ask', 'اسأل')}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+      <div aria-live="polite" className="space-y-2">
+        {turns.map((t, i) => (
+          <div key={i} className="p-3 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1">
+            <p className="text-xs text-[#94A3B8]">{t.q}</p>
+            <p className="text-sm text-[#F8FAFC] whitespace-pre-wrap">{t.a}</p>
+            <button
+              type="button"
+              onClick={() => { stopSpeaking(); speak(t.a, isAr ? 'ar-SA' : 'en-US'); }}
+              className="text-xs font-bold text-[#4B9FE1] hover:text-white flex items-center gap-1 cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>{loc('Listen', 'استمع')}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-[#94A3B8]">
+        {loc('Your question and the photo are sent to an AI service. Answers can be wrong.', 'سؤالك والصورة بيتبعتوا لخدمة ذكاء اصطناعي. الإجابات ممكن تغلط.')}
+      </p>
+    </div>
+  );
+}

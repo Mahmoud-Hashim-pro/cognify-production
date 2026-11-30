@@ -357,8 +357,8 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             font-weight: bold;
           }
           .recommendation-box {
-            background: #fffbeb;
-            border-${isAr ? 'right' : 'left'}: 4px solid #f59e0b;
+            background: #E8F4FD;
+            border-${isAr ? 'right' : 'left'}: 4px solid #38BDF8;
             padding: 12px;
             border-radius: 6px;
             margin-bottom: 20px;
@@ -425,13 +425,13 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
         </div>
 
         <div class="recommendation-box">
-          <h4 style="margin: 0 0 6px 0; color: #92400e; font-size: 13px;">
+          <h4 style="margin: 0 0 6px 0; color: #075985; font-size: 13px;">
             ${isAr ? 'توصيات التحليل السلوكي التطبيقي (ABA) والتكامل الحسي (OT):' : L('ABA & Sensory Diet Clinical Recommendations:')}
           </h4>
-          <p style="margin: 0; color: #78350f; font-size: 12px; line-height: 1.6;">
+          <p style="margin: 0; color: #0C4A6E; font-size: 12px; line-height: 1.6;">
             ${recommendation}
           </p>
-          <p style="margin: 6px 0 0 0; font-size: 11px; color: #b45309;">
+          <p style="margin: 6px 0 0 0; font-size: 11px; color: #0C5A8F;">
             <strong>${isAr ? 'أبرز المثيرات المسجلة:' : L('Top Recurring Triggers:')}</strong> ${topTriggerText}
           </p>
         </div>

@@ -216,9 +216,9 @@ export default function AdminAccessibilityTab({
       </section>
 
       {idleUsers.length > 0 && (
-        <section className="bg-amber-500/10 border border-amber-500/30 rounded-3xl p-6 backdrop-blur-xl">
+        <section className="bg-sky-500/10 border border-sky-400/70 rounded-3xl p-6 backdrop-blur-xl">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2.5 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-2xl">
+            <div className="p-2.5 bg-sky-500/20 text-sky-400 border border-sky-400/70 rounded-2xl">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
@@ -233,11 +233,11 @@ export default function AdminAccessibilityTab({
               <a
                 key={u.uid}
                 href={`mailto:${u.email}?subject=Rafiqi Accessibility Check-in`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-amber-500/40 rounded-xl text-xs font-bold text-slate-200 hover:border-amber-400 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-xs font-bold text-slate-200 hover:border-sky-400 transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-amber-400" />
+                <Mail className="w-3.5 h-3.5 text-sky-400" />
                 {u.name || u.email?.split('@')[0]}
-                <span className="text-xs font-black text-amber-400 font-mono">{Math.floor(daysSinceActive(u))}d</span>
+                <span className="text-xs font-black text-sky-400 font-mono">{Math.floor(daysSinceActive(u))}d</span>
               </a>
             ))}
             {idleUsers.length > 8 && (

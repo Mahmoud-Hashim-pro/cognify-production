@@ -38,8 +38,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
     {
       icon: Accessibility,
       q: t('What are the accessibility modes?', 'إيه أوضاع الإتاحة؟'),
-      a: t('Open "Accessibility" from the sidebar. Choose a profile — Speech (voice + read-aloud), Visual (for blind users), Vocal-Deaf or Sign-Only (live captions + a 3D sign-language avatar). The interface adapts automatically.',
-           'افتح "الإتاحة" من الشريط الجانبي واختار وضع — Speech (صوت + قراءة)، Visual (للمكفوفين)، Vocal-Deaf أو Sign-Only (كابشن مباشر + أفاتار لغة إشارة ثلاثي الأبعاد). الواجهة بتتأقلم تلقائيًا.'),
+      a: t('Open "Accessibility" from the sidebar. Choose a profile — Speech (voice + read-aloud) or Visual (for blind users). The interface adapts automatically.',
+           'افتح "الإتاحة" من الشريط الجانبي واختار وضع — Speech (صوت + قراءة) أو Visual (للمكفوفين). الواجهة بتتأقلم تلقائيًا.'),
     },
     {
       icon: MessageSquare,
@@ -96,7 +96,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
         <div className="relative overflow-hidden bg-gradient-to-r from-[#1769AA] via-[#1769AA] to-[#0D4778] border border-rafiqi-focus/30 text-white rounded-[28px] p-6 md:p-8 shadow-2xl shadow-[#1769AA]/10 flex flex-col md:flex-row md:items-center gap-5">
           <div className="flex-1">
             <h2 className="font-display text-xl font-bold tracking-tight">{t('Need a hand?', 'محتاج مساعدة؟')}</h2>
-            <p className="text-sm text-rafiqi-focus/90 mt-1 font-medium">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
+            <p className="text-sm text-white/90 mt-1 font-medium">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
           </div>
           <a
             href={SUPPORT_MAILTO}
@@ -177,11 +177,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
           <div className="space-y-2 mt-4 pt-4 border-t border-rafiqi-border-dark/60 text-xs text-slate-300 text-start leading-relaxed">
             <div className="flex items-start gap-2">
-              <span className="text-rafiqi-focus font-bold shrink-0">🤟 {t('Sign Language Strategy:', 'استراتيجية لغة الإشارة:')}</span>
-              <span className="text-slate-400">{t('Currently operating on fingerspelling approximation; expanding to a verified 50-word ArSL lexical dictionary in partnership with accredited Deaf associations.', 'نعتمد حالياً على التهجئة الحرفية الدقيقة، وجاري التوسع لمعجم معتمد يضم 50+ كلمة إشارية أساسية بالشراكة مع جمعيات رعاية الصم.')}</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-amber-400 font-bold shrink-0">🚨 {t('Emergency SOS Delivery:', 'نداء الاستغاثة SOS:')}</span>
+              <span className="text-sky-400 font-bold shrink-0">🚨 {t('Emergency SOS Delivery:', 'نداء الاستغاثة SOS:')}</span>
               <span className="text-slate-400">{t('Multi-channel dispatch with verified status checks and automatic direct dialing fallback if network is unreachable.', 'إرسال متعدد القنوات مع فحص حقيقي لردود السيرفر والتحويل المباشر لطلب النجدة في حال انقطاع الشبكة.')}</span>
             </div>
           </div>

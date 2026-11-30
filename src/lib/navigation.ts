@@ -23,7 +23,6 @@ export type DisabilityTab =
   | 'radar'
   | 'caregiver'
   | 'deaf'
-  | 'orchestrator'
   | 'progress'
   | 'admin';
 
@@ -35,13 +34,13 @@ export interface RouteState {
 }
 
 export const VALID_VIEWS: readonly AppView[] = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'hear_express', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
  'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', 'blind_home', 'voice_navigation', 'daily_aids', 'known_people',
   'privacy_policy', 'terms',
 ] as const;
 
 export const VALID_DISABILITY_TABS: readonly DisabilityTab[] = [
-  'hub', 'chat', 'vision', 'deaf', 'caregiver', 'orchestrator', 'org', 'settings', 'video', 'studio', 'bridge', 'radar', 'progress', 'admin'
+  'hub', 'chat', 'vision', 'deaf', 'caregiver', 'org', 'settings', 'video', 'studio', 'bridge', 'radar', 'progress', 'admin'
 ] as const;
 
 export const STORAGE_KEYS = {
@@ -57,7 +56,7 @@ export const STORAGE_KEYS = {
  * Parses an arbitrary hash or URL path into a canonical RouteState.
  * Supports deep links such as:
  * - #disability/vision, #disability/hub, #disability/deaf, #disability/chat
- * - Friendly shorthands: #vision, #deaf, #hub, #caregiver, #orchestrator
+ * - Friendly shorthands: #vision, #hub, #caregiver
  * - Aliases: #privacy -> privacy_security, #intelligence -> profile
  */
 export function parseRoute(hashString: string): RouteState {
@@ -114,7 +113,7 @@ export function parseRoute(hashString: string): RouteState {
   if (['move_explore', 'move-explore', 'move_and_explore', 'moveexplore'].includes(secClean)) {
     return { view: 'disability', tab: 'hub', section: 'move_explore', params: { section: 'move_explore' } };
   }
-  if (['communicate', 'communicate_express', 'hear_express_section'].includes(secClean)) {
+  if (['communicate', 'communicate_express'].includes(secClean)) {
     return { view: 'disability', tab: 'hub', section: 'communicate', params: { section: 'communicate' } };
   }
   if (['personalize', 'personalize_passport', 'passport_section', 'personalize_settings', 'passport'].includes(secClean)) {
@@ -142,14 +141,13 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct disability tab shorthands (e.g. #vision, #deaf, #hub, #progress, #book_studio, #toolkit)
-  if (clean === 'hear_express' || clean === 'hear' || clean === 'express' || clean === 'aac' || clean === 'captions') return { view: 'hear_express' };
   if (clean === 'toolkit' || clean === 'assistant' || clean === 'scanner' || clean === 'stickers') return { view: 'toolkit' };
   if (clean === 'studio' || clean === 'book_studio' || clean === 'book-studio' || clean === 'books') return { view: 'book_studio' };
   if (clean === 'vision') return { view: 'disability', tab: 'vision' };
-  if (clean === 'deaf' || clean === 'hearing') return { view: 'disability', tab: 'deaf' };
+  // The deaf/hearing suite was removed; old links land on the hub.
+  if (clean === 'deaf' || clean === 'hearing') return { view: 'disability', tab: 'hub' };
   if (clean === 'hub') return { view: 'disability', tab: 'hub' };
   if (clean === 'caregiver') return { view: 'disability', tab: 'caregiver' };
-  if (clean === 'orchestrator') return { view: 'disability', tab: 'orchestrator' };
   if (clean === 'progress' || clean === 'my_progress' || clean === 'my-progress') return { view: 'profile', tab: 'progress' };
 
   // Split view and sub-tab if formatted as view/tab (e.g. disability/vision)
@@ -163,6 +161,10 @@ export function parseRoute(hashString: string): RouteState {
 
   if (primaryView === 'disability') {
     const rawTab = segments[1] as DisabilityTab | undefined;
+    if (rawTab && (rawTab === 'deaf' || rawTab === 'bridge' || rawTab === 'radar')) {
+      // The deaf/hearing suite was removed; old links land on the hub.
+      return { view: 'disability', tab: 'hub' };
+    }
     if (rawTab && (VALID_DISABILITY_TABS as readonly string[]).includes(rawTab)) {
       if (rawTab === 'vision' && segments[2]) {
         return { view: 'disability', tab: 'vision', params: { tool: segments[2] } };
@@ -173,7 +175,7 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   if (primaryView === 'video') {
-    return { view: 'video', tab: 'deaf' };
+    return { view: 'disability', tab: 'hub' };
   }
 
   if ((VALID_VIEWS as readonly string[]).includes(primaryView)) {
@@ -343,8 +345,6 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
         return isAr ? 'استوديو لغة الإشارة والسمع 3D' : L('3D Sign & Hearing Studio');
       case 'caregiver':
         return isAr ? 'بوابة المعلم والأسرة' : L('Caregiver & Educator Hub');
-      case 'orchestrator':
-        return isAr ? 'منسق الإعاقات المتعددة' : L('Cross-Disability Orchestrator');
       case 'chat':
         return isAr ? 'المعلم الذكي المهيأ' : L('Accessible AI Tutor');
       case 'hub':

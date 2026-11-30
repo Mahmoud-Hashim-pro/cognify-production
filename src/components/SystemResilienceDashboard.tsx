@@ -165,7 +165,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
                   telemetry.overallHealth === 'healthy'
                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                     : telemetry.overallHealth === 'degraded'
-                    ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                    ? 'bg-sky-500/10 text-sky-400 border-sky-400/70'
                     : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
                 }`}
               >
@@ -176,7 +176,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
                 )}
                 System {telemetry.overallHealth.toUpperCase()}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A1224]/30 text-[#E5A93C] border border-[#E5A93C]/30 font-mono">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/30 font-mono">
                 Uptime 99.98%
               </span>
             </div>
@@ -187,7 +187,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Server className="w-5 h-5 text-[#E5A93C]" />
+              <Server className="w-5 h-5 text-[#38BDF8]" />
               Distributed Service Probes & Circuit Breakers
             </h2>
             <span className="text-xs text-slate-400">Auto-recovers to HALF_OPEN in 10s</span>
@@ -199,7 +199,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
                 p.circuitState === 'CLOSED'
                   ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
                   : p.circuitState === 'HALF_OPEN'
-                  ? 'text-amber-400 border-amber-500/30 bg-amber-500/10'
+                  ? 'text-sky-400 border-sky-400/70 bg-sky-500/10'
                   : 'text-rose-400 border-rose-500/30 bg-rose-500/10';
 
               return (
@@ -236,7 +236,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
           {/* Breaker Manual Controls */}
           <div className="p-4 bg-[#0E0610]/70 border border-[#4A1224]/60 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Zap className="w-4 h-4 text-amber-400" />
+              <Zap className="w-4 h-4 text-sky-400" />
               <span>
                 Gemini Breaker: State is <strong className="text-white font-mono">{breakerState.state}</strong> (Tripped {breakerState.totalTrippedCount} times)
               </span>
@@ -265,7 +265,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
           <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 backdrop-blur-xl shadow-2xl space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Gauge className="w-4 h-4 text-[#E5A93C]" />
+                <Gauge className="w-4 h-4 text-[#38BDF8]" />
                 Sliding Window Rate Limiter (60s Window)
               </h3>
               <span className={`px-2 py-0.5 rounded-md text-xs font-bold font-mono border ${
@@ -288,9 +288,9 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
                 <div
                   className={`h-full transition-all duration-300 ${
                     rateStatus.currentCount < 20
-                      ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600'
+                      ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600'
                       : rateStatus.currentCount < 30
-                      ? 'bg-amber-500'
+                      ? 'bg-sky-500'
                       : 'bg-rose-500'
                   }`}
                   style={{ width: `${Math.min(100, (rateStatus.currentCount / 30) * 100)}%` }}
@@ -306,13 +306,13 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
             <div className="flex gap-2">
               <button
                 onClick={() => handleSendRateRequest(1)}
-                className="flex-1 py-2.5 px-4 bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:bg-[#E5A93C] text-slate-950 font-bold rounded-xl text-xs transition"
+                className="flex-1 py-2.5 px-4 bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:bg-[#38BDF8] text-slate-950 font-bold rounded-xl text-xs transition"
               >
                 Send 1 Request
               </button>
               <button
                 onClick={() => handleSendRateRequest(15)}
-                className="py-2.5 px-4 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold rounded-xl text-xs transition"
+                className="py-2.5 px-4 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 font-bold rounded-xl text-xs transition"
               >
                 Simulate Burst (+15 Reqs)
               </button>
@@ -329,7 +329,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="p-3.5 bg-[#080409] rounded-2xl border border-[#4A1224]/60">
                 <span className="text-xs text-slate-400 uppercase font-bold block">p50 (Median)</span>
-                <span className="text-xl font-bold font-mono text-[#E5A93C]">{telemetry.latency.p50} ms</span>
+                <span className="text-xl font-bold font-mono text-[#38BDF8]">{telemetry.latency.p50} ms</span>
               </div>
               <div className="p-3.5 bg-[#080409] rounded-2xl border border-[#4A1224]/60">
                 <span className="text-xs text-slate-400 uppercase font-bold block">p95</span>
@@ -337,13 +337,13 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
               </div>
               <div className="p-3.5 bg-[#080409] rounded-2xl border border-[#4A1224]/60">
                 <span className="text-xs text-slate-400 uppercase font-bold block">p99 (Tail)</span>
-                <span className="text-xl font-bold font-mono text-amber-400">{telemetry.latency.p99} ms</span>
+                <span className="text-xl font-bold font-mono text-sky-400">{telemetry.latency.p99} ms</span>
               </div>
             </div>
 
             <div className="p-3 bg-[#080409] rounded-2xl border border-[#4A1224]/60 text-xs text-slate-400 flex justify-between">
               <span>Fastest Sample: <strong className="text-white font-mono">{telemetry.latency.min} ms</strong></span>
-              <span>Average: <strong className="text-[#E5A93C] font-mono">{telemetry.latency.average} ms</strong></span>
+              <span>Average: <strong className="text-[#38BDF8] font-mono">{telemetry.latency.average} ms</strong></span>
               <span>Slowest Sample: <strong className="text-rose-400 font-mono">{telemetry.latency.max} ms</strong></span>
             </div>
           </div>
@@ -354,7 +354,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <WifiOff className="w-5 h-5 text-amber-400" />
+                <WifiOff className="w-5 h-5 text-sky-400" />
                 Graceful Degradation Matrix (Zero-Downtime Offline Fallbacks)
               </h3>
               <p className="text-xs text-slate-400 mt-1">
@@ -375,7 +375,7 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
 
               <button
                 onClick={handleTestDegradedMode}
-                className="py-2 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition"
+                className="py-2 px-4 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-xl text-xs transition"
               >
                 Fetch Offline Fallback
               </button>
@@ -383,8 +383,8 @@ export const SystemResilienceDashboard: React.FC<SystemResilienceDashboardProps>
           </div>
 
           {cachedOutput && (
-            <div className="p-4 bg-[#080409] border border-amber-500/30 rounded-2xl space-y-2">
-              <span className="text-xs font-mono text-amber-400 uppercase font-bold block">
+            <div className="p-4 bg-[#080409] border border-sky-400/70 rounded-2xl space-y-2">
+              <span className="text-xs font-mono text-sky-400 uppercase font-bold block">
                 Cached Offline Response (Zero-API Call)
               </span>
               <p className="text-xs text-slate-200 leading-relaxed font-mono">

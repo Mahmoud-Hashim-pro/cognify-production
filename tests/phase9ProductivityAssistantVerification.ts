@@ -94,7 +94,8 @@ export async function runPhase9ProductivityTests() {
   assert(featureIds.includes('feat_powerpoint_creator'), 'Features include PowerPoint creator');
   assert(featureIds.includes('feat_excel_assistant'), 'Features include Excel & data spreadsheet assistant');
   assert(featureIds.includes('feat_chart_describer'), 'Features include chart describer');
-  assert(featureIds.includes('feat_smart_form_filler'), 'Features include smart form filler');
+  // The smart form filler was removed from the UI at the user's request.
+  assert(!featureIds.includes('feat_smart_form_filler'), 'Smart form filler is removed from the Work & Create feature list');
   assert(featureIds.includes('feat_academic_planner'), 'Preserves feat_academic_planner');
   assert(featureIds.includes('feat_goals_gpa'), 'Preserves feat_goals_gpa');
   assert(featureIds.includes('feat_cognitive_gym'), 'Preserves feat_cognitive_gym');

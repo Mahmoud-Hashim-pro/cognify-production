@@ -150,7 +150,7 @@ export default function AdminSecurityTab({
         </div>
 
         <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          <div className="p-3 rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-400/70">
             <Terminal className="w-6 h-6" />
           </div>
           <div>
@@ -203,7 +203,7 @@ export default function AdminSecurityTab({
             onClick={handleShowAllActivities}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 ${
               auditLimit > 50 && !securitySearchTerm && securityUserFilter === 'all' && securityTriggerFilter === 'all'
-                ? 'bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-[#00AEB8]/20 ring-2 ring-[#00AEB8] font-extrabold'
+                ? 'bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-[#00AEB8]/20 ring-2 ring-[#00AEB8] font-extrabold'
                 : 'bg-slate-800 hover:bg-slate-700 text-[#00AEB8] border border-[#00AEB8]/30'
             }`}
             title="Reset all filters and load all activities from database"
@@ -323,7 +323,7 @@ export default function AdminSecurityTab({
                     ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
                     : record.eventType === 'devtools_opened'
                     ? 'bg-[#16395E]/60 text-[#00AEB8] border-[#00AEB8]/40'
-                    : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                    : 'bg-sky-500/20 text-sky-300 border-sky-400/70';
 
                 return (
                   <tr key={record.id} className="hover:bg-slate-800/40 transition-colors">
@@ -392,12 +392,12 @@ export default function AdminSecurityTab({
                   <td colSpan={6} className="p-16 text-center text-slate-500 font-medium">
                     {securityAudits.length > 0 ? (
                       <div className="space-y-3">
-                        <Filter className="w-10 h-10 text-amber-400/50 mx-auto" />
+                        <Filter className="w-10 h-10 text-sky-400/50 mx-auto" />
                         <p className="text-white font-bold text-sm">No security activities match your filter.</p>
                         <p className="text-xs text-slate-400">Try adjusting your search query, selected user, or trigger type.</p>
                         <button
                           onClick={handleShowAllActivities}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 via-[#00AEB8] to-rose-600 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                         >
                           <Layers className="w-3.5 h-3.5" />
                           Show All Activities

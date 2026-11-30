@@ -244,7 +244,7 @@ export default function SectionLandingView({
             id: 'grp_executive_tracking',
             titleEn: 'Academic Planning, Goals & Cognitive Functions',
             titleAr: 'الجدول الأكاديمي وتتبع الأهداف والذاكرة',
-            descEn: 'Auditory deadline alerts, high-contrast GPA simulations, and working memory exercises.',
+            descEn: 'Auditory deadline alerts, GPA simulations, and working memory exercises.',
             descAr: 'تنبيهات صوتية بالمواعيد، محاكاة المعدل التراكمي، وتمارين الذاكرة العاملة والتركيز.',
             icon: Clock,
             featureIds: ['feat_academic_planner', 'feat_goals_gpa', 'feat_cognitive_gym', 'feat_analytics'],
@@ -264,10 +264,10 @@ export default function SectionLandingView({
           },
           {
             id: 'grp_signs_indoor',
-            titleEn: 'Sign OCR & Indoor Boundary Architecture',
-            titleAr: 'قراءة اللافتات والحدود الموثقة للملاحة الداخلية',
-            descEn: 'Distinguish verbatim sign text from inferred advice, and honest beacon infrastructure status.',
-            descAr: 'الفصل بين النص الحرفي والاتجاه المستنتج، وإيضاح حقيقة متطلبات البنية التحتية الداخلية.',
+            titleEn: 'Sign Reader',
+            titleAr: 'قراءة اللافتات',
+            descEn: 'Read a sign from a photo and keep the exact text separate from any suggested direction.',
+            descAr: 'قراءة لافتة من صورة مع الفصل بين النص الحرفي وأي اتجاه مقترح.',
             icon: Eye,
             featureIds: ['feat_sign_direction_reader', 'feat_indoor_navigation_boundary'],
           },
@@ -315,21 +315,6 @@ export default function SectionLandingView({
               'feat_voice_message_transcription',
               'feat_social_message_describer',
               'feat_payment_currency_guidance',
-            ],
-          },
-          {
-            id: 'grp_hear_express',
-            titleEn: 'Hear & Express Subgroup (Deaf, Hard of Hearing & Non-Speaking)',
-            titleAr: 'منظومة السمع والتعبير (للصم وضعاف السمع وغير الناطقين)',
-            descEn: 'Live STT captions, customizable AAC boards, two-way bridge, and validated sign dictionary.',
-            descAr: 'تفريغ فوري للكلام، لوحات تواصل رمزي AAC، جسر المحادثة المزدوج، وقاموس لغة الإشارة المعتمد.',
-            icon: Ear,
-            featureIds: [
-              'feat_hear_express',
-              'feat_live_captions',
-              'feat_aac_boards',
-              'feat_two_way_bridge',
-              'feat_egyptian_sign_avatar',
             ],
           },
         ];
@@ -688,11 +673,11 @@ export default function SectionLandingView({
           aria-label={isAr ? 'تنبيه أمان الحركة والملاحة' : L('Critical Mobility and Road Safety Notice')}
           className={`p-3 rounded-xl border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#29160F] border-amber-500/40 text-amber-100'
-              : 'bg-amber-50 border-amber-200 text-amber-950'
+              ? 'bg-[#0B2A4A] border-sky-400/70 text-sky-100'
+              : 'bg-sky-50 border-sky-200 text-sky-950'
           }`}
         >
-          <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+          <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -703,31 +688,6 @@ export default function SectionLandingView({
               {isAr
                 ? 'أدوات الاستكشاف تقدم توجيهاً نوعياً للمحيط والمداخل والمعالم، ولكنها لا تضمن السلامة المطلقة في الطرقات ولا تحل بديلاً عن العصا البيضاء أو كلب الإرشاد أو الانتباه الشخصي.'
                 : L('Rafiqi orientation tools provide qualitative spatial cues and entrance descriptions, but never guarantee road safety or replace a white cane, guide dog, or physical mobility aids.')}
-            </p>
-          </div>
-        </section>
-      )}
-
-      {sectionId === 'communicate' && (
-        <section
-          aria-label={isAr ? 'حدود لغة الإشارة المعتمدة' : L('Verified Sign Language Boundary')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
-            isDarkMode
-              ? 'bg-[#151D2A] border-[#24476F] text-slate-200'
-              : 'bg-slate-50 border-slate-200 text-slate-800'
-          }`}
-        >
-          <div className="p-2 rounded-xl bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#4B9FE1] shrink-0">
-            <Info className="w-5 h-5" />
-          </div>
-          <div className="space-y-1 text-start">
-            <h2 className="text-sm font-bold">
-              {isAr ? 'منظومة السمع والتعبير: اعتماد القاموس الإشاري الموثق' : L('Verified Egyptian Sign Language & Honest Validation Boundary')}
-            </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
-              {isAr
-                ? 'استوديو لغة الإشارة يعتمد على القاموس المنهجي المعتمد. لا ندعي اكتمال الترجمة الإشارية الحرة غير الموثقة، ونوضح بدقة الحدود التقنية الحالية.'
-                : L('Sign Language features are powered by verified educational dictionaries. We do not claim complete or unvalidated open translation without verified data provenance.')}
             </p>
           </div>
         </section>
@@ -872,7 +832,7 @@ export default function SectionLandingView({
                             className={`hidden items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                               isReady
                                 ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30'
-                                : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30'
+                                : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/70'
                             }`}
                           >
                             {isReady && <CheckCircle2 className="w-3 h-3" />}

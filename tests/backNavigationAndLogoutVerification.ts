@@ -83,20 +83,8 @@ const toolSpecs: ToolSpec[] = [
     checkArrowLeft: true,
   },
   {
-    file: 'src/components/UnifiedHearingCenter.tsx',
-    name: 'Unified Hearing Center',
-    expectedBackProp: 'onNavigateBack',
-    checkArrowLeft: true,
-  },
-  {
     file: 'src/components/CaregiverHub.tsx',
     name: 'Caregiver Hub',
-    expectedBackProp: 'onNavigateBack',
-    checkArrowLeft: true,
-  },
-  {
-    file: 'src/components/CrossDisabilityOrchestrator.tsx',
-    name: 'Cross-Disability Orchestrator',
     expectedBackProp: 'onNavigateBack',
     checkArrowLeft: true,
   },

@@ -162,7 +162,7 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
     { name: 'red', hex: '#ef4444', labelAr: 'أحمر', labelEn: 'Red' },
     { name: 'blue', hex: '#3b82f6', labelAr: 'أزرق', labelEn: 'Blue' },
     { name: 'green', hex: '#10b981', labelAr: 'أخضر', labelEn: 'Green' },
-    { name: 'yellow', hex: '#f59e0b', labelAr: 'أصفر', labelEn: 'Yellow' },
+    { name: 'yellow', hex: '#38BDF8', labelAr: 'أصفر', labelEn: 'Yellow' },
   ];
 
   const answerStroop = (colorName: 'red' | 'blue' | 'green' | 'yellow') => {
@@ -326,7 +326,7 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
           </div>
           <div
             className={`p-3 rounded-2xl border text-[11px] leading-relaxed flex items-start gap-2 ${
-              isDarkMode ? 'bg-amber-500/10 border-amber-500/40 text-amber-200' : 'bg-amber-50 border-amber-300 text-amber-800'
+              isDarkMode ? 'bg-sky-500/10 border-sky-400/70 text-sky-200' : 'bg-sky-50 border-sky-300 text-sky-800'
             }`}
             role="note"
           >
@@ -926,7 +926,7 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
       {/* ── Focus noise generator (Web Audio, on-device) ── */}
       <div className={`p-5 rounded-3xl border space-y-3 ${cardCls}`} data-testid="focus-noise">
         <div className="flex items-center gap-2">
-          <Volume2 className="w-5 h-5 text-amber-400" aria-hidden="true" />
+          <Volume2 className="w-5 h-5 text-sky-400" aria-hidden="true" />
           <h3 className={`text-sm font-black ${textCls}`}>
             {isArabic ? 'ضوضاء التركيز الهادئة' : L('Calm focus noise')}
           </h3>
@@ -950,7 +950,7 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
                 aria-pressed={active}
                 className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-amber-500/20 border border-amber-500/50 text-amber-300'
+                    ? 'bg-sky-500/20 border border-sky-400/80 text-sky-300'
                     : isDarkMode
                       ? 'bg-stone-800 text-stone-300 hover:bg-stone-700'
                       : 'bg-stone-100 text-stone-600 hover:bg-stone-200'

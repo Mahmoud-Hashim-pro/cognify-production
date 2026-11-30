@@ -114,14 +114,14 @@ export default function ProactiveSuggestionCard({
   const typeKey = opportunity?.type || insight?.category;
 
   let themeStyles = {
-    cardBg: 'from-amber-500/10 via-[#0E0610]/95 to-indigo-950/20',
-    border: 'border-amber-500/30 hover:border-amber-500/50',
-    glow: 'bg-amber-500/10',
-    badgeBg: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+    cardBg: 'from-sky-500/10 via-[#0E0610]/95 to-indigo-950/20',
+    border: 'border-sky-400/70 hover:border-sky-400/80',
+    glow: 'bg-sky-500/10',
+    badgeBg: 'bg-sky-500/15 border-sky-400/70 text-sky-300',
     badgeText: isAr ? 'مراجعة تثبيت' : L('Retention Review'),
     icon: RotateCcw,
-    iconColor: 'text-amber-400',
-    actionBtn: 'from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/20',
+    iconColor: 'text-sky-400',
+    actionBtn: 'from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 shadow-sky-500/20',
   };
 
   if (typeKey === 'repeated_struggle' || typeKey === 'cognitive_strain' || typeKey === 'prerequisite_link') {
@@ -148,14 +148,14 @@ export default function ProactiveSuggestionCard({
     };
   } else if (typeKey === 'strategy_optimization') {
     themeStyles = {
-      cardBg: 'from-amber-400/10 via-[#0E0610]/95 to-indigo-950/20',
-      border: 'border-[#E5A93C]/30 hover:border-[#E5A93C]/50',
+      cardBg: 'from-sky-400/10 via-[#0E0610]/95 to-indigo-950/20',
+      border: 'border-[#38BDF8]/30 hover:border-[#38BDF8]/50',
       glow: 'bg-[#4A1224]/30',
-      badgeBg: 'bg-[#4A1224]/40 border-[#E5A93C]/30 text-[#E5A93C]',
+      badgeBg: 'bg-[#4A1224]/40 border-[#38BDF8]/30 text-[#38BDF8]',
       badgeText: isAr ? 'استراتيجية عالية الفاعلية' : L('Optimal Strategy'),
       icon: Zap,
-      iconColor: 'text-[#E5A93C]',
-      actionBtn: 'from-amber-400 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-white shadow-[#E5A93C]/20',
+      iconColor: 'text-[#38BDF8]',
+      actionBtn: 'from-sky-400 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-[#38BDF8]/20',
     };
   }
 
@@ -268,7 +268,7 @@ export default function ProactiveSuggestionCard({
               {/* Pillar 1: Evidence */}
               <div className="p-3 rounded-2xl bg-[#150917]/70 border border-[#4A1224]/60 space-y-1">
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E5A93C]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
                   {localize(language, '1. Empirical Evidence', '١. الدليل التجريبي')}
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed font-medium">

@@ -55,6 +55,11 @@ import {
   getOfflineCapabilities,
   isFeatureAvailableOffline,
 } from '../lib/personalizeEngine';
+import {
+  getDocumentReadingHistory,
+  removeDocumentReadingHistoryItem,
+  clearDocumentReadingHistory,
+} from '../lib/audioDocumentIntelligenceEngine';
 
 export type SettingsTabId = 'general' | 'voice' | 'descriptions' | 'shortcuts' | 'history' | 'memory' | 'offline';
 
@@ -216,8 +221,19 @@ export default function StudentSettingsView({
   const [fontSizeScale, setFontSizeScale] = useState<'normal' | 'medium' | 'large' | 'extra-large'>(
     () => profile.accessibilityPassport?.fontSizeScale || 'medium'
   );
-  const [contrastMode, setContrastMode] = useState<'dark' | 'light' | 'contrast'>(() => {
-    if (profile.accessibilityPassport?.highContrast) return 'contrast';
+  // High contrast was removed as a theme option. A saved high-contrast
+  // preference now falls back to dark blue instead of leaving the page in a
+  // theme the user can no longer change.
+  const [contrastMode, setContrastMode] = useState<'dark' | 'light'>(() => {
+    try {
+      const hadHighContrast =
+        Boolean(profile.accessibilityPassport?.highContrast) ||
+        localStorage.getItem('rafiqi_high_contrast') === 'true';
+      if (hadHighContrast) {
+        localStorage.setItem('rafiqi_high_contrast', 'false');
+        document.documentElement.classList.remove('high-contrast');
+      }
+    } catch {}
     return isDarkMode ? 'dark' : 'light';
   });
   const [screenReader, setScreenReader] = useState<boolean>(
@@ -298,32 +314,39 @@ export default function StudentSettingsView({
     }
   });
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>(() => {
+    let stored: ReadingHistoryItem[] = [];
     try {
       const raw = localStorage.getItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY);
-      if (raw) return parseReadingHistory(raw);
+      if (raw) stored = parseReadingHistory(raw);
     } catch {}
-    return [
-      {
-        id: 'hist_lecture_1',
-        title: 'محاضرة التشريح العصبي — مقدمة الجهاز الحركي',
-        type: 'audio_lecture',
-        lastPosition: 1420,
-        totalLength: 3600,
-        progressPercent: 39,
-        timestamp: Date.now() - 1000 * 60 * 60 * 4,
-        storageProvenance: 'local_browser_only',
-      },
-      {
-        id: 'hist_book_1',
-        title: 'كتاب تاريخ الحضارات القديمة — الفصل الثالث',
-        type: 'epub_book',
-        lastPosition: 45,
-        totalLength: 120,
-        progressPercent: 38,
-        timestamp: Date.now() - 1000 * 60 * 60 * 24,
-        storageProvenance: 'local_browser_only',
-      },
-    ];
+
+    // The list starts empty. The only entries are real resume points recorded by
+    // the reader itself (saveDocumentReadingProgress), so nothing is invented.
+    const fromReader: ReadingHistoryItem[] = getDocumentReadingHistory().map((doc) => {
+      const percent = Number.isFinite(doc.progressPercentage)
+        ? Math.max(0, Math.min(100, Math.round(doc.progressPercentage)))
+        : 0;
+      return {
+        id: doc.id,
+        title: doc.title,
+        type: doc.fileType === 'epub' ? 'epub_book' : 'pdf_document',
+        lastPosition: doc.lastPageNumber || 1,
+        totalLength: Math.max(doc.lastPageNumber || 1, 1),
+        progressPercent: percent,
+        timestamp: doc.lastOpenedTimestamp || Date.now(),
+        storageProvenance: 'local_browser_only' as const,
+      };
+    });
+
+    const merged: ReadingHistoryItem[] = [];
+    const seenTitles = new Set<string>();
+    for (const item of [...stored, ...fromReader].sort((a, b) => b.timestamp - a.timestamp)) {
+      const key = item.title.trim().toLowerCase();
+      if (seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      merged.push(item);
+    }
+    return merged;
   });
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState<boolean>(false);
 
@@ -349,24 +372,8 @@ export default function StudentSettingsView({
       const raw = localStorage.getItem(PERSONALIZE_STORAGE_KEYS.ASSISTANT_MEMORY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return [
-      {
-        id: 'mem_1',
-        category: 'topic_interest',
-        content: 'يفضل المستخدم الاستماع لتسجيلات المحاضرات بسرعة 1.25x مع التركيز على المصطلحات الطبية',
-        timestamp: Date.now() - 1000 * 60 * 60 * 72,
-        source: 'explicit_setting',
-        isUserVerified: true,
-      },
-      {
-        id: 'mem_2',
-        category: 'room_landmark',
-        content: 'مكتب العمل يقع مباشرة على يمين باب الغرفة الرئيسي مع وجود إضاءة طبيعية',
-        timestamp: Date.now() - 1000 * 60 * 60 * 48,
-        source: 'user_provided',
-        isUserVerified: true,
-      },
-    ];
+    // Starts empty: only what the user adds is ever stored.
+    return [];
   });
   const [newMemoryInput, setNewMemoryInput] = useState<string>('');
   const [newMemoryCategory, setNewMemoryCategory] = useState<'topic_interest' | 'room_landmark' | 'voice_preference' | 'companion_contact' | 'custom'>('topic_interest');
@@ -399,9 +406,7 @@ export default function StudentSettingsView({
 
   // Sync contrast mode when isDarkMode prop changes
   useEffect(() => {
-    if (contrastMode !== 'contrast') {
-      setContrastMode(isDarkMode ? 'dark' : 'light');
-    }
+    setContrastMode(isDarkMode ? 'dark' : 'light');
   }, [isDarkMode]);
 
   // Synchronize CSS custom properties
@@ -451,7 +456,7 @@ export default function StudentSettingsView({
         const updatedPassport: AccessibilityPassport = {
           ...existingPassport,
           fontSizeScale,
-          highContrast: contrastMode === 'contrast',
+          highContrast: false,
           autoSpeak: screenReader,
           reduceMotion,
           audioSpeed,
@@ -479,7 +484,7 @@ export default function StudentSettingsView({
           localStorage.setItem('rafiqi_settings_last_saved', formatted);
           localStorage.setItem('rafiqi_settings_voice', voiceSelection);
           localStorage.setItem('rafiqi_font_scale', fontSizeScale);
-          localStorage.setItem('rafiqi_high_contrast', String(contrastMode === 'contrast'));
+          localStorage.setItem('rafiqi_high_contrast', 'false');
           localStorage.setItem('rafiqi_reduce_motion', String(reduceMotion));
           localStorage.setItem('rafiqi_auto_save_settings', String(autoSave));
           localStorage.setItem('rafiqi_personal_shortcuts', JSON.stringify(shortcutsList));
@@ -592,11 +597,13 @@ export default function StudentSettingsView({
     try {
       localStorage.setItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY, JSON.stringify(updated));
     } catch {}
+    removeDocumentReadingHistoryItem(id);
     toast.info(isAr ? 'تم حذف السجل' : L('Reading item removed'));
   };
 
   const handleClearAllHistory = () => {
     clearAllReadingHistory();
+    clearDocumentReadingHistory();
     setReadingHistory([]);
     setShowClearHistoryConfirm(false);
     toast.info(isAr ? 'تم مسح سجل القراءة كاملاً' : L('Reading history cleared'));
@@ -749,9 +756,9 @@ export default function StudentSettingsView({
               <span
                 role="status"
                 title={isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
-                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-amber-500'}`}
+                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
               >
-                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-sky-500'}`} aria-hidden="true" />
                 <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
               </span>
               <ToolSwitcherSlot />
@@ -881,7 +888,7 @@ export default function StudentSettingsView({
                         {localize(profile.language, 'Display Theme & Contrast', 'السمة وتباين الألوان')}
                       </label>
                       <div className="grid grid-cols-3 gap-2">
-                        {(['dark', 'light', 'contrast'] as const).map((mode) => (
+                        {(['dark', 'light'] as const).map((mode) => (
                           <button
                             key={mode}
                             type="button"
@@ -899,7 +906,6 @@ export default function StudentSettingsView({
                           >
                             {mode === 'dark' && (isAr ? 'داكن أزرق' : L('Dark Blue'))}
                             {mode === 'light' && (isAr ? 'فاتح' : L('Light'))}
-                            {mode === 'contrast' && (isAr ? 'عالي التباين' : L('High Contrast'))}
                           </button>
                         ))}
                       </div>
@@ -1189,7 +1195,7 @@ export default function StudentSettingsView({
                   onClick={handleVoicePreview}
                   className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md self-start sm:self-auto"
                 >
-                  {isPlayingPreview ? <VolumeX className="w-4 h-4 text-amber-300 animate-pulse" /> : <Play className="w-4 h-4" />}
+                  {isPlayingPreview ? <VolumeX className="w-4 h-4 text-sky-300 animate-pulse" /> : <Play className="w-4 h-4" />}
                   <span>{isPlayingPreview ? (isAr ? 'إيقاف الاختبار' : L('Stop Preview')) : (isAr ? 'تجربة الصوت' : L('Preview Voice'))}</span>
                 </button>
               </div>
@@ -1660,7 +1666,11 @@ export default function StudentSettingsView({
                   <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
                     <Book className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
-                      {localize(profile.language, 'No reading history records found.', 'لا توجد سجلات قراءة سابقة.')}
+                      {localize(
+                        profile.language,
+                        'Nothing here yet. When you open a lecture or a book in the reader, it appears here with where you stopped.',
+                        'لا يوجد شيء هنا بعد. عند فتح محاضرة أو كتاب في القارئ سيظهر هنا مع موضع توقفك.'
+                      )}
                     </p>
                   </div>
                 ) : (
@@ -1873,7 +1883,11 @@ export default function StudentSettingsView({
                   <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
                     <ShieldCheck className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
-                      {localize(profile.language, 'No memory records stored. Your privacy is fully preserved.', 'لا توجد أي سجلات محفوظة في الذاكرة. خصوصيتك مصونة بالكامل.')}
+                      {localize(
+                        profile.language,
+                        'Nothing remembered yet. Only what you add here is stored, and you can delete any entry.',
+                        'لا يوجد شيء محفوظ بعد. لا يُحفظ إلا ما تضيفه أنت هنا، ويمكنك حذف أي إدخال.'
+                      )}
                     </p>
                   </div>
                 ) : (
@@ -1944,7 +1958,7 @@ export default function StudentSettingsView({
 
                 <div className="flex items-center gap-2">
                   <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${
-                    isOnline ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
+                    isOnline ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-sky-500/15 border border-sky-400/70 text-sky-400'
                   }`}>
                     <Wifi className="w-4 h-4" />
                     <span>{isOnline ? (isAr ? 'الإنترنت متصل حالياً' : L('Online Connected')) : (isAr ? 'غير متصل بالإنترنت' : L('Offline Mode Active'))}</span>
@@ -2044,9 +2058,9 @@ export default function StudentSettingsView({
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-3 text-amber-400">
-              <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/20">
-                <AlertCircle className="w-6 h-6 text-amber-400" />
+            <div className="flex items-center gap-3 text-sky-400">
+              <div className="p-2.5 rounded-xl bg-sky-400/10 border border-sky-400/70">
+                <AlertCircle className="w-6 h-6 text-sky-400" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-[#F4F7FB]">
                 {localize(profile.language, 'Restore Default Settings?', 'استعادة الإعدادات الافتراضية؟')}

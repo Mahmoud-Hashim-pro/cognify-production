@@ -348,10 +348,10 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#18C6C3]/50 text-[#B8C7D9] hover:text-amber-400 transition-all cursor-pointer shadow-xs"
+                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#18C6C3]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
                 title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
               >
-                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
               </button>
             )}
 
@@ -600,8 +600,6 @@ export default function ProfilePage({
                 >
                   <option value="None">{localize(profile.language, 'Standard (Standard AI)', 'قياسي (عام)')}</option>
                   <option value="Visual">{localize(profile.language, 'Visual Companion (Audio & Camera)', 'بصري (كاميرا وصوت)')}</option>
-                  <option value="Vocal-Deaf">{localize(profile.language, '3D Sign & Hearing (Deaf Ecosystem)', 'سمعي ولغة إشارة 3D')}</option>
-                  <option value="Sign-Only">{localize(profile.language, 'Sign-Only (ArSL)', 'لغة إشارة فقط')}</option>
                   <option value="Speech">{localize(profile.language, 'Voice & Speech Assist', 'صوتي تفاعلي')}</option>
                 </select>
               </div>

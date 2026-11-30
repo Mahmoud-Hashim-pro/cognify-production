@@ -112,21 +112,15 @@ export default function AccessibleBookStudioView({
 
   // Metadata & Layout Settings
   const [metadata, setMetadata] = useState<BookStudioMetadata>(() => {
+    // Everything the user did not type starts blank: no invented textbook title,
+    // subtitle, author or institution. The inputs carry placeholders instead.
     return {
-      title: initialTitle || (isArLocale ? 'كتاب العلوم التطبيقية الشامل' : L('Applied Science Comprehensive Textbook')),
-      subtitle: isArLocale ? 'الوحدة الدراسية الأولى: الطاقة والحركة' : L('Unit 1: Energy & Motion'),
-      author: profile?.name || 'الأستاذ الدكتور / المشرف الأكاديمي',
-      subject: profile?.field
-        ? (isArLocale
-            ? ({ Medicine: 'الطب', Engineering: 'الهندسة', Business: 'إدارة الأعمال', General: 'عام', Other: 'أخرى' } as Record<string, string>)[profile.field] || profile.field
-            : profile.field)
-        : (isArLocale ? 'العلوم الطبيعية والفيزياء' : L('Physics & Natural Science')),
-      gradeLevel: profile?.educationLevel
-        ? (isArLocale
-            ? ({ Primary: 'المرحلة الابتدائية', Secondary: 'المرحلة الثانوية', University: 'المرحلة الجامعية', Professional: 'المستوى المهني' } as Record<string, string>)[profile.educationLevel] || profile.educationLevel
-            : profile.educationLevel)
-        : (isArLocale ? 'المرحلة الثانوية / الجامعية' : L('High School / University')),
-      institution: profile?.organization || (isArLocale ? 'منصة رفيقي للتعليم الميسر' : L('Rafiqi Inclusive Learning Platform')),
+      title: initialTitle || '',
+      subtitle: '',
+      author: '',
+      subject: '',
+      gradeLevel: '',
+      institution: '',
       date: new Date().toLocaleDateString(isArLocale ? 'ar-EG' : 'en-US'),
       language: isArLocale ? 'ar' : 'en',
       template: 'textbook',
@@ -696,6 +690,7 @@ export default function AccessibleBookStudioView({
                     <input
                       type="text"
                       id="book-meta-author" aria-label={isArLocale ? 'المؤلف أو المعلم' : L('Author or Teacher')} value={metadata.author}
+                      placeholder={isArLocale ? 'اسمك أو اسم المعلم' : L('Your name or your teacher name')}
                       onChange={(e) => setMetadata({ ...metadata, author: e.target.value })}
                       className={`w-full px-3 py-2 rounded-xl border text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-teal-600 transition-colors ${
                         isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-white' : 'bg-stone-50 border-stone-200 text-stone-900'
@@ -710,6 +705,7 @@ export default function AccessibleBookStudioView({
                     <input
                       type="text"
                       id="book-meta-subject" aria-label={isArLocale ? 'المادة التخصصية' : L('Subject')} value={metadata.subject}
+                      placeholder={isArLocale ? 'مثال: الفيزياء' : L('e.g. Physics')}
                       onChange={(e) => setMetadata({ ...metadata, subject: e.target.value })}
                       className={`w-full px-3 py-2 rounded-xl border text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-teal-600 transition-colors ${
                         isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-white' : 'bg-stone-50 border-stone-200 text-stone-900'
@@ -724,6 +720,7 @@ export default function AccessibleBookStudioView({
                     <input
                       type="text"
                       id="book-meta-grade" aria-label={isArLocale ? 'المرحلة أو الصف الدراسي' : L('Grade or Educational Level')} value={metadata.gradeLevel}
+                      placeholder={isArLocale ? 'مثال: الصف الثالث الثانوي' : L('e.g. Grade 12')}
                       onChange={(e) => setMetadata({ ...metadata, gradeLevel: e.target.value })}
                       className={`w-full px-3 py-2 rounded-xl border text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-teal-600 transition-colors ${
                         isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-white' : 'bg-stone-50 border-stone-200 text-stone-900'
@@ -753,7 +750,7 @@ export default function AccessibleBookStudioView({
               {/* Clear Warning About Unsupported Source Formatting */}
               <div
                 data-testid="unsupported-formatting-warning"
-                className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs flex items-start gap-2.5"
+                className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-600 dark:text-sky-300 text-xs flex items-start gap-2.5"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">

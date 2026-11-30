@@ -952,7 +952,7 @@ export function exportPresentationToHtmlDeck(presentation: PresentationModel): s
     h2 { color: #F8FAFC; border-bottom: 1px solid #22354E; padding-bottom: 0.5rem; }
     ul { padding-inline-start: 1.5rem; }
     li { margin-bottom: 0.75rem; font-size: 1.1rem; }
-    .speaker-notes { background: #1A283D; border-inline-start: 4px solid #E5A93C; padding: 1rem; border-radius: 0.5rem; margin-top: 1.5rem; font-size: 0.95rem; color: #CBD5E1; }
+    .speaker-notes { background: #1A283D; border-inline-start: 4px solid #38BDF8; padding: 1rem; border-radius: 0.5rem; margin-top: 1.5rem; font-size: 0.95rem; color: #CBD5E1; }
   </style>
 </head>
 <body>

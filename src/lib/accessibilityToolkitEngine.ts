@@ -663,10 +663,16 @@ Format your answer strictly as:
     const evidenceQuote = evMatch ? evMatch[1].trim() : '';
     const pageNumber = pageMatch ? parseInt(pageMatch[1], 10) : 1;
     const sectionHeading = secMatch ? secMatch[1].trim() : undefined;
-    const confidence = confMatch ? Math.min(100, Math.max(10, parseInt(confMatch[1], 10))) : 85;
+    // No score from the model means unknown (0), not an invented high number.
+    const statedConfidence = confMatch ? Math.min(100, Math.max(10, parseInt(confMatch[1], 10))) : 0;
 
-    // Check if evidence actually appears in the document
-    const foundInDocument = evidenceQuote.length > 5;
+    // The quote counts only if it really appears in the document text.
+    const norm = (t: string) => t.replace(/[\s\u200f\u200e]+/g, ' ').replace(/["'“”‘’«»]/g, '').trim().toLowerCase();
+    const haystack = norm((pagesText.length > 0 ? pagesText.join(' ') : '') + ' ' + documentText);
+    const needle = norm(evidenceQuote);
+    const foundInDocument = needle.length > 5 && haystack.includes(needle);
+    // An unverified quote cannot carry a high certainty.
+    const confidence = foundInDocument ? statedConfidence : Math.min(statedConfidence, 30);
 
     return {
       answer,

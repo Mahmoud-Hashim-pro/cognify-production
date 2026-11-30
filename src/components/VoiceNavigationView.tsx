@@ -311,7 +311,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
       <div className="mx-auto w-full max-w-xl px-4 py-4 pb-24 flex flex-col gap-4">
         <header className="space-y-1">
           <h1 className="text-3xl font-black">{isArabic ? 'التنقل بالصوت' : L('Voice navigation')}</h1>
-          <p className="text-base text-amber-300 font-semibold" role="note">
+          <p className="text-base text-sky-300 font-semibold" role="note">
             {isArabic ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
           </p>
         </header>
@@ -423,12 +423,12 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
         </div>
 
         {/* Obstacle assist */}
-        <section className="rounded-3xl bg-slate-900 border-2 border-amber-700 p-5 space-y-3">
+        <section className="rounded-3xl bg-slate-900 border-2 border-sky-700 p-5 space-y-3">
           <h2 className="text-2xl font-black flex items-center gap-2">
             <Camera className="w-7 h-7" aria-hidden="true" />
             {isArabic ? 'تحذير العقبات أثناء المشي' : L('Walking obstacle warning')}
           </h2>
-          <p className="text-base text-amber-300 font-semibold">
+          <p className="text-base text-sky-300 font-semibold">
             {isArabic
               ? 'ده مساعد بس — مش بديل للعصا البيضاء أو الكلب المرشد. ميعرفش يشوف كل حاجة.'
               : L('This is an aid only — not a replacement for a white cane or guide dog. It cannot see everything.')}
@@ -450,7 +450,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
             <button
               type="button"
               onClick={() => void startObstacleAssist()}
-              className="w-full min-h-[90px] rounded-3xl bg-amber-600 hover:bg-amber-500 text-2xl font-black active:scale-[0.98]"
+              className="w-full min-h-[90px] rounded-3xl bg-sky-600 hover:bg-sky-500 text-2xl font-black active:scale-[0.98]"
             >
               {isArabic ? 'تشغيل تحذير العقبات' : L('Start obstacle warning')}
             </button>

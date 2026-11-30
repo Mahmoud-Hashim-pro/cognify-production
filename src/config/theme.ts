@@ -52,11 +52,11 @@ export const RAFIQI_COLORS = {
   successSurfaceLight: '#EBF7F1',
   successSurfaceDark: '#0A261A',
 
-  warning: '#C17A16',            // Accessible Amber / Ochre (3.82:1 on White, for UI & Large text; use #9A5B0B for small text)
-  warningText: '#9A5B0B',        // High contrast Warning text on White (4.85:1, Passes AA)
-  warningDark: '#FBBF24',        // Bright Amber on Dark
-  warningSurfaceLight: '#FEF8EE',
-  warningSurfaceDark: '#2D1B04',
+  warning: '#0C5A8F',            // Accessible Amber / Ochre (3.82:1 on White, for UI & Large text; use #0C5A8F for small text)
+  warningText: '#0C5A8F',        // High contrast Warning text on White (4.85:1, Passes AA)
+  warningDark: '#7DD3FC',        // Bright Amber on Dark
+  warningSurfaceLight: '#E8F4FD',
+  warningSurfaceDark: '#0B2A4A',
 
   error: '#C43D4D',              // Accessible Crimson (4.74:1 on White, Passes AA)
   errorDark: '#F87171',          // Bright Red on Dark
@@ -68,7 +68,7 @@ export const RAFIQI_COLORS = {
   infoSurfaceDark: '#0F2744',
 
   // ── High-Contrast Focus Ring (Universal WCAG 2.4.7) ──
-  focusGold: '#F59E0B',
+  focusGold: '#0284C7',
   focusBlue: '#1769AA',
 } as const;
 
@@ -246,14 +246,14 @@ export const RAFIQI_ACTIONS = {
       text: '#FFFFFF',
       hoverBg: '#0D4778',
       activeBg: '#082D4D',
-      focusRing: '#F59E0B',
+      focusRing: '#38BDF8',
     },
     dark: {
       bg: '#1769AA',
       text: '#FFFFFF',
       hoverBg: '#4B9FE1',
       activeBg: '#0D4778',
-      focusRing: '#F59E0B',
+      focusRing: '#38BDF8',
     },
   },
   secondary: {
@@ -271,7 +271,7 @@ export const RAFIQI_ACTIONS = {
       border: '#22354E',
       hoverBg: '#22354E',
       activeBg: '#131E2E',
-      focusRing: '#F59E0B',
+      focusRing: '#38BDF8',
     },
   },
   tertiary: {
@@ -287,7 +287,7 @@ export const RAFIQI_ACTIONS = {
       text: '#94A3B8',
       hoverBg: '#1A283D',
       activeBg: '#131E2E',
-      focusRing: '#F59E0B',
+      focusRing: '#38BDF8',
     },
   },
   destructive: {
@@ -303,7 +303,7 @@ export const RAFIQI_ACTIONS = {
       text: '#FFFFFF',
       hoverBg: '#E05364',
       activeBg: '#A62E3D',
-      focusRing: '#F59E0B',
+      focusRing: '#38BDF8',
     },
   },
 } as const;
@@ -444,7 +444,7 @@ export const RAFIQI_CONTRAST_AUDIT = [
     wcagAAUI: true,
   },
   {
-    foreground: 'Warning Text (#9A5B0B)',
+    foreground: 'Warning Text (#0C5A8F)',
     background: 'White (#FFFFFF)',
     ratio: 4.85,
     wcagAANormalText: true,

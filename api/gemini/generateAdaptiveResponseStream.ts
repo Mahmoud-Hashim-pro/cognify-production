@@ -16,7 +16,7 @@
  */
 import {
   guard, readBody, buildPersona, threadsSummary, buildContents,
-  buildOpenAIMessages, geminiFetch, aiBusyMessage, providerFor, orderedFallbackKeys, stripReasoning, validateAttachmentMimeAndName,
+  buildOpenAIMessages, geminiFetch, geminiText, geminiEmptyReason, aiFailure, aiBusyMessage, providerFor, orderedFallbackKeys, stripReasoning, validateAttachmentMimeAndName,
 } from '../_lib/ai.js';
 import { classifyRequest, type TaskCategory } from '../_lib/router.js';
 import { logTelemetry } from '../_lib/telemetry.js';
@@ -146,7 +146,8 @@ async function streamGemini(
             if (!payload || payload === '[DONE]') continue;
             try {
               const j = JSON.parse(payload);
-              const t = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const t = geminiText(j);
+              if (!t) { const er = geminiEmptyReason(j); if (er) aiFailure.reason = er; }
               if (t) { full += t; send({ text: stripReasoning(full), done: false }); }
             } catch { /* partial JSON frame */ }
           }
