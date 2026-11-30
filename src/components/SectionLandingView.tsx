@@ -294,15 +294,6 @@ export default function SectionLandingView({
       case 'communicate':
         return [
           {
-            id: 'grp_human_assistance',
-            titleEn: 'Human Assistance & Live Stream Sharing',
-            titleAr: 'المساعدة البشرية المباشرة والبث الحي',
-            descEn: 'Verified sighted companions and direct live stream with active sharing badge and kill switch.',
-            descAr: 'اتصال مباشر بمرافق مبصر معتمد مع مؤشر بث نشط وإمكانية الإنهاء الفوري بضغطة زر.',
-            icon: MessageSquare,
-            featureIds: ['feat_accessible_communication_workspace', 'feat_human_assistance', 'feat_live_video_assist'],
-          },
-          {
             id: 'grp_notes_prescriptions',
             titleEn: 'Handwriting, Voice Notes & Social Messaging',
             titleAr: 'الخط اليدوي والرسائل الصوتية والمحادثات',

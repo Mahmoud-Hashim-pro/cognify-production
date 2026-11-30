@@ -81,8 +81,6 @@ export async function runPhase11CommunicateTests() {
 
   // Check Sub-features for Phase 11
   const subFeatureIds = [
-    'feat_human_assistance',
-    'feat_live_video_assist',
     'feat_handwriting_reader',
     'feat_voice_message_transcription',
     'feat_social_message_describer',

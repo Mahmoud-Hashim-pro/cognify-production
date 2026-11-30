@@ -86,7 +86,10 @@ export type CommunicateToolId =
 // 'payment_guidance' is intentionally not listed: the Payment & Currency tool was
 // removed at the user's request. The Visual assistant already reads banknotes and
 // payment slips from a real photo. Its engine and screen stay in place, unreachable.
-const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant'];
+// 'human_assist' is intentionally not listed: the Human & Video Assist service is not
+// live (no real connection exists), so the tab was removed at the user's request.
+// Its engine and screen stay in place, unreachable, so nothing that shared them breaks.
+const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['handwriting', 'voice_notes', 'social_assistant'];
 
 
 interface AccessibleCommunicateWorkspaceViewProps {
@@ -101,14 +104,14 @@ export default function AccessibleCommunicateWorkspaceView({
   profile,
   onMenuClick,
   onNavigateBack,
-  initialTool = 'human_assist',
+  initialTool = 'handwriting',
   isDarkMode = true,
 }: AccessibleCommunicateWorkspaceViewProps) {
   const isAr = isArabicLocale(profile.language);
 
   // Active Tool state
   const [activeTool, setActiveTool] = useState<CommunicateToolId>(() =>
-    VALID_COMMUNICATE_TOOLS.includes(initialTool) ? initialTool : 'human_assist'
+    VALID_COMMUNICATE_TOOLS.includes(initialTool) ? initialTool : 'handwriting'
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -355,7 +358,6 @@ ${incomingMessageText}`;
 
   // Tools definition
   const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'human_assist', titleAr: 'المساعدة البشرية المباشرة', titleEn: 'Human & Video Assist', icon: Users },
     { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
     { id: 'voice_notes', titleAr: 'تفريغ وتلخيص الرسائل الصوتية', titleEn: 'Voice Notes & Summaries', icon: Volume2 },
     { id: 'social_assistant', titleAr: 'وصف صور وصياغة الردود', titleEn: 'Social & Messaging', icon: ImageIcon },
