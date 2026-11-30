@@ -37,9 +37,48 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// ── Share target ─────────────────────────────────────────────────────────────
+// Apps (WhatsApp, Files, etc.) POST the shared files to /share. Static hosting
+// cannot answer a POST, so the service worker keeps the files in the Cache API
+// and redirects to the app, which hands them to the document reader or the
+// vision reader after the login gate.
+const SHARE_CACHE = 'rafiqi-shared-files';
+const SHARE_MAX_FILES = 5;
+
+async function handleSharedPost(request) {
+  try {
+    const form = await request.formData();
+    const files = form.getAll('files').filter((f) => f && typeof f === 'object' && typeof f.arrayBuffer === 'function');
+    const cache = await caches.open(SHARE_CACHE);
+    for (const key of await cache.keys()) await cache.delete(key);
+    let stored = 0;
+    for (const file of files.slice(0, SHARE_MAX_FILES)) {
+      await cache.put(
+        new Request(`/__shared__/${stored}`),
+        new Response(file, {
+          headers: {
+            'x-file-name': encodeURIComponent(file.name || `shared-${stored}`),
+            'x-file-type': file.type || 'application/octet-stream',
+          },
+        })
+      );
+      stored += 1;
+    }
+    return Response.redirect(`/?shared=${stored > 0 ? '1' : '0'}`, 303);
+  } catch {
+    return Response.redirect('/?shared=0', 303);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Share target: the share sheet POSTs here.
+  if (request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/share') {
+    event.respondWith(handleSharedPost(request));
+    return;
+  }
 
   // 1. Strictly ignore all non-GET and cross-origin requests (fonts, analytics, CDN, APIs).
   // Letting the browser handle these natively avoids Service Worker Fetch CSP conflicts.

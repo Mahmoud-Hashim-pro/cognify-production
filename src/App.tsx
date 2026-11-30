@@ -15,6 +15,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { doc, setDoc, onSnapshot, getDocFromServer, deleteField } from "firebase/firestore";
 import { Loader2, Settings, Layers, Menu, Moon, Sun, AlertCircle, RefreshCw, Mail, ArrowLeft, Globe, Check, Key, Shield, Accessibility } from "lucide-react";
 import { toast, ToastContainer } from "./components/Toast";
+import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
 import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
@@ -528,6 +529,43 @@ export default function App() {
       );
     }
   }, [profile, currentView]);
+
+  // Share target: files shared into Rafiqi from another app (WhatsApp, Files,
+  // camera roll) are stored by the service worker and picked up here once the
+  // user is signed in. Nothing is taken while logged out, so the file waits.
+  const sharedHandledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || sharedHandledRef.current) return;
+    sharedHandledRef.current = true;
+    void (async () => {
+      const files = await takeSharedFiles();
+      if (files.length === 0) return;
+      const file = files[0];
+      const ar = direction === 'rtl';
+      if (isDocumentFile(file)) {
+        setPendingSharedFile(file);
+        toast.info(
+          ar ? `تم استلام الملف "${file.name}". جارٍ فتح قارئ المستندات.` : `Received "${file.name}". Opening the document reader.`,
+          ar ? 'ملف مستلم' : 'File received'
+        );
+        navigateTo('audio_document_intelligence');
+      } else if (isImageFile(file)) {
+        setPendingSharedFile(file);
+        try { sessionStorage.setItem('rafiqi_vision_autostart_tool', 'read'); } catch { /* sessionStorage unavailable */ }
+        toast.info(
+          ar ? `تم استلام الصورة "${file.name}". جارٍ فتح قارئ النصوص.` : `Received image "${file.name}". Opening the text reader.`,
+          ar ? 'صورة مستلمة' : 'Image received'
+        );
+        navigateTo('disability', 'vision');
+      } else {
+        setPendingSharedFile(null);
+        toast.warning(
+          ar ? 'نوع الملف المستلم غير مدعوم. المدعوم: صور، PDF، Word، EPUB، أو نص.' : 'This shared file type is not supported. Supported: images, PDF, Word, EPUB or text.',
+          ar ? 'ملف غير مدعوم' : 'Unsupported file'
+        );
+      }
+    })();
+  }, [profile]);
 
   const lastFocusedTriggerRef = useRef<HTMLElement | null>(null);
 

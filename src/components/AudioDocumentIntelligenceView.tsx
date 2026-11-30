@@ -103,6 +103,7 @@ import {
   AudioTranscriptSegment,
 } from '../lib/documentExtractor';
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
+import { takePendingSharedFile } from '../lib/shareTarget';
 
 export type IntelligenceTab = 'lecture' | 'reader' | 'ask_content' | 'advanced';
 
@@ -699,7 +700,11 @@ export default function AudioDocumentIntelligenceView({
   const handleDocUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    await processDocFile(file);
+  };
 
+  // Opens a document shared into the app from another app (WhatsApp etc.).
+  const processDocFile = async (file: File) => {
     const validation = validateUploadFile(file);
     if (!validation.valid) {
       const err = isAr ? validation.localizedMessage.ar : validation.localizedMessage.en;
@@ -812,6 +817,15 @@ export default function AudioDocumentIntelligenceView({
       }
     }
   };
+
+  // A file shared into the app (share sheet) is handed over once on mount.
+  useEffect(() => {
+    const shared = takePendingSharedFile();
+    if (shared) {
+      void processDocFile(shared);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const readCurrentPageAloud = () => {
     const page = docPages[currentPage - 1];

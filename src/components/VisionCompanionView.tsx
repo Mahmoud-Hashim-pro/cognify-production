@@ -375,6 +375,7 @@ import LiveTextCamera from './LiveTextCamera';
 import BarcodeReader from './BarcodeReader';
 import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
+import { takePendingSharedFile } from '../lib/shareTarget';
 
 export default function VisionCompanionView({
   profile,
@@ -1853,14 +1854,18 @@ Examine what is visible in front of the camera right now with utmost precision:
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    processImageFile(file);
+    e.target.value = '';
+  };
 
+  // Opens an image shared into the app from another app (WhatsApp etc.).
+  const processImageFile = (file: File) => {
     // Phase 6 Requirement H: Comprehensive file validation
     const validation = validateUploadedImageFile(file);
     if (!validation.isValid) {
       const msg = companionLang === 'ar' ? validation.errorMessageAr! : L(validation.errorMessageEn)!;
       toast.error(msg);
       speak(msg, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
-      e.target.value = '';
       return;
     }
 
@@ -1878,8 +1883,16 @@ Examine what is visible in front of the camera right now with utmost precision:
       describeScene(companionLang, dataUrl, undefined, true);
     };
     reader.readAsDataURL(file);
-    e.target.value = '';
   };
+
+  // An image shared into the app (share sheet) is handed over once on mount.
+  useEffect(() => {
+    const shared = takePendingSharedFile();
+    if (shared) {
+      processImageFile(shared);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const replaySpeech = () => {
     if (!lastDescription) return;
