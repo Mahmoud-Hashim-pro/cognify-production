@@ -721,7 +721,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 break-words">
                 {adminView === 'database' ? 'Infrastructure & Database Operations (Frankfurt europe-west1)' :
                  adminView === 'security' ? 'Security & DevTools Inspect Telemetry Stream' :
-                 adminView === 'accessibility' ? 'Accessibility Center · Special Needs Command' :
+                 adminView === 'accessibility' ? 'Accessibility Center · Accessibility Users Command' :
                  adminView === 'analytics' ? 'System Insights & Cognitive Diagnostics' :
                  adminView === 'tenancy' ? 'Multi-Tenant Business & Organization Management' :
                  adminView === 'api' ? 'Developer API Console, Webhooks & Token Quotas' :

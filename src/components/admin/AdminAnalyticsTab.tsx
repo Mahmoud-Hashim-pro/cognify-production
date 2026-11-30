@@ -42,7 +42,7 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
           { label: 'Total Registered Users', value: users.length, Icon: Users, cls: 'bg-[#16395E]/40 text-[#00AEB8] border border-[#00AEB8]/30' },
           { label: 'Active in Last 24h', value: users.filter(u => daysSinceActive(u) <= 1).length, Icon: Sparkles, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
           { label: 'Active in Last 7 Days', value: users.filter(u => daysSinceActive(u) <= 7).length, Icon: Activity, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
-          { label: 'Special Needs Learners', value: a11yCount, Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
+          { label: 'Accessibility Users', value: a11yCount, Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
         ].map(({ label, value, Icon, cls }) => (
           <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
             <div className={`p-3 rounded-2xl ${cls}`}>
