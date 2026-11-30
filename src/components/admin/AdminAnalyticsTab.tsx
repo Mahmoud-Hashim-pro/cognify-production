@@ -44,13 +44,13 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
           { label: 'Active in Last 7 Days', value: users.filter(u => daysSinceActive(u) <= 7).length, Icon: Activity, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
           { label: 'Accessibility Users', value: a11yCount, Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
         ].map(({ label, value, Icon, cls }) => (
-          <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
+          <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4 min-w-0">
             <div className={`p-3 rounded-2xl ${cls}`}>
               <Icon className="w-6 h-6" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-3xl font-black text-white leading-none">{value}</div>
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{label}</div>
+              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{label}</div>
             </div>
           </div>
         ))}

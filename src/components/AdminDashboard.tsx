@@ -842,7 +842,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       </header>
 
       {/* ── MAIN CONTENT CONTAINER ───────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-10 z-10 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-6 md:p-10 z-10 custom-scrollbar">
         <div className="max-w-7xl mx-auto space-y-8">
 
           {/* ════ VIEW 1: DIRECTORY ════ */}

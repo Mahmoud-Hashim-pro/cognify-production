@@ -2,16 +2,14 @@ import { useState } from "react";
 import { UserProfile, AccessibilityMode } from "../../types";
 import { toast } from "../Toast";
 import {
-  Accessibility, Activity, Ear, CheckCircle2, AlertTriangle, Mail, Eye,
-  Mic, User as UserIcon, Brain, Search, Copy, Download, Printer
+  Accessibility, Activity, CheckCircle2, AlertTriangle, Mail, Eye,
+  User as UserIcon, Brain, Search, Copy, Download, Printer
 } from "lucide-react";
 import { sectionOf, isAccessibilityUser } from "../../lib/access";
 
 // Visual identity for disability types (Accessibility Center)
 const DISABILITY_META: Record<string, { label: string; Icon: typeof Eye; bar: string }> = {
   'Visual Impairment': { label: 'Visual', Icon: Eye, bar: 'bg-indigo-500' },
-  'Hearing Impairment': { label: 'Hearing', Icon: Ear, bar: 'bg-rose-500' },
-  'Speech Impairment': { label: 'Speech', Icon: Mic, bar: 'bg-emerald-500' },
   'Cognitive/Learning Disability': { label: 'Cognitive', Icon: Brain, bar: 'bg-purple-500' },
   'Other': { label: 'Other', Icon: UserIcon, bar: 'bg-slate-400' },
 };
@@ -70,32 +68,53 @@ export default function AdminAccessibilityTab({
 
   const a11yAll = users.filter(isAccessibilityUser);
   const a11yActive7 = a11yAll.filter(u => daysSinceActive(u) <= 7).length;
-  const a11ySigners = a11yAll.filter(u => u.accessibilityMode === 'Sign-Only' || u.accessibilityMode === 'Vocal-Deaf').length;
   const a11yNew30 = a11yAll.filter(u => daysSinceActive(u) <= 30).length;
 
-  const disabilityCounts = Object.keys(DISABILITY_META).map((key) => ({
+  // Display only: Rafiqi is blind-first, so the list shows Visual, Cognitive and Other.
+  // Every other registered type is counted under Other, so no user drops out of the totals.
+  const SHOWN_DISABILITIES = ['Visual Impairment', 'Cognitive/Learning Disability'];
+  const disabilityCounts = [...SHOWN_DISABILITIES, 'Other'].map((key) => ({
     key,
     count: a11yAll.filter(u => {
       const raw = u.disabilityType || 'Other';
-      const canonical = DISABILITY_META[raw] ? raw : 'Other';
+      const canonical = SHOWN_DISABILITIES.includes(raw) ? raw : 'Other';
       return canonical === key;
     }).length,
   }));
   const maxDisability = Math.max(1, ...disabilityCounts.map(d => d.count));
 
-  const modeCounts = (Object.keys(MODE_META) as AccessibilityMode[]).map((m) => ({
-    mode: m,
-    count: a11yAll.filter(u => (u.accessibilityMode || 'None') === m).length,
-  }));
+  // Display only: show Visual and Standard; any other stored mode is counted under Other.
+  const SHOWN_MODES: AccessibilityMode[] = ['Visual', 'None'];
+  const modeCounts: { mode: AccessibilityMode | 'Other'; label: string; cls: string; count: number }[] = [
+    ...SHOWN_MODES.map((m) => ({
+      mode: m,
+      label: MODE_META[m].label,
+      cls: MODE_META[m].cls,
+      count: a11yAll.filter(u => (u.accessibilityMode || 'None') === m).length,
+    })),
+    {
+      mode: 'Other',
+      label: 'Other',
+      cls: 'bg-slate-800 text-slate-400 border border-[#16395E]/50',
+      count: a11yAll.filter(u => !SHOWN_MODES.includes((u.accessibilityMode || 'None') as AccessibilityMode)).length,
+    },
+  ];
 
   const copyA11yEmails = async () => {
     const emails = a11yAll.map(u => u.email).filter(Boolean).join(', ');
     await copyToClipboard(emails, `${a11yAll.length} email(s) copied to clipboard.`);
   };
 
+  const seenIdle = new Set<string>();
   const idleUsers = a11yAll
     .filter(u => { const d = daysSinceActive(u); return d >= 14 && d !== Infinity; })
-    .sort((a, b) => daysSinceActive(b) - daysSinceActive(a));
+    .sort((a, b) => daysSinceActive(b) - daysSinceActive(a))
+    .filter((u) => {
+      const key = (u.email || u.uid || '').toLowerCase().trim();
+      if (seenIdle.has(key)) return false;
+      seenIdle.add(key);
+      return true;
+    });
 
   const weeklyActivity = (() => {
     const buckets = Array.from({ length: 8 }, (_, i) => ({
@@ -150,8 +169,8 @@ export default function AdminAccessibilityTab({
       `<div class="kpi"><div class="v">${value}</div><div class="l">${label}</div></div>`;
     const disRows = disabilityCounts.map(({ key, count }) =>
       `<tr><td>${esc(DISABILITY_META[key].label)}</td><td class="c">${count}</td></tr>`).join('');
-    const modeRows = modeCounts.map(({ mode, count }) =>
-      `<tr><td>${esc(MODE_META[mode].label)}</td><td class="c">${count}</td></tr>`).join('');
+    const modeRows = modeCounts.map(({ label, count }) =>
+      `<tr><td>${esc(label)}</td><td class="c">${count}</td></tr>`).join('');
     const weekCells = weeklyActivity.map(w =>
       `<td class="c"><div class="bar" style="height:${Math.round((w.count / maxWeekly) * 60) + 4}px"></div><div class="wl">${w.label}</div><div class="wc">${w.count}</div></td>`).join('');
     const idleRows = idleUsers.length
@@ -180,7 +199,6 @@ export default function AdminAccessibilityTab({
       <div class="kpis">
         ${kpi('إجمالي المستخدمين', a11yAll.length)}
         ${kpi('نشطون آخر 7 أيام', a11yActive7)}
-        ${kpi('مستخدمو لغة الإشارة', a11ySigners)}
         ${kpi('خاملون +14 يوم', idleUsers.length)}
       </div>
       <h2>النشاط الأسبوعي (آخر 8 أسابيع)</h2>
@@ -196,11 +214,10 @@ export default function AdminAccessibilityTab({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
           { label: 'Accessibility Users', value: a11yAll.length, Icon: Accessibility, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
           { label: 'Active in Last 7 Days', value: a11yActive7, Icon: Activity, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-          { label: 'Sign Language Learners', value: a11ySigners, Icon: Ear, cls: 'bg-purple-500/15 text-purple-400 border border-purple-500/30' },
           { label: 'Active in Last 30 Days', value: a11yNew30, Icon: CheckCircle2, cls: 'bg-[#16395E]/40 text-[#00AEB8] border border-[#00AEB8]/30' },
         ].map(({ label, value, Icon, cls }) => (
           <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
@@ -273,15 +290,15 @@ export default function AdminAccessibilityTab({
         <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">By Active Operational Mode</h3>
           <div className="flex flex-wrap gap-2.5">
-            {modeCounts.map(({ mode, count }) => (
-              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${MODE_META[mode].cls}`}>
-                {MODE_META[mode].label}
+            {modeCounts.map(({ mode, label, cls, count }) => (
+              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${cls}`}>
+                {label}
                 <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-lg font-mono text-white">{count}</span>
               </span>
             ))}
           </div>
           <p className="text-xs text-slate-400 font-medium mt-5 leading-relaxed">
-            The active operational mode represents how the learner interacts with Rafiqi in real-time (e.g., Eye Gaze, Euphonia vocal triggers, or Sign avatar).
+            The active operational mode represents how the learner interacts with Rafiqi in real-time (for example screen-reader and voice-first mode).
           </p>
         </section>
       </div>

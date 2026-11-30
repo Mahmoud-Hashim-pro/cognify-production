@@ -739,10 +739,10 @@ export default function AdminDatabaseHub({
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black text-white font-mono">
-                  {(collectionStats.estimatedStorageKb / 1024).toFixed(2)} MB
+                  ~{(collectionStats.estimatedStorageKb / 1024).toFixed(2)} MB
                 </span>
                 <span className="text-xs font-bold text-slate-500 font-mono">
-                  {selectedClusterTier === 'blaze' ? '/ Pay-as-you-go' : '/ 1,024 MB max'}
+                  (estimate) {selectedClusterTier === 'blaze' ? '/ Pay-as-you-go' : '/ 1,024 MB max'}
                 </span>
               </div>
               <div className="h-2 w-full bg-[#0D2542] rounded-full overflow-hidden border border-[#16395E]/60 mt-2 p-0.5">
@@ -773,17 +773,17 @@ export default function AdminDatabaseHub({
             </div>
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-black text-white font-mono">1 Active</span>
+                <span className="text-2xl font-black text-white font-mono">Not measured</span>
                 <span className="text-xs font-bold text-slate-500 font-mono">
                   {selectedClusterTier === 'blaze' ? '/ 1,000,000 pool max' : '/ 100 pool max'}
                 </span>
               </div>
               <div className="h-2 w-full bg-[#0D2542] rounded-full overflow-hidden border border-[#16395E]/60 mt-2 p-0.5">
-                <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: '1%' }} />
+                <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: '0%' }} />
               </div>
             </div>
             <div className="flex justify-between text-xs text-slate-500 font-mono">
-              <span>{selectedClusterTier === 'blaze' ? '< 0.001% Pool Used' : '1% Pool Used'}</span>
+              <span>Live connection count is not tracked</span>
               <span>Firestore WebSocket Multiplexed</span>
             </div>
           </div>
