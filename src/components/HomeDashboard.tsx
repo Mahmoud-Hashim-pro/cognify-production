@@ -307,7 +307,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-colors ${
           isDarkMode 
             ? 'bg-[#112C4F] border-[#24476F]' 
-            : 'bg-white border-slate-200'
+            : 'bg-white border-slate-300 shadow-sm'
         }`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -457,7 +457,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 className={`group p-3 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-2 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
-                    : 'bg-white border-slate-200 hover:border-[#1769AA]'
+                    : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
                 } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-h-[64px]`}
                 aria-label={isAr ? sec.titleAr : L(sec.titleEn)}
               >
