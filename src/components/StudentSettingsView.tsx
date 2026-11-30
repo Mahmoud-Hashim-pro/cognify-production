@@ -790,7 +790,7 @@ export default function StudentSettingsView({
           <div 
             role="tablist"
             aria-label={localize(profile.language, 'Personalization Sections', 'أقسام التخصيص والإعدادات')}
-            className="flex items-center gap-2 flex-nowrap overflow-x-auto custom-scrollbar pb-2 pt-2 border-b border-slate-200 dark:border-[#16395E]"
+            className="flex items-center gap-2 flex-wrap pb-2 pt-2 border-b border-slate-200 dark:border-[#16395E]"
           >
             {tabsConfig.map((t) => {
               const TabIcon = t.icon;
