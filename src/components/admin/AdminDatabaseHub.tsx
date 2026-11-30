@@ -210,60 +210,12 @@ export default function AdminDatabaseHub({
     return `${diffDays}d ago`;
   };
 
-  const DEFAULT_SENTINEL_INCIDENTS = useMemo(() => [
-    {
-      id: 'inc-1',
-      userEmail: 'Anonymous / Guest',
-      userName: 'Anonymous / Guest',
-      ip: '154.180.219.140',
-      eventType: 'DevTools Opened',
-      pageUrl: '/admin/database',
-      timestampMs: Date.now() - 3 * 3600 * 1000,
-    },
-    {
-      id: 'inc-2',
-      userEmail: 'hashem@egjug.org',
-      userName: 'hashem@egjug.org',
-      ip: '63.245.220.100',
-      eventType: 'DevTools Opened',
-      pageUrl: '/',
-      timestampMs: Date.now() - 14 * 3600 * 1000,
-    },
-    {
-      id: 'inc-3',
-      userEmail: 'Anonymous / Guest',
-      userName: 'Anonymous / Guest',
-      ip: '196.134.28.72',
-      eventType: 'DevTools Opened',
-      pageUrl: '/login',
-      timestampMs: Date.now() - 17 * 3600 * 1000,
-    },
-    {
-      id: 'inc-4',
-      userEmail: 'modyhashim2006@gmail.com',
-      userName: 'Mahmoud Hashim',
-      ip: '197.43.63.64',
-      eventType: 'DevTools Opened',
-      pageUrl: '/admin/database',
-      timestampMs: Date.now() - 22 * 3600 * 1000,
-    },
-    {
-      id: 'inc-5',
-      userEmail: 'Anonymous / Guest',
-      userName: 'Anonymous / Guest',
-      ip: '156.216.25.148',
-      eventType: 'DevTools Opened',
-      pageUrl: '/',
-      timestampMs: Date.now() - 24 * 3600 * 1000,
-    },
-  ], []);
-
   const displayedSentinelAudits = useMemo(() => {
     if (securityAudits.length > 0) {
       return sentinelExpanded ? securityAudits : securityAudits.slice(0, 5);
     }
-    return DEFAULT_SENTINEL_INCIDENTS;
-  }, [securityAudits, sentinelExpanded, DEFAULT_SENTINEL_INCIDENTS]);
+    return [];
+  }, [securityAudits, sentinelExpanded]);
 
   // Document Inspector filtered list
   const inspectedUsersList = useMemo(() => {
@@ -468,7 +420,7 @@ export default function AdminDatabaseHub({
           <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-4">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Incidents</div>
             <div className="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-1">
-              {securityAudits.length > 0 ? securityAudits.length : 89}
+              {securityAudits.length}
             </div>
           </div>
 
@@ -480,10 +432,10 @@ export default function AdminDatabaseHub({
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-white font-mono mt-1">
-              {new Set(securityAudits.map(s => s.ip)).size || 18}
+              {new Set(securityAudits.map(s => s.ip)).size}
             </div>
             <div className="text-xs text-slate-500 font-mono mt-0.5">
-              {new Set(securityAudits.map(s => s.ip)).size || 18} distinct networks
+              {new Set(securityAudits.map(s => s.ip)).size} distinct networks
             </div>
           </div>
 
@@ -497,7 +449,7 @@ export default function AdminDatabaseHub({
           <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-4">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Latest Incident</div>
             <div className="text-xl sm:text-2xl font-black text-slate-200 font-mono mt-1">
-              {formatSentinelTime(securityAudits[0]?.timestampMs || Date.now() - 3600000 * 3)}
+              {securityAudits[0]?.timestampMs ? formatSentinelTime(securityAudits[0].timestampMs) : 'None yet'}
             </div>
           </div>
         </div>
@@ -563,7 +515,7 @@ export default function AdminDatabaseHub({
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
           <span className="text-xs text-slate-500 font-mono">
-            Showing {displayedSentinelAudits.length} of {securityAudits.length || 50} incidents ({securityAudits.length || 89} total in database)
+            Showing {displayedSentinelAudits.length} of {securityAudits.length} incidents
           </span>
           <button
             onClick={() => setSentinelExpanded(!sentinelExpanded)}
@@ -572,7 +524,7 @@ export default function AdminDatabaseHub({
             {sentinelExpanded ? (
               <>Collapse (5) <ChevronUp className="w-3.5 h-3.5" /></>
             ) : (
-              <>View All ({securityAudits.length || 50}) <ChevronDown className="w-3.5 h-3.5" /></>
+              <>View All ({securityAudits.length}) <ChevronDown className="w-3.5 h-3.5" /></>
             )}
           </button>
         </div>
@@ -835,7 +787,7 @@ export default function AdminDatabaseHub({
                   ? 'bg-sky-500/15 text-sky-400 border-sky-400/70'
                   : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
               }`}>
-                {Math.max(0, 500 - (dbHealth?.latencyMs || 18))} ms Buffer
+                {dbHealth?.latencyMs ? `${Math.max(0, 500 - dbHealth.latencyMs)} ms Buffer` : 'Not measured yet'}
               </span>
             </div>
             <div>
@@ -847,7 +799,7 @@ export default function AdminDatabaseHub({
                     ? 'text-sky-400'
                     : 'text-rose-400'
                 }`}>
-                  {dbHealth?.latencyMs || 18} ms
+                  {dbHealth?.latencyMs ? `${dbHealth.latencyMs} ms` : 'Not measured'}
                 </span>
                 <span className="text-xs font-bold text-slate-500 font-mono">/ 500 ms SLA</span>
               </div>
@@ -860,12 +812,12 @@ export default function AdminDatabaseHub({
                       ? 'bg-sky-500'
                       : 'bg-rose-500'
                   }`}
-                  style={{ width: `${Math.min(100, Math.max(1, ((dbHealth?.latencyMs || 18) / 500) * 100))}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, ((dbHealth?.latencyMs || 0) / 500) * 100))}%` }}
                 />
               </div>
             </div>
             <div className="flex justify-between text-xs text-slate-500 font-mono">
-              <span>{Math.min(100, (((dbHealth?.latencyMs || 18) / 500) * 100)).toFixed(1)}% Pressure</span>
+              <span>{Math.min(100, (((dbHealth?.latencyMs || 0) / 500) * 100)).toFixed(1)}% Pressure</span>
               <span>Target: &lt; 250 ms (Edge POP)</span>
             </div>
           </div>
@@ -902,7 +854,7 @@ export default function AdminDatabaseHub({
                 : (dbHealth?.latencyMs || 0) < 600
                 ? 'text-sky-400'
                 : 'text-rose-400'
-            }`}>{dbHealth?.latencyMs || 18} ms</span>
+            }`}>{dbHealth?.latencyMs ? `${dbHealth.latencyMs} ms` : 'Not measured'}</span>
             <span className="text-xs text-slate-400 ml-1.5 font-mono">roundtrip</span>
           </div>
           <div className={`text-xs flex items-center gap-1 font-bold ${
