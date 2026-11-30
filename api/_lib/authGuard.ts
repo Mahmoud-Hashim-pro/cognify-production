@@ -4,6 +4,7 @@
  * and claims validation. Rejects unauthenticated callers, forged tokens, and body.uid bypasses.
  */
 import crypto from 'crypto';
+import { logSecurityEvent } from './securityLog.js';
 
 export interface AuthValidationResult {
   authenticated: boolean;
@@ -102,7 +103,7 @@ async function getGooglePublicCerts(): Promise<Record<string, string>> {
  * Strictly requires Authorization: Bearer <token>.
  * Rejects body.uid bypass attempts and invalid/unverified tokens.
  */
-export async function verifyRequestAuth(req: any): Promise<AuthValidationResult> {
+async function verifyRequestAuthImpl(req: any): Promise<AuthValidationResult> {
   const token = extractBearerToken(req);
 
   // If no bearer token is present, REJECT immediately.
@@ -236,4 +237,17 @@ export async function verifyRequestAuth(req: any): Promise<AuthValidationResult>
   } catch (err) {
     return { authenticated: false, error: 'Failed to verify authentication credentials.' };
   }
+}
+/**
+ * verifyRequestAuth wrapper: when a caller PRESENTS a token that fails
+ * validation (forged, expired, malformed), record it as a security event.
+ * Missing tokens are normal logged-out traffic and are not logged.
+ */
+export async function verifyRequestAuth(req: any): Promise<AuthValidationResult> {
+  const hadToken = !!extractBearerToken(req);
+  const result = await verifyRequestAuthImpl(req);
+  if (hadToken && !result.authenticated) {
+    logSecurityEvent('invalid_token', req, result.error);
+  }
+  return result;
 }
