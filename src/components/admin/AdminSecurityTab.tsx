@@ -56,6 +56,46 @@ export default function AdminSecurityTab({
     return Array.from(map.values()).sort((a, b) => b.count - a.count);
   }, [securityAudits]);
 
+  // Read-only summary of the audit records that are already loaded (no extra reads, no writes).
+  const securitySummary = useMemo(() => {
+    const TYPE_LABELS: Record<string, string> = {
+      devtools_inspect_shortcut: 'Inspect shortcut (F12, Ctrl+Shift+I)',
+      devtools_opened: 'Developer tools opened',
+      contextmenu_inspect: 'Right-click inspect',
+      debugger_probe: 'Debugger probe',
+    };
+    const byType = new Map<string, number>();
+    const byIp = new Map<string, { ip: string; count: number; times: number[]; who: Set<string> }>();
+    securityAudits.forEach((a) => {
+      byType.set(a.eventType, (byType.get(a.eventType) || 0) + 1);
+      const ip = a.ip || 'unknown';
+      const row = byIp.get(ip) || { ip, count: 0, times: [], who: new Set<string>() };
+      row.count++;
+      if (a.timestampMs) row.times.push(a.timestampMs);
+      row.who.add(a.email || a.uid || 'anonymous');
+      byIp.set(ip, row);
+    });
+    // Repeated = 3 or more events from one IP inside any 10 minute window.
+    const WINDOW = 10 * 60 * 1000;
+    const repeated = Array.from(byIp.values())
+      .map((r) => {
+        const t = r.times.slice().sort((x, y) => x - y);
+        let burst = 0;
+        for (let i = 0, j = 0; i < t.length; i++) {
+          while (t[i] - t[j] > WINDOW) j++;
+          burst = Math.max(burst, i - j + 1);
+        }
+        return { ...r, burst };
+      })
+      .filter((r) => r.burst >= 3)
+      .sort((x, y) => y.burst - x.burst)
+      .slice(0, 5);
+    const types = Array.from(byType.entries())
+      .map(([type, count]) => ({ type, label: TYPE_LABELS[type] || type, count }))
+      .sort((x, y) => y.count - x.count);
+    return { types, repeated };
+  }, [securityAudits]);
+
   // Filtered security audits
   const filteredAudits = useMemo(() => {
     return securityAudits.filter((record) => {
@@ -172,6 +212,46 @@ export default function AdminSecurityTab({
             <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">Right-Click Inspects</div>
           </div>
         </div>
+      </section>
+
+      {/* Recent security events: read-only summary of the loaded audit records */}
+      <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-rose-400" />
+          <h3 className="text-sm font-black text-white uppercase tracking-tight">Recent security events</h3>
+        </div>
+        <p className="text-xs text-slate-400 leading-relaxed">
+          These are page-inspection signals recorded by the app (developer tools, inspect shortcuts, right-click inspect). They are not proof of an attack: a student pressing F12 looks the same. Server-side events such as blocked requests or rate-limit hits are not recorded here.
+        </p>
+        {securityAudits.length === 0 ? (
+          <p className="text-xs font-bold text-slate-300">No security events recorded yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 min-w-0">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">By type</div>
+              {securitySummary.types.map((t) => (
+                <div key={t.type} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="text-slate-200 min-w-0">{t.label}</span>
+                  <span className="font-mono font-bold text-slate-300 shrink-0">{t.count}</span>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2 min-w-0">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Repeated from one IP (3+ in 10 minutes)</div>
+              {securitySummary.repeated.length === 0 ? (
+                <p className="text-xs text-slate-300">None in the loaded records.</p>
+              ) : (
+                securitySummary.repeated.map((r) => (
+                  <div key={r.ip} className="flex items-start justify-between gap-3 text-xs">
+                    <span className="text-slate-200 font-mono min-w-0 break-all">{r.ip}</span>
+                    <span className="text-rose-400 font-bold shrink-0">{r.burst} events, {r.who.size} {r.who.size === 1 ? 'account' : 'accounts'}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-slate-500">Based on the {securityAudits.length} most recent records loaded (limit {auditLimit}).</p>
       </section>
 
       {/* Stream Controls: Live Beacon + Action Buttons */}

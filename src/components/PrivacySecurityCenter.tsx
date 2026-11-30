@@ -60,7 +60,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
   // Audit Log State
   // Starts empty: entries are added only by real actions taken on this page.
   const [auditChain, setAuditChain] = useState<AuditLogEntry[]>([]);
-  const [chainTampered, setChainTampered] = useState(false);
 
   // Mock Student State Fallback
   const activeStudent: StudentState = useMemo(() => {
@@ -291,33 +290,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
     return verifyAuditChain(auditChain);
   }, [auditChain]);
 
-  const simulateTampering = () => {
-    if (auditChain.length > 1) {
-      const copy = [...auditChain];
-      // Tamper with payload digest of the middle entry
-      copy[1] = {
-        ...copy[1],
-        payloadDigest: sha256('MALICIOUS_TAMPERED_PAYLOAD_' + Math.random())
-      };
-      setAuditChain(copy);
-      setChainTampered(true);
-    }
-  };
-
-  const repairChain = () => {
-    // Recompute valid hashes
-    const copy = [...auditChain];
-    for (let i = 0; i < copy.length; i++) {
-      const prevH = i === 0 ? GENESIS_PREV_HASH : copy[i - 1].entryHash;
-      copy[i] = {
-        ...copy[i],
-        prevHash: prevH,
-        entryHash: sha256(`${prevH}:${copy[i].timestamp}:${copy[i].action}:${copy[i].actorUid}:${copy[i].targetUid}:${copy[i].payloadDigest}`)
-      };
-    }
-    setAuditChain(copy);
-    setChainTampered(false);
-  };
 
   return (
     <div className="w-full min-h-screen bg-[#080409] text-slate-100 p-4 sm:p-8 font-sans relative">
@@ -699,23 +671,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                {!chainTampered ? (
-                  <button
-                    onClick={simulateTampering}
-                    className="py-2 px-3.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-semibold transition"
-                  >
-                    Simulate Tampering Attack
-                  </button>
-                ) : (
-                  <button
-                    onClick={repairChain}
-                    className="py-2 px-3.5 bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white rounded-xl text-xs font-bold hover:bg-[#5BB0F0] transition"
-                  >
-                    Restore & Recalculate Chain
-                  </button>
-                )}
-              </div>
             </div>
 
             {/* Live Chain Verification Status Badge */}
