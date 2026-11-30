@@ -1854,21 +1854,16 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 },
                               ];
                           return (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl pt-2 text-start">
+                            // Minimal text chips: same prompts, no card wall.
+                            <div className="flex flex-wrap items-center justify-center gap-2 w-full max-w-xl pt-1">
                               {suggestions.map((c) => (
                                 <button
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="p-3.5 rounded-xl border border-[#24476F] bg-[#112C4F] hover:bg-[#112C4F]/80 hover:border-[#1769AA] text-[#F8FAFC] transition-all flex items-center gap-3 text-start cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] active:scale-[0.99]"
+                                  className="min-h-[40px] px-3.5 py-1.5 rounded-full border border-[#24476F] text-[#C7D8EA] text-xs font-semibold hover:border-[#1769AA] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
-                                  <span className="p-2 rounded-lg bg-[#17355C] border border-[#24476F] shrink-0">
-                                    {c.icon}
-                                  </span>
-                                  <div className="min-w-0 flex-1">
-                                    <h4 className="font-semibold text-xs sm:text-sm text-[#F8FAFC]">{L(c.title)}</h4>
-                                    <p className="text-xs text-[#64748B] truncate mt-0.5">{L(c.desc)}</p>
-                                  </div>
+                                  {L(c.title)}
                                 </button>
                               ))}
                             </div>
