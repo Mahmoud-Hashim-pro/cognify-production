@@ -137,19 +137,9 @@ export default function ProfilePage({
   // Hook into real student state
   const { studentState } = useStudentState(profile.uid, profile.level);
 
-  // Real Mastery Calculation
+  // Mastery records still drive the per-subject bars below; the single
+  // "mastery %" headline was removed at her request.
   const masteryRecords = useMemo(() => Object.values(studentState?.conceptMastery || {}), [studentState?.conceptMastery]);
-  const hasMasteryData = masteryRecords.length > 0 || (profile.questionScore !== undefined && profile.questionScore > 0);
-  const computedMastery = useMemo(() => {
-    if (masteryRecords.length > 0) {
-      const sum = masteryRecords.reduce((acc, c) => acc + (c.accuracy || 0), 0);
-      return Math.min(100, Math.max(0, Math.round((sum / masteryRecords.length) * 100)));
-    }
-    if (profile.questionScore && profile.questionScore > 0) {
-      return Math.round(profile.questionScore);
-    }
-    return 0; // Real 0% when no assessments completed
-  }, [masteryRecords, profile.questionScore]);
 
   // Real Subject Curriculum Breakdown
   const subjectProgress = useMemo(() => {
@@ -254,7 +244,6 @@ export default function ProfilePage({
           : localize(profile.language, 'Education level not set', 'المرحلة الدراسية غير محددة');
 
   const sessionCount = profile.chatThreads?.length || 0;
-  const knowledgePoints = profile.points ?? 0;
 
   const handleSave = async () => {
     setSaving(true);
@@ -314,9 +303,6 @@ export default function ProfilePage({
   };
 
   // SVG Circular Donut calculations
-  const donutRadius = 40;
-  const donutCircumference = 2 * Math.PI * donutRadius; // ~251.32
-  const donutStrokeOffset = donutCircumference - (donutCircumference * computedMastery) / 100;
 
   return (
     <div 
@@ -418,8 +404,8 @@ export default function ProfilePage({
           </p>
         </div>
 
-        {/* ── 4 TOP OVERVIEW METRIC CARDS ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* ── TOP OVERVIEW METRIC CARDS (only values that come from real data) ── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           
           {/* Card 1: Academic Level */}
           <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex items-center gap-4 text-start">
@@ -433,49 +419,6 @@ export default function ProfilePage({
               <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
                 {displayLevel}
               </h3>
-            </div>
-          </div>
-
-          {/* Card 2: Academic Mastery */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex items-center gap-4 text-start">
-            <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#18C6C3] shrink-0">
-              <Target className="w-6 h-6" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-[#B8C7D9] font-medium">
-                {localize(profile.language, 'Academic Mastery', 'نسبة التمكن الدراسي')}
-              </p>
-              <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
-                {hasMasteryData ? `${computedMastery}%` : localize(profile.language, 'No data yet', 'لا توجد بيانات بعد')}
-              </h3>
-              {/* Horizontal mini progress bar */}
-              <div className="h-1.5 w-full bg-[#102C4D] rounded-full overflow-hidden mt-1.5 mb-1">
-                <div 
-                  className="h-full bg-gradient-to-r from-[#1769AA] to-[#18C6C3] rounded-full transition-all duration-700"
-                  style={{ width: `${computedMastery}%` }}
-                />
-              </div>
-              <p className="text-xs text-[#B8C7D9] truncate">
-                {localize(profile.language, 'Progress toward your goals', 'التقدم نحو أهدافك')}
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Knowledge Points */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex items-center gap-4 text-start">
-            <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#18C6C3] shrink-0">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-[#B8C7D9] font-medium">
-                {localize(profile.language, 'Knowledge Points', 'رصيد المعرفة المكتسبة')}
-              </p>
-              <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
-                {knowledgePoints.toLocaleString()}
-              </h3>
-              <p className="text-xs font-semibold text-[#18C6C3] mt-0.5 truncate flex items-center gap-1">
-                <span>{localize(profile.language, 'Total earned', 'إجمالي ما اكتسبته')}</span>
-              </p>
             </div>
           </div>
 
@@ -750,57 +693,8 @@ export default function ProfilePage({
               {/* Progress Body: Radial Meter (Left) + Subject Progress Bars (Right) */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-6">
                 
-                {/* Left: Circular SVG Donut Chart */}
-                <div className="md:col-span-5 flex flex-col items-center justify-center p-2">
-                  <div className="relative w-40 h-40 flex items-center justify-center">
-                    <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
-                      <defs>
-                        <linearGradient id="academicDonutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#1769AA" />
-                          <stop offset="100%" stopColor="#18C6C3" />
-                        </linearGradient>
-                      </defs>
-                      {/* Background circle track */}
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r={donutRadius}
-                        stroke="#102C4D"
-                        className="donut-track"
-                        strokeWidth="9"
-                        fill="transparent"
-                      />
-                      {/* Foreground animated progress arc */}
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r={donutRadius}
-                        stroke="url(#academicDonutGrad)"
-                        strokeWidth="9"
-                        strokeDasharray={donutCircumference}
-                        strokeDashoffset={donutStrokeOffset}
-                        strokeLinecap="round"
-                        fill="transparent"
-                        className="transition-all duration-1000 ease-out"
-                      />
-                    </svg>
-
-                    {/* Center Percentage & Label */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="text-3xl font-black text-[#F4F7FB] tracking-tight">
-                        {computedMastery}%
-                      </span>
-                      <span className="text-xs font-semibold text-[#B8C7D9] mt-0.5">
-                        {hasMasteryData
-                          ? localize(profile.language, 'Overall Progress', 'التقدم العام')
-                          : localize(profile.language, 'No Data Yet', 'لا توجد بيانات بعد')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
                 {/* Right: Subject Progress Bars */}
-                <div className="md:col-span-7 space-y-4">
+                <div className="md:col-span-12 space-y-4">
                   {subjectProgress.every(sub => !sub.hasData) && (
                     <p className="text-xs text-[#B8C7D9] text-start">
                       {localize(profile.language, 'No data yet. Subject progress appears after you answer questions.', 'لا توجد بيانات بعد. يظهر تقدمك في كل مادة بعد الإجابة عن أسئلة.')}

@@ -606,6 +606,8 @@ export default function App() {
     return currentView === f.targetView;
   };
   const barSection: ProductSectionId | null = (() => {
+    // The profile page is reached from the avatar; no feature chip row above it.
+    if (currentView === 'profile') return null;
     if (currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)) return null;
     const matches = (id: ProductSectionId) => sectionToolButtons(id).some(isFeatureActive);
     let id: ProductSectionId | null = null;
@@ -850,7 +852,7 @@ export default function App() {
             uid: user.uid,
             email: user.email || "",
             name: user.displayName || user.email?.split('@')[0] || "User",
-            points: 100,
+            points: 0, // no invented starting balance; points come from real answers
             questionHistory: [],
             level: 'Basic',
             role: 'Student',
@@ -991,7 +993,7 @@ export default function App() {
     }
 
     const newProfile: UserProfile = {
-      points: 100,
+      points: 0, // no invented starting balance; points come from real answers
       questionHistory: [],
       level: 'Intermediate',
       role: 'Student',

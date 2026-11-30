@@ -61,7 +61,7 @@ import {
   clearDocumentReadingHistory,
 } from '../lib/audioDocumentIntelligenceEngine';
 
-export type SettingsTabId = 'general' | 'voice' | 'descriptions' | 'shortcuts' | 'history' | 'memory' | 'offline';
+export type SettingsTabId = 'general' | 'voice' | 'descriptions' | 'shortcuts' | 'history' | 'memory' | 'privacy' | 'offline';
 
 export interface StudentSettingsViewProps {
   profile: UserProfile;
@@ -717,6 +717,7 @@ export default function StudentSettingsView({
     { id: 'shortcuts', labelAr: 'الأوامر والاختصارات', labelEn: 'Shortcuts & Commands', icon: Keyboard },
     { id: 'history', labelAr: 'سجل القراءة', labelEn: 'Reading History', icon: History },
     { id: 'memory', labelAr: 'الذاكرة والخصوصية', labelEn: 'Memory & Privacy', icon: ShieldCheck },
+    { id: 'privacy', labelAr: 'الخصوصية والأمان', labelEn: 'Privacy & Security', icon: ShieldCheck },
     { id: 'offline', labelAr: 'العمل دون إنترنت', labelEn: 'Offline Capabilities', icon: Wifi },
   ];
 
@@ -1937,6 +1938,32 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 7: OFFLINE CAPABILITIES (العمل دون إنترنت)
            ═════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'privacy' && (
+          <div className="space-y-4">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] space-y-3 text-start">
+              <h2 className="text-sm font-black text-slate-900 dark:text-[#F4F7FB] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
+                <span>{localize(profile.language, 'Privacy & Security', 'الخصوصية والأمان')}</span>
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-[#A9C4DD]">
+                {localize(
+                  profile.language,
+                  'Your data controls live in one place: what is stored, what leaves the device, and how to export or delete everything.',
+                  'كل ما يخص بياناتك في مكان واحد: إيه اللي متخزن، وإيه اللي بيطلع من الجهاز، وإزاي تصدّر بياناتك أو تمسحها.'
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate?.('privacy')}
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{localize(profile.language, 'Open Privacy & Security Center', 'افتح مركز الخصوصية والأمان')}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'offline' && (
           <div 
             id="panel-offline" 
