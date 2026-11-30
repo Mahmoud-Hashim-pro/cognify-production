@@ -18,7 +18,7 @@ import {
 } from './ui';
 import { UserProfile, AccessibilityMode, Message, LanguagePreference } from '../types';
 import { 
-  Settings, Eye, Accessibility, Menu, Sparkles, User, Ear, Mic, Flame,
+  Eye, Accessibility, Menu, Sparkles, User, Ear, Mic, Flame,
   ArrowLeft, ArrowRight, MessageSquare, Globe, Check, Brain,
   Building2, Zap, Radio, Shield, ListFilter, Layers, 
   SlidersHorizontal, CheckCircle2, ChevronRight, ChevronDown, Grid, List, BookOpen, ShieldCheck,
@@ -1172,24 +1172,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               <span>{localize(profile.language, 'My Progress', 'تقدمي')}</span>
             </button>
 
-            {/* Settings */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSectionLanding(null);
-                handleSelectTab('settings');
-              }}
-              aria-current={activeTab === 'settings' ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer text-start ${
-                activeTab === 'settings'
-                  ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                  : 'font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-              }`}
-            >
-              <Settings className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-              <span>{localize(profile.language, 'Settings', 'الإعدادات')}</span>
-            </button>
-
             {/* Users & Database (Admin Only) */}
             {isAdmin && (
               <button
@@ -1403,25 +1385,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     >
                       <Activity className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
                       <span>{localize(profile.language, 'My Progress', 'تقدمي الدراسي')}</span>
-                    </button>
-
-                    {/* Settings */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileSidebarOpen(false);
-                        setSelectedSectionLanding(null);
-                        handleSelectTab('settings');
-                      }}
-                      aria-current={activeTab === 'settings' ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer text-start ${
-                        activeTab === 'settings'
-                          ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                          : 'font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-                      }`}
-                    >
-                      <Settings className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                      <span>{localize(profile.language, 'Settings', 'الإعدادات')}</span>
                     </button>
 
                     {/* Users & Database (Admin Only) */}
