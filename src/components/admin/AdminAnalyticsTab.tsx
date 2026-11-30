@@ -50,7 +50,7 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
             </div>
             <div className="min-w-0">
               <div className="text-3xl font-black text-white leading-none">{value}</div>
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{label}</div>
+              <div className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide mt-1.5 [overflow-wrap:normal] [word-break:normal]">{label}</div>
             </div>
           </div>
         ))}
@@ -63,8 +63,9 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
             <Brain className="w-4 h-4 text-[#00AEB8]" /> Cognitive Stages
           </h3>
           <div className="space-y-3.5">
-            {(['Basic', 'Intermediate', 'Advanced'] as CognitiveLevel[]).map(lvl => {
-              const count = users.filter(u => (u.level || 'Intermediate') === lvl).length;
+            {(['Basic', 'Intermediate', 'Advanced', 'Not set'] as (CognitiveLevel | 'Not set')[]).map(lvl => {
+              // Display only: a missing level is shown as 'Not set', not counted as Intermediate.
+              const count = users.filter(u => (u.level || 'Not set') === lvl).length;
               const pct = users.length ? Math.round((count / users.length) * 100) : 0;
               return (
                 <div key={lvl} className="space-y-1.5">
@@ -87,8 +88,8 @@ export default function AdminAnalyticsTab({ users }: AdminAnalyticsTabProps) {
             <BookOpen className="w-4 h-4 text-emerald-400" /> Language Preferences
           </h3>
           <div className="space-y-3.5">
-            {['Egyptian Ammiya', 'Arabic', 'English', 'French', 'Spanish'].map(lang => {
-              const count = users.filter(u => (u.language || 'English') === lang).length;
+            {['Egyptian Ammiya', 'Arabic', 'English', 'French', 'Spanish', 'Not set'].map(lang => {
+              const count = users.filter(u => (u.language || 'Not set') === lang).length;
               const pct = users.length ? Math.round((count / users.length) * 100) : 0;
               return (
                 <div key={lang} className="space-y-1.5">

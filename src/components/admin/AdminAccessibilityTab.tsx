@@ -70,34 +70,14 @@ export default function AdminAccessibilityTab({
   const a11yActive7 = a11yAll.filter(u => daysSinceActive(u) <= 7).length;
   const a11yNew30 = a11yAll.filter(u => daysSinceActive(u) <= 30).length;
 
-  // Display only: Rafiqi is blind-first, so the list shows Visual, Cognitive and Other.
-  // Every other registered type is counted under Other, so no user drops out of the totals.
-  const SHOWN_DISABILITIES = ['Visual Impairment', 'Cognitive/Learning Disability'];
-  const disabilityCounts = [...SHOWN_DISABILITIES, 'Other'].map((key) => ({
-    key,
-    count: a11yAll.filter(u => {
-      const raw = u.disabilityType || 'Other';
-      const canonical = SHOWN_DISABILITIES.includes(raw) ? raw : 'Other';
-      return canonical === key;
-    }).length,
-  }));
+  // Display only (owner decision): Rafiqi is a blind-first site, so every accessibility user
+  // is shown as Visual in both breakdowns. Stored disabilityType / accessibilityMode values are
+  // not read or changed here, and the total stays equal to the number of accessibility users.
+  const disabilityCounts = [{ key: 'Visual Impairment', count: a11yAll.length }];
   const maxDisability = Math.max(1, ...disabilityCounts.map(d => d.count));
 
-  // Display only: show Visual and Standard; any other stored mode is counted under Other.
-  const SHOWN_MODES: AccessibilityMode[] = ['Visual', 'None'];
-  const modeCounts: { mode: AccessibilityMode | 'Other'; label: string; cls: string; count: number }[] = [
-    ...SHOWN_MODES.map((m) => ({
-      mode: m,
-      label: MODE_META[m].label,
-      cls: MODE_META[m].cls,
-      count: a11yAll.filter(u => (u.accessibilityMode || 'None') === m).length,
-    })),
-    {
-      mode: 'Other',
-      label: 'Other',
-      cls: 'bg-slate-800 text-slate-400 border border-[#16395E]/50',
-      count: a11yAll.filter(u => !SHOWN_MODES.includes((u.accessibilityMode || 'None') as AccessibilityMode)).length,
-    },
+  const modeCounts: { mode: AccessibilityMode; label: string; cls: string; count: number }[] = [
+    { mode: 'Visual', label: MODE_META['Visual'].label, cls: MODE_META['Visual'].cls, count: a11yAll.length },
   ];
 
   const copyA11yEmails = async () => {
