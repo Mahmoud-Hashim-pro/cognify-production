@@ -811,6 +811,30 @@ export default function StudentSettingsView({
                       window.location.hash = t.id === 'general' ? '#settings' : `#settings/${t.id}`;
                     }
                   }}
+                  onKeyDown={(e) => {
+                    // ARIA tabs pattern: arrows move between tabs, Home/End jump to
+                    // the ends. Without this the unselected tabs (tabIndex -1)
+                    // cannot be reached from the keyboard at all.
+                    const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+                    if (!keys.includes(e.key)) return;
+                    e.preventDefault();
+                    const rtl = isAr;
+                    const idx = tabsConfig.findIndex((x) => x.id === t.id);
+                    let next = idx;
+                    if (e.key === 'Home') next = 0;
+                    else if (e.key === 'End') next = tabsConfig.length - 1;
+                    else if (e.key === 'ArrowRight') next = rtl ? idx - 1 : idx + 1;
+                    else if (e.key === 'ArrowLeft') next = rtl ? idx + 1 : idx - 1;
+                    if (next < 0) next = tabsConfig.length - 1;
+                    if (next >= tabsConfig.length) next = 0;
+                    const target = tabsConfig[next];
+                    setActiveTab(target.id);
+                    if (typeof window !== 'undefined') {
+                      window.location.hash = target.id === 'general' ? '#settings' : `#settings/${target.id}`;
+                    }
+                    const el = document.getElementById(`tab-${target.id}`);
+                    el?.focus();
+                  }}
                   className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isSelected 
                       ? 'bg-[#1769AA] text-white shadow-md' 
@@ -1939,7 +1963,12 @@ export default function StudentSettingsView({
             TAB 7: OFFLINE CAPABILITIES (العمل دون إنترنت)
            ═════════════════════════════════════════════════════════════════ */}
         {activeTab === 'privacy' && (
-          <div className="space-y-4">
+          <div
+            id="panel-privacy"
+            role="tabpanel"
+            aria-labelledby="tab-privacy"
+            className="space-y-4"
+          >
             <div className="p-5 rounded-2xl bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] space-y-3 text-start">
               <h2 className="text-sm font-black text-slate-900 dark:text-[#F4F7FB] flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />

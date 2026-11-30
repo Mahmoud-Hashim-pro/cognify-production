@@ -527,10 +527,24 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     }
   };
 
+  // Spoken-status announcements for read-aloud (a blind user cannot see the
+  // button flip back, so start / stop / finish are announced through a live region).
+  const [ttsAnnouncement, setTtsAnnouncement] = useState('');
+  const stoppedByUserRef = useRef<string | null>(null);
+  const ttsAnnounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const announceTts = (text: string) => {
+    if (ttsAnnounceTimer.current) clearTimeout(ttsAnnounceTimer.current);
+    setTtsAnnouncement('');
+    // Clearing first makes the same sentence announce again next time.
+    ttsAnnounceTimer.current = setTimeout(() => setTtsAnnouncement(text), 60);
+  };
+
   const handleSpeak = (m: Message) => {
     if (speakingMessageId === m.id) {
+      stoppedByUserRef.current = m.id;
       cancelSpeech();
       setSpeakingMessageId(null);
+      announceTts(localize(profile.language, 'Reading stopped', 'تم إيقاف القراءة'));
       return;
     }
 
@@ -545,8 +559,17 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     // installed for their language). Now routed through the shared helper
     // (lib/tts.ts), which detects that case, and we surface it as a toast +
     // clear the "speaking" indicator instead of leaving it stuck.
+    announceTts(localize(profile.language, 'Reading the answer aloud', 'جاري قراءة الإجابة'));
     speakText(m.content, profile.language, {
-      onEnd: () => setSpeakingMessageId((prev) => (prev === messageId ? null : prev)),
+      onEnd: () => {
+        // A manual stop already announced itself and cleared the id.
+        if (stoppedByUserRef.current === messageId) {
+          stoppedByUserRef.current = null;
+          return;
+        }
+        setSpeakingMessageId((prev) => (prev === messageId ? null : prev));
+        announceTts(localize(profile.language, 'Finished reading', 'انتهت القراءة'));
+      },
       onError: (err) => {
         setSpeakingMessageId((prev) => (prev === messageId ? null : prev));
         if (err === 'audio-play-blocked') {
@@ -1748,6 +1771,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Read-aloud status announcer */}
+          <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+            {ttsAnnouncement}
+          </div>
 
           {/* Screen-reader announcer */}
           <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">
