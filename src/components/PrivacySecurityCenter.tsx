@@ -379,7 +379,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   {isArabic ? 'محاكي الخصوصية التفاضلية (Laplace Mechanism)' : L('Laplace Mechanism Simulator')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Perturbs raw aggregate analytics with controlled calibrated noise ($b = \Delta f / \epsilon$) so individual student records can never be reconstructed.
+                  Perturbs raw aggregate analytics with controlled calibrated noise (b = Δf / ε) so individual student records can never be reconstructed.
                 </p>
               </div>
 
@@ -404,7 +404,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
                 <div>
                   <div className="flex justify-between text-xs font-semibold mb-1 text-slate-300">
-                    <span>Privacy Parameter ($\epsilon$): Smaller = More Noise / Greater Privacy</span>
+                    <span>Privacy Parameter (ε): Smaller = More Noise / Greater Privacy</span>
                     <span className="text-[#5BB0F0] font-mono">ε = {epsilon}</span>
                   </div>
                   <input
