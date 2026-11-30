@@ -1460,3 +1460,18 @@ html.high-contrast button:focus-visible {
 .admin-light [class*="border-[#4A1224"], .admin-light [class*="border-[#16395E"] { border-color: #CBDCEC !important; }
 .admin-light [class*="divide-[#4A1224"] > :not(:last-child) { border-color: #DCE7F3 !important; }
 .admin-light [class*="text-[#"][class*="38BDF8"] { color: #075985 !important; }
+
+/* Profile page: faint grey / teal text in the light theme. Colours only. */
+.tool-light .text-\[\#B8C7D9\] { color: #334155 !important; }
+.tool-light .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
+.tool-light .text-\[\#18C6C3\] { color: #0E7490 !important; }
+.tool-light .text-\[\#5BB0F0\] { color: #1769AA !important; }
+:root:not(.dark) .tool-auto .text-\[\#B8C7D9\] { color: #334155 !important; }
+:root:not(.dark) .tool-auto .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
+:root:not(.dark) .tool-auto .text-\[\#18C6C3\] { color: #0E7490 !important; }
+:root:not(.dark) .tool-auto .text-\[\#5BB0F0\] { color: #1769AA !important; }
+/* Progress tracks and dark chips on the profile page, light theme. Colours only. */
+.tool-light .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
+.tool-light .donut-track { stroke: #DCE8F5 !important; }
+:root:not(.dark) .tool-auto .donut-track { stroke: #DCE8F5 !important; }

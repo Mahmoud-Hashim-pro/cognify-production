@@ -161,30 +161,35 @@ export default function ProfilePage({
       }
       return 0;
     };
+    const hasRecords = (conceptIds: string[]) => masteryRecords.some(m => conceptIds.includes(m.conceptId));
 
     return [
       {
         nameEn: 'Computer Science Fundamentals',
         nameAr: 'أسس علوم الحاسب والبرمجة',
         percentage: getAvgAccuracy(['variables_types', 'control_flow', 'functions']),
+        hasData: hasRecords(['variables_types', 'control_flow', 'functions']),
         gradient: 'from-[#1769AA] to-[#18C6C3]',
       },
       {
         nameEn: 'Data Structures & Algorithms',
         nameAr: 'هياكل البيانات والخوارزميات',
         percentage: getAvgAccuracy(['memory_addresses', 'data_structures', 'binary_trees', 'algorithmic_complexity']),
+        hasData: hasRecords(['memory_addresses', 'data_structures', 'binary_trees', 'algorithmic_complexity']),
         gradient: 'from-[#1769B0] to-[#1769AA]',
       },
       {
         nameEn: 'Web Development',
         nameAr: 'تطوير تطبيقات الويب والواجهات',
         percentage: getAvgAccuracy(['web_development', 'http_protocols', 'dom_manipulation']),
+        hasData: hasRecords(['web_development', 'http_protocols', 'dom_manipulation']),
         gradient: 'from-[#1769AA] to-[#18C6C3]',
       },
       {
         nameEn: 'Database Systems',
         nameAr: 'أنظمة قواعد البيانات وإدارتها',
         percentage: getAvgAccuracy(['database_systems', 'sql_queries', 'normalization']),
+        hasData: hasRecords(['database_systems', 'sql_queries', 'normalization']),
         gradient: 'from-[#1769AA] to-[#18C6C3]',
       },
     ];
@@ -201,7 +206,7 @@ export default function ProfilePage({
           const mapped = events.map(e => ({
             date: formatActivityDate(e.timestamp, isAr),
             activity: e.payload?.topic || e.payload?.subject || (isAr ? 'جلسة تقييم تفاعلية' : L('Interactive Assessment')),
-            result: e.payload?.isCorrect ? '90%' : 'Completed',
+            result: e.payload?.isCorrect ? (isAr ? 'إجابة صحيحة' : 'Correct') : (isAr ? 'مكتمل' : 'Completed'),
             resultType: e.payload?.isCorrect ? 'score' : 'completed',
           }));
           setRealEvents(mapped);
@@ -216,7 +221,7 @@ export default function ProfilePage({
     
     if (profile.chatThreads && profile.chatThreads.length > 0) {
       return profile.chatThreads.slice(-4).reverse().map((t, idx) => ({
-        date: formatActivityDate(t.updatedAt || Date.now() - idx * 86400000 * 2, isAr),
+        date: t.updatedAt ? formatActivityDate(t.updatedAt, isAr) : '—',
         activity: t.title || (isAr ? 'جلسة إرشاد ذكي' : L('AI Tutor Session')),
         result: isAr ? 'مكتمل' : L('Completed'),
         resultType: 'completed',
@@ -231,11 +236,11 @@ export default function ProfilePage({
 
   const displayUniversity = (profile.university && profile.university !== 'Other')
     ? profile.university
-    : 'Cairo University (جامعة القاهرة)';
+    : '';
 
   const displayFaculty = (profile.faculty && profile.faculty !== 'Other')
     ? profile.faculty
-    : 'Faculty of Computer Science & AI (كلية الحاسبات والذكاء الاصطناعي)';
+    : '';
 
   const displayLevel = profile.educationLevel === 'University'
     ? localize(profile.language, 'Undergraduate', 'مرحلة جامعية')
@@ -243,9 +248,10 @@ export default function ProfilePage({
       ? localize(profile.language, 'Professional', 'مستوى مهني')
       : profile.educationLevel || localize(profile.language, 'Undergraduate', 'مرحلة جامعية');
 
+  // Only the level the learner actually has; no invented year or semester.
   const displayPace = profile.level
-    ? `${profile.level} • 6th Semester`
-    : localize(profile.language, 'Year 3 • 6th Semester', 'السنة الثالثة • الفصل السادس');
+    ? String(profile.level)
+    : localize(profile.language, 'Level not set', 'المستوى غير محدد');
 
   const sessionCount = profile.chatThreads?.length || 0;
   const knowledgePoints = profile.points ?? 0;
@@ -443,7 +449,7 @@ export default function ProfilePage({
                 {localize(profile.language, 'Academic Mastery', 'نسبة التمكن الدراسي')}
               </p>
               <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
-                {computedMastery}%
+                {hasMasteryData ? `${computedMastery}%` : localize(profile.language, 'No data yet', 'لا توجد بيانات بعد')}
               </h3>
               {/* Horizontal mini progress bar */}
               <div className="h-1.5 w-full bg-[#102C4D] rounded-full overflow-hidden mt-1.5 mb-1">
@@ -471,7 +477,7 @@ export default function ProfilePage({
                 {knowledgePoints.toLocaleString()}
               </h3>
               <p className="text-xs font-semibold text-[#18C6C3] mt-0.5 truncate flex items-center gap-1">
-                <span>↑ +12 {localize(profile.language, 'this week', 'هذا الأسبوع')}</span>
+                <span>{localize(profile.language, 'Total earned', 'إجمالي ما اكتسبته')}</span>
               </p>
             </div>
           </div>
@@ -489,7 +495,7 @@ export default function ProfilePage({
                 {sessionCount}
               </h3>
               <p className="text-xs text-[#B8C7D9] mt-0.5 truncate">
-                {localize(profile.language, 'Total sessions this month', 'إجمالي الجلسات هذا الشهر')}
+                {localize(profile.language, 'Total sessions', 'إجمالي الجلسات')}
               </p>
             </div>
           </div>
@@ -650,14 +656,8 @@ export default function ProfilePage({
 
               {/* Role & Level Subtitle */}
               <p className="text-xs text-[#B8C7D9] mt-1 font-medium">
-                {localize(profile.language, 'Student • Undergraduate', 'طالب • مرحلة جامعية')}
+                {localize(profile.language, 'Student', 'طالب')} • {displayLevel}
               </p>
-
-              {/* Status Pill: ● Enrolled */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#082344] text-[#18C6C3] border border-[#16395E] mt-3 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-[#18C6C3] animate-pulse" />
-                <span>{localize(profile.language, 'Enrolled', 'مقيد')}</span>
-              </div>
 
               {/* Institutional Details List */}
               <div className="w-full space-y-4 pt-6 border-t border-[#16395E] mt-6 text-start">
@@ -672,7 +672,7 @@ export default function ProfilePage({
                       {localize(profile.language, 'University', 'الجامعة')}
                     </p>
                     <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate" title={displayUniversity}>
-                      {displayUniversity}
+                      {displayUniversity || localize(profile.language, 'Not set', 'غير محدد')}
                     </p>
                   </div>
                 </div>
@@ -687,22 +687,7 @@ export default function ProfilePage({
                       {localize(profile.language, 'Faculty / Major', 'الكلية / التخصص')}
                     </p>
                     <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate" title={displayFaculty}>
-                      {displayFaculty}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Enrollment Status Row */}
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#B8C7D9]">
-                      {localize(profile.language, 'Enrollment Status', 'حالة القيد والانتظام')}
-                    </p>
-                    <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate">
-                      {localize(profile.language, 'Enrolled • Regular Standing', 'مقيد • انتظام كامل معتمد')}
+                      {displayFaculty || localize(profile.language, 'Not set', 'غير محدد')}
                     </p>
                   </div>
                 </div>
@@ -717,7 +702,7 @@ export default function ProfilePage({
                       {localize(profile.language, 'Member Since', 'تاريخ الانضمام')}
                     </p>
                     <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate">
-                      {formatActivityDate((profile as any).createdAt || profile.lastQuizDate || profile.lastActiveDate || Date.now(), isAr)}
+                      {(profile as any).createdAt ? formatActivityDate((profile as any).createdAt, isAr) : localize(profile.language, 'Not available', 'غير متاح')}
                     </p>
                   </div>
                 </div>
@@ -778,6 +763,7 @@ export default function ProfilePage({
                         cy="50"
                         r={donutRadius}
                         stroke="#102C4D"
+                        className="donut-track"
                         strokeWidth="9"
                         fill="transparent"
                       />
@@ -812,7 +798,12 @@ export default function ProfilePage({
 
                 {/* Right: Subject Progress Bars */}
                 <div className="md:col-span-7 space-y-4">
-                  {subjectProgress.map((sub, idx) => (
+                  {subjectProgress.every(sub => !sub.hasData) && (
+                    <p className="text-xs text-[#B8C7D9] text-start">
+                      {localize(profile.language, 'No data yet. Subject progress appears after you answer questions.', 'لا توجد بيانات بعد. يظهر تقدمك في كل مادة بعد الإجابة عن أسئلة.')}
+                    </p>
+                  )}
+                  {subjectProgress.filter(sub => sub.hasData).map((sub, idx) => (
                     <div key={idx} className="space-y-1.5 text-start">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-[#F4F7FB] truncate">

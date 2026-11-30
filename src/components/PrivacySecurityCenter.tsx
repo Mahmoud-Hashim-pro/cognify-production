@@ -58,12 +58,8 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
   const [erasureManifest, setErasureManifest] = useState<CascadeErasureManifest | null>(null);
 
   // Audit Log State
-  const [auditChain, setAuditChain] = useState<AuditLogEntry[]>(() => {
-    const t0 = Date.now() - 60000;
-    const e1 = createAuditEntry('admin_root', 'SECURITY_SCAN', 'system', { scan: 'daily_integrity' }, GENESIS_PREV_HASH, t0);
-    const e2 = createAuditEntry('system_auth', 'PROFILE_UPDATE', currentStudent?.uid || 'student_demo', { field: 'cognitiveStage' }, e1.entryHash, t0 + 15000);
-    return [e1, e2];
-  });
+  // Starts empty: entries are added only by real actions taken on this page.
+  const [auditChain, setAuditChain] = useState<AuditLogEntry[]>([]);
   const [chainTampered, setChainTampered] = useState(false);
 
   // Mock Student State Fallback
@@ -747,6 +743,9 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
             {/* Audit Chain Cards */}
             <div className="space-y-3">
+              {auditChain.length === 0 && (
+                <p className="text-xs text-slate-400">No audit entries yet. Actions you take on this page will be recorded here.</p>
+              )}
               {auditChain.map((entry, index) => (
                 <div
                   key={entry.id}
