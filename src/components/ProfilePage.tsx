@@ -4,7 +4,7 @@ import { UserProfile, EducationLevel, AccessibilityMode, LanguagePreference } fr
 import { 
   GraduationCap, Award, Zap, Clock, Target, BookOpen, ShieldCheck, Calendar, 
   ArrowLeft, Edit3, Save, X, Sun, Moon, Camera, CheckCircle2, 
-  BarChart2, ChevronRight, TrendingUp, Sparkles,
+  BarChart2, TrendingUp, Sparkles,
   Loader2, Mail, Languages, MapPin
 } from 'lucide-react';
 import { formatDate } from '../lib/utils';
@@ -15,6 +15,7 @@ import AccessibilityPassportModal from './AccessibilityPassportModal';
 import { toast } from './Toast';
 import { useStudentState } from '../lib/useStudentState';
 import { getLearningEventHistory } from '../lib/learningEvents';
+import { getConcept } from '../lib/conceptGraph';
 
 interface ProfilePageProps {
   profile: UserProfile;
@@ -104,6 +105,95 @@ function getInitials(name?: string, email?: string): string {
   return 'MA';
 }
 
+interface ActivityRow {
+  date: string;
+  activity: string;
+  result: string;
+  resultType: 'score' | 'completed';
+}
+
+// Names the app records in English that mean nothing to an Arabic reader.
+const ACTIVITY_TERMS_AR: Record<string, string> = {
+  math: 'رياضيات',
+  reading: 'قراءة',
+  writing: 'كتابة',
+  spelling: 'إملاء',
+  memory: 'ذاكرة',
+  comprehension: 'فهم المقروء',
+  science: 'علوم',
+  english: 'لغة إنجليزية',
+  general: 'عام',
+};
+
+/**
+ * Turns one recorded learning event into a row that says exactly what happened.
+ * Returns null for event types that are not student activity (hints, feedback,
+ * interventions), so the table never shows a label that was invented for it.
+ */
+function describeLearningEvent(event: any, isAr: boolean): ActivityRow | null {
+  const payload: any = event?.payload || {};
+  const rawTopic = String(payload.topic || payload.conceptId || payload.subject || '').trim();
+
+  const concept =
+    (payload.conceptId && getConcept(payload.conceptId)) ||
+    (rawTopic && getConcept(rawTopic)) ||
+    undefined;
+
+  let topicLabel = concept
+    ? isAr
+      ? concept.nameAr
+      : L(concept.nameEn)
+    : rawTopic.replace(/_/g, ' ').trim();
+
+  const lower = topicLabel.toLowerCase();
+  if (ACTIVITY_TERMS_AR[lower]) topicLabel = isAr ? ACTIVITY_TERMS_AR[lower] : topicLabel;
+
+  // Older records stored English slugs ("spelling_rules", "writing"). In the
+  // Arabic interface an untranslated slug reads like leftover demo text, so we
+  // show only the activity name and never invent an Arabic meaning for it.
+  if (isAr && !concept && /[A-Za-z]/.test(topicLabel)) topicLabel = '';
+
+  const withTopic = (prefixEn: string, prefixAr: string) => {
+    const prefix = isAr ? prefixAr : L(prefixEn);
+    return topicLabel ? `${prefix}${topicLabel}` : prefix.replace(/[:\s]+$/, '');
+  };
+
+  switch (event?.type) {
+    case 'EXERCISE_ANSWERED':
+      return {
+        date: formatActivityDate(event.timestamp, isAr),
+        activity: withTopic('Quick comprehension check: ', 'فحص فهم: '),
+        result: payload.isCorrect ? (isAr ? 'إجابة صحيحة' : 'Correct') : isAr ? 'إجابة خاطئة' : 'Incorrect',
+        resultType: payload.isCorrect ? 'score' : 'completed',
+      };
+    case 'LESSON_COMPLETED':
+      return {
+        date: formatActivityDate(event.timestamp, isAr),
+        activity: withTopic('Lesson: ', 'درس: '),
+        result: isAr ? 'أكملت الدرس' : 'Lesson completed',
+        resultType: 'completed',
+      };
+    case 'EVALUATION_COMPLETED': {
+      const score = typeof payload.postScore === 'number' ? Math.round(payload.postScore) : null;
+      return {
+        date: formatActivityDate(event.timestamp, isAr),
+        activity: withTopic('Assessment: ', 'تقييم: '),
+        result: score === null ? (isAr ? 'تم التقييم' : 'Assessed') : `${score}%`,
+        resultType: 'score',
+      };
+    }
+    case 'CONCEPT_MASTERED':
+      return {
+        date: formatActivityDate(event.timestamp, isAr),
+        activity: withTopic('Mastered: ', 'أتقنت: '),
+        result: isAr ? 'إتقان' : 'Mastered',
+        resultType: 'score',
+      };
+    default:
+      return null;
+  }
+}
+
 function formatActivityDate(dateVal: any, isAr: boolean): string {
   try {
     const d = new Date(dateVal);
@@ -122,8 +212,7 @@ export default function ProfilePage({
   profile, 
   onMenuClick, 
   setProfile, 
-  onNavigateBack, 
-  onNavigate,
+  onNavigateBack,
   isDarkMode = true,
   toggleTheme
 }: ProfilePageProps) {
@@ -185,41 +274,40 @@ export default function ProfilePage({
     ];
   }, [masteryRecords]);
 
-  // Real Activity Stream
-  const [realEvents, setRealEvents] = useState<any[]>([]);
+  // ── Real Activity Stream ─────────────────────────────────────────────
+  // Only events the app actually recorded for this account are listed
+  // (users/{uid}/learningEvents). Nothing is generated here: no canned rows,
+  // no chat sessions dressed up as "completed" work.
+  const [realEvents, setRealEvents] = useState<ActivityRow[]>([]);
+  const [activityLoading, setActivityLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
+    setActivityLoading(true);
+    // Never leave the table stuck on "loading" if the history read stalls
+    // (offline, or Firestore unreachable). It just falls back to the honest
+    // empty state; a late answer still fills the rows.
+    const guard = setTimeout(() => { if (active) setActivityLoading(false); }, 6000);
     if (profile.uid) {
-      getLearningEventHistory(profile.uid, 6).then((events) => {
-        if (active && events && events.length > 0) {
-          const mapped = events.map(e => ({
-            date: formatActivityDate(e.timestamp, isAr),
-            activity: e.payload?.topic || e.payload?.subject || (isAr ? 'جلسة تقييم تفاعلية' : L('Interactive Assessment')),
-            result: e.payload?.isCorrect ? (isAr ? 'إجابة صحيحة' : 'Correct') : (isAr ? 'مكتمل' : 'Completed'),
-            resultType: e.payload?.isCorrect ? 'score' : 'completed',
-          }));
-          setRealEvents(mapped);
-        }
-      }).catch(() => {});
+      getLearningEventHistory(profile.uid, 40)
+        .then((events) => {
+          if (!active) return;
+          const rows = (events || [])
+            .map((e) => describeLearningEvent(e, isAr))
+            .filter((r): r is ActivityRow => r !== null)
+            .reverse()
+            .slice(0, 6);
+          setRealEvents(rows);
+        })
+        .catch(() => {})
+        .finally(() => { if (active) setActivityLoading(false); });
+    } else {
+      setActivityLoading(false);
     }
-    return () => { active = false; };
+    return () => { active = false; clearTimeout(guard); };
   }, [profile.uid, isAr]);
 
-  const activities = useMemo(() => {
-    if (realEvents.length > 0) return realEvents;
-    
-    if (profile.chatThreads && profile.chatThreads.length > 0) {
-      return profile.chatThreads.slice(-4).reverse().map((t, idx) => ({
-        date: t.updatedAt ? formatActivityDate(t.updatedAt, isAr) : '—',
-        activity: t.title || (isAr ? 'جلسة إرشاد ذكي' : L('AI Tutor Session')),
-        result: isAr ? 'مكتمل' : L('Completed'),
-        resultType: 'completed',
-      }));
-    }
-
-    return []; // No fabricated activities
-  }, [realEvents, profile.chatThreads, isAr]);
+  const activities = realEvents;
 
   const studentDisplayName = formatHumanDisplayName(profile.name, profile.email);
   const monogram = getInitials(studentDisplayName, profile.email);
@@ -736,14 +824,15 @@ export default function ProfilePage({
                   </h3>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate?.('chat')}
-                  className="text-xs font-semibold text-[#18C6C3] hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <span>{localize(profile.language, 'View All', 'عرض الكل')}</span>
-                  <ChevronRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                </button>
+                {!activityLoading && activities.length > 0 && (
+                  <span className="text-xs text-[#B8C7D9]">
+                    {localize(
+                      profile.language,
+                      `${activities.length} recorded`,
+                      `${activities.length} مسجّل`
+                    )}
+                  </span>
+                )}
               </div>
 
               {/* Table / List */}
@@ -757,10 +846,20 @@ export default function ProfilePage({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#16395E]/50">
-                    {activities.length === 0 ? (
+                    {activityLoading ? (
                       <tr>
                         <td colSpan={3} className="py-8 text-center text-xs text-[#B8C7D9]/70">
-                          {localize(profile.language, 'No learning activity recorded yet. Start a study session to track your progress!', 'لم يتم تسجيل أنشطة تعليمية حتى الآن. ابدأ جلسة دراسية جديدة لتسجيل تقدمك!')}
+                          {localize(profile.language, 'Loading your recorded activity...', 'جارٍ تحميل نشاطك المسجّل...')}
+                        </td>
+                      </tr>
+                    ) : activities.length === 0 ? (
+                      <tr>
+                        <td colSpan={3} className="py-8 text-center text-xs text-[#B8C7D9]/70">
+                          {localize(
+                            profile.language,
+                            'Nothing recorded yet. An entry appears here when you answer a quick comprehension check, finish a lesson, or complete an assessment.',
+                            'لا يوجد نشاط مسجّل بعد. يظهر هنا سطر عندما تحل فحص فهم، أو تكمل درسًا، أو تنهي تقييمًا.'
+                          )}
                         </td>
                       </tr>
                     ) : (
