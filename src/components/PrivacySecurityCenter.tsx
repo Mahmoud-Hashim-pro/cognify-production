@@ -7,15 +7,11 @@ import {
   Lock,
   CheckCircle2,
   AlertTriangle,
-  RefreshCw,
   Cpu,
-  Key,
   FileCheck
 } from 'lucide-react';
 import type { StudentState } from '../types/studentState';
 import {
-  applyDifferentialPrivacy,
-  createDefaultDPBudget,
   packageStudentExport,
   executeCascadeErasure,
   createAuditEntry,
@@ -38,18 +34,8 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
   currentStudent,
   isArabic = false
 }) => {
-  const [activeTab, setActiveTab] = useState<'dp' | 'export' | 'erasure' | 'audit'>('dp');
+  const [activeTab, setActiveTab] = useState<'export' | 'erasure' | 'audit'>('export');
 
-  // Differential Privacy State
-  const [epsilon, setEpsilon] = useState<number>(0.5);
-  const [testMetric, setTestMetric] = useState<number>(75);
-  const [dpBudget, setDpBudget] = useState(() => createDefaultDPBudget(10.0));
-  const [lastPerturbation, setLastPerturbation] = useState<{
-    perturbed: number;
-    noise: number;
-  } | null>(null);
-
-  // Export State
   const [exportJson, setExportJson] = useState<string | null>(null);
   const [exportChecksum, setExportChecksum] = useState<string | null>(null);
 
@@ -102,37 +88,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
     };
   }, [currentStudent]);
 
-  // Handle Differential Privacy Perturbation
-  const handleApplyDP = () => {
-    try {
-      const result = applyDifferentialPrivacy(
-        testMetric,
-        {
-          epsilon,
-          sensitivity: 1.0,
-          minBounds: 0,
-          maxBounds: 100
-        },
-        dpBudget
-      );
-      setLastPerturbation({ perturbed: result.perturbedValue, noise: result.noiseAdded });
-      setDpBudget({ ...dpBudget });
-
-      // Add to audit trail
-      const lastEntry = auditChain[auditChain.length - 1];
-      const prevH = lastEntry ? lastEntry.entryHash : GENESIS_PREV_HASH;
-      const auditEntry = createAuditEntry(
-        'analyst_user',
-        'DP_QUERY',
-        'cohort_analytics',
-        { epsilon, raw: testMetric, perturbed: result.perturbedValue },
-        prevH
-      );
-      setAuditChain(prev => [...prev, auditEntry]);
-    } catch (err: any) {
-      toast.error(err.message || 'DP Budget Error', isArabic ? 'خطأ في ميزانية الخصوصية' : L('Differential Privacy Error'));
-    }
-  };
 
   // Handle Export Generation
   const handleGenerateExport = () => {
@@ -344,7 +299,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
             {[
-              { id: 'dp', label: isArabic ? 'الخصوصية التفاضلية' : L('Differential Privacy'), icon: Cpu },
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
               { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
               { id: 'audit', label: isArabic ? 'سجل التدقيق المشفر' : L('Chained Audit Trail'), icon: FileCheck }
@@ -369,146 +323,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           </div>
         </div>
 
-        {/* Tab 1: Differential Privacy Simulator */}
-        {activeTab === 'dp' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 backdrop-blur-xl shadow-2xl space-y-6">
-              <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Cpu className="w-5 h-5 text-[#5BB0F0]" />
-                  {isArabic ? 'محاكي الخصوصية التفاضلية (Laplace Mechanism)' : L('Laplace Mechanism Simulator')}
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Perturbs raw aggregate analytics with controlled calibrated noise (b = Δf / ε) so individual student records can never be reconstructed.
-                </p>
-              </div>
-
-              {/* Metric Input & Epsilon Slider */}
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1 text-slate-300">
-                    <span>Target Metric Value (e.g. Class Pointers Mastery %)</span>
-                    <span className="text-[#5BB0F0] font-mono">{testMetric}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={testMetric}
-                    aria-label={isArabic ? 'القيمة الخام الأصلية' : L('Raw query test metric')}
-                    aria-valuetext={`${testMetric}%`}
-                    onChange={e => setTestMetric(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#5BB0F0]"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1 text-slate-300">
-                    <span>Privacy Parameter (ε): Smaller = More Noise / Greater Privacy</span>
-                    <span className="text-[#5BB0F0] font-mono">ε = {epsilon}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.1"
-                    max="2.0"
-                    step="0.1"
-                    value={epsilon}
-                    aria-label={isArabic ? 'معامل الخصوصية التفاضلية إبسيلون' : L('Differential privacy parameter epsilon')}
-                    aria-valuetext={`epsilon ${epsilon}`}
-                    onChange={e => setEpsilon(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#5BB0F0]"
-                  />
-                  <div className="flex justify-between text-xs text-slate-500 mt-1">
-                    <span>0.1 (High Anonymity / Strong Noise)</span>
-                    <span>2.0 (High Precision / Low Noise)</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleApplyDP}
-                  className="w-full py-3 px-4 bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold rounded-2xl hover:opacity-95 transition shadow-lg shadow-[#5BB0F0]/20 flex items-center justify-center gap-2"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  {isArabic ? 'تطبيق ضوضاء الخصوصية وخصم الميزانية' : L('Apply Laplace Noise & Query Anonymized Aggregate')}
-                </button>
-              </div>
-
-              {/* Perturbation Result Box */}
-              {lastPerturbation && (
-                <div className="p-4 bg-[#080409] border border-[#5BB0F0]/30 rounded-2xl grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <span className="text-xs text-slate-400 uppercase font-bold block">Raw True Value</span>
-                    <span className="text-xl font-bold font-mono text-slate-200">{testMetric}%</span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-[#5BB0F0] uppercase font-bold block">Laplace Noise</span>
-                    <span className={`text-xl font-bold font-mono ${lastPerturbation.noise >= 0 ? 'text-emerald-400' : 'text-sky-400'}`}>
-                      {lastPerturbation.noise > 0 ? `+${lastPerturbation.noise}` : lastPerturbation.noise}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-xs text-emerald-400 uppercase font-bold block">DP Published Value</span>
-                    <span className="text-xl font-bold font-mono text-white">{lastPerturbation.perturbed}%</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* DP Budget Card */}
-            <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 backdrop-blur-xl shadow-2xl flex flex-col justify-between">
-              <div>
-                <h3 className="text-md font-bold text-white flex items-center gap-2">
-                  <Key className="w-4 h-4 text-sky-400" />
-                  {isArabic ? 'ميزانية الخصوصية الإجمالية' : L('Differential Privacy Budget')}
-                </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Limits aggregate queries to prevent cumulative database reconstruction attacks.
-                </p>
-
-                <div className="mt-6 space-y-4">
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-xs text-slate-400">Remaining Budget</span>
-                    <span className="text-2xl font-bold font-mono text-[#5BB0F0]">
-                      {dpBudget.remainingBudget.toFixed(2)} / {dpBudget.totalBudget.toFixed(1)} ε
-                    </span>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full transition-all duration-300 ${
-                        dpBudget.remainingBudget > 4
-                          ? 'bg-emerald-500'
-                          : dpBudget.remainingBudget > 1.5
-                          ? 'bg-sky-500'
-                          : 'bg-rose-500'
-                      }`}
-                      style={{ width: `${(dpBudget.remainingBudget / dpBudget.totalBudget) * 100}%` }}
-                    />
-                  </div>
-
-                  <div className="text-xs text-slate-400 space-y-1">
-                    <div className="flex justify-between">
-                      <span>Consumed Budget:</span>
-                      <span className="font-mono text-white">{dpBudget.consumedBudget.toFixed(2)} ε</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Executed Queries:</span>
-                      <span className="font-mono text-white">{dpBudget.queryLog.length}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setDpBudget(createDefaultDPBudget(10.0))}
-                className="mt-6 w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl transition flex items-center justify-center gap-2"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> Reset Privacy Epoch Budget
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Tab 2: Self-Service Data Export */}
         {activeTab === 'export' && (
