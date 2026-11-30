@@ -1452,24 +1452,18 @@ export default function VisionCompanionView({
     return canvas.toDataURL('image/jpeg', 0.85);
   };
 
-  const playDemoSample = useCallback((lang: 'ar' | 'en' | 'fr' = companionLang, targetTool: VisualToolId = activeTool) => {
-    const currentToolDef = VISUAL_TOOLS.find((t) => t.id === targetTool) || VISUAL_TOOLS[0];
-    const sampleText =
+  // "Test Audio" only checks that the voice works. It never writes a sample result into the
+  // Latest Result panel (the old canned descriptions looked like real findings).
+  const playDemoSample = useCallback((lang: 'ar' | 'en' | 'fr' = companionLang, _targetTool: VisualToolId = activeTool) => {
+    const testText =
       lang === 'ar'
-        ? currentToolDef.demoSampleAr
+        ? 'هذا اختبار للصوت. لو سمعت هذه الجملة فالصوت يعمل.'
         : lang === 'fr'
-        ? currentToolDef.demoSampleFr
-        : currentToolDef.demoSampleEn;
-
-    setShowGuestAuthCard(false);
-    setLastDescription(sampleText);
-    setStatus('ready');
-    setAnnounce(sampleText);
-    setObservationTimestamp(Date.now());
-    setObservationType('previous');
+        ? 'Test audio. Si vous entendez cette phrase, la voix fonctionne.'
+        : 'Audio test. If you can hear this sentence, the voice is working.';
 
     const voiceLang = lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English';
-    speak(sampleText, voiceLang, {
+    speak(testText, voiceLang, {
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
     });
