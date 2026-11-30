@@ -133,12 +133,18 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(homeDashboardCode.includes('Good afternoon') || homeDashboardCode.includes('Good evening') || homeDashboardCode.includes('مساء الخير'), 'HomeDashboard must include afternoon/evening greeting');
   assert(homeDashboardCode.includes('profile.name'), 'HomeDashboard greets user by name');
 
-  // Dominant Primary Action
-  assert(homeDashboardCode.includes('Launch Visual Assistant') || homeDashboardCode.includes('تشغيل المساعد البصري'), 'HomeDashboard dominant primary action must be Launch Visual Assistant');
+  // Dominant Primary Action: the official sections list is the one way in.
+  // The old "Quick Access" row was removed because it repeated Section 1 and the
+  // Passport that the user menu and Section 6 already offer.
+  assert(!homeDashboardCode.includes('QUICK ACTIONS'), 'HomeDashboard must not duplicate the sections with a Quick Access shortcut row');
+  assert(homeDashboardCode.includes('The Six Official Product Sections') || homeDashboardCode.includes('أقسام رفيقي الستة الرسمية'),
+    'HomeDashboard primary action is the official six sections list');
 
-  // Secondary Quick Actions
+  // No duplicate shortcuts: the removed hearing suite stays out, and the Passport
+  // has a single entry point (user menu + Section 6), not a second dashboard button.
   assert(!homeDashboardCode.includes("onSelectTab('deaf')"), 'HomeDashboard has no link to the removed captions/hearing suite');
-  assert(homeDashboardCode.includes('Accessibility Passport') || homeDashboardCode.includes('جواز التسهيلات الموحد'), 'HomeDashboard secondary actions must include Passport');
+  assert(!homeDashboardCode.includes('Accessibility Passport') && !homeDashboardCode.includes('جواز التسهيلات الموحد'),
+    'HomeDashboard must not duplicate the Passport shortcut');
 
   // Exactly Six Section Cards
   assert(homeDashboardCode.includes('PRODUCT_SECTIONS.map'), 'HomeDashboard must render all 6 official product section cards');

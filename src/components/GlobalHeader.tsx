@@ -7,7 +7,6 @@ import {
   Sun, 
   Moon, 
   User, 
-  Settings, 
   LogOut, 
   ChevronDown, 
   Home, 
@@ -244,6 +243,23 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
   const breadcrumbs = getBreadcrumbTitle();
   const userInitial = (profile.name || profile.email || 'U').trim().charAt(0).toUpperCase();
+
+  // Her saved access mode in words, not a raw English token; "not set" stays honest.
+  const accessModeLabel = (() => {
+    const mode = profile.accessibilityMode;
+    if (!mode) return t('Access mode not set', 'نمط الوصول غير محدد');
+    const labels: Record<string, [string, string]> = {
+      Visual: ['Visual', 'بصري'],
+      Hearing: ['Hearing', 'سمعي'],
+      Motor: ['Motor', 'حركي'],
+      Cognitive: ['Cognitive', 'إدراكي'],
+      Speech: ['Speech', 'نطق'],
+      Multiple: ['Multiple', 'متعدد'],
+      None: ['General Access', 'وصول شامل'],
+    };
+    const pair = labels[mode];
+    return pair ? t(pair[0], pair[1]) : mode;
+  })();
 
   // Functional Notifications (Never fake: reads authentic system state)
   const functionalNotifications = useMemo(() => {
@@ -665,12 +681,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-200 text-slate-900'
               } shadow-xl p-2 z-50 text-start space-y-1 animate-in fade-in duration-150`}
             >
-              {/* User info chip */}
+              {/* User info chip: only what her account really has */}
               <div className="p-2.5 pb-2 border-b border-slate-200 dark:border-[#24476F] mb-1">
-                <p className="text-xs font-black truncate">{profile.name || 'User'}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{profile.email || 'user@rafiqi.app'}</p>
+                {profile.name && <p className="text-xs font-black truncate">{profile.name}</p>}
+                {profile.email && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{profile.email}</p>}
                 <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1]">
-                  {profile.accessibilityMode || t('General Access', 'وصول شامل')}
+                  {accessModeLabel}
                 </span>
               </div>
 
@@ -706,21 +722,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               >
                 <User className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
                 <span>{t('Profile & Passport', 'الملف الشخصي وجواز التيسير')}</span>
-              </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setIsProfileMenuOpen(false);
-                  onNavigate?.('settings');
-                }}
-                className={`w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2.5 transition-colors cursor-pointer ${
-                  isDarkMode ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-slate-100 text-slate-800'
-                }`}
-              >
-                <Settings className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                <span>{t('Settings', 'الإعدادات')}</span>
               </button>
 
               <div className="pt-1 border-t border-slate-200 dark:border-[#24476F]">

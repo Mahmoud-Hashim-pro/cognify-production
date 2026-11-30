@@ -242,16 +242,16 @@ export default function ProfilePage({
     ? profile.faculty
     : '';
 
+  // Only the level she actually chose; never a guessed "Undergraduate".
   const displayLevel = profile.educationLevel === 'University'
     ? localize(profile.language, 'Undergraduate', 'مرحلة جامعية')
     : profile.educationLevel === 'Professional'
       ? localize(profile.language, 'Professional', 'مستوى مهني')
-      : profile.educationLevel || localize(profile.language, 'Undergraduate', 'مرحلة جامعية');
-
-  // Only the level the learner actually has; no invented year or semester.
-  const displayPace = profile.level
-    ? String(profile.level)
-    : localize(profile.language, 'Level not set', 'المستوى غير محدد');
+      : profile.educationLevel === 'Secondary'
+        ? localize(profile.language, 'Secondary Education', 'ثانوية عامة')
+        : profile.educationLevel === 'Primary'
+          ? localize(profile.language, 'Foundational / Primary', 'أساسي')
+          : localize(profile.language, 'Education level not set', 'المرحلة الدراسية غير محددة');
 
   const sessionCount = profile.chatThreads?.length || 0;
   const knowledgePoints = profile.points ?? 0;
@@ -433,9 +433,6 @@ export default function ProfilePage({
               <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
                 {displayLevel}
               </h3>
-              <p className="text-xs font-semibold text-[#4B9FE1] mt-0.5 truncate">
-                {displayPace}
-              </p>
             </div>
           </div>
 
@@ -539,10 +536,11 @@ export default function ProfilePage({
                   {localize(profile.language, 'Education Level', 'المرحلة الدراسية')}
                 </label>
                 <select 
-                  value={editedProfile.educationLevel || 'University'}
+                  value={editedProfile.educationLevel || ''}
                   onChange={(e) => handleChange('educationLevel', e.target.value as EducationLevel)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
                 >
+                  <option value="">{localize(profile.language, 'Not set', 'غير محدد')}</option>
                   <option value="University">University Level (مرحلة جامعية)</option>
                   <option value="Secondary">Secondary Education (ثانوية عامة)</option>
                   <option value="Professional">Professional Specialization (مهني وبحثي)</option>
@@ -654,9 +652,9 @@ export default function ProfilePage({
                 {studentDisplayName}
               </h2>
 
-              {/* Role & Level Subtitle */}
+              {/* Level subtitle: only the level she set, nothing invented about her role */}
               <p className="text-xs text-[#B8C7D9] mt-1 font-medium">
-                {localize(profile.language, 'Student', 'طالب')} • {displayLevel}
+                {displayLevel}
               </p>
 
               {/* Institutional Details List */}

@@ -20,7 +20,6 @@ import {
   MessageSquare, 
   Settings, 
   Sparkles, 
-  ShieldCheck, 
   ArrowRight, 
   ArrowDown,
   Clock, 
@@ -418,73 +417,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </section>
 
-      {/* ── C. QUICK ACTIONS (Max 2-3 Useful, Compact Shortcuts) ── */}
-      <section 
-        aria-label={t('Quick Access', 'الوصول السريع للأدوات')}
-        className="space-y-2.5"
-      >
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
-              {t('Quick Access', 'الوصول السريع')}
-            </h2>
-          </div>
-          <span className="text-xs text-slate-500 dark:text-[#94A3B8]">
-            {t('Direct shortcuts to primary section tools', 'روابط مباشرة لأهم أدوات الأقسام')}
-          </span>
-        </div>
-
-        {/* Compact 3-action row with standardized touch targets */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Action 1: Visual Assistant inside Section 1 (See & Understand) */}
-          <button
-            type="button"
-            onClick={() => onSelectTab('vision')}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:border-[#1769AA] text-white' 
-                : 'border-slate-200 bg-white hover:border-[#1769AA] text-slate-900'
-            } shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-            aria-label={t('Launch Visual Assistant (Section 1)', 'تشغيل المساعد البصري (القسم 1)')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
-                <Eye className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 text-start">
-                <span className="line-clamp-2 break-words block leading-tight">{t('Launch Visual Assistant', 'تشغيل المساعد البصري')}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">{t('See & Understand', 'الرؤية والفهم')}</span>
-              </div>
-            </div>
-            <ArrowRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-
-          {/* Action 3: Accessibility Passport inside Section 6 (Personalize) */}
-          <button
-            type="button"
-            onClick={onOpenPassport}
-            className={`hidden min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:border-[#1769AA] text-white' 
-                : 'border-slate-200 bg-white hover:border-[#1769AA] text-slate-900'
-            } shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-            aria-label={t('Accessibility Passport (Section 6)', 'جواز التسهيلات الموحد (القسم 6)')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 text-start">
-                <span className="line-clamp-2 break-words block leading-tight">{t('Accessibility Passport', 'جواز التسهيلات الموحد')}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">{t('Personalize', 'التخصيص')}</span>
-              </div>
-            </div>
-            <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-
       {/* ── B. SIX OFFICIAL PRODUCT SECTIONS (Primary Heart of Dashboard) ── */}
       <section 
         id="six-product-sections"
@@ -630,8 +562,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#94A3B8] max-w-md mx-auto">
                 {t(
-                  'Explore Section 2 (Read & Learn) to open educational books, convert documents to audio, and access reading rulers. No conversations started yet.',
-                  'استكشف قسم القراءة والتعلّم لقراءة الكتب الميسرة، وتحويل النصوص إلى صوت. لا توجد محادثات مسجلة بعد.'
+                  'Open an educational book or document to start. Your reading and listening history appears here. No conversations started yet.',
+                  'افتح كتابًا أو مستندًا للبدء. سجل القراءة والاستماع يظهر هنا. لا توجد محادثات مسجلة بعد.'
                 )}
               </p>
             </div>
