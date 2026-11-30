@@ -5,7 +5,7 @@ import {
   GraduationCap, Award, Zap, Clock, Target, BookOpen, ShieldCheck, Calendar, 
   ArrowLeft, Edit3, Save, X, Sun, Moon, Camera, CheckCircle2, 
   BarChart2, TrendingUp, Sparkles,
-  Loader2, Mail, Languages, MapPin
+  Loader2, Mail, Languages, MapPin, Trash2
 } from 'lucide-react';
 import { formatDate } from '../lib/utils';
 import { doc, setDoc } from 'firebase/firestore';
@@ -14,7 +14,7 @@ import ParentalConsentModal from './ParentalConsentModal';
 import AccessibilityPassportModal from './AccessibilityPassportModal';
 import { toast } from './Toast';
 import { useStudentState } from '../lib/useStudentState';
-import { getLearningEventHistory } from '../lib/learningEvents';
+import { getLearningEventHistory, clearLearningEventHistory } from '../lib/learningEvents';
 import { getConcept } from '../lib/conceptGraph';
 
 interface ProfilePageProps {
@@ -280,6 +280,10 @@ export default function ProfilePage({
   // no chat sessions dressed up as "completed" work.
   const [realEvents, setRealEvents] = useState<ActivityRow[]>([]);
   const [activityLoading, setActivityLoading] = useState(true);
+  // Clearing is the user's own action: two steps, and it only removes this
+  // account's recorded learning events (see clearLearningEventHistory).
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [clearingActivity, setClearingActivity] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -308,6 +312,28 @@ export default function ProfilePage({
   }, [profile.uid, isAr]);
 
   const activities = realEvents;
+
+  const handleClearActivity = async () => {
+    setClearingActivity(true);
+    try {
+      await clearLearningEventHistory(profile.uid);
+      setRealEvents([]);
+      setShowClearConfirm(false);
+      toast.success(
+        localize(profile.language, 'Activity history cleared', 'تم مسح سجل النشاط'),
+      );
+    } catch {
+      toast.warning(
+        localize(
+          profile.language,
+          'Could not clear the history. Check your connection and try again.',
+          'معرفتش أمسح السجل. اتأكد من اتصالك وحاول تاني.',
+        ),
+      );
+    } finally {
+      setClearingActivity(false);
+    }
+  };
 
   const studentDisplayName = formatHumanDisplayName(profile.name, profile.email);
   const monogram = getInitials(studentDisplayName, profile.email);
@@ -824,18 +850,76 @@ export default function ProfilePage({
                   </h3>
                 </div>
 
-                {!activityLoading && activities.length > 0 && (
-                  <span className="text-xs text-[#B8C7D9]">
-                    {localize(
-                      profile.language,
-                      `${activities.length} recorded`,
-                      `${activities.length} مسجّل`
-                    )}
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {!activityLoading && activities.length > 0 && (
+                    <span className="text-xs text-[#B8C7D9]">
+                      {localize(
+                        profile.language,
+                        `${activities.length} recorded`,
+                        `${activities.length} مسجّل`
+                      )}
+                    </span>
+                  )}
+                  {!activityLoading && activities.length > 0 && !showClearConfirm && (
+                    <button
+                      type="button"
+                      onClick={() => setShowClearConfirm(true)}
+                      className="min-h-[36px] px-2.5 rounded-lg border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18C6C3]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{localize(profile.language, 'Clear history', 'مسح السجل')}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Table / List */}
+              {/* Clear-history confirmation (two steps, this account only) */}
+              {showClearConfirm ? (
+                <div
+                  role="alertdialog"
+                  aria-labelledby="clear-activity-heading"
+                  className="mt-4 p-4 rounded-2xl bg-[#082344] border border-rose-400/40 space-y-3 text-start"
+                >
+                  <h4 id="clear-activity-heading" className="text-sm font-bold text-[#F4F7FB]">
+                    {localize(profile.language, 'Clear your activity history?', 'تمسح سجل النشاط؟')}
+                  </h4>
+                  <p className="text-xs leading-relaxed text-[#B8C7D9]">
+                    {localize(
+                      profile.language,
+                      'This removes the learning activity recorded on your account: comprehension checks, lessons, assessments. Nothing else in your account is touched, and it cannot be undone.',
+                      'هيتشال النشاط التعليمي المسجّل على حسابك: فحوص الفهم والدروس والتقييمات. مش هيتشال أي حاجة تانية من حسابك، ومش هينفع نرجّعه.'
+                    )}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleClearActivity}
+                      disabled={clearingActivity}
+                      className="min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18C6C3]"
+                    >
+                      {clearingActivity ? (
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      )}
+                      <span>
+                        {clearingActivity
+                          ? localize(profile.language, 'Clearing…', 'جاري المسح…')
+                          : localize(profile.language, 'Yes, clear it', 'أيوه امسحه')}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowClearConfirm(false)}
+                      disabled={clearingActivity}
+                      className="min-h-[44px] px-4 rounded-xl border border-[#16395E] text-[#F4F7FB] hover:border-[#18C6C3]/60 text-xs font-bold cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18C6C3]"
+                    >
+                      {localize(profile.language, 'Cancel', 'إلغاء')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              /* Table / List */
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-start text-xs border-collapse">
                   <thead>
@@ -888,6 +972,7 @@ export default function ProfilePage({
                   </tbody>
                 </table>
               </div>
+              )}
             </div>
 
           </div>
