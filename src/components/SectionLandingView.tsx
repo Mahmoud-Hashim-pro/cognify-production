@@ -98,6 +98,16 @@ export default function SectionLandingView({
   // Real recent activity loaded from local storage (no fabricated data)
   const [recentItems, setRecentItems] = useState<Array<{ id: string; label: string; timestamp: string; featureId?: string }>>([]);
 
+  // Screen-reader and keyboard users: opening a section must land them on the
+  // new page's heading, not leave focus on the body with no announcement.
+  useEffect(() => {
+    const el = document.getElementById('section-hero-title');
+    if (el) {
+      el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    }
+  }, [sectionId]);
+
   useEffect(() => {
     try {
       const storageKey = `rafiqi_recent_activity_${sectionId}`;

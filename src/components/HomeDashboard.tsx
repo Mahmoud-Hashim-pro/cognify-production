@@ -459,7 +459,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
                 } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-h-[64px]`}
-                aria-label={isAr ? sec.titleAr : L(sec.titleEn)}
+                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
