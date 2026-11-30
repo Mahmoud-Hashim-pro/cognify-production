@@ -481,7 +481,7 @@ ${incomingMessageText}`;
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 flex items-center flex-nowrap overflow-x-auto custom-scrollbar gap-2 px-3 sm:px-6 py-2 bg-[#0D2542] border-b border-[#24476F]"
+        className="z-20 shrink-0 flex items-center flex-wrap gap-2 px-3 sm:px-6 py-2 bg-[#0D2542] border-b border-[#24476F]"
       >
         {tools.map((t) => {
           const IconComponent = t.icon;

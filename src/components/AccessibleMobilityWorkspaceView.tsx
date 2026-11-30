@@ -532,7 +532,7 @@ export default function AccessibleMobilityWorkspaceView({
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
         className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto custom-scrollbar">
+        <div className="flex flex-wrap items-center gap-2">
           {tools.map((t) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;

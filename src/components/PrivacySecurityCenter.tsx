@@ -342,7 +342,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex flex-nowrap overflow-x-auto custom-scrollbar gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
+          <div className="flex flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
             {[
               { id: 'dp', label: isArabic ? 'الخصوصية التفاضلية' : L('Differential Privacy'), icon: Cpu },
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },

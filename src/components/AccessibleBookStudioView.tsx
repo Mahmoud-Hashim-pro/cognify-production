@@ -512,7 +512,7 @@ export default function AccessibleBookStudioView({
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-100 border-stone-200'
         }`}
       >
-        <div className="flex flex-nowrap overflow-x-auto custom-scrollbar items-center gap-1 sm:gap-2 w-full">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2 w-full">
           {[
             { step: 1 as const, labelAr: '1. المصدر والمحتوى', labelEn: '1. Content & Source', icon: FileUp },
             { step: 2 as const, labelAr: '2. القالب والتنسيق', labelEn: '2. Template & Layout', icon: Settings2 },
