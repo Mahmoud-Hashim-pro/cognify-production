@@ -26,7 +26,7 @@ import {
   Headphones, 
   Compass, 
   Briefcase, 
-  Activity, 
+
   Home,
   CheckCircle2,
   ChevronRight,
@@ -167,23 +167,6 @@ export default function Sidebar({
     },
     active: (currentView === 'disability' && currentSection === sec.id) || (sec.id === 'personalize' && (currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'))),
   }));
-
-  // ── GROUP 3: WORKSPACE (MY PROGRESS & ASSISTIVE CHAT) ──
-  const workspaceItems = [
-    {
-      id: 'progress',
-      label: t('My Progress', 'تقدمي'),
-      icon: Activity,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        onSelectDisabilityTab?.('progress');
-        setCurrentView('profile');
-        window.location.hash = '#profile';
-      },
-      active: currentView === 'profile' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'progress'),
-    },
-  ];
 
   // ── GROUP 4: SUPPORT & SYSTEM CONTROLS ──
   const supportItems = [
@@ -344,31 +327,6 @@ export default function Sidebar({
                     )}
                   </>
                 )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ── 3. WORKSPACE (MY PROGRESS & RECENTS) ── */}
-        <div className="pt-2 pb-0.5">
-          {!isCollapsed && (
-            <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider px-3 pb-1 uppercase`}>
-              {t('Workspace', 'مساحة العمل')}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-0.5">
-            {workspaceItems.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                onClick={item.action}
-                className={navBtn(item.active)}
-                aria-current={item.active ? 'page' : undefined}
-                title={item.label}
-              >
-                <item.icon className={navIcon(item.active)} aria-hidden="true" />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
               </button>
             ))}
           </div>

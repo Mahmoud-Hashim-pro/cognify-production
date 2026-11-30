@@ -90,7 +90,8 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   // Utilities placed separately
   assert(sidebarCode.includes('Home') && sidebarCode.includes('الرئيسية'), 'Sidebar must include Home utility link');
   assert(sidebarCode.includes('Eye') && (sidebarCode.includes('Visual Assistant') || sidebarCode.includes('المساعد البصري')), 'Sidebar must include Visual Assistant shortcut');
-  assert(sidebarCode.includes('My Progress') || sidebarCode.includes('تقدمي الدراسي'), 'Sidebar must include My Progress utility');
+  // Owner decision: the separate My Progress entry was removed; progress lives inside the profile page.
+  assert(!sidebarCode.includes("handleSelectTab('progress')"), 'Sidebar must not carry a duplicate My Progress entry (profile card is the single route)');
   assert(sidebarCode.includes('Settings') || sidebarCode.includes('الإعدادات'), 'Sidebar must include Settings utility');
   assert(sidebarCode.includes('Users & Database') || sidebarCode.includes('إدارة المستخدمين وقاعدة البيانات'), 'Sidebar must include Users & Database utility');
 

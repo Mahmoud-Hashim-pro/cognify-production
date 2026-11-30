@@ -22,7 +22,7 @@ import {
   ArrowLeft, ArrowRight, MessageSquare, Globe, Check, Brain,
   Building2, Zap, Radio, Shield, ListFilter, Layers, 
   SlidersHorizontal, CheckCircle2, ChevronRight, ChevronDown, Grid, List, BookOpen, ShieldCheck,
-  Sun, Moon, Home, Compass, Activity,
+  Sun, Moon, Home, Compass,
   ScanLine, Banknote, Palette, Users, FileText, FileCheck, Volume2, Headphones,
   GraduationCap, History, Clock, Trash2, Play, FileUp, Download, ExternalLink,
   RotateCcw, Search, X, Database, LogOut
@@ -1153,25 +1153,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               </p>
             </div>
 
-            {/* My Progress */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSectionLanding(null);
-                handleSelectTab('progress');
-                if (onNavigate) (onNavigate as any)('profile');
-              }}
-              aria-current={activeTab === 'progress' ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-start ${
-                activeTab === 'progress'
-                  ? 'bg-[#1769AA] text-white font-bold shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                  : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-              }`}
-            >
-              <Activity className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-              <span>{localize(profile.language, 'My Progress', 'تقدمي')}</span>
-            </button>
-
             {/* Users & Database (Admin Only) */}
             {isAdmin && (
               <button
@@ -1366,26 +1347,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                         {isAr ? 'أدوات وإعدادات' : L('Tools & Settings')}
                       </p>
                     </div>
-
-                    {/* My Progress */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileSidebarOpen(false);
-                        setSelectedSectionLanding(null);
-                        handleSelectTab('progress');
-                        if (onNavigate) (onNavigate as any)('profile');
-                      }}
-                      aria-current={activeTab === 'progress' ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-start ${
-                        activeTab === 'progress'
-                          ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                          : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-                      }`}
-                    >
-                      <Activity className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                      <span>{localize(profile.language, 'My Progress', 'تقدمي الدراسي')}</span>
-                    </button>
 
                     {/* Users & Database (Admin Only) */}
                     {isAdmin && (
