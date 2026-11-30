@@ -36,9 +36,9 @@ export const BRAND_CONFIG: BrandConfig = Object.freeze({
   taglineAr: 'رفيقك في الحياة، والتعلم، والعمل.',
   taglineFr: 'Votre Compagnon d’Accessibilité au Quotidien',
   descriptionEn:
-    'Rafiqi (رفيقي) is an inclusive learning and assistive technology platform empowering people of determination and learners of all abilities with a real-time AI visual companion, 3D sign language interpreter, accessible document studio, and smart tutor.',
+    'Rafiqi (رفيقي) is an assistive companion for blind and low-vision users featuring a camera-based AI visual assistant, text/label/handwriting reading, accessible mobility tools, accessible document studio, and an adaptive AI tutor.',
   descriptionAr:
-    'رفيقي (Rafiqi) هي منصة التعلّم الشامل والتقنيات المساندة لذوي الهمم، توفر المساعد البصري الذكي للمكفوفين، ومترجم لغة الإشارة ثلاثي الأبعاد للصم، واستوديو المستندات الميسرة، والمعلم الذكي.',
+    'رفيقي (Rafiqi) هي منصة ومساعد ذكي للمكفوفين وضعاف البصر، توفر المساعد البصري بالكاميرا، وقراءة النصوص والملصقات والكتابة اليدوية، ودعم التنقل والأماكن، واستوديو المستندات الميسرة، والمعلم الذكي.',
   teamNameEn: 'The Rafiqi Team / Graduation Project Team',
   teamNameAr: 'فريق تطوير منصة رفيقي',
   canonicalUrl: 'https://rafiqi-ai.vercel.app',

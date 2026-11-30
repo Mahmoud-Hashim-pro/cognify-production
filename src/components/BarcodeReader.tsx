@@ -130,8 +130,8 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
       >
         <Camera className="w-4 h-4" />
         <span>{loc('Take or choose a photo of the barcode', 'صوّر أو اختار صورة الباركود')}</span>
+        <input id="barcode-upload" aria-label={loc('Take or choose a photo of the barcode', 'صوّر أو اختار صورة الباركود')} type="file" accept="image/*" onChange={onPick} className="sr-only" />
       </label>
-      <input id="barcode-upload" type="file" accept="image/*" onChange={onPick} className="sr-only" />
       <div className="flex gap-2">
         <input
           id="barcode-manual"

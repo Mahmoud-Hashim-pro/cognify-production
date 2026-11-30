@@ -135,8 +135,8 @@ export default function MobilityCameraTool({
       >
         <Camera className="w-4 h-4" />
         <span>{loc(c.btnEn, c.btnAr)}</span>
+        <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
       </label>
-      <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
       {preview && (
         <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />
       )}

@@ -77,8 +77,8 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
               >
                 <Camera className="w-4 h-4" />
                 <span>{loc('Take or choose a photo of the handwriting', 'صوّر أو اختار صورة الخط اليدوي')}</span>
+                <input id="handwriting-upload" aria-label={loc('Take or choose a photo of the handwriting', 'صوّر أو اختار صورة الخط اليدوي')} type="file" accept="image/*" onChange={handleHandwritingPicked} className="sr-only" />
               </label>
-              <input id="handwriting-upload" type="file" accept="image/*" onChange={handleHandwritingPicked} className="sr-only" />
               {hwPreview && (
                 <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-xl border border-[#24476F]" />
               )}

@@ -57,15 +57,15 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSeoEntry> = {
     descFr: 'Rafiqi est une plateforme d’apprentissage inclusif et de technologies d’assistance pour tous les apprenants.',
   },
   disability: {
-    titleEn: 'Rafiqi (رفيقي) — Inclusive Learning & Assistive Technology Platform',
-    titleAr: 'رفيقي (Rafiqi) — منصة التعلّم الشامل والتقنيات المساندة لذوي الهمم',
-    titleFr: 'Rafiqi — Centre d’Accessibilité Universelle & Technologies d’Assistance',
+    titleEn: 'Rafiqi (رفيقي) — Assistive Companion & Accessible Technology Hub',
+    titleAr: 'رفيقي (Rafiqi) — رفيق المكفوفين ومنصة الأدوات والتعلّم الميسر',
+    titleFr: 'Rafiqi — Compagnon d’Accessibilité & Technologies d’Assistance',
     descEn:
-      'Explore Rafiqi’s universal accessibility suite featuring real-time AI visual companion, 3D sign language interpreter, live captions, and accessible document studio.',
+      'Explore Rafiqi’s assistive companion suite featuring a real-time AI visual assistant, text and handwriting readers, accessible mobility guidance, and document tools.',
     descAr:
-      'استكشف منظومة رفيقي الشاملة لذوي الهمم: المساعد البصري الذكي للمكفوفين، مترجم لغة الإشارة ثلاثي الأبعاد للصم، واستوديو المستندات الميسرة.',
+      'استكشف منظومة رفيقي للمكفوفين وضعاف البصر: المساعد البصري الذكي، وقراءة النصوص والملصقات والخط اليدوي، وإرشادات التنقل، واستوديو المستندات الميسرة.',
     descFr:
-      'Découvrez la suite d’accessibilité Rafiqi : compagnon visuel IA, interprète en langue des signes 3D et studio de lecture accessible.',
+      'Découvrez la suite d’accessibilité Rafiqi : compagnon visuel IA, lecture de documents et d’étiquettes, mobilité et studio de lecture accessible.',
   },
   see_understand: {
     titleEn: 'Rafiqi | See & Understand — Real-Time Visual Companion & Object Finder',
@@ -112,15 +112,15 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSeoEntry> = {
       'Planification d’itinéraires accessibles, repères urbains et guidance sécurisée pour une mobilité autonome.',
   },
   communicate: {
-    titleEn: 'Rafiqi | Communicate & Express — Hear & Express, Sign Language & AAC',
-    titleAr: 'رفيقي | التواصل والتعبير — التفريغ المباشر، لغة الإشارة، والتواصل البديل',
-    titleFr: 'Rafiqi | Communiquer & S’Exprimer — Sous-titres, LSF/ArSL & CAA',
+    titleEn: 'Rafiqi | Communicate & Express — Handwriting, Voice Notes & Trusted Assistance',
+    titleAr: 'رفيقي | التواصل والتعبير — قراءة الخط اليدوي، الرسائل الصوتية، والمساعدة البشرية',
+    titleFr: 'Rafiqi | Communiquer & S’Exprimer — Notes Vocales, Manuscrit & Assistance',
     descEn:
-      'Two-way accessible communication hub uniting live captions, sound awareness radar, Egyptian Sign Language resources, and AAC boards.',
+      'Accessible communication hub uniting handwriting and prescription reading, voice-note transcription, social image descriptions, and trusted companion assistance.',
     descAr:
-      'مركز التواصل الميسر: تفريغ فوري للكلام، تنبيهات الأصوات المحيطة، قاموس لغة الإشارة، ولوحة التواصل البديل AAC.',
+      'مركز التواصل الميسر: قراءة الخط اليدوي والروشتات، تفريغ الرسائل الصوتية، وصف صور المحادثات، والمساعدة البشرية الموثوقة بموافقة صريحة.',
     descFr:
-      'Centre de communication bidirectionnelle réunissant sous-titres en direct, détection sonore et tableaux CAA.',
+      'Centre de communication accessible réunissant lecture manuscrite, transcription de notes vocales, description d’images et assistance de confiance.',
   },
   personalize: {
     titleEn: 'Rafiqi | Personalize — Accessibility Profile & Accommodation Passport',
@@ -235,9 +235,9 @@ const ROUTE_SEO_REGISTRY: Record<string, RouteSeoEntry> = {
     titleAr: 'مركز دعم رفيقي — المساعدة الميسرة والأسئلة الشائعة',
     titleFr: 'Centre d’Assistance Rafiqi — Aide Accessible & FAQ',
     descEn:
-      'Get help with Rafiqi’s adaptive study tools, visual companion, sign language studio, and accessibility features.',
+      'Get help with Rafiqi’s visual companion, readable documents, mobility tools, communication helpers, and accessibility settings.',
     descAr:
-      'احصل على الدعم والمساعدة حول أدوات رفيقي التعليمية، والمساعد البصري، واستوديو لغة الإشارة.',
+      'احصل على الدعم والمساعدة حول المساعد البصري، واستوديو الكتب والمستندات، وأدوات التنقل والتواصل وإعدادات الإتاحة.',
     descFr:
       'Obtenez de l’aide sur les outils d’étude adaptatifs et les fonctionnalités d’accessibilité de Rafiqi.',
   },

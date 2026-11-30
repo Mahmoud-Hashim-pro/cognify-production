@@ -33,6 +33,8 @@ delete process.env.GEMINI_API_KEY;
 checks.push(['no key on the server names the missing key', /GEMINI_API_KEY/.test(ai.aiBusyMessage(false)) && !busy(ai.aiBusyMessage(false))]);
 
 checks.push(['model fallback chain is in the expected order', JSON.stringify(ai.GEMINI_MODELS) === JSON.stringify(['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest'])]);
+const { calculateCallCostUsd } = await import('../api/_lib/costTelemetry.js');
+checks.push(['gemini-3.5-flash-lite resolves to flash-lite pricing ($0.0005 per 1k+1k)', Math.abs(calculateCallCostUsd('gemini-3.5-flash-lite', 1000, 1000) - 0.0005) < 0.000001]);
 
 const vr = fs.readFileSync('src/lib/visionRead.ts', 'utf8');
 checks.push(['quiz/notes helper posts to /api/gemini/generateContent', /fetch\('\/api\/gemini\/generateContent'/.test(vr)]);

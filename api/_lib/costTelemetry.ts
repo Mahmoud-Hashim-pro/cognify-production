@@ -19,6 +19,7 @@ export interface ModelPricing {
 // Prompt token counts include image and audio tokens as reported by usageMetadata.
 export const MODEL_PRICING: Record<string, ModelPricing> = {
   // Google Gemini
+  'gemini-3.5-flash-lite': { promptCostPer1k: 0.0001, completionCostPer1k: 0.0004 },
   'gemini-2.5-flash': { promptCostPer1k: 0.0003, completionCostPer1k: 0.0025 },
   'gemini-2.5-flash-lite': { promptCostPer1k: 0.0001, completionCostPer1k: 0.0004 },
   'gemini-2.0-flash': { promptCostPer1k: 0.0001, completionCostPer1k: 0.0004 },
@@ -87,6 +88,7 @@ export function getModelPricing(modelName: string): ModelPricing {
   }
 
   // Prefix or partial match
+  if (clean.includes('flash-lite')) return MODEL_PRICING['gemini-2.5-flash-lite'];
   if (clean.includes('flash')) return MODEL_PRICING['gemini-2.5-flash'];
   if (clean.includes('deepseek')) return MODEL_PRICING['deepseek-ai/deepseek-r1'];
   if (clean.includes('glm')) return MODEL_PRICING['z-ai/glm-5.2'];

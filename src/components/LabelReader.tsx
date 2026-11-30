@@ -72,8 +72,8 @@ export default function LabelReader({ isAr }: { isAr: boolean }) {
       >
         <Camera className="w-4 h-4" />
         <span>{loc('Take or choose a photo of the label', 'صوّر أو اختار صورة الملصق')}</span>
+        <input id="label-upload" aria-label={loc('Take or choose a photo of the label', 'صوّر أو اختار صورة الملصق')} type="file" accept="image/*" onChange={onPick} className="sr-only" />
       </label>
-      <input id="label-upload" type="file" accept="image/*" onChange={onPick} className="sr-only" />
       {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-xl border border-[#24476F]" />}
       {status === 'working' && (
         <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
