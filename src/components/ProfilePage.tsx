@@ -532,10 +532,11 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#18C6C3] block mb-1.5">
+                <label htmlFor="profile-education-level" className="text-xs font-bold text-[#18C6C3] block mb-1.5">
                   {localize(profile.language, 'Education Level', 'المرحلة الدراسية')}
                 </label>
                 <select 
+                  id="profile-education-level"
                   value={editedProfile.educationLevel || ''}
                   onChange={(e) => handleChange('educationLevel', e.target.value as EducationLevel)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
@@ -549,10 +550,11 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#18C6C3] block mb-1.5">
+                <label htmlFor="profile-university" className="text-xs font-bold text-[#18C6C3] block mb-1.5">
                   {localize(profile.language, 'University', 'الجامعة')}
                 </label>
                 <select 
+                  id="profile-university"
                   value={editedProfile.university || displayUniversity}
                   onChange={(e) => handleChange('university', e.target.value)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
@@ -564,10 +566,11 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#18C6C3] block mb-1.5">
+                <label htmlFor="profile-faculty" className="text-xs font-bold text-[#18C6C3] block mb-1.5">
                   {localize(profile.language, 'Faculty / Major', 'الكلية أو التخصص')}
                 </label>
                 <select 
+                  id="profile-faculty"
                   value={editedProfile.faculty || displayFaculty}
                   onChange={(e) => handleChange('faculty', e.target.value)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
@@ -579,10 +582,11 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#18C6C3] block mb-1.5">
+                <label htmlFor="profile-language" className="text-xs font-bold text-[#18C6C3] block mb-1.5">
                   {localize(profile.language, 'Platform Language', 'لغة المنصة')}
                 </label>
                 <select 
+                  id="profile-language"
                   value={editedProfile.language || 'Arabic'}
                   onChange={(e) => handleChange('language', e.target.value as LanguagePreference)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
@@ -594,10 +598,11 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#18C6C3] block mb-1.5">
+                <label htmlFor="profile-access-mode" className="text-xs font-bold text-[#18C6C3] block mb-1.5">
                   {localize(profile.language, 'Accessibility Accommodations', 'نمط الإتاحة')}
                 </label>
                 <select 
+                  id="profile-access-mode"
                   value={editedProfile.accessibilityMode || 'None'}
                   onChange={(e) => handleChange('accessibilityMode', e.target.value as AccessibilityMode)}
                   className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#18C6C3] cursor-pointer"
