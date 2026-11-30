@@ -5,6 +5,7 @@ import { secureLoadKeySync } from "../lib/cryptoShield";
 import { isArabicLocale } from "../lib/translations";
 import { formatStudentStateBlock } from "../lib/studentStateScaffolding";
 import { ensureImageInResponse } from "../lib/imageSynthesis";
+import { isDeviceOffline, notifyOffline } from '../lib/offlineNotice';
 
 // SECURITY: provider keys are NEVER read in the browser any more.
 //
@@ -595,6 +596,11 @@ export async function generateLogicResponse(
 ): Promise<string> {
   const isAr = isArabicLocale(profile.language);
 
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return isAr ? 'محتاج إنترنت عشان أرد. وصّل النت وجرّب تاني.' : 'I need an internet connection to answer. Connect and try again.';
+  }
+
   // Direct (no-backend) path: Gemini → Groq. Used when there's no backend, and
   // as the fallback when a backend request fails.
   const direct = async (): Promise<string> => {
@@ -992,6 +998,10 @@ export async function* generateAdaptiveResponseStream(
   signal?: AbortSignal,
   studentState?: any
 ) {
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return;
+  }
   // If we know backend is down or server keys are missing, go straight to direct BYOK client path
   if (backendUp === false || serverAiConfigured === false) {
     const apiKey = geminiPrimaryKey();
@@ -1220,6 +1230,11 @@ export async function generateAdaptiveResponse(
   signal?: AbortSignal
 ) {
   const isAr = isArabicLocale(profile.language);
+
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return isAr ? 'محتاج إنترنت عشان أرد. وصّل النت وجرّب تاني.' : 'I need an internet connection to answer. Connect and try again.';
+  }
 
   // Direct (no-backend) path: stream from Gemini/Groq and collect the full text.
   const direct = async (why = ''): Promise<string> => {
