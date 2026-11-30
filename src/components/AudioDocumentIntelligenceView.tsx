@@ -239,6 +239,11 @@ export default function AudioDocumentIntelligenceView({
       setDocPages(nextPages);
       setDocText(nextPages.map((p) => p.text).join('\n\n'));
       setIsDocScanned(false);
+      if (!docTitle) {
+        // Photographed pages become their own document; give it an honest name.
+        setDocTitle(isAr ? 'صفحات مصوّرة' : L('Photographed pages'));
+        setDocType('pdf');
+      }
       const msg = isAr
         ? `تمت إضافة صفحة ${pageNum}. ${nextPages.length} صفحة في المستند دلوقتي. صوّر الصفحة اللي بعدها أو اضغط قراءة الصفحة.`
         : L(`Page ${pageNum} added. ${nextPages.length} pages in the document now. Photograph the next page or tap Read Page.`);
@@ -1863,75 +1868,77 @@ export default function AudioDocumentIntelligenceView({
                     <p className="font-bold leading-relaxed" data-testid="pdf-ocr-note">{pdfOcrNote}</p>
                   )}
 
-                  {/* Free on-device OCR: no paid API, works offline, whole book */}
-                  <div className="pt-3 mt-3 border-t border-[#1769AA]/30 space-y-2">
-                    <p className="leading-relaxed">
-                      {isAr
-                        ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
-                        : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={runLocalOcr}
-                        disabled={localOcrStatus === 'running' || !docFile}
-                        data-testid="local-ocr-run"
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 disabled:opacity-60"
-                      >
-                        <FileText className="w-4 h-4" />
-                        <span>
-                          {localOcrStatus === 'running'
-                            ? (isAr ? 'جاري القراءة على الجهاز...' : L('Reading on this device...'))
-                            : (isAr ? 'اقرأ الكتاب كله على الجهاز (مجاني)' : L('Read the whole book on this device (free)'))}
-                        </span>
-                      </button>
-                      {localOcrStatus === 'running' && (
-                        <button
-                          type="button"
-                          onClick={stopLocalOcr}
-                          className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
-                        >
-                          {isAr ? 'إيقاف' : L('Stop')}
-                        </button>
-                      )}
-                    </div>
-                    {/* Multi-page camera scanning: photograph pages one by one */}
-                    <div className="pt-2 space-y-2">
-                      <p className="leading-relaxed">
-                        {isAr
-                          ? 'أو صوّري الكتاب صفحة صفحة: كل صورة بتتحول لصفحة في المستند، والقراءة بتحصل على الجهاز من غير نت.'
-                          : L('Or photograph the book page by page: each photo becomes a page in the document, read on this device with no network.')}
-                      </p>
-                      <input
-                        ref={cameraInputRef}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={handleCameraPage}
-                        className="hidden"
-                        id="camera-page-input"
-                        aria-label={isAr ? 'صوّر صفحة' : L('Photograph a page')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => cameraInputRef.current?.click()}
-                        disabled={cameraPagesBusy}
-                        data-testid="camera-page-add"
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
-                      >
-                        <Camera className="w-4 h-4" />
-                        <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها للمستند' : L('Photograph a page and add it'))}</span>
-                      </button>
-                      {cameraPagesNote && (
-                        <p className="font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
-                      )}
-                    </div>
-                    {localOcrNote && (
-                      <p className="font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
-                    )}
-                  </div>
                 </div>
               )}
+
+                {/* Free on-device OCR: no paid API, works offline, whole book */}
+                <div className="pt-3 mt-3 border-t border-[#1769AA]/30 space-y-2">
+                  <p className="leading-relaxed">
+                    {isAr
+                      ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
+                      : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={runLocalOcr}
+                      disabled={localOcrStatus === 'running' || !docFile}
+                      data-testid="local-ocr-run"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 disabled:opacity-60"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>
+                        {localOcrStatus === 'running'
+                          ? (isAr ? 'جاري القراءة على الجهاز...' : L('Reading on this device...'))
+                          : (isAr ? 'اقرأ الكتاب كله على الجهاز (مجاني)' : L('Read the whole book on this device (free)'))}
+                      </span>
+                    </button>
+                    {localOcrStatus === 'running' && (
+                      <button
+                        type="button"
+                        onClick={stopLocalOcr}
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                      >
+                        {isAr ? 'إيقاف' : L('Stop')}
+                      </button>
+                    )}
+                  </div>
+                  {/* Multi-page camera scanning: photograph pages one by one */}
+                  <div className="pt-2 space-y-2">
+                    <p className="leading-relaxed">
+                      {isAr
+                        ? 'أو صوّري الكتاب صفحة صفحة: كل صورة بتتحول لصفحة في المستند، والقراءة بتحصل على الجهاز من غير نت.'
+                        : L('Or photograph the book page by page: each photo becomes a page in the document, read on this device with no network.')}
+                    </p>
+                    <input
+                      ref={cameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleCameraPage}
+                      className="hidden"
+                      id="camera-page-input"
+                      aria-label={isAr ? 'صوّر صفحة' : L('Photograph a page')}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      disabled={cameraPagesBusy}
+                      data-testid="camera-page-add"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها للمستند' : L('Photograph a page and add it'))}</span>
+                    </button>
+                    {cameraPagesNote && (
+                      <p className="font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
+                    )}
+                  </div>
+                  {localOcrNote && (
+                    <p className="font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
+                  )}
+                </div>
+
 
               {/* Reading Modes & Consent Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 text-xs">
