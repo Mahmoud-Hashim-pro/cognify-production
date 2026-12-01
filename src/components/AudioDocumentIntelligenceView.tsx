@@ -107,6 +107,8 @@ import {
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
 import { takePendingSharedFile } from '../lib/shareTarget';
 import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
+import { saveScannedPage, getScannedPages, listScannedBooks, deleteScannedBook, type ScannedBookMeta } from '../lib/scannedBookStore';
+import { cleanScannedBook } from '../lib/scannedTextCleaner';
 import { saveDocumentFile, getDocumentFile, deleteDocumentFile, clearDocumentFiles } from '../lib/documentLibrary';
 
 export type IntelligenceTab = 'lecture' | 'reader' | 'ask_content' | 'advanced';
@@ -199,6 +201,57 @@ export default function AudioDocumentIntelligenceView({
   const [localOcrStatus, setLocalOcrStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
   const [localOcrNote, setLocalOcrNote] = useState<string>('');
   const localOcrAbortRef = useRef<AbortController | null>(null);
+
+  const [scannedBooks, setScannedBooks] = useState<ScannedBookMeta[]>([]);
+  const refreshScannedBooks = () => {
+    listScannedBooks().then(setScannedBooks).catch(() => setScannedBooks([]));
+  };
+  useEffect(() => { refreshScannedBooks(); }, []);
+
+  // Shows OCR pages in the reader. Text is cleaned (page numbers, repeated
+  // headers, broken lines) before it is read; the raw OCR stays in storage.
+  const showOcrPages = (pages: OcrPageResult[]) => {
+    const sorted = [...pages].sort((a, b) => a.page - b.page);
+    const cleaned = cleanScannedBook(sorted).pages;
+    setDocPages(sorted.map((p, i) => ({
+      pageNum: p.page,
+      text: p.lowConfidence
+        ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${cleaned[i].text}`
+        : cleaned[i].text,
+      isScanned: false,
+    })));
+    setDocText(cleaned.map((p) => p.text).join('\n\n'));
+    setIsDocScanned(false);
+  };
+
+  const openScannedBook = async (book: ScannedBookMeta) => {
+    try {
+      const pages = await getScannedPages(book.key);
+      if (pages.length === 0) throw new Error('empty');
+      showOcrPages(pages);
+      setDocTitle(book.title);
+      setCurrentPage(1);
+      const msg = isAr
+        ? `تم فتح "${book.title}": ${pages.length} صفحة من ${book.totalPages}.`
+        : L(`Opened "${book.title}": ${pages.length} of ${book.totalPages} pages.`);
+      toast.success(msg);
+      announce(msg);
+    } catch {
+      const msg = isAr ? 'مقدرناش نفتح الكتاب ده من الجهاز.' : L('Could not open this book from the device.');
+      toast.error(msg);
+      announce(msg);
+    }
+  };
+
+  const removeScannedBook = async (book: ScannedBookMeta) => {
+    try {
+      await deleteScannedBook(book.key);
+      const msg = isAr ? `تم حذف "${book.title}" من الجهاز.` : L(`Deleted "${book.title}" from this device.`);
+      toast.success(msg);
+      announce(msg);
+    } catch { /* keep the list as is */ }
+    refreshScannedBooks();
+  };
 
   const stopLocalOcr = () => {
     localOcrAbortRef.current?.abort();
@@ -324,6 +377,16 @@ export default function AudioDocumentIntelligenceView({
         }
       }
     } catch { /* ignore a broken record */ }
+    try {
+      const stored = await getScannedPages(key);
+      if (stored.length > 0) {
+        const byPage = new Map<number, OcrPageResult>();
+        for (const p of savedPages) byPage.set(p.page, p);
+        for (const p of stored) byPage.set(p.page, p);
+        savedPages = [...byPage.values()].sort((a, b) => a.page - b.page);
+        resumeFrom = Math.max(...savedPages.map((p) => p.page)) + 1;
+      }
+    } catch { /* the device store is unavailable: fall back to what we have */ }
 
     const controller = new AbortController();
     localOcrAbortRef.current = controller;
@@ -342,18 +405,8 @@ export default function AudioDocumentIntelligenceView({
     setLocalOcrNote(startMsg);
     announce(startMsg);
 
-    const renderPages = (pages: OcrPageResult[]) => {
-      const sorted = [...pages].sort((a, b) => a.page - b.page);
-      setDocPages(sorted.map((p) => ({
-        pageNum: p.page,
-        text: p.lowConfidence
-          ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${p.text}`
-          : p.text,
-        isScanned: false,
-      })));
-      setDocText(sorted.map((p) => p.text).join('\n\n'));
-      setIsDocScanned(false);
-    };
+    const renderPages = showOcrPages;
+    if (savedPages.length > 0) renderPages(savedPages);
 
     try {
       const result = await ocrScannedPdf(docFile, {
@@ -362,6 +415,7 @@ export default function AudioDocumentIntelligenceView({
         onPage: (page, totalPages) => {
           collected.push(page);
           renderPages(collected);
+          void saveScannedPage(key, docTitle || docFile.name, totalPages, page).then(refreshScannedBooks).catch(() => { /* storage full or blocked */ });
           if (page.page % 5 === 0 || page.page === totalPages) {
             const progressMsg = isAr
               ? `تمت قراءة ${page.page} صفحة من ${totalPages}.`
@@ -1926,6 +1980,41 @@ export default function AudioDocumentIntelligenceView({
                       ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
                       : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
                   </p>
+                  {scannedBooks.length > 0 && (
+                    <div className="space-y-2" data-testid="scanned-books">
+                      <h4 className="font-black">{isAr ? 'كتبي الممسوحة' : L('My scanned books')}</h4>
+                      <ul className="space-y-2">
+                        {scannedBooks.map((book) => (
+                          <li key={book.key} className="rounded-xl border border-slate-300 bg-white text-slate-900 shadow-sm p-3 space-y-2">
+                            <p className="font-bold break-words">{book.title}</p>
+                            <p className="text-xs">
+                              {book.complete
+                                ? (isAr ? `مكتمل: ${book.totalPages} صفحة، محفوظ على الجهاز` : L(`Complete: ${book.totalPages} pages, saved on this device`))
+                                : (isAr ? `${book.savedPages} من ${book.totalPages} صفحة، تقدري تكمّلي` : L(`${book.savedPages} of ${book.totalPages} pages, you can continue`))}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => void openScannedBook(book)}
+                                aria-label={isAr ? `افتح ${book.title}` : L(`Open ${book.title}`)}
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400"
+                              >
+                                {isAr ? 'افتح' : L('Open')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void removeScannedBook(book)}
+                                aria-label={isAr ? `احذف ${book.title} من الجهاز` : L(`Delete ${book.title} from this device`)}
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                              >
+                                {isAr ? 'احذف من الجهاز' : L('Delete from device')}
+                              </button>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
