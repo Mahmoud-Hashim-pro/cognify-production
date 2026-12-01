@@ -56,6 +56,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
+import LiveScanGuide from './LiveScanGuide';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -289,6 +290,7 @@ export default function AudioDocumentIntelligenceView({
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [cameraPagesBusy, setCameraPagesBusy] = useState(false);
   const [cameraPagesNote, setCameraPagesNote] = useState<string>('');
+  const [showLiveGuide, setShowLiveGuide] = useState<boolean>(false);
   // ── Read a web link aloud (free: our own endpoint fetches the page) ──
   const [linkInput, setLinkInput] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
@@ -337,10 +339,7 @@ export default function AudioDocumentIntelligenceView({
   };
 
 
-  const handleCameraPage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const processPhotoFile = async (file: File) => {
     setCameraPagesBusy(true);
     const adding = isAr ? 'بنقرا الصفحة اللي صورتها على الجهاز...' : L('Reading the page you photographed on this device...');
     setCameraPagesNote(adding);
@@ -380,6 +379,13 @@ export default function AudioDocumentIntelligenceView({
       try { await worker?.terminate(); } catch { /* ignore */ }
       setCameraPagesBusy(false);
     }
+  };
+
+  const handleCameraPage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    await processPhotoFile(file);
   };
 
   const runLocalOcr = async () => {
@@ -2107,6 +2113,26 @@ export default function AudioDocumentIntelligenceView({
                     </button>
                     {cameraPagesNote && (
                       <p className="text-xs font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
+                    )}
+                    {!showLiveGuide && (
+                      <button
+                        type="button"
+                        onClick={() => setShowLiveGuide(true)}
+                        disabled={cameraPagesBusy}
+                        data-testid="camera-guided-open"
+                        className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 dark:border-[#24476F] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>{isAr ? 'كاميرا بتوجيه صوتي' : L('Voice-guided camera')}</span>
+                      </button>
+                    )}
+                    {showLiveGuide && (
+                      <LiveScanGuide
+                        isAr={isAr}
+                        busy={cameraPagesBusy}
+                        onCapture={(f) => void processPhotoFile(f)}
+                        onClose={() => setShowLiveGuide(false)}
+                      />
                     )}
                   </div>
 

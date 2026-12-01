@@ -122,6 +122,7 @@ import { runPhase3AppShellAndHomeVerification } from './phase3AppShellAndHomeVer
 import { runPhase4SectionExperiencesVerification } from './phase4SectionExperiencesVerification.js';
 import { runPhase5FeatureWorkspacesVerification } from './phase5FeatureWorkspacesVerification.js';
 import { runWordHighlightVerification } from './wordHighlightVerification.js';
+import { runFrameGuidanceVerification } from './frameGuidanceVerification.js';
 import { runPhase6AccessibilityAndResponsiveVerification } from './phase6AccessibilityAndResponsiveVerification.js';
 import { BRAND_CONFIG, getBrandName, getBrandTagline } from '../src/config/brand.js';
 import { resolveSeoMetadata, applySeoMetadata } from '../src/lib/seoEngine.js';
@@ -2623,6 +2624,14 @@ Keep practicing closures with higher-order functions!
   console.log('\n[101] Word highlight (real word events only, no highlight otherwise)');
   {
     const res = runWordHighlightVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
+  }
+
+  // 102. Live camera framing guidance: honest cues, never claims a perfect frame
+  console.log('\n[102] Camera framing guidance (honest cues on simulated frames)');
+  {
+    const res = runFrameGuidanceVerification();
     totalPassed += res.passed;
     totalFailed += res.failed;
   }
