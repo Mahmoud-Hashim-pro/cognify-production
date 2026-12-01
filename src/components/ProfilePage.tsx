@@ -432,7 +432,7 @@ export default function ProfilePage({
       <div className="max-w-7xl mx-auto space-y-6 pb-20">
 
         {/* ── TOP ACTION BAR (Exact Reference Match) ── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-row items-center justify-between gap-2">
           
           {/* Back to Hub Button */}
           <div className="flex items-center gap-3">
@@ -519,10 +519,10 @@ export default function ProfilePage({
         </div>
 
         {/* ── TOP OVERVIEW METRIC CARDS (only values that come from real data) ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           
           {/* Card 1: Academic Level */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex items-center gap-4 text-start">
+          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#18C6C3] shrink-0">
               <GraduationCap className="w-6 h-6" />
             </div>
@@ -530,14 +530,14 @@ export default function ProfilePage({
               <p className="text-xs text-[#B8C7D9] font-medium">
                 {localize(profile.language, 'Academic Level', 'المستوى الأكاديمي')}
               </p>
-              <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
+              <h3 className="text-base sm:text-xl font-black text-[#F4F7FB] tracking-tight break-words sm:truncate mt-0.5">
                 {displayLevel}
               </h3>
             </div>
           </div>
 
           {/* Card 4: Study Sessions */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex items-center gap-4 text-start">
+          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#18C6C3]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#18C6C3] shrink-0">
               <Clock className="w-6 h-6" />
             </div>
@@ -545,7 +545,7 @@ export default function ProfilePage({
               <p className="text-xs text-[#B8C7D9] font-medium">
                 {localize(profile.language, 'Study Sessions', 'الجلسات التعليمية')}
               </p>
-              <h3 className="text-lg sm:text-xl font-black text-[#F4F7FB] tracking-tight truncate mt-0.5">
+              <h3 className="text-base sm:text-xl font-black text-[#F4F7FB] tracking-tight break-words sm:truncate mt-0.5">
                 {sessionCount}
               </h3>
               <p className="text-xs text-[#B8C7D9] mt-0.5 truncate">
