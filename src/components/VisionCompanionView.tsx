@@ -2323,59 +2323,44 @@ Examine what is visible in front of the camera right now with utmost precision:
           </div>
         </section>
 
-        {/* ── Handwriting / prescription reader (shared component) ── */}
+        {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
         <section
-          aria-label={t('Handwriting and prescription reader', 'قارئ الخط اليدوي والروشتات')}
+          aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
           className="p-4 rounded-3xl bg-[#082344] border border-[#07558A] shadow-lg space-y-3 text-start"
         >
-          <button
-            type="button"
-            aria-expanded={showHandwriting}
-            onClick={() => setShowHandwriting((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showHandwriting
-              ? t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي')
-              : t('Read handwriting or a prescription', 'اقرأ خط يدوي أو روشتة')}
-          </button>
+          <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              { key: 'hand', open: showHandwriting, toggle: () => setShowHandwriting((v) => !v), Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
+              { key: 'label', open: showLabel, toggle: () => setShowLabel((v) => !v), Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
+              { key: 'live', open: showLive, toggle: () => setShowLive((v) => !v), Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
+              { key: 'barcode', open: showBarcode, toggle: () => setShowBarcode((v) => !v), Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
+            ] as const).map(({ key, open, toggle, Icon, label, close }) => (
+              <button
+                key={key}
+                type="button"
+                aria-expanded={open}
+                aria-label={open ? close : label}
+                onClick={toggle}
+                className={`min-h-[96px] p-3 rounded-2xl border-2 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
+                  open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
+                }`}
+              >
+                <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-bold leading-snug">{open ? close : label}</span>
+              </button>
+            ))}
+          </div>
           {showHandwriting && <HandwritingReader isAr={companionLang === 'ar'} />}
-          <button
-            type="button"
-            aria-expanded={showLabel}
-            onClick={() => setShowLabel((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showLabel
-              ? t('Close label reader', 'إغلاق قارئ الملصقات')
-              : t('Read a food or medicine label', 'اقرأ ملصق أكل أو دواء')}
-          </button>
           {showLabel && <LabelReader isAr={companionLang === 'ar'} />}
-          <button
-            type="button"
-            aria-expanded={showLive}
-            onClick={() => setShowLive((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showLive
-              ? t('Close live text reading', 'إغلاق القراءة المباشرة')
-              : t('Live text reading (camera)', 'قراءة النص مباشرة (كاميرا)')}
-          </button>
           {showLive && (
             <LiveTextCamera
               isAr={companionLang === 'ar'}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          <button
-            type="button"
-            aria-expanded={showBarcode}
-            onClick={() => setShowBarcode((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showBarcode
-              ? t('Close barcode reader', 'إغلاق قارئ الباركود')
-              : t('Read a product barcode', 'اقرأ باركود منتج')}
-          </button>
           {showBarcode && <BarcodeReader isAr={companionLang === 'ar'} />}
         </section>
 
@@ -3724,7 +3709,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               )}
             </div>
           ) : (
-            <div className="p-8 sm:p-12 text-center rounded-2xl bg-[#082344]/50 border border-dashed border-[#07558A] space-y-2">
+            <div className="p-8 sm:p-12 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#082344]/50 dark:border-dashed dark:border-[#07558A] space-y-2">
               <Eye className="w-8 h-8 text-[#1769AA] mx-auto opacity-75" />
               <h3 className="text-sm sm:text-base font-bold text-[#F5F8FF]">
                 {t('No scene analyzed yet', 'لم يتم إجراء أي تحليل بعد')}
@@ -3889,7 +3874,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center rounded-2xl bg-[#0A2342]/50 border border-dashed border-[#07558A] space-y-1">
+            <div className="p-6 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#0A2342]/50 dark:border-dashed dark:border-[#07558A] space-y-1">
               <p className="text-xs text-[#B9CDE3]">
                 {memorySearchQuery
                   ? t('No memories match your search filter.', 'لا توجد عناصر مطابقة لبحثك.')
