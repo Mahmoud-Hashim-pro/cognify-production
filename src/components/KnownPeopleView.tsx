@@ -172,7 +172,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
 
   if (!consent) {
     return (
-      <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="mx-auto w-full max-w-xl px-4 py-4 pb-24 flex flex-col gap-4">
           <ShieldCheck className="w-16 h-16 text-[#4B9FE1]" aria-hidden="true" />
           <h1 className="text-3xl font-black">{isArabic ? 'التعرف على الأشخاص المعروفين' : L('Known people recognition')}</h1>
@@ -184,14 +184,14 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
           <button
             type="button"
             onClick={giveConsent}
-            className="w-full min-h-[90px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-2xl font-black active:scale-[0.98]"
+            className="w-full min-h-[90px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-2xl font-black active:scale-[0.98]"
           >
             {isArabic ? 'موافق — فعّل الميزة' : L('I agree — enable it')}
           </button>
           <button
             type="button"
             onClick={onNavigateBack}
-            className="w-full min-h-[80px] rounded-3xl bg-slate-700 hover:bg-slate-600 text-2xl font-bold active:scale-[0.98]"
+            className="w-full min-h-[80px] rounded-3xl bg-slate-700 hover:bg-slate-600 text-white text-2xl font-bold active:scale-[0.98]"
           >
             {isArabic ? 'لا — رجوع' : L('No — go back')}
           </button>
@@ -201,14 +201,14 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
   }
 
   return (
-    <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-4 py-4 pb-24 flex flex-col gap-4">
         <header>
           <h1 className="text-3xl font-black flex items-center gap-2">
             <Users className="w-8 h-8" aria-hidden="true" />
             {isArabic ? 'الأشخاص المعروفين' : L('Known people')}
           </h1>
-          <p className="text-base text-slate-300">
+          <p className="text-base text-slate-700 dark:text-slate-300">
             {isArabic ? `${people.length} مسجل على الجهاز ده فقط` : `${people.length} saved on this device only`}
           </p>
         </header>
@@ -219,7 +219,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
           <button
             type="button"
             onClick={() => void startCamera()}
-            className="w-full min-h-[80px] rounded-3xl bg-slate-700 hover:bg-slate-600 text-2xl font-black flex items-center justify-center gap-3"
+            className="w-full min-h-[80px] rounded-3xl bg-slate-700 hover:bg-slate-600 text-white text-2xl font-black flex items-center justify-center gap-3"
           >
             <Camera className="w-8 h-8" aria-hidden="true" />
             {isArabic ? 'تشغيل الكاميرا' : L('Start camera')}
@@ -229,13 +229,13 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
             type="button"
             onClick={() => void identify()}
             disabled={busy}
-            className="w-full min-h-[100px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-3xl font-black active:scale-[0.98] disabled:opacity-50"
+            className="w-full min-h-[100px] rounded-3xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-3xl font-black active:scale-[0.98] disabled:opacity-50"
           >
             {busy ? (isArabic ? 'بقارن...' : L('Comparing...')) : (isArabic ? 'مين ده؟' : L('Who is this?'))}
           </button>
         )}
 
-        <section className="rounded-3xl bg-slate-900 border-2 border-slate-700 p-5 space-y-3" aria-label={isArabic ? 'تسجيل شخص جديد' : L('Save a new person')}>
+        <section className="rounded-3xl bg-white shadow-sm dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 p-5 space-y-3" aria-label={isArabic ? 'تسجيل شخص جديد' : L('Save a new person')}>
           <h2 className="text-2xl font-black flex items-center gap-2">
             <UserPlus className="w-7 h-7" aria-hidden="true" />
             {isArabic ? 'سجل شخص جديد' : L('Save a new person')}
@@ -246,13 +246,13 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
               aria-label={isArabic ? 'اسم الشخص' : L('Person name')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="mt-1 w-full min-h-[64px] rounded-2xl bg-slate-800 border-2 border-slate-600 px-4 text-xl font-normal"
+              className="mt-1 w-full min-h-[64px] rounded-2xl bg-white border-2 border-slate-400 text-slate-900 dark:bg-slate-800 dark:border-slate-600 dark:text-white shadow-sm px-4 text-xl font-normal"
             />
           </label>
           <button
             type="button"
             onClick={addFromCamera}
-            className="w-full min-h-[80px] rounded-3xl bg-indigo-700 hover:bg-indigo-600 text-2xl font-black active:scale-[0.98]"
+            className="w-full min-h-[80px] rounded-3xl bg-indigo-700 hover:bg-indigo-600 text-white text-2xl font-black active:scale-[0.98]"
           >
             {isArabic ? 'التقط صورته وسجله' : L('Capture photo and save')}
           </button>
@@ -261,7 +261,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
         {people.length > 0 && (
           <ul className="space-y-2" aria-label={isArabic ? 'المسجلون' : L('Saved people')}>
             {people.map((p) => (
-              <li key={p.id} className="rounded-2xl bg-slate-900 border border-slate-700 p-4 text-xl font-bold">
+              <li key={p.id} className="rounded-2xl bg-white shadow-sm border border-slate-300 dark:bg-slate-900 dark:border-slate-700 p-4 text-xl font-bold">
                 {p.name}
               </li>
             ))}
@@ -272,7 +272,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
           <button
             type="button"
             onClick={eraseAll}
-            className="w-full min-h-[80px] rounded-3xl bg-red-800 hover:bg-red-700 text-xl font-black flex items-center justify-center gap-3"
+            className="w-full min-h-[80px] rounded-3xl bg-red-800 hover:bg-red-700 text-white text-xl font-black flex items-center justify-center gap-3"
           >
             <Trash2 className="w-7 h-7" aria-hidden="true" />
             {isArabic ? 'امسح كل بيانات الأشخاص' : L('Erase all people data')}
@@ -284,7 +284,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
         <button
           type="button"
           onClick={onNavigateBack}
-          className="w-full min-h-[64px] rounded-2xl bg-slate-700 hover:bg-slate-600 text-xl font-bold"
+          className="w-full min-h-[64px] rounded-2xl bg-slate-700 hover:bg-slate-600 text-white text-xl font-bold"
         >
           {isArabic ? 'رجوع' : L('Back')}
         </button>
