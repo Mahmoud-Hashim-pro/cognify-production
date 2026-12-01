@@ -297,7 +297,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
             {[
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
               { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
@@ -309,13 +309,13 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-2xl text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-2xl text-sm text-start leading-snug font-medium transition-all duration-200 ${
                     isActive
                       ? 'bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold shadow-lg shadow-[#5BB0F0]/20'
-                      : 'bg-[#080409] text-slate-300 border border-[#4A1224]/60 hover:border-[#4A1224]/50 hover:text-white'
+                      : 'bg-white text-slate-800 border border-slate-300 shadow-sm dark:bg-[#080409] dark:text-slate-300 dark:border-[#4A1224]/60 dark:hover:border-[#4A1224]/50 dark:hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   {tab.label}
                 </button>
               );
