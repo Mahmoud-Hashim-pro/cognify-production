@@ -49,7 +49,12 @@ export async function warmOfflineReader(): Promise<OfflineReaderState> {
   } catch {
     /* a failed download is reported by the check below, not hidden */
   }
-  const state = await checkOfflineReader();
+  // The service worker stores responses just after serving them, so give it a moment.
+  let state = await checkOfflineReader();
+  for (let i = 0; i < 8 && state === 'not-ready'; i++) {
+    await new Promise((r) => setTimeout(r, 750));
+    state = await checkOfflineReader();
+  }
   try { if (state === 'ready') localStorage.setItem(FLAG, String(Date.now())); } catch { /* ignore */ }
   return state;
 }
