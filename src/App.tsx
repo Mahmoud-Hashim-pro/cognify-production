@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -228,6 +229,22 @@ export default function App() {
     autoMigrateStorageKeys();
     return initSecurityTracker(() => profileRef.current);
   }, []);
+
+  // Her saved voice settings (speed, pitch, installed voice) apply to every
+  // read-aloud in the app, not only to the preview in the settings page.
+  useEffect(() => {
+    if (!profile) return;
+    const passport = profile.accessibilityPassport;
+    let storedVoice: string | undefined;
+    try {
+      storedVoice = localStorage.getItem('rafiqi_settings_voice') || undefined;
+    } catch {}
+    setVoicePreferences({
+      rate: passport?.audioSpeed,
+      pitch: passport?.audioPitch,
+      voiceName: storedVoice,
+    });
+  }, [profile?.accessibilityPassport?.audioSpeed, profile?.accessibilityPassport?.audioPitch, profile?.uid]);
 
   // Subscribe to Rafiqi Memory snapshot from Firestore (Single Source of Truth)
   useEffect(() => {

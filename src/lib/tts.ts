@@ -222,6 +222,27 @@ export function prepareArabicForSpeech(text: string): string {
 }
 
 /** Build a configured utterance with the best voice for the given language. */
+/**
+ * The voice settings she picks in التخصيص والإعدادات (speed, pitch, installed voice).
+ * They are stored here so every screen that reads aloud uses the same voice, not
+ * just the preview button in the settings page.
+ */
+export interface VoicePreferences {
+  rate?: number;
+  pitch?: number;
+  voiceName?: string;
+}
+
+let voicePreferences: VoicePreferences = {};
+
+export function setVoicePreferences(prefs: VoicePreferences): void {
+  voicePreferences = { ...voicePreferences, ...prefs };
+}
+
+export function getVoicePreferences(): VoicePreferences {
+  return voicePreferences;
+}
+
 export function buildUtterance(
   text: string,
   language?: string,
@@ -286,6 +307,22 @@ export function buildUtterance(
     }
     utterance.rate = 0.97;
     utterance.pitch = 1.0;
+  }
+
+  // Her saved preferences win over the per-language defaults above.
+  if (typeof voicePreferences.voiceName === 'string' && voicePreferences.voiceName && voicePreferences.voiceName !== 'default') {
+    const liveVoices = (typeof window !== 'undefined' && 'speechSynthesis' in window)
+      ? window.speechSynthesis.getVoices()
+      : [];
+    const allVoices = liveVoices && liveVoices.length > 0 ? liveVoices : cachedVoices;
+    const chosen = allVoices.find((v) => v.name === voicePreferences.voiceName);
+    if (chosen) applyVoice(utterance, chosen);
+  }
+  if (typeof voicePreferences.rate === 'number' && isFinite(voicePreferences.rate)) {
+    utterance.rate = voicePreferences.rate;
+  }
+  if (typeof voicePreferences.pitch === 'number' && isFinite(voicePreferences.pitch)) {
+    utterance.pitch = voicePreferences.pitch;
   }
 
   return utterance;

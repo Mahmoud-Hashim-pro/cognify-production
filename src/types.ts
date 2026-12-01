@@ -297,6 +297,7 @@ export interface AccessibilityPassport {
   hapticFeedback: boolean;
   autoSpeak: boolean;
   audioSpeed: number; // 0.75 - 1.5
+  audioPitch?: number; // 0.5 - 1.5, applied to every read-aloud
   emergencyPhone?: string;
   emergencyName?: string;
   allowCameraTriggers: boolean;

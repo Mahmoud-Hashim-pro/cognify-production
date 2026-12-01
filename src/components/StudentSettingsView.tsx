@@ -14,7 +14,7 @@ import {
 import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore, logout } from '../lib/firebase';
 import { toast } from './Toast';
-import { speak, cancelSpeech } from '../lib/tts';
+import { speak, cancelSpeech, setVoicePreferences } from '../lib/tts';
 import { secureLoadKeySync, secureSaveKey } from '../lib/cryptoShield';
 import {
   SupportedInterfaceLanguage,
@@ -280,7 +280,9 @@ export default function StudentSettingsView({
     () => profile.accessibilityPassport?.audioSpeed ?? 1.0
   );
   const [audioVolume, setAudioVolume] = useState<number>(1.0);
-  const [audioPitch, setAudioPitch] = useState<number>(1.0);
+  const [audioPitch, setAudioPitch] = useState<number>(
+    () => profile.accessibilityPassport?.audioPitch ?? 1.0
+  );
   const [readingVerbosity, setReadingVerbosity] = useState<ReadingVerbosity>('normal');
   const [pronounceTashkeel, setPronounceTashkeel] = useState<boolean>(false);
   const [numeralPronunciation, setNumeralPronunciation] = useState<NumeralPronunciation>('arabic_words');
@@ -460,6 +462,7 @@ export default function StudentSettingsView({
           autoSpeak: screenReader,
           reduceMotion,
           audioSpeed,
+          audioPitch,
         };
 
         const updatedProfile: UserProfile = {
@@ -720,6 +723,11 @@ export default function StudentSettingsView({
     { id: 'privacy', labelAr: 'الخصوصية والأمان', labelEn: 'Privacy & Security', icon: ShieldCheck },
     { id: 'offline', labelAr: 'العمل دون إنترنت', labelEn: 'Offline Capabilities', icon: Wifi },
   ];
+
+  // These controls must reach the whole app, not just the preview button.
+  useEffect(() => {
+    setVoicePreferences({ rate: audioSpeed, pitch: audioPitch, voiceName: voiceSelection });
+  }, [audioSpeed, audioPitch, voiceSelection]);
 
   return (
     <div 
