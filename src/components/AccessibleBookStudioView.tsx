@@ -512,7 +512,7 @@ export default function AccessibleBookStudioView({
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-100 border-stone-200'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-1 sm:gap-2 w-full">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full py-1">
           {[
             { step: 1 as const, labelAr: '1. المصدر والمحتوى', labelEn: '1. Content & Source', icon: FileUp },
             { step: 2 as const, labelAr: '2. القالب والتنسيق', labelEn: '2. Template & Layout', icon: Settings2 },
@@ -527,12 +527,12 @@ export default function AccessibleBookStudioView({
                 type="button"
                 onClick={() => setActiveStep(item.step)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] shrink-0 whitespace-nowrap min-h-[44px] ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center text-center leading-snug gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
                   isActive
                     ? 'bg-teal-700 text-white shadow-sm font-black'
                     : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
-                    : 'text-stone-600 hover:text-stone-950 hover:bg-stone-200/80'
+                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-stone-700'
+                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 border border-stone-300 shadow-sm'
                 } focus-visible:ring-2 focus-visible:ring-teal-600`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
