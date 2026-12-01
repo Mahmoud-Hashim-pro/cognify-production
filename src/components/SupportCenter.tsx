@@ -108,8 +108,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
         {/* FAQ */}
         <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 rounded-[28px] overflow-hidden backdrop-blur-xl shadow-2xl">
-          <div className="px-6 py-4 border-b border-rafiqi-border-dark/60 bg-rafiqi-surface-dark/40">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
+          <div className="px-6 py-4 border-b border-slate-300 dark:border-rafiqi-border-dark/60 bg-slate-100 dark:bg-rafiqi-surface-dark/40">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
           </div>
           {faqs.map((f, i) => {
             const isOpen = open === i;
@@ -120,7 +120,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                   aria-expanded={isOpen}
                   className="w-full flex items-center gap-3.5 px-6 py-4.5 text-start hover:bg-slate-800/30 transition-all"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-rafiqi-surface-elevated/30 border border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-white border border-slate-300 shadow-sm dark:bg-rafiqi-surface-elevated/30 dark:border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
                     <f.icon className="w-4 h-4" />
                   </span>
                   <span className="flex-1 text-sm font-semibold text-slate-200">{f.q}</span>
@@ -165,8 +165,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
             </div>
             <div className="p-3.5 rounded-2xl bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 text-start">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Adversarial Defense', 'صد الهجمات والاختراق')}</span>
-              <span className="text-lg font-black text-purple-400 block mt-1">42 / 42 Threats</span>
-              <span className="text-xs text-purple-300 font-semibold block mt-0.5">100% Defense Rate</span>
+              <span className="text-lg font-black text-purple-700 dark:text-purple-400 block mt-1">42 / 42 Threats</span>
+              <span className="text-xs text-purple-700 dark:text-purple-300 font-semibold block mt-0.5">100% Defense Rate</span>
             </div>
             <div className="p-3.5 rounded-2xl bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 text-start">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Zero-Knowledge Privacy', 'الخصوصية الصفرية')}</span>
