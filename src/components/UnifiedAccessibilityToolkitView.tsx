@@ -514,7 +514,7 @@ export default function UnifiedAccessibilityToolkitView({
           e.preventDefault();
           tabs[n]?.focus();
         }}
-        className={`px-3 py-2 border-b flex flex-wrap items-center gap-1.5 shrink-0 ${
+        className={`px-3 py-3 border-b grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0 ${
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-50 border-stone-200'
         }`}
       >
@@ -537,12 +537,12 @@ export default function UnifiedAccessibilityToolkitView({
                 setActiveCategory(cat.id);
                 announceToScreenReader(localize(profile.language, cat.labelEn, cat.labelAr));
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center text-center gap-1.5 shrink-0 whitespace-nowrap min-h-[44px] sm:basis-auto sm:flex-none min-h-[44px] ${
+              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center text-center gap-1.5 min-w-0 leading-snug sm:shrink-0 min-h-[48px] sm:basis-auto sm:flex-none ${
                 isSelected
                   ? 'bg-teal-700 text-white shadow-sm font-black'
                   : isDarkMode
-                  ? 'text-stone-300 hover:text-white hover:bg-stone-800/60'
-                  : 'text-stone-600 hover:text-stone-950 hover:bg-stone-200'
+                  ? 'text-stone-300 hover:text-white hover:bg-stone-800/60 border border-stone-700'
+                  : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-100 border border-stone-300 shadow-sm'
               }`}
             >
               <cat.Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
