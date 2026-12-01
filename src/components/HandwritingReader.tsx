@@ -62,7 +62,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
               <p className="text-xs text-[#A9C4DD]">
                 {loc('The photo is sent to an AI service to be read. It is not saved by Rafiqi.', 'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.')}
               </p>
-              <div className="p-3.5 rounded-xl bg-sky-950/30 border border-sky-400/70 flex items-start gap-2.5 text-sky-300 text-xs">
+              <div className="p-3.5 rounded-xl bg-white shadow-sm border border-sky-600 dark:bg-sky-950/30 dark:border-sky-400/70 flex items-start gap-2.5 text-slate-900 dark:text-sky-300 text-xs">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
                 <span>
                   {loc(
