@@ -328,6 +328,11 @@ export function buildUtterance(
   return utterance;
 }
 
+/** Whether the current voice has sent real word-position events. Learned only from real events. */
+export type WordTrackingStatus = { voice: string; seen: boolean } | null;
+let wordTrackingStatus: WordTrackingStatus = null;
+export function getWordTrackingStatus(): WordTrackingStatus { return wordTrackingStatus; }
+
 export interface SpeakCallbacks {
   onStart?: () => void;
   onEnd?: () => void;
@@ -553,11 +558,14 @@ function speakPiece(
     cb?.onStart?.();
   };
 
-  if (cb?.onBoundary) {
+  {
+    wordTrackingStatus = { voice: utterance.voice?.name || utterance.lang || "default", seen: false };
     utterance.onboundary = (e: SpeechSynthesisEvent) => {
       if (e.name && e.name !== "word") return;
+      if (wordTrackingStatus && !wordTrackingStatus.seen) wordTrackingStatus = { ...wordTrackingStatus, seen: true };
+      if (!cb?.onBoundary) return;
       try {
-        cb.onBoundary?.({ charIndex: e.charIndex, charLength: (e as any).charLength, spokenText: utterance.text, voiceName: utterance.voice?.name });
+        cb.onBoundary({ charIndex: e.charIndex, charLength: (e as any).charLength, spokenText: utterance.text, voiceName: utterance.voice?.name });
       } catch { /* highlight must never break speech */ }
     };
   }
@@ -687,6 +695,7 @@ export function speak(
     speakPiece(piece, pieceLang, {
       rate: cb?.rate, pitch: cb?.pitch, volume: cb?.volume,
       onStart: () => { if (!started) { started = true; cb?.onStart?.(); } },
+      onBoundary: cb?.onBoundary,
       onEnd: () => next(i + 1),
       onError: (err) => { if (runId === speakRunId) { speakRunId += 1; cb?.onError?.(err); } },
     });

@@ -121,6 +121,7 @@ import { runPhase2AuthAndOnboardingVerification } from './phase2AuthAndOnboardin
 import { runPhase3AppShellAndHomeVerification } from './phase3AppShellAndHomeVerification.js';
 import { runPhase4SectionExperiencesVerification } from './phase4SectionExperiencesVerification.js';
 import { runPhase5FeatureWorkspacesVerification } from './phase5FeatureWorkspacesVerification.js';
+import { runWordHighlightVerification } from './wordHighlightVerification.js';
 import { runPhase6AccessibilityAndResponsiveVerification } from './phase6AccessibilityAndResponsiveVerification.js';
 import { BRAND_CONFIG, getBrandName, getBrandTagline } from '../src/config/brand.js';
 import { resolveSeoMetadata, applySeoMetadata } from '../src/lib/seoEngine.js';
@@ -2616,6 +2617,14 @@ Keep practicing closures with higher-order functions!
     } else {
       totalFailed += 1;
     }
+  }
+
+  // 101. Word highlight follows read-aloud only on real word events
+  console.log('\n[101] Word highlight (real word events only, no highlight otherwise)');
+  {
+    const res = runWordHighlightVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
   }
 
   console.log(`\n========================================`);

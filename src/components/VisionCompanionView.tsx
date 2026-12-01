@@ -60,6 +60,7 @@ import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
 import { generateAdaptiveResponse } from '../services/gemini';
+import { WordTracker, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
 import { hasMediaConsent, recordMediaConsent } from '../lib/mediaConsent';
 import MediaConsentGate from './MediaConsentGate';
@@ -377,6 +378,18 @@ import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
 import { takePendingSharedFile } from '../lib/shareTarget';
 
+/** Shows the text with the word being spoken marked. With no range it is the plain text. */
+function renderWithSpokenWord(text: string, range: WordRange | null): React.ReactNode {
+  if (!range || range.end > text.length) return text;
+  return (
+    <>
+      {text.slice(0, range.start)}
+      <mark data-spoken-word className="rounded px-0.5 bg-yellow-300 text-slate-900 font-bold">{text.slice(range.start, range.end)}</mark>
+      {text.slice(range.end)}
+    </>
+  );
+}
+
 export default function VisionCompanionView({
   profile,
   setProfile,
@@ -484,6 +497,9 @@ export default function VisionCompanionView({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showGuestAuthCard, setShowGuestAuthCard] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  // Word being spoken, only set from real word events of the voice. Empty when the voice sends none.
+  const [spokenWord, setSpokenWord] = useState<WordRange | null>(null);
+  const wordTrackerRef = useRef<WordTracker | null>(null);
 
   // Phase 6: Advanced Visual Intelligence States
   const [currentBarcodeResult, setCurrentBarcodeResult] = useState<BarcodeScannerResult | null>(null);
@@ -1900,11 +1916,17 @@ Examine what is visible in front of the camera right now with utmost precision:
     const cleaned = cleanVisionDescription(lastDescription, companionLang);
     // speak() cancels anything already playing itself, so no extra cancel()
     // here: back-to-back cancel()+speak() is what goes silent on Android.
+    wordTrackerRef.current = new WordTracker(lastDescription);
+    setSpokenWord(null);
     speak(cleaned, voiceLang, {
       rate: speechRate,
       onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-      onError: () => setIsSpeaking(false),
+      onEnd: () => { setIsSpeaking(false); setSpokenWord(null); },
+      onError: () => { setIsSpeaking(false); setSpokenWord(null); },
+      onBoundary: ({ charIndex, spokenText }) => {
+        const r = wordTrackerRef.current?.next(spokenText, charIndex) ?? null;
+        if (r) setSpokenWord(r);
+      },
     });
   };
 
@@ -1912,6 +1934,7 @@ Examine what is visible in front of the camera right now with utmost precision:
     if (isSpeaking) {
       cancelSpeech();
       setIsSpeaking(false);
+      setSpokenWord(null);
     } else {
       replaySpeech();
     }
@@ -3158,7 +3181,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     })()}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
-                    {lastDescription}
+                    {renderWithSpokenWord(lastDescription, spokenWord)}
                   </p>
                 </div>
 
@@ -3273,7 +3296,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </button>
                   </div>
                   <div className="p-3 rounded-xl bg-[#082344]/80 border border-[#07558A]/50 text-xs sm:text-sm text-[#F5F8FF] font-mono leading-relaxed select-text whitespace-pre-wrap">
-                    {lastDescription}
+                    {renderWithSpokenWord(lastDescription, spokenWord)}
                   </div>
                 </div>
               )}

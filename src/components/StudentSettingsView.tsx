@@ -14,7 +14,7 @@ import {
 import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore, logout } from '../lib/firebase';
 import { toast } from './Toast';
-import { speak, cancelSpeech, setVoicePreferences } from '../lib/tts';
+import { speak, cancelSpeech, setVoicePreferences, getWordTrackingStatus } from '../lib/tts';
 import { secureLoadKeySync, secureSaveKey } from '../lib/cryptoShield';
 import {
   SupportedInterfaceLanguage,
@@ -218,6 +218,7 @@ export default function StudentSettingsView({
   };
 
   // ── General Accessibility Settings ──
+  const [wordStatus, setWordStatus] = useState(() => getWordTrackingStatus());
   const [fontSizeScale, setFontSizeScale] = useState<'normal' | 'medium' | 'large' | 'extra-large'>(
     () => profile.accessibilityPassport?.fontSizeScale || 'medium'
   );
@@ -913,6 +914,30 @@ export default function StudentSettingsView({
                           </button>
                         ))}
                       </div>
+                    </div>
+
+                    {/* Word highlighting follows what the voice reports; shown honestly per voice */}
+                    <div className="space-y-2 rounded-xl border-2 border-slate-300 dark:border-[#16395E] p-3 shadow-sm">
+                      <p className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
+                        {isAr ? 'تمييز الكلمة أثناء القراءة بصوت عالٍ' : L('Word highlight while reading aloud')}
+                      </p>
+                      <p className="text-xs text-slate-700 dark:text-[#A9C4DD]" role="status" aria-live="polite" data-word-tracking-status>
+                        {!wordStatus
+                          ? (isAr ? 'لا توجد بيانات بعد. اضغط اختبار.' : L('No data yet. Tap Test.'))
+                          : wordStatus.seen
+                            ? (isAr ? `يعمل مع هذا الصوت (${wordStatus.voice}).` : L(`Works with this voice (${wordStatus.voice}).`))
+                            : (isAr ? `لم يرسل هذا الصوت مواضع الكلمات بعد (${wordStatus.voice}). الصوت يعمل كالمعتاد بدون تمييز.` : L(`This voice has not sent word positions (${wordStatus.voice}). Reading aloud works as normal without highlight.`))}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          speak(isAr ? 'هذه جملة قصيرة لاختبار تتبع الكلمات.' : 'This is a short sentence to test word tracking.', isAr ? 'Arabic' : 'English');
+                          window.setTimeout(() => setWordStatus(getWordTrackingStatus()), 2500);
+                        }}
+                        className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 dark:border-[#16395E] bg-slate-100 dark:bg-[#082344] text-xs font-bold text-slate-900 dark:text-[#F4F7FB]"
+                      >
+                        {isAr ? 'اختبار تتبع الكلمات' : L('Test word tracking')}
+                      </button>
                     </div>
 
                     {/* High Contrast Mode */}
