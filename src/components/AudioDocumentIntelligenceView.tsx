@@ -53,6 +53,7 @@ import {
   Lightbulb,
   Microscope,
   Camera,
+  Link as LinkIcon,
 } from 'lucide-react';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -215,6 +216,53 @@ export default function AudioDocumentIntelligenceView({
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [cameraPagesBusy, setCameraPagesBusy] = useState(false);
   const [cameraPagesNote, setCameraPagesNote] = useState<string>('');
+  // ── Read a web link aloud (free: our own endpoint fetches the page) ──
+  const [linkInput, setLinkInput] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkNote, setLinkNote] = useState('');
+
+  const handleReadLink = async () => {
+    if (linkBusy) return;
+    const raw = linkInput.trim();
+    if (!raw) return;
+    setLinkBusy(true);
+    const working = isAr ? 'بنجيب الصفحة ونجهز النص...' : L('Fetching the page and preparing the text...');
+    setLinkNote(working);
+    announce(working);
+    const { readWebPage } = await import('../lib/webPageReader');
+    const result = await readWebPage(raw);
+    setLinkBusy(false);
+    if (result.ok === false) {
+      const messages: Record<string, { ar: string; en: string }> = {
+        invalid_url: { ar: 'ده مش لينك صحيح. الصق لينك كامل يبدأ بـ https://', en: 'That is not a valid link. Paste a full address starting with https://' },
+        blocked_host: { ar: 'اللينك ده بيشاور على عنوان داخلي مش مسموح.', en: 'That link points at a private address, which is not allowed.' },
+        not_a_page: { ar: 'اللينك ده مش صفحة ويب (ممكن يكون ملف أو صورة).', en: 'That link is not a web page (it may be a file or an image).' },
+        no_readable_text: { ar: 'الصفحة دي مفيهاش نص مقروء نقراه.', en: 'This page has no readable text.' },
+        timeout: { ar: 'الصفحة خدت وقت طويل ومفتحتش. جرّب تاني.', en: 'The page took too long to load. Try again.' },
+        unauthorized: { ar: 'محتاج تسجل دخول الأول عشان نقرا اللينكات.', en: 'You need to be signed in to read links.' },
+        network: { ar: 'معرفناش نوصل للصفحة. اتأكد من الإنترنت وجرّب تاني.', en: 'Could not reach the page. Check your connection and try again.' },
+        fetch_failed: { ar: 'الصفحة دي مش راضية تفتح. جرّب لينك تاني.', en: 'That page would not open. Try another link.' },
+      };
+      const m = messages[result.error] || messages.fetch_failed;
+      const msg = isAr ? m.ar : L(m.en);
+      setLinkNote(msg);
+      announce(msg);
+      return;
+    }
+    const page = result.page;
+    const title = page.title || page.url;
+    setDocTitle(title);
+    setDocType('txt');
+    setDocPages([{ pageNum: 1, text: page.text, isScanned: false }]);
+    setDocText(page.text);
+    setIsDocScanned(false);
+    const done = isAr
+      ? `الصفحة اتقرأت: ${title}. ${page.text.split(/\s+/).length} كلمة تقريبًا${page.truncated ? '، وأول جزء منها بس عشان الصفحة طويلة' : ''}. اضغط قراءة الصفحة صوتياً عشان تسمعها.`
+      : L(`Page loaded: ${title}. About ${page.text.split(/\s+/).length} words${page.truncated ? ', first part only because the page is long' : ''}. Tap Read Page Aloud to listen.`);
+    setLinkNote(done);
+    announce(done);
+  };
+
 
   const handleCameraPage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1932,6 +1980,45 @@ export default function AudioDocumentIntelligenceView({
                     </button>
                     {cameraPagesNote && (
                       <p className="font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
+                    )}
+                  </div>
+
+                  {/* Read a web link aloud */}
+                  <div className="pt-2 space-y-2">
+                    <p className="leading-relaxed">
+                      {isAr
+                        ? 'أو الصق لينك صفحة ويب ونقراها لك بصوت.'
+                        : L('Or paste a web page link and we will read it aloud.')}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="url"
+                        inputMode="url"
+                        value={linkInput}
+                        onChange={(e) => setLinkInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleReadLink();
+                          }
+                        }}
+                        placeholder={isAr ? 'https://...' : L('https://...')}
+                        aria-label={isAr ? 'لينك صفحة ويب لقراءتها بصوت' : L('Web page link to read aloud')}
+                        className="flex-1 min-w-[200px] min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleReadLink()}
+                        disabled={linkBusy || !linkInput.trim()}
+                        data-testid="read-link-button"
+                        className="min-h-[44px] px-4 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                      >
+                        <LinkIcon className="w-4 h-4" />
+                        <span>{linkBusy ? (isAr ? 'بنجيب الصفحة...' : L('Fetching...')) : (isAr ? 'اقرأ اللينك' : L('Read the link'))}</span>
+                      </button>
+                    </div>
+                    {linkNote && (
+                      <p className="font-bold leading-relaxed" data-testid="read-link-note">{linkNote}</p>
                     )}
                   </div>
                   {localOcrNote && (
