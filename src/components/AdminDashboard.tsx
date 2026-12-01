@@ -733,27 +733,27 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
           {/* Navigation Tabs Pill */}
           <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
-            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-1 p-1 w-full sm:w-auto max-w-full bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl backdrop-blur-md">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-2 p-2 w-full sm:w-auto max-w-full [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl backdrop-blur-md">
               <button
                 onClick={() => setAdminView('directory')}
-                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'directory' ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'directory' ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" /> Directory
               </button>
               <button
                 onClick={() => setAdminView('accessibility')}
-                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'accessibility' ? 'bg-rose-500 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'accessibility' ? 'bg-rose-500 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
                 <Accessibility className="w-3.5 h-3.5" /> Accessibility
               </button>
               <button
                 onClick={() => setAdminView('analytics')}
-                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'analytics' ? 'bg-indigo-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'analytics' ? 'bg-indigo-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
                 <BarChart2 className="w-3.5 h-3.5" /> Insights
@@ -761,8 +761,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {isAdmin && (
                 <button
                   onClick={() => setAdminView('database')}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                    adminView === 'database' ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                    adminView === 'database' ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" /> Database
@@ -776,8 +776,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {isInspectOwner && (
                 <button
                   onClick={() => setAdminView('security')}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 relative ${
-                    adminView === 'security' ? 'bg-rose-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 relative ${
+                    adminView === 'security' ? 'bg-rose-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                   }`}
                 >
                   <ShieldAlert className="w-3.5 h-3.5" /> Inspect Tracker
@@ -792,24 +792,24 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <>
                   <button
                     onClick={() => setAdminView('tenancy')}
-                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'tenancy' ? 'bg-cyan-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'tenancy' ? 'bg-cyan-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5" /> Tenancy
                   </button>
                   <button
                     onClick={() => setAdminView('api')}
-                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'api' ? 'bg-sky-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'api' ? 'bg-sky-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                     }`}
                   >
                     <Terminal className="w-3.5 h-3.5" /> API
                   </button>
                   <button
                     onClick={() => setAdminView('resilience')}
-                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'resilience' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'resilience' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                     }`}
                   >
                     <Activity className="w-3.5 h-3.5" /> Resilience
@@ -1160,8 +1160,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </div>
                               </div>
                             </td>
-                            <td className="max-md:block max-md:!py-2 p-4 font-black text-white">{u.points || 0}</td>
-                            <td className="max-md:block max-md:!py-2 p-4 font-black text-slate-300">{u.iqScore || '--'}</td>
+                            <td className="max-md:block max-md:!py-2 p-4 font-black text-white"><span className="md:hidden inline-block min-w-[4.5rem] text-xs font-bold uppercase tracking-wider text-slate-400">Points</span>{u.points || 0}</td>
+                            <td className="max-md:block max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden inline-block min-w-[4.5rem] text-xs font-bold uppercase tracking-wider text-slate-400">Score</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">Not set</span><span className="max-md:hidden">--</span></span>}</td>
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
