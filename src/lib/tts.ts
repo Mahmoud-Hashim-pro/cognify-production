@@ -334,6 +334,9 @@ export interface SpeakCallbacks {
   /** err carries a short machine-readable reason when known: 'unsupported' |
    *  'empty' | 'synth-error' | 'silent-fail' (speak() never actually started). */
   onError?: (err?: string) => void;
+  /** Fires only when the voice reports word positions (many device voices do not).
+   *  charIndex/charLength point into spokenText, the exact text handed to the voice. */
+  onBoundary?: (info: { charIndex: number; charLength?: number; spokenText: string; voiceName?: string }) => void;
   rate?: number;
   pitch?: number;
   volume?: number;
@@ -549,6 +552,15 @@ function speakPiece(
     speakStartTime = Date.now();
     cb?.onStart?.();
   };
+
+  if (cb?.onBoundary) {
+    utterance.onboundary = (e: SpeechSynthesisEvent) => {
+      if (e.name && e.name !== "word") return;
+      try {
+        cb.onBoundary?.({ charIndex: e.charIndex, charLength: (e as any).charLength, spokenText: utterance.text, voiceName: utterance.voice?.name });
+      } catch { /* highlight must never break speech */ }
+    };
+  }
 
   utterance.onend = () => {
     finished = true;
