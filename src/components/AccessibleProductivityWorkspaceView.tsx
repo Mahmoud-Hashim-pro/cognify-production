@@ -793,7 +793,7 @@ export default function AccessibleProductivityWorkspaceView({
         aria-label={localize(profile.language, 'Productivity Workspace Tools', 'أدوات مساحة الإنتاجية')}
         className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 py-1">
           {tools.map((t) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
@@ -806,7 +806,7 @@ export default function AccessibleProductivityWorkspaceView({
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`shrink-0 whitespace-nowrap min-h-[44px] px-3 py-2.5 justify-center rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                className={`min-w-0 sm:shrink-0 min-h-[48px] px-3 py-2 justify-center text-center leading-snug rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
                   isActive
                     ? 'bg-[#1769AA] text-white shadow-md'
                     : 'bg-[#112C4F] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F]'
@@ -917,7 +917,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
 
               {/* Dictation Cheatsheet */}
-              <div className="bg-[#17355C]/60 p-3 rounded-xl border border-[#24476F] text-xs text-[#94A3B8] flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="bg-[#17355C]/60 p-3 rounded-xl border border-[#24476F] text-xs text-[#94A3B8] flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-4 gap-y-1.5">
                 <span className="font-bold text-[#F8FAFC]">{localize(profile.language, 'Voice Commands:', 'أوامر صوتية سريعة:')}</span>
                 <span>{isAr ? '• "عنوان رئيسي [النص]"' : L('• "Heading 1 [Text]"')}</span>
                 <span>{isAr ? '• "عنوان فرعي [النص]"' : L('• "Heading 2 [Text]"')}</span>
@@ -929,8 +929,8 @@ export default function AccessibleProductivityWorkspaceView({
 
             {/* Document Blocks Transcript */}
             <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#24476F]">
-                <span className="text-xs font-bold text-[#94A3B8] uppercase">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
+                <span className="text-sm font-bold text-[#94A3B8] uppercase">
                   {localize(
                     profile.language,
                     `${L('Document Content')} (${voiceDoc.blocks.length} ${L('blocks')})`,
