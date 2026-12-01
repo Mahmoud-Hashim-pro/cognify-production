@@ -108,6 +108,7 @@ import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
 import { takePendingSharedFile } from '../lib/shareTarget';
 import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
 import { saveScannedPage, getScannedPages, listScannedBooks, deleteScannedBook, type ScannedBookMeta } from '../lib/scannedBookStore';
+import { warmOfflineReader, checkOfflineReader, type OfflineReaderState } from '../lib/offlineReader';
 import { cleanScannedBook } from '../lib/scannedTextCleaner';
 import { saveDocumentFile, getDocumentFile, deleteDocumentFile, clearDocumentFiles } from '../lib/documentLibrary';
 
@@ -207,6 +208,17 @@ export default function AudioDocumentIntelligenceView({
     listScannedBooks().then(setScannedBooks).catch(() => setScannedBooks([]));
   };
   useEffect(() => { refreshScannedBooks(); }, []);
+
+  const [offlineReader, setOfflineReader] = useState<OfflineReaderState>('unsupported');
+  useEffect(() => {
+    let cancelled = false;
+    void checkOfflineReader().then((st) => { if (!cancelled) setOfflineReader(st); });
+    // Let the page settle first, then fetch the offline pieces once.
+    const timer = window.setTimeout(() => {
+      void warmOfflineReader().then((st) => { if (!cancelled) setOfflineReader(st); });
+    }, 4000);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, []);
 
   // Shows OCR pages in the reader. Text is cleaned (page numbers, repeated
   // headers, broken lines) before it is read; the raw OCR stays in storage.
@@ -1980,6 +1992,13 @@ export default function AudioDocumentIntelligenceView({
                       ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
                       : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
                   </p>
+                  {offlineReader !== 'unsupported' && (
+                    <p className="text-xs font-bold leading-relaxed" data-testid="offline-reader-status" role="status">
+                      {offlineReader === 'ready'
+                        ? (isAr ? 'القارئ والقراءة على الجهاز جاهزين للعمل بدون إنترنت.' : L('The reader and on-device reading are ready to work offline.'))
+                        : (isAr ? 'لسه بنجهّز القارئ للعمل بدون إنترنت. افتحيه مرة واحدة وإنت متصلة.' : L('Still getting the reader ready for offline use. Open it once while connected.'))}
+                    </p>
+                  )}
                   {scannedBooks.length > 0 && (
                     <div className="space-y-2" data-testid="scanned-books">
                       <h4 className="font-black">{isAr ? 'كتبي الممسوحة' : L('My scanned books')}</h4>

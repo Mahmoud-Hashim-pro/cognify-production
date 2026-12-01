@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rafiqi-v17';
+const CACHE_NAME = 'rafiqi-v18';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -137,6 +137,27 @@ self.addEventListener('fetch', (event) => {
         }).catch(async () => {
           const fallback = await caches.match(request);
           return fallback || new Response('Asset unavailable', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+        });
+      })
+    );
+    return;
+  }
+
+  // 4b. On-device OCR engine and language data: large, versioned by the app, and
+  // needed with no network. Cache-first, stored the first time they load.
+  if (url.pathname.startsWith('/tesseract/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const contentType = response.headers.get('content-type') || '';
+            if (!contentType.includes('text/html')) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+          }
+          return response;
         });
       })
     );
