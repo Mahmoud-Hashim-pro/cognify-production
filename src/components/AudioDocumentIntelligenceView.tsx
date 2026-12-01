@@ -1920,11 +1920,12 @@ export default function AudioDocumentIntelligenceView({
         {activeTab === 'reader' && (
           <div className="space-y-4">
             {/* Upload Document Card */}
-            <section
-              aria-labelledby="doc-upload-title"
-              className="p-5 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4"
-            >
-              <div className="flex items-center justify-between border-b border-[#24476F] pb-3">
+            <div className="space-y-4">
+              <section
+                aria-labelledby="doc-upload-title"
+                className="p-5 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4"
+              >
+              <div className="space-y-2">
                 <div>
                   <h2 id="doc-upload-title" className="text-sm font-bold text-white flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-[#4B9FE1]" />
@@ -1949,12 +1950,13 @@ export default function AudioDocumentIntelligenceView({
                 <button
                   type="button"
                   onClick={() => docInputRef.current?.click()}
-                  className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
                 >
                   <Upload className="w-4 h-4" />
                   <span>{isAr ? 'رفع مستند' : L('Upload Document')}</span>
                 </button>
               </div>
+              </section>
 
               {/* Scanned OCR Notice */}
               {isDocScanned && (
@@ -1993,87 +1995,96 @@ export default function AudioDocumentIntelligenceView({
                 </div>
               )}
 
-                {/* Free on-device OCR: no paid API, works offline, whole book */}
-                <div className="pt-3 mt-3 border-t border-[#1769AA]/30 space-y-2">
-                  <p className="leading-relaxed">
-                    {isAr
-                      ? 'قراءة الكتاب كله على الجهاز: مجانية بالكامل، بتشتغل من غير إنترنت، ومفيش أي حاجة بتتبعت لأي خدمة. بتقرا كل الصفحات واحدة واحدة، وبتعلّم أي صفحة ثقتها ضعيفة بدل ما تقراها كأنها مؤكدة.'
-                      : L('Read the whole book on this device: completely free, works offline, and nothing is sent to any service. It reads every page one by one and marks any page it is unsure about instead of reading it as if it were certain.')}
-                  </p>
-                  {offlineReader !== 'unsupported' && (
-                    <p className="text-xs font-bold leading-relaxed" data-testid="offline-reader-status" role="status">
-                      {offlineReader === 'ready'
-                        ? (isAr ? 'القارئ والقراءة على الجهاز جاهزين للعمل بدون إنترنت.' : L('The reader and on-device reading are ready to work offline.'))
-                        : (isAr ? 'لسه بنجهّز القارئ للعمل بدون إنترنت. افتحيه مرة واحدة وإنت متصلة.' : L('Still getting the reader ready for offline use. Open it once while connected.'))}
-                    </p>
-                  )}
-                  {scannedBooks.length > 0 && (
-                    <div className="space-y-2" data-testid="scanned-books">
-                      <h4 className="font-black">{isAr ? 'كتبي الممسوحة' : L('My scanned books')}</h4>
-                      <ul className="space-y-2">
-                        {scannedBooks.map((book) => (
-                          <li key={book.key} className="rounded-xl border border-slate-300 bg-white text-slate-900 shadow-sm p-3 space-y-2">
-                            <p className="font-bold break-words">{book.title}</p>
-                            <p className="text-xs">
+                {/* My scanned books */}
+                {scannedBooks.length > 0 && (
+                  <section aria-labelledby="scanned-books-title" data-testid="scanned-books" className="p-5 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-3">
+                    <h3 id="scanned-books-title" className="text-sm font-bold text-white">{isAr ? 'كتبي الممسوحة' : L('My scanned books')}</h3>
+                    <ul className="space-y-3">
+                      {scannedBooks.map((book) => (
+                        <li key={book.key} className="rounded-2xl border border-slate-300 bg-white text-slate-900 shadow-sm p-4 space-y-3 dark:bg-[#0D2542] dark:text-white dark:border-[#24476F]">
+                          <div className="space-y-1">
+                            <p className="font-bold text-sm break-words [overflow-wrap:anywhere]">{book.title}</p>
+                            <p className="text-xs text-slate-700 dark:text-[#94A3B8]">
                               {book.complete
                                 ? (isAr ? `مكتمل: ${book.totalPages} صفحة، محفوظ على الجهاز` : L(`Complete: ${book.totalPages} pages, saved on this device`))
                                 : (isAr ? `${book.savedPages} من ${book.totalPages} صفحة، تقدري تكمّلي` : L(`${book.savedPages} of ${book.totalPages} pages, you can continue`))}
                             </p>
-                            <div className="flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                onClick={() => void openScannedBook(book)}
-                                aria-label={isAr ? `افتح ${book.title}` : L(`Open ${book.title}`)}
-                                className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400"
-                              >
-                                {isAr ? 'افتح' : L('Open')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void removeScannedBook(book)}
-                                aria-label={isAr ? `احذف ${book.title} من الجهاز` : L(`Delete ${book.title} from this device`)}
-                                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
-                              >
-                                {isAr ? 'احذف من الجهاز' : L('Delete from device')}
-                              </button>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void openScannedBook(book)}
+                              aria-label={isAr ? `افتح ${book.title}` : L(`Open ${book.title}`)}
+                              className="min-h-[44px] px-3 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400"
+                            >
+                              {isAr ? 'افتح' : L('Open')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void removeScannedBook(book)}
+                              aria-label={isAr ? `احذف ${book.title} من الجهاز` : L(`Delete ${book.title} from this device`)}
+                              className="min-h-[44px] px-3 rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                            >
+                              {isAr ? 'احذف من الجهاز' : L('Delete from device')}
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {/* Other ways to read: one clear card per way */}
+                <section aria-labelledby="other-ways-title" className="p-5 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4">
+                  <h3 id="other-ways-title" className="text-sm font-bold text-white">{isAr ? 'طرق تانية للقراءة' : L('Other ways to read')}</h3>
+
+                  {/* 1. Whole scanned book, on the device */}
+                  <div className="rounded-2xl border border-[#24476F] p-4 space-y-3">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-bold text-white">{isAr ? 'كتاب ممسوح' : L('Scanned book')}</h4>
+                      <p className="text-xs leading-relaxed text-[#94A3B8]">
+                        {isAr ? 'مجاني وبيشتغل بدون إنترنت. بيعلّم أي صفحة مش متأكد منها.' : L('Free and works offline. Marks any page it is unsure about.')}
+                      </p>
                     </div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={runLocalOcr}
                       disabled={localOcrStatus === 'running' || !docFile}
                       data-testid="local-ocr-run"
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 disabled:opacity-60"
+                      className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 disabled:opacity-60"
                     >
                       <FileText className="w-4 h-4" />
                       <span>
                         {localOcrStatus === 'running'
                           ? (isAr ? 'جاري القراءة على الجهاز...' : L('Reading on this device...'))
-                          : (isAr ? 'اقرأ الكتاب كله على الجهاز (مجاني)' : L('Read the whole book on this device (free)'))}
+                          : (isAr ? 'اقرأ الكتاب كله على الجهاز' : L('Read the whole book on this device'))}
                       </span>
                     </button>
+                    {!docFile && (
+                      <p className="text-xs text-[#94A3B8]">{isAr ? 'ارفعي ملف PDF الأول.' : L('Upload a PDF first.')}</p>
+                    )}
                     {localOcrStatus === 'running' && (
                       <button
                         type="button"
                         onClick={stopLocalOcr}
-                        className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                        className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
                       >
                         {isAr ? 'إيقاف' : L('Stop')}
                       </button>
                     )}
+                    {localOcrNote && (
+                      <p className="text-xs font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
+                    )}
                   </div>
-                  {/* Multi-page camera scanning: photograph pages one by one */}
-                  <div className="pt-2 space-y-2">
-                    <p className="leading-relaxed">
-                      {isAr
-                        ? 'أو صوّري الكتاب صفحة صفحة: كل صورة بتتحول لصفحة في المستند، والقراءة بتحصل على الجهاز من غير نت.'
-                        : L('Or photograph the book page by page: each photo becomes a page in the document, read on this device with no network.')}
-                    </p>
+
+                  {/* 2. Camera */}
+                  <div className="rounded-2xl border border-[#24476F] p-4 space-y-3">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-bold text-white">{isAr ? 'تصوير صفحات بالكاميرا' : L('Photograph pages')}</h4>
+                      <p className="text-xs leading-relaxed text-[#94A3B8]">
+                        {isAr ? 'كل صورة بتبقى صفحة، وبتتقرا على الجهاز بدون نت.' : L('Each photo becomes a page, read on the device with no network.')}
+                      </p>
+                    </div>
                     <input
                       ref={cameraInputRef}
                       type="file"
@@ -2089,64 +2100,69 @@ export default function AudioDocumentIntelligenceView({
                       onClick={() => cameraInputRef.current?.click()}
                       disabled={cameraPagesBusy}
                       data-testid="camera-page-add"
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                      className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
                     >
                       <Camera className="w-4 h-4" />
-                      <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها للمستند' : L('Photograph a page and add it'))}</span>
+                      <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها' : L('Photograph a page and add it'))}</span>
                     </button>
                     {cameraPagesNote && (
-                      <p className="font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
+                      <p className="text-xs font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
                     )}
                   </div>
 
-                  {/* Read a web link aloud */}
-                  <div className="pt-2 space-y-2">
-                    <p className="leading-relaxed">
-                      {isAr
-                        ? 'أو الصق لينك صفحة ويب ونقراها لك بصوت.'
-                        : L('Or paste a web page link and we will read it aloud.')}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="url"
-                        inputMode="url"
-                        value={linkInput}
-                        onChange={(e) => setLinkInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            void handleReadLink();
-                          }
-                        }}
-                        placeholder={isAr ? 'https://...' : L('https://...')}
-                        aria-label={isAr ? 'لينك صفحة ويب لقراءتها بصوت' : L('Web page link to read aloud')}
-                        className="flex-1 min-w-[200px] min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-600 text-white text-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void handleReadLink()}
-                        disabled={linkBusy || !linkInput.trim()}
-                        data-testid="read-link-button"
-                        className="min-h-[44px] px-4 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
-                      >
-                        <LinkIcon className="w-4 h-4" />
-                        <span>{linkBusy ? (isAr ? 'بنجيب الصفحة...' : L('Fetching...')) : (isAr ? 'اقرأ اللينك' : L('Read the link'))}</span>
-                      </button>
+                  {/* 3. Web link */}
+                  <div className="rounded-2xl border border-[#24476F] p-4 space-y-3">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-bold text-white">{isAr ? 'لينك صفحة ويب' : L('Web page link')}</h4>
+                      <p className="text-xs leading-relaxed text-[#94A3B8]">
+                        {isAr ? 'الصقي لينك ونقراه لك بصوت.' : L('Paste a link and we read it aloud.')}
+                      </p>
                     </div>
+                    <input
+                      type="url"
+                      inputMode="url"
+                      dir="ltr"
+                      value={linkInput}
+                      onChange={(e) => setLinkInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          void handleReadLink();
+                        }
+                      }}
+                      placeholder={isAr ? 'https://...' : L('https://...')}
+                      aria-label={isAr ? 'لينك صفحة ويب لقراءتها بصوت' : L('Web page link to read aloud')}
+                      className="w-full min-h-[48px] px-3 rounded-xl bg-slate-900 border border-slate-600 text-white text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleReadLink()}
+                      disabled={linkBusy || !linkInput.trim()}
+                      data-testid="read-link-button"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                    >
+                      <LinkIcon className="w-4 h-4" />
+                      <span>{linkBusy ? (isAr ? 'بنجيب الصفحة...' : L('Fetching...')) : (isAr ? 'اقرأ اللينك' : L('Read the link'))}</span>
+                    </button>
                     {linkNote && (
-                      <p className="font-bold leading-relaxed" data-testid="read-link-note">{linkNote}</p>
+                      <p className="text-xs font-bold leading-relaxed" data-testid="read-link-note">{linkNote}</p>
                     )}
                   </div>
-                  {localOcrNote && (
-                    <p className="font-bold leading-relaxed" data-testid="local-ocr-note">{localOcrNote}</p>
-                  )}
-                </div>
 
+                  {offlineReader !== 'unsupported' && (
+                    <p className="text-xs font-bold leading-relaxed" data-testid="offline-reader-status" role="status">
+                      {offlineReader === 'ready'
+                        ? (isAr ? 'القارئ والقراءة على الجهاز جاهزين للعمل بدون إنترنت.' : L('The reader and on-device reading are ready to work offline.'))
+                        : (isAr ? 'لسه بنجهّز القارئ للعمل بدون إنترنت. افتحيه مرة واحدة وإنت متصلة.' : L('Still getting the reader ready for offline use. Open it once while connected.'))}
+                    </p>
+                  )}
+                </section>
 
               {/* Reading Modes & Consent Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 text-xs">
-                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span className="text-[#94A3B8] font-bold text-xs">{isAr ? 'نمط القراءة:' : L('Reading Mode:')}</span>
+              <div className="p-4 rounded-2xl bg-[#112C4F] border border-[#24476F] space-y-4 text-xs">
+                <div className="space-y-2 min-w-0" role="group" aria-label={isAr ? 'نمط القراءة' : L('Reading Mode')}>
+                  <h3 className="text-sm font-bold text-white">{isAr ? 'نمط القراءة' : L('Reading Mode')}</h3>
+                  <div className="grid grid-cols-4 gap-2">
                   {[
                     { id: 'verbatim' as const, labelAr: 'حرفي', labelEn: 'Verbatim' },
                     { id: 'concise' as const, labelAr: 'موجز', labelEn: 'Concise' },
@@ -2160,7 +2176,7 @@ export default function AudioDocumentIntelligenceView({
                         setReadingMode(mode.id);
                         announce(isAr ? `تم تفعيل نمط القراءة: ${mode.labelAr}` : `Reading mode set to: ${mode.labelEn}`);
                       }}
-                      className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-1 rounded-xl text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
                         readingMode === mode.id
                           ? 'bg-[#1769AA] text-white shadow-sm'
                           : 'bg-[#0A2342] border border-[#24476F] text-[#94A3B8] hover:text-white'
@@ -2169,9 +2185,10 @@ export default function AudioDocumentIntelligenceView({
                       {isAr ? mode.labelAr : L(mode.labelEn)}
                     </button>
                   ))}
+                  </div>
                 </div>
 
-                <label className="flex items-center gap-2 text-xs text-[#94A3B8] cursor-pointer">
+                <label className="flex items-start gap-3 pt-4 border-t border-[#24476F] text-xs leading-relaxed text-[#94A3B8] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={readingConsent}
@@ -2184,7 +2201,7 @@ export default function AudioDocumentIntelligenceView({
                           : (isAr ? 'تم إيقاف حفظ موضع القراءة ونسخة الملف. الملف مش هيتخزن على الجهاز.' : L('Reading progress and the on-device file copy are off. The file will not be stored.'))
                       );
                     }}
-                    className="rounded text-[#1769AA] focus:ring-[#1769AA]"
+                    className="mt-0.5 w-5 h-5 shrink-0 rounded text-[#1769AA] focus:ring-[#1769AA]"
                   />
                   <span>
                     {isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
@@ -2262,8 +2279,9 @@ export default function AudioDocumentIntelligenceView({
               {/* Page Content Display */}
               {docPages.length > 0 && (
                 <>
-                <div className="p-4 rounded-2xl bg-white text-slate-900 border border-slate-300 shadow-sm dark:bg-[#112C4F] dark:text-white dark:border-[#24476F] space-y-3 text-xs" data-testid="reader-display-controls" role="group" aria-label={isAr ? 'خيارات عرض القراءة' : L('Reading display options')}>
-                  <p className="font-bold">{isAr ? 'خيارات عرض القراءة (لضعاف البصر)' : L('Reading display options (low vision)')}</p>
+                <details className="rounded-2xl bg-white text-slate-900 border border-slate-300 shadow-sm dark:bg-[#112C4F] dark:text-white dark:border-[#24476F] text-xs" data-testid="reader-display-controls">
+                  <summary className="min-h-[48px] px-4 flex items-center font-bold text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 rounded-2xl">{isAr ? 'خيارات العرض: الخط والألوان والمسافات' : L('Display options: text, colours, spacing')}</summary>
+                  <div className="px-4 pb-4 pt-1 space-y-4" role="group" aria-label={isAr ? 'خيارات عرض القراءة' : L('Reading display options')}>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{isAr ? 'حجم الخط' : L('Text size')}</span>
                     <button
@@ -2317,7 +2335,8 @@ export default function AudioDocumentIntelligenceView({
                       >{label}</button>
                     ))}
                   </div>
-                </div>
+                  </div>
+                </details>
                 <div
                   className={`p-5 rounded-2xl border text-xs leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text ${readerColors ? '' : 'bg-[#0A2342] border-[#24476F] text-[#94A3B8]'}`}
                   data-testid="reader-page-box"
@@ -2361,7 +2380,7 @@ export default function AudioDocumentIntelligenceView({
                 </div>
                 </>
               )}
-            </section>
+            </div>
 
             {/* Reading History */}
             {readingHistory.length > 0 && (
