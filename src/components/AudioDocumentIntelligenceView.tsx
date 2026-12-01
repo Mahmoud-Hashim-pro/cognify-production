@@ -109,6 +109,7 @@ import { takePendingSharedFile } from '../lib/shareTarget';
 import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
 import { saveScannedPage, getScannedPages, listScannedBooks, deleteScannedBook, type ScannedBookMeta } from '../lib/scannedBookStore';
 import { warmOfflineReader, checkOfflineReader, type OfflineReaderState } from '../lib/offlineReader';
+import { loadReaderDisplay, saveReaderDisplay, readerTextStyle, readerThemeColors, READER_FONT_SIZES, type ReaderDisplay, type ReaderTheme } from '../lib/readerDisplay';
 import { cleanScannedBook } from '../lib/scannedTextCleaner';
 import { saveDocumentFile, getDocumentFile, deleteDocumentFile, clearDocumentFiles } from '../lib/documentLibrary';
 
@@ -208,6 +209,13 @@ export default function AudioDocumentIntelligenceView({
     listScannedBooks().then(setScannedBooks).catch(() => setScannedBooks([]));
   };
   useEffect(() => { refreshScannedBooks(); }, []);
+
+  const [readerDisplay, setReaderDisplay] = useState<ReaderDisplay>(() => loadReaderDisplay());
+  const updateReaderDisplay = (next: ReaderDisplay) => {
+    setReaderDisplay(next);
+    saveReaderDisplay(next);
+  };
+  const readerColors = readerThemeColors(readerDisplay.theme);
 
   const [offlineReader, setOfflineReader] = useState<OfflineReaderState>('unsupported');
   useEffect(() => {
@@ -2253,10 +2261,71 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Page Content Display */}
               {docPages.length > 0 && (
-                <div className="p-5 rounded-2xl bg-[#0A2342] border border-[#24476F] text-xs text-[#94A3B8] leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text">
-                  <h4 className="text-white font-bold text-sm mb-3 break-words [overflow-wrap:anywhere]">{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
+                <>
+                <div className="p-4 rounded-2xl bg-white text-slate-900 border border-slate-300 shadow-sm dark:bg-[#112C4F] dark:text-white dark:border-[#24476F] space-y-3 text-xs" data-testid="reader-display-controls" role="group" aria-label={isAr ? 'خيارات عرض القراءة' : L('Reading display options')}>
+                  <p className="font-bold">{isAr ? 'خيارات عرض القراءة (لضعاف البصر)' : L('Reading display options (low vision)')}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'حجم الخط' : L('Text size')}</span>
+                    <button
+                      type="button"
+                      onClick={() => { const n = Math.max(0, readerDisplay.sizeStep - 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
+                      disabled={readerDisplay.sizeStep === 0}
+                      aria-label={isAr ? 'تصغير الخط' : L('Smaller text')}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >A-</button>
+                    <span className="font-bold tabular-nums" aria-live="polite">{READER_FONT_SIZES[readerDisplay.sizeStep]}</span>
+                    <button
+                      type="button"
+                      onClick={() => { const n = Math.min(READER_FONT_SIZES.length - 1, readerDisplay.sizeStep + 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
+                      disabled={readerDisplay.sizeStep === READER_FONT_SIZES.length - 1}
+                      aria-label={isAr ? 'تكبير الخط' : L('Larger text')}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >A+</button>
+                  </div>
+                  <div role="radiogroup" aria-label={isAr ? 'الألوان' : L('Colours')} className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'الألوان' : L('Colours')}</span>
+                    {([
+                      ['default', isAr ? 'عادي' : L('Normal')],
+                      ['white-on-black', isAr ? 'أبيض على أسود' : L('White on black')],
+                      ['yellow-on-black', isAr ? 'أصفر على أسود' : L('Yellow on black')],
+                      ['black-on-white', isAr ? 'أسود على أبيض' : L('Black on white')],
+                    ] as Array<[ReaderTheme, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={readerDisplay.theme === id}
+                        onClick={() => { updateReaderDisplay({ ...readerDisplay, theme: id }); announce(label); }}
+                        className={`min-h-[44px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.theme === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
+                      >{label}</button>
+                    ))}
+                  </div>
+                  <div role="radiogroup" aria-label={isAr ? 'المسافات' : L('Spacing')} className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'المسافات' : L('Spacing')}</span>
+                    {([
+                      [0, isAr ? 'عادية' : L('Normal')],
+                      [1, isAr ? 'واسعة' : L('Wide')],
+                      [2, isAr ? 'أوسع' : L('Widest')],
+                    ] as Array<[0 | 1 | 2, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={readerDisplay.spacing === id}
+                        onClick={() => { updateReaderDisplay({ ...readerDisplay, spacing: id }); announce(label); }}
+                        className={`min-h-[44px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.spacing === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
+                      >{label}</button>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  className={`p-5 rounded-2xl border text-xs leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text ${readerColors ? '' : 'bg-[#0A2342] border-[#24476F] text-[#94A3B8]'}`}
+                  data-testid="reader-page-box"
+                  style={readerColors ? { background: readerColors.background, color: readerColors.color, borderColor: readerColors.border } : undefined}
+                >
+                  <h4 className={`font-bold text-sm mb-3 break-words [overflow-wrap:anywhere] ${readerColors ? '' : 'text-white'}`} style={readerColors ? { color: readerColors.color } : undefined}>{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
                   {(docPages[currentPage - 1]?.text || '').trim() ? (
-                    <p className="whitespace-pre-wrap">{docPages[currentPage - 1]?.text}</p>
+                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]" style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}>{docPages[currentPage - 1]?.text}</p>
                   ) : (
                     <div className="space-y-3" data-testid="empty-page-state">
                       <p className="text-[#F8FAFC] font-bold">
@@ -2290,6 +2359,7 @@ export default function AudioDocumentIntelligenceView({
                     </div>
                   )}
                 </div>
+                </>
               )}
             </section>
 
