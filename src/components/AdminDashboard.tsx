@@ -1160,8 +1160,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </div>
                               </div>
                             </td>
-                            <td className="max-md:block max-md:!py-2 p-4 font-black text-white"><span className="md:hidden inline-block min-w-[4.5rem] text-xs font-bold uppercase tracking-wider text-slate-400">Points</span>{u.points || 0}</td>
-                            <td className="max-md:block max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden inline-block min-w-[4.5rem] text-xs font-bold uppercase tracking-wider text-slate-400">Score</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">Not set</span><span className="max-md:hidden">--</span></span>}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-white"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>Points</span>{u.points || 0}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>Score</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">Not set</span><span className="max-md:hidden">--</span></span>}</td>
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
