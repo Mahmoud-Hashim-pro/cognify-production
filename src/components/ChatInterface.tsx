@@ -1883,13 +1883,13 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               ];
                           return (
                             // Minimal text chips: same prompts, no card wall.
-                            <div className="flex flex-wrap items-center justify-center gap-2 w-full max-w-xl pt-1">
+                            <div className="grid grid-cols-2 gap-2.5 w-full max-w-xl pt-1">
                               {suggestions.map((c) => (
                                 <button
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[40px] px-3.5 py-1.5 rounded-full border border-[#24476F] text-[#CBD5E1] text-xs font-semibold hover:border-[#1769AA] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[48px] px-3 py-2 rounded-2xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-snug hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
