@@ -1005,14 +1005,25 @@ html.high-contrast button:focus-visible {
   /* Light-theme cards need visible elevation, not flat white on white. */
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
 }
+/* Card surfaces: white with real elevation (same treatment as #112C4F cards) */
 .tool-light .bg-\[\#17355C\],
 .tool-light .bg-\[\#17355C\]\/60,
-.tool-light .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }
-.tool-light .bg-\[\#0D2542\] { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#0B2A4A\] { background-color: #E8F4FD !important; }
+.tool-light .bg-\[\#17355C\]\/50,
+.tool-light .bg-\[\#0D2542\],
+.tool-light .bg-\[\#0D2542\]\/70,
+.tool-light .bg-\[\#0D2542\]\/40,
+.tool-light .bg-\[\#0B2A4A\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+}
 .tool-light .border-\[\#24476F\],
 .tool-light .border-\[\#24476F\]\/40,
 .tool-light .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
+/* Translucent blue borders vanish on white; give them a visible light-blue */
+.tool-light .border-\[\#1769AA\]\/20,
+.tool-light .border-\[\#1769AA\]\/30,
+.tool-light .border-\[\#1769AA\]\/40 { border-color: #BFDBFE !important; }
+.tool-light .border-\[\#1769AA\]\/60 { border-color: #93C5FD !important; }
 .tool-light .text-\[\#F8FAFC\],
 .tool-light .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
 .tool-light .text-\[\#CBD5E1\] { color: #334155 !important; }

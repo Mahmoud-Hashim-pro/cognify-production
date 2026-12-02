@@ -680,13 +680,13 @@ export default function AccessibleProductivityWorkspaceView({
   };
 
   // Tools definition
-  const tools: Array<{ id: ProductivityToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'voice_doc', titleAr: 'مستندات صوتية', titleEn: 'Voice Docs', icon: Mic },
-    { id: 'writing_assistant', titleAr: 'مساعد الصياغة والبريد', titleEn: 'Writing & Email', icon: Mail },
-    { id: 'powerpoint_creator', titleAr: 'صانع عروض PPTX', titleEn: 'PowerPoint PPTX', icon: Presentation },
-    { id: 'excel_assistant', titleAr: 'مساعد إكسل والبيانات', titleEn: 'Excel & Data', icon: Table },
-    { id: 'chart_describer', titleAr: 'واصف المخططات', titleEn: 'Chart Describer', icon: BarChart3 },
-    { id: 'attendance', titleAr: 'متتبع الحضور', titleEn: 'Attendance', icon: CalendarCheck },
+  const tools: Array<{ id: ProductivityToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
+    { id: 'voice_doc', titleAr: 'مستندات صوتية', titleEn: 'Voice Docs', descAr: 'إملاء وتنسيق بالصوت', descEn: 'Voice dictation & formatting', icon: Mic },
+    { id: 'writing_assistant', titleAr: 'مساعد الصياغة والبريد', titleEn: 'Writing & Email', descAr: 'صياغة رسائل وبريد', descEn: 'Draft messages & email', icon: Mail },
+    { id: 'powerpoint_creator', titleAr: 'صانع عروض PPTX', titleEn: 'PowerPoint PPTX', descAr: 'شرائح عرض من نصك', descEn: 'Slides from your text', icon: Presentation },
+    { id: 'excel_assistant', titleAr: 'مساعد إكسل والبيانات', titleEn: 'Excel & Data', descAr: 'جداول بيانات ومعادلات', descEn: 'Spreadsheets & formulas', icon: Table },
+    { id: 'chart_describer', titleAr: 'واصف المخططات', titleEn: 'Chart Describer', descAr: 'وصف صوتي للمخططات', descEn: 'Spoken chart descriptions', icon: BarChart3 },
+    { id: 'attendance', titleAr: 'متتبع الحضور', titleEn: 'Attendance', descAr: 'تسجيل ومتابعة الحضور', descEn: 'Track attendance', icon: CalendarCheck },
   ];
 
   return (
@@ -794,8 +794,9 @@ export default function AccessibleProductivityWorkspaceView({
         aria-label={localize(profile.language, 'Productivity Workspace Tools', 'أدوات مساحة الإنتاجية')}
         className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
-        <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1">
-          {tools.map((t) => {
+        {/* Tool cards: uniform size, numbered, with a short description (same organization as the home hub) */}
+        <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
+          {tools.map((t, idx) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
             return (
@@ -808,14 +809,24 @@ export default function AccessibleProductivityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`min-w-0 w-full min-h-[56px] px-3 py-2 justify-center text-center leading-snug rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                className={`relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border ${
                   isActive
-                    ? 'bg-[#1769AA] text-white shadow-md'
-                    : 'bg-[#112C4F] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F]'
+                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md'
+                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`} />
-                <span>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className="relative shrink-0">
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="absolute -top-1.5 -end-1.5 w-4 h-4 rounded-full bg-[#1769AA] text-white ring-2 ring-white text-[9px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                    {idx + 1}
+                  </span>
+                </span>
+                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                  {localize(profile.language, t.descEn, t.descAr)}
+                </span>
               </button>
             );
           })}

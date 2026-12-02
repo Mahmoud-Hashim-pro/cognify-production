@@ -3008,15 +3008,21 @@ export default function AudioDocumentIntelligenceView({
            ═══════════════════════════════════════════════════════════════ */}
         {activeTab === 'advanced' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
               {/* Accessible Table Reader */}
               <section
                 aria-labelledby="table-reader-title"
-                className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4"
+                className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 h-full flex flex-col"
               >
-                <div className="flex flex-col items-stretch gap-3 border-b border-[#24476F] pb-3">
-                  <h2 id="table-reader-title" className="text-sm font-bold text-white flex items-center gap-2">
-                    <Grid className="w-4 h-4 text-[#4B9FE1]" />
+                {/* Uniform card header: numbered icon tile + title (same organization as the home hub) */}
+                <div className="flex items-center gap-3 border-b border-[#24476F] pb-3">
+                  <span className="relative shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
+                      <Grid className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">1</span>
+                  </span>
+                  <h2 id="table-reader-title" className="text-sm font-bold text-white min-w-0 flex-1 leading-snug">
                     <span>{isAr ? 'قارئ الجداول الميسر خلية بخلية' : L('Accessible Cell-by-Cell Table Reader')}</span>
                   </h2>
                 </div>
@@ -3091,12 +3097,19 @@ export default function AudioDocumentIntelligenceView({
               {/* Accessible Math Reader */}
               <section
                 aria-labelledby="math-reader-title"
-                className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4"
+                className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 h-full flex flex-col"
               >
-                <h2 id="math-reader-title" className="text-sm font-bold text-white flex items-center gap-2 border-b border-[#24476F] pb-3">
-                  <Calculator className="w-4 h-4 text-[#4B9FE1]" />
-                  <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
-                </h2>
+                <div className="flex items-center gap-3 border-b border-[#24476F] pb-3">
+                  <span className="relative shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
+                      <Calculator className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">2</span>
+                  </span>
+                  <h2 id="math-reader-title" className="text-sm font-bold text-white min-w-0 flex-1 leading-snug">
+                    <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
+                  </h2>
+                </div>
 
                 <p className="text-[#94A3B8] text-xs leading-relaxed">
                   {isAr
@@ -3138,11 +3151,18 @@ export default function AudioDocumentIntelligenceView({
               aria-labelledby="braille-title"
               className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4"
             >
-              <div className="flex flex-col items-stretch gap-3 border-b border-[#24476F] pb-3">
-                <h2 id="braille-title" className="text-sm font-bold text-white flex items-center gap-2">
-                  <BookMarked className="w-4 h-4 text-[#4B9FE1]" />
+              <div className="flex items-center gap-3 border-b border-[#24476F] pb-3">
+                <span className="relative shrink-0">
+                  <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
+                    <BookMarked className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">3</span>
+                </span>
+                <h2 id="braille-title" className="text-sm font-bold text-white min-w-0 flex-1 leading-snug">
                   <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية' : L('Refreshable Braille Display Compatibility')}</span>
                 </h2>
+              </div>
+              <div className="flex flex-col items-stretch gap-3">
                 <button
                   type="button"
                   onClick={() => {

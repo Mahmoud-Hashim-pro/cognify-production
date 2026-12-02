@@ -393,16 +393,16 @@ export default function AccessibleMobilityWorkspaceView({
   // ─────────────────────────────────────────────────────────────────────────────
 
   // Tools definition
-  const tools: Array<{ id: MobilityToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'place_desc', titleAr: 'وصف المكان والمعالم', titleEn: 'Place & Landmarks', icon: Compass },
-    { id: 'sign_reader', titleAr: 'قارئ اللافتات واللوحات', titleEn: 'Sign Reader', icon: Signpost },
-    { id: 'entrance_door', titleAr: 'مرشد المداخل والأبواب', titleEn: 'Entrances & Doors', icon: DoorOpen },
-    { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', icon: Bus },
-    { id: 'places_directory', titleAr: 'دليل الأماكن المهيأة', titleEn: 'Places Directory', icon: Building },
-    { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', icon: Navigation },
-    { id: 'around_me', titleAr: 'إيه اللي حواليا', titleEn: "What's Around Me", icon: Compass },
+  const tools: Array<{ id: MobilityToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
+    { id: 'place_desc', titleAr: 'وصف المكان والمعالم', titleEn: 'Place & Landmarks', descAr: 'صوّر واسمع وصف المكان', descEn: 'Photo to place description', icon: Compass },
+    { id: 'sign_reader', titleAr: 'قارئ اللافتات واللوحات', titleEn: 'Sign Reader', descAr: 'قراءة اللافتات بصوت', descEn: 'Reads signs aloud', icon: Signpost },
+    { id: 'entrance_door', titleAr: 'مرشد المداخل والأبواب', titleEn: 'Entrances & Doors', descAr: 'إرشاد حتى الباب', descEn: 'Guides you to the door', icon: DoorOpen },
+    { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', descAr: 'مساعدة في المواصلات', descEn: 'Public transit help', icon: Bus },
+    { id: 'places_directory', titleAr: 'دليل الأماكن المهيأة', titleEn: 'Places Directory', descAr: 'أماكن مهيأة قريبة منك', descEn: 'Accessible places nearby', icon: Building },
+    { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', descAr: 'اتجاهات وملاحة صوتية', descEn: 'Voice navigation', icon: Navigation },
+    { id: 'around_me', titleAr: 'إيه اللي حواليا', titleEn: "What's Around Me", descAr: 'استكشف محيطك فوراً', descEn: 'Explore your surroundings', icon: Compass },
     // بيت مساعد البيئة الجديد بعد إزالة صفحة الأدوات المكررة (الإضاءة والضجيج)
-    { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', icon: Leaf },
+    { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', descAr: 'إضاءة وضجيج المكان', descEn: 'Light & noise levels', icon: Leaf },
   ];
 
   const safetyAdvisory = getMobilitySafetyAdvisory();
@@ -536,8 +536,9 @@ export default function AccessibleMobilityWorkspaceView({
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
         className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
-        <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
-          {tools.map((t) => {
+        {/* Tool cards: uniform size, numbered, with a short description (Esraa: كل الكروت تبقى زي بعضها، مفيش صغير وكبير) */}
+        <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
+          {tools.map((t, idx) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
             return (
@@ -550,14 +551,24 @@ export default function AccessibleMobilityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`min-w-0 w-full min-h-[56px] px-3 py-2 justify-center text-center leading-snug rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                className={`relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border ${
                   isActive
-                    ? 'bg-[#1769AA] text-white shadow-md'
-                    : 'bg-[#112C4F] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F]'
+                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md'
+                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`} />
-                <span>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className="relative shrink-0">
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="absolute -top-1.5 -end-1.5 w-4 h-4 rounded-full bg-[#1769AA] text-white ring-2 ring-white text-[9px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                    {idx + 1}
+                  </span>
+                </span>
+                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                  {localize(profile.language, t.descEn, t.descAr)}
+                </span>
               </button>
             );
           })}

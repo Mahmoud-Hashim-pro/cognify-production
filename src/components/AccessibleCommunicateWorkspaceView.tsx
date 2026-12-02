@@ -355,8 +355,8 @@ ${incomingMessageText}`;
   // Esraa, Dec 2026: handwriting and voice-notes tabs removed as duplicate doors —
   // handwriting lives in the vision page quick reads, transcription in Audio & Documents.
   // This page keeps its unique job: describing chat images and drafting replies.
-  const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'social_assistant', titleAr: 'وصف الصور والردود', titleEn: 'Social & Replies', icon: ImageIcon },
+  const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
+    { id: 'social_assistant', titleAr: 'وصف الصور والردود', titleEn: 'Social & Replies', descAr: 'وصف صور المحادثات وصياغة الرد', descEn: 'Describe chat photos & draft replies', icon: ImageIcon },
   ];
 
   return (
@@ -480,9 +480,9 @@ ${incomingMessageText}`;
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 grid grid-cols-3 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F]"
+        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F] items-stretch"
       >
-        {tools.map((t) => {
+        {tools.map((t, idx) => {
           const IconComponent = t.icon;
           const isSelected = activeTool === t.id;
           return (
@@ -494,14 +494,24 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`min-w-0 flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 min-h-[64px] leading-tight text-center rounded-2xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
-                  ? 'bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/40 border border-[#4B9FE1]'
-                  : 'bg-[#17355C] text-[#94A3B8] border border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]/50'
+                  ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
+                  : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
               }`}
             >
-              <IconComponent className={`w-5 h-5 shrink-0 ${isSelected ? 'text-white' : 'text-[#4B9FE1]'}`} />
-              <span>{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className="relative shrink-0">
+                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                  <IconComponent className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="absolute -top-1.5 -end-1.5 w-4 h-4 rounded-full bg-[#1769AA] text-white ring-2 ring-white text-[9px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                  {idx + 1}
+                </span>
+              </span>
+              <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                {isAr ? t.descAr : L(t.descEn)}
+              </span>
             </button>
           );
         })}
