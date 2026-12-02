@@ -118,13 +118,13 @@ export default function Sidebar({
 
   const startNewChat = () => {
     onClose?.();
-    const existingNewChat = profile.chatThreads?.find((t) => t.title === 'New Chat' && !t.lastMessageSnippet);
+    const existingNewChat = profile.chatThreads?.find((t) => (t.title === 'New Chat' || t.title === 'محادثة جديدة') && !t.lastMessageSnippet);
     if (existingNewChat) {
       setProfile({ ...profile, activeThreadId: existingNewChat.id });
       setCurrentView('chat');
       return;
     }
-    const newThread: ChatThread = { id: Date.now().toString(), title: 'New Chat', updatedAt: new Date().toISOString() };
+    const newThread: ChatThread = { id: Date.now().toString(), title: t('New Chat', 'محادثة جديدة'), updatedAt: new Date().toISOString() };
     setProfile({ ...profile, chatThreads: [...(profile.chatThreads || []), newThread], activeThreadId: newThread.id });
     setCurrentView('chat');
   };
@@ -356,7 +356,7 @@ export default function Sidebar({
 
         {/* ── RECENT ASSISTIVE CHATS (When expanded) ── */}
         {!isCollapsed && (profile.chatThreads?.length || 0) > 0 && (
-          <div className="pt-2">
+          <div className="pt-2 pb-2 max-h-[32vh] overflow-y-auto custom-scrollbar flex flex-col gap-1 shrink-0">
             <div className="flex items-center justify-between px-3 pb-1">
               <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider uppercase`}>
                 {getTranslation(profile.language, 'chatHistory')}
@@ -374,7 +374,7 @@ export default function Sidebar({
                 }}
                 aria-label={t('Clear all chats', 'مسح جميع المحادثات')}
                 className="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors cursor-pointer focus-visible:ring-1 focus-visible:ring-rose-400 focus:outline-none rounded"
-                title="Clear all chats"
+                title={t('Clear all chats', 'مسح جميع المحادثات')}
               >
                 {getTranslation(profile.language, 'clearAll')}
               </button>
@@ -393,7 +393,7 @@ export default function Sidebar({
                     className="flex flex-col flex-1 items-start justify-center gap-0.5 px-3 min-h-[44px] py-1 text-start overflow-hidden min-w-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-lg"
                     aria-current={active ? 'true' : undefined}
                   >
-                    <span className={`text-xs font-semibold truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>{th.title}</span>
+                    <span className={`text-xs font-semibold truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>{th.title === 'New Chat' ? t('New Chat', 'محادثة جديدة') : th.title}</span>
                     <span className={`text-xs truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{th.lastMessageSnippet || t('No messages yet', 'لا توجد رسائل بعد')}</span>
                   </button>
                   <button
@@ -421,7 +421,7 @@ export default function Sidebar({
       </nav>
 
       {/* ── Footer: Profile Chip, Captions + Logout ── */}
-      <div className={`border-t ${isDarkMode ? 'border-[#1E2E44]' : 'border-slate-200'} pt-2.5 flex flex-col gap-2`}>
+      <div className={`border-t ${isDarkMode ? 'border-[#1E2E44]' : 'border-slate-200'} mt-1 pt-3 flex flex-col gap-2.5 shrink-0`}>
         {/* Profile Card & Settings Quick Trigger */}
         <div className={`flex items-center ${isCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2.5'} w-full min-h-[48px] py-1 rounded-2xl border ${
           isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-slate-50 border-slate-200'
@@ -456,13 +456,11 @@ export default function Sidebar({
                   {(() => {
                     const raw = profile.disabilityType || profile.accessibilityMode || '';
                     if (!raw || raw === 'None') return t('Assistive Learning', 'التعلم الميسر');
-                    const labels: Record<string, [string, string]> = {
-                      Visual: ['Visual', 'إعاقة بصرية'],
-                      Motor: ['Motor', 'إعاقة حركية'],
-                      Cognitive: ['Cognitive', 'إعاقة ذهنية'],
-                    };
-                    const l = labels[raw];
-                    return l ? t(l[0], l[1]) : raw;
+                    const key = raw.trim().toLowerCase();
+                    if (/visual|بصري/.test(key)) return t('Visual', 'إعاقة بصرية');
+                    if (/motor|حركي/.test(key)) return t('Motor', 'إعاقة حركية');
+                    if (/cognit|ذهني/.test(key)) return t('Cognitive', 'إعاقة ذهنية');
+                    return raw;
                   })()}
                 </div>
               </div>
