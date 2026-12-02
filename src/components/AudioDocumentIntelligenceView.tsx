@@ -358,12 +358,25 @@ export default function AudioDocumentIntelligenceView({
     setCameraPagesNote(adding);
     announce(adding);
     let worker: any = null;
+    // A hung OCR step (worker that never loads, recognition that never settles)
+    // must not leave the spinner forever: cap the whole read and fail honestly.
+    const OCR_TIMEOUT_MS = 90000;
+    const timeoutError = new Error('camera-ocr-timeout');
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const withTimeout = <T,>(p: Promise<T>): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        timeoutId = setTimeout(() => reject(timeoutError), OCR_TIMEOUT_MS);
+        p.then(
+          (v) => { if (timeoutId) clearTimeout(timeoutId); resolve(v); },
+          (e) => { if (timeoutId) clearTimeout(timeoutId); reject(e); }
+        );
+      });
     try {
       const { downscaleImageFile } = await import('../lib/visionRead');
       const dataUrl = await downscaleImageFile(file, 1800, 0.92);
       const ocrModule = await import('../lib/onDeviceOcr');
       worker = await ocrModule.createOcrWorker();
-      const result = await ocrModule.ocrImageDataUrl(worker, dataUrl);
+      const result = await withTimeout(ocrModule.ocrImageDataUrl(worker, dataUrl));
       const pageNum = docPages.length + 1;
       const pageText = result.lowConfidence
         ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${result.text}`
@@ -382,13 +395,19 @@ export default function AudioDocumentIntelligenceView({
         : L(`Page ${pageNum} added. ${nextPages.length} pages in the document now. Photograph the next page or tap Read Page.`);
       setCameraPagesNote(msg);
       announce(msg);
-    } catch {
-      const msg = isAr
-        ? 'مقدرناش نقرا الصفحة دي على الجهاز. جرّبي صورة أوضح أو إضاءة أحسن.'
-        : L('Could not read this page on the device. Try a clearer photo or better light.');
+    } catch (err) {
+      const timedOut = err === timeoutError;
+      const msg = timedOut
+        ? (isAr
+          ? 'القراءة خدت وقت طويل أوي ووقفت. جرّبي صورة أوضح أو إضاءة أحسن.'
+          : L('Reading took too long and stopped. Try a clearer photo or better light.'))
+        : (isAr
+          ? 'مقدرناش نقرا الصفحة دي على الجهاز. جرّبي صورة أوضح أو إضاءة أحسن.'
+          : L('Could not read this page on the device. Try a clearer photo or better light.'));
       setCameraPagesNote(msg);
       announce(msg);
     } finally {
+      if (timeoutId) clearTimeout(timeoutId);
       try { await worker?.terminate(); } catch { /* ignore */ }
       setCameraPagesBusy(false);
     }
