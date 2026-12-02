@@ -61,7 +61,10 @@ import {
   clearDocumentReadingHistory,
 } from '../lib/audioDocumentIntelligenceEngine';
 
-export type SettingsTabId = 'general' | 'voice' | 'descriptions' | 'shortcuts' | 'history' | 'memory' | 'privacy' | 'offline';
+// Esraa (Dec 2026): 8 tabs consolidated to 4 - العام والنظام (general+shortcuts+offline),
+// الصوت والنطق, القراءة وسجلها (descriptions+history), الخصوصية (memory; the standalone
+// privacy center stays the single privacy destination). Old ids accepted via initialTab mapping.
+export type SettingsTabId = 'general' | 'voice' | 'reading' | 'privacy';
 
 export interface StudentSettingsViewProps {
   profile: UserProfile;
@@ -108,15 +111,18 @@ export default function StudentSettingsView({
 
   // ── Tab Management ──
   const [activeTab, setActiveTab] = useState<SettingsTabId>(() => {
-    if (initialTab) return initialTab;
+    const legacy: Record<string, SettingsTabId> = {
+      descriptions: 'reading', history: 'reading',
+      memory: 'privacy',
+      shortcuts: 'general', offline: 'general',
+    };
+    if (initialTab) return legacy[initialTab as string] ?? initialTab;
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.toLowerCase();
       if (hash.includes('voice')) return 'voice';
-      if (hash.includes('desc') || hash.includes('read')) return 'descriptions';
-      if (hash.includes('shortcut') || hash.includes('command')) return 'shortcuts';
-      if (hash.includes('history')) return 'history';
-      if (hash.includes('memory')) return 'memory';
-      if (hash.includes('offline') || hash.includes('network')) return 'offline';
+      if (hash.includes('desc') || hash.includes('read') || hash.includes('history')) return 'reading';
+      if (hash.includes('shortcut') || hash.includes('command') || hash.includes('offline') || hash.includes('network')) return 'general';
+      if (hash.includes('memory') || hash.includes('privacy')) return 'privacy';
       if (hash.includes('general') || hash.includes('passport')) return 'general';
     }
     return 'general';
@@ -715,14 +721,10 @@ export default function StudentSettingsView({
   };
 
   const tabsConfig: { id: SettingsTabId; labelAr: string; labelEn: string; icon: any }[] = [
-    { id: 'general', labelAr: 'العام والجواز', labelEn: 'General & Passport', icon: SlidersHorizontal },
+    { id: 'general', labelAr: 'العام والنظام', labelEn: 'General & System', icon: SlidersHorizontal },
     { id: 'voice', labelAr: 'الصوت والنطق', labelEn: 'Voice & Speech', icon: Volume2 },
-    { id: 'descriptions', labelAr: 'الأوصاف والقراءة', labelEn: 'Descriptions & Reading', icon: BookOpen },
-    { id: 'shortcuts', labelAr: 'الأوامر والاختصارات', labelEn: 'Shortcuts & Commands', icon: Keyboard },
-    { id: 'history', labelAr: 'سجل القراءة', labelEn: 'Reading History', icon: History },
-    { id: 'memory', labelAr: 'الذاكرة والخصوصية', labelEn: 'Memory & Privacy', icon: ShieldCheck },
-    { id: 'privacy', labelAr: 'الخصوصية والأمان', labelEn: 'Privacy & Security', icon: ShieldCheck },
-    { id: 'offline', labelAr: 'العمل دون إنترنت', labelEn: 'Offline Capabilities', icon: Wifi },
+    { id: 'reading', labelAr: 'القراءة وسجلها', labelEn: 'Reading & History', icon: BookOpen },
+    { id: 'privacy', labelAr: 'الخصوصية', labelEn: 'Privacy', icon: ShieldCheck },
   ];
 
   // These controls must reach the whole app, not just the preview button.
@@ -871,7 +873,7 @@ export default function StudentSettingsView({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
               {/* CARD A: ACCESSIBILITY SETTINGS (إعدادات الوصول) */}
-              <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start flex flex-col justify-between">
                 <div>
                   <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6">
                     <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1002,7 +1004,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* CARD B: INTERFACE & LANGUAGE PREFERENCES */}
-              <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start flex flex-col justify-between">
                 <div>
                   <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6">
                     <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1123,7 +1125,7 @@ export default function StudentSettingsView({
               {/* ═════════════════════════════════════════════════════════════════
                   CARD E: AI SERVICE & API KEY (BYOK - مفتاح الذكاء الاصطناعي)
                  ═════════════════════════════════════════════════════════════════ */}
-              <div className="col-span-1 lg:col-span-2 bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="col-span-1 lg:col-span-2 bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start flex flex-col justify-between">
                 <div>
                   <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
@@ -1230,7 +1232,7 @@ export default function StudentSettingsView({
             aria-labelledby="tab-voice"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1400,14 +1402,14 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 3: DESCRIPTIONS & READING PREFERENCES (الأوصاف والقراءة)
            ═════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'descriptions' && (
+        {activeTab === 'reading' && (
           <div 
-            id="panel-descriptions" 
+            id="panel-reading-descriptions" 
             role="tabpanel" 
-            aria-labelledby="tab-descriptions"
+            aria-labelledby="tab-reading"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4">
                 <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                   <BookOpen className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1547,14 +1549,14 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 4: SHORTCUTS & PERSONAL COMMANDS (الأوامر والاختصارات)
            ═════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'shortcuts' && (
+        {activeTab === 'general' && (
           <div 
-            id="panel-shortcuts" 
+            id="panel-commands-shortcuts" 
             role="tabpanel" 
-            aria-labelledby="tab-shortcuts"
+            aria-labelledby="tab-general"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1652,14 +1654,14 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 5: READING HISTORY MANAGER (سجل القراءة)
            ═════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'history' && (
+        {activeTab === 'reading' && (
           <div 
-            id="panel-history" 
+            id="panel-reading-history" 
             role="tabpanel" 
-            aria-labelledby="tab-history"
+            aria-labelledby="tab-reading"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1796,14 +1798,14 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 6: ASSISTANT MEMORY & PRIVACY (الذاكرة والخصوصية)
            ═════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'memory' && (
+        {activeTab === 'privacy' && (
           <div 
-            id="panel-memory" 
+            id="panel-privacy" 
             role="tabpanel" 
-            aria-labelledby="tab-memory"
+            aria-labelledby="tab-privacy"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1989,29 +1991,19 @@ export default function StudentSettingsView({
                 )}
               </div>
             </div>
-          </div>
-        )}
 
-        {/* ═════════════════════════════════════════════════════════════════
-            TAB 7: OFFLINE CAPABILITIES (العمل دون إنترنت)
-           ═════════════════════════════════════════════════════════════════ */}
-        {activeTab === 'privacy' && (
-          <div
-            id="panel-privacy"
-            role="tabpanel"
-            aria-labelledby="tab-privacy"
-            className="space-y-4"
-          >
+            {/* One door: data controls (export/delete/audit) live in the standalone
+                Privacy & Security Center - this card is the only pointer to it. */}
             <div className="p-5 rounded-2xl bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] space-y-3 text-start">
               <h2 className="text-sm font-black text-slate-900 dark:text-[#F4F7FB] flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                <span>{localize(profile.language, 'Privacy & Security', 'الخصوصية والأمان')}</span>
+                <span>{localize(profile.language, 'Your data controls', 'بياناتك وتصديرها وحذفها')}</span>
               </h2>
               <p className="text-xs leading-relaxed text-slate-600 dark:text-[#A9C4DD]">
                 {localize(
                   profile.language,
-                  'Your data controls live in one place: what is stored, what leaves the device, and how to export or delete everything.',
-                  'كل ما يخص بياناتك في مكان واحد: إيه اللي متخزن، وإيه اللي بيطلع من الجهاز، وإزاي تصدّر بياناتك أو تمسحها.'
+                  'What is stored, what leaves the device, export and deletion live in one place: the Privacy & Security Center.',
+                  'إيه اللي متخزن، وإيه اللي بيطلع من الجهاز، والتصدير والمسح - كلها في مكان واحد: مركز الخصوصية والأمان.'
                 )}
               </p>
               <button
@@ -2026,14 +2018,17 @@ export default function StudentSettingsView({
           </div>
         )}
 
-        {activeTab === 'offline' && (
+        {/* ═════════════════════════════════════════════════════════════════
+            TAB 7: OFFLINE CAPABILITIES (العمل دون إنترنت)
+           ═════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'general' && (
           <div 
-            id="panel-offline" 
+            id="panel-commands-offline" 
             role="tabpanel" 
-            aria-labelledby="tab-offline"
+            aria-labelledby="tab-general"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+            <div className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-2xl p-5 sm:p-6 space-y-6 shadow-sm text-start">
               <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">

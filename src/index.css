@@ -1108,27 +1108,27 @@ html.high-contrast button:focus-visible {
 
 /* ── App-wide navy palette (signed-in app only; splash and sign-in keep their own look) ── */
 .dark body:has(.app-navy) {
-  background-color: #0A2342 !important;
+  background-color: #0B0F14 !important;
 }
 .dark .app-navy .bg-slate-50,
 .dark .app-navy .bg-bg-main {
-  background-color: #0A2342 !important;
+  background-color: #0B0F14 !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-white,
 .dark .app-navy .bg-bg-card {
-  background-color: #112C4F !important;
-  border-color: #24476F !important;
+  background-color: #1A232E !important;
+  border-color: #33404E !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-100,
 .dark .app-navy .bg-\[\#f1f5f9\] {
-  background-color: #17355C !important;
-  border-color: #2B4160 !important;
+  background-color: #1A232E !important;
+  border-color: #33404E !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-200 {
-  background-color: #17355C !important;
+  background-color: #232F3C !important;
 }
 .dark .app-navy .text-slate-900,
 .dark .app-navy .text-black,
@@ -1148,15 +1148,15 @@ html.high-contrast button:focus-visible {
 .dark .app-navy .border-slate-200,
 .dark .app-navy .border-slate-300,
 .dark .app-navy .border-border {
-  border-color: #24476F !important;
+  border-color: #33404E !important;
 }
-.dark .app-navy .bg-surface-2 { background-color: #17355C !important; }
-.dark .app-navy .bg-surface-3 { background-color: #17355C !important; }
+.dark .app-navy .bg-surface-2 { background-color: #1A232E !important; }
+.dark .app-navy .bg-surface-3 { background-color: #232F3C !important; }
 .dark .app-navy .text-faint { color: #94A3B8 !important; }
-.dark .app-navy .border-border-2 { border-color: #2B4160 !important; }
+.dark .app-navy .border-border-2 { border-color: #33404E !important; }
 .dark .app-navy .bg-primary { background-color: #1769AA !important; }
-.dark .app-navy .bg-primary-soft { background-color: #0D2542 !important; }
-.dark .app-navy .bg-accent-soft { background-color: #0D2542 !important; }
+.dark .app-navy .bg-primary-soft { background-color: #1A232E !important; }
+.dark .app-navy .bg-accent-soft { background-color: #1A232E !important; }
 .dark .app-navy .bg-danger-soft { background-color: #2C1517 !important; }
 .dark .app-navy .text-primary { color: #4B9FE1 !important; }
 .dark .app-navy .text-accent { color: #4B9FE1 !important; }
@@ -1169,7 +1169,7 @@ html.high-contrast button:focus-visible {
 }
 .dark .app-navy .bg-slate-900,
 .dark .app-navy .bg-slate-950 {
-  background-color: #17355C !important;
+  background-color: #1A232E !important;
 }
 .dark .app-navy .bg-slate-900.text-white {
   background-color: #0D4778 !important;
@@ -1284,8 +1284,8 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .bg-rafiqi-bg-dark\/95, :root:not(.dark) .tool-auto .bg-rafiqi-surface-dark { background-color: #FFFFFF !important; }
 :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/60, :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/50 { border-color: #BFD3E6 !important; }
 :root:not(.dark) .tool-auto .text-slate-300 { color: #334155 !important; }
-.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0A2342; }
-.dark .app-navy .bg-rafiqi-surface-dark { background-color: #112C4F; }
+.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0B0F14; }
+.dark .app-navy .bg-rafiqi-surface-dark { background-color: #1A232E; }
 
 /* --- Light theme: the navy surfaces used across the accessible suites -------
    Those cards hard-code navy hexes, so in Light they stayed dark while their
@@ -1507,6 +1507,17 @@ html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
 /* Variable-based pages (Book Studio, ui kit, Support Center) join the minimal
    dark palette: the rafiqi-* dark tokens flip to the same flat charcoal so no
    page keeps the old saturated blue. Dark only; light theme untouched. */
+/* Book Studio (tool-blue scope) hard-mapped its teal/stone classes to the old
+   navy in BOTH themes; in dark those mappings now join the minimal palette.
+   Light keeps the original .tool-blue values above. */
+html.dark .tool-blue .bg-rafiqi-bg-dark, html.dark .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-\[\#0E1416\] { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-stone-900, html.dark .tool-blue .bg-stone-900\/40, html.dark .tool-blue .bg-stone-900\/60,
+html.dark .tool-blue .bg-stone-900\/70, html.dark .tool-blue .bg-stone-900\/80 { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-stone-800, html.dark .tool-blue .bg-stone-800\/60, html.dark .tool-blue .bg-stone-800\/80,
+html.dark .tool-blue .bg-\[\#121B1E\], html.dark .tool-blue .bg-\[\#162327\] { background-color: #1A232E !important; }
+html.dark .tool-blue .border-stone-800, html.dark .tool-blue .border-stone-700 { border-color: #33404E !important; }
+
 html.dark {
   --color-rafiqi-bg-dark: #0B0F14;
   --color-rafiqi-surface-dark: #1A232E;
