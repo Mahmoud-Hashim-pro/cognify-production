@@ -20,7 +20,6 @@ import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } fr
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
 import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
-import CognitiveGymPanel from "./components/CognitiveGymPanel";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -105,7 +104,7 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
   'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
- 'gym', 'privacy', 'intelligence', ] as const;
+ 'privacy', 'intelligence', ] as const; // Removed 'gym' (Esraa, Dec 2026): الصالة المعرفية deleted - visual puzzles don't suit blind-first users
 
 export default function App() {
   const [user, loading, authError] = useAuthState(auth);
@@ -1323,47 +1322,8 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'gym':
-        // الصالة المعرفية صفحة مستقلة: كانت تحويلة داخل صفحة الأدوات المكررة (أُزيلت)
-        return (
-          <div
-            className={`min-h-screen w-full min-w-0 max-w-full overflow-x-hidden font-sans ${
-              isDarkMode ? 'bg-[#0B1110] text-stone-100' : 'bg-stone-50 text-stone-900'
-            }`}
-          >
-            <header className="sticky top-0 z-10 border-b border-stone-200 dark:border-stone-800 bg-inherit">
-              <div className="max-w-3xl mx-auto flex items-center gap-2 p-3">
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="min-h-[48px] min-w-[48px] rounded-full grid place-items-center hover:bg-stone-200/60 dark:hover:bg-stone-800/60"
-                  aria-label={localize(activeProfile.language, 'Back', 'رجوع')}
-                >
-                  <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                </button>
-                <h1 className="text-base font-black flex-1 truncate">
-                  {localize(activeProfile.language, 'Cognitive Gym', 'الصالة المعرفية')}
-                </h1>
-                {handleOpenMobileMenu && (
-                  <button
-                    type="button"
-                    onClick={handleOpenMobileMenu}
-                    className="min-h-[48px] min-w-[48px] rounded-full grid place-items-center hover:bg-stone-200/60 dark:hover:bg-stone-800/60"
-                    aria-label={localize(activeProfile.language, 'Menu', 'القائمة')}
-                  >
-                    <Menu className="w-5 h-5" />
-                  </button>
-                )}
-              </div>
-            </header>
-            <main className="max-w-3xl mx-auto p-4">
-              <CognitiveGymPanel
-                isArabic={isArabicLocale(activeProfile.language)}
-                isDarkMode={isDarkMode}
-              />
-            </main>
-          </div>
-        );
+      /* Removed (Esraa, Dec 2026): الصالة المعرفية (case 'gym') deleted entirely -
+         visual matrix puzzles don't suit blind-first users. Old #gym links fall back home. */
       case 'audio_document_intelligence': {
         // Deep-link support: #audio_document_intelligence/<tab> (e.g. from feature cards).
         const tab = (window.location.hash.match(/^#audio_document_intelligence\/([a-z_]+)/) || [])[1];
@@ -1687,16 +1647,9 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          {barSection && (
-            <SectionToolBar
-              sectionId={barSection}
-              isAr={direction === 'rtl'}
-              isDarkMode={isDarkMode}
-              isActive={isFeatureActive}
-              onSelect={(f) => openSectionFeature(barSection, f)}
-              excludeViews={switcherExcludeViews}
-            />
-          )}
+          {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
+              sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
+              live only as chips on the home hub section cards (HomeDashboard). */}
 
           <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
             <Suspense

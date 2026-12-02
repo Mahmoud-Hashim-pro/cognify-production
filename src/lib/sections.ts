@@ -422,20 +422,7 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
       },
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no planner view). Re-add only with a real page.
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no goals view). Re-add only with a real page.
-      {
-        id: 'feat_cognitive_gym',
-        titleEn: 'Cognitive Gym & Executive Functions',
-        titleAr: 'الصالة المعرفية وتمارين الذاكرة',
-        descEn: 'Auditory and logic exercises designed to sharpen working memory and focus for neurodivergent learners.',
-        descAr: 'تمارين منطقية وصوتية مصممة لتقوية الذاكرة العاملة والتركيز لذوي التنوع العصبي وصعوبات التعلم.',
-        iconName: 'Brain',
-        status: 'ready',
-        statusLabelEn: 'Ready',
-        statusLabelAr: 'جاهز للاستخدام',
-        tagsEn: ['Working Memory', 'Auditory Logic', 'Focus Training'],
-        tagsAr: ['الذاكرة العاملة', 'المنطق الصوتي', 'تدريب التركيز'],
-        targetView: 'gym',
-      },
+      // Removed (Esraa, Dec 2026): الصالة المعرفية deleted - its exercises are visual puzzles unsuited to blind-first users. Re-add only as an audio-first experience.
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no analytics view). Re-add only with a real page.
     ],
   },

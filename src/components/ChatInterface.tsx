@@ -33,6 +33,16 @@ import { explainPedagogyChoice, type PedagogyStrategy } from '../lib/explainabil
 import { encryptThreadMessages, decryptThreadMessages } from '../lib/userCryptoEngine';
 import { smartNavigateBack } from '../lib/navigation';
 
+// Arabic labels for the academic field enum (Esraa, Dec 2026): the greeting showed "مجال General".
+const FIELD_LABELS_AR: Record<string, string> = {
+  Medicine: 'الطب',
+  Engineering: 'الهندسة',
+  Business: 'إدارة الأعمال',
+  General: 'الدراسات العامة',
+  Other: 'مجالك',
+};
+
+
 // Three.js is heavy — only load the sign avatar when a deaf-mode user opens it.
 const FrenchTravelVoiceAssistant = React.lazy(() => import("./FrenchTravelVoiceAssistant"));
 
@@ -785,7 +795,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     if (!profile.uid || !profile.activeThreadId) {
       const isArabic = isArabicLocale(profile.language);
       const welcomeMsg = isArabic 
-        ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${profile.field || "دراستك"} اليوم؟`
+        ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${FIELD_LABELS_AR[profile.field] || "دراستك"} اليوم؟`
         : (isFrenchActive() ? `Rafiqi est prêt. Comment puis-je vous aider dans vos études${profile.field ? ' de ' + profile.field : ''} aujourd'hui ?` : `Rafiqi Ready. How can I assist your ${profile.field ? profile.field + " " : ""}studies today?`);
         
       setMessages([
@@ -832,7 +842,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
             // If thread exists in metadata but no messages
             const isArabic = isArabicLocale(profile.language);
             const welcomeMsg = isArabic 
-              ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${profile.field || "دراستك"} اليوم؟`
+              ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${FIELD_LABELS_AR[profile.field] || "دراستك"} اليوم؟`
               : (isFrenchActive() ? `Rafiqi est prêt. Comment puis-je vous aider dans vos études${profile.field ? ' de ' + profile.field : ''} aujourd'hui ?` : `Rafiqi Ready. How can I assist your ${profile.field ? profile.field + " " : ""}studies today?`);
             setMessages([
               {
@@ -863,7 +873,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
         // If thread document does not exist yet
         const isArabic = isArabicLocale(profile.language);
         const welcomeMsg = isArabic 
-          ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${profile.field || "دراستك"} اليوم؟`
+          ? `رفيقي جاهز. كيف يمكنني مساعدتك في دراساتك في مجال ${FIELD_LABELS_AR[profile.field] || "دراستك"} اليوم؟`
           : (isFrenchActive() ? `Rafiqi est prêt. Comment puis-je vous aider dans vos études${profile.field ? ' de ' + profile.field : ''} aujourd'hui ?` : `Rafiqi Ready. How can I assist your ${profile.field ? profile.field + " " : ""}studies today?`);
         setMessages([
           {

@@ -99,7 +99,8 @@ export async function runPhase9ProductivityTests() {
   // Esraa, Dec 2026: planner/goals/analytics cards claimed Ready but have no screens — removed until real pages exist.
   assert(!featureIds.includes('feat_academic_planner'), 'feat_academic_planner card removed (no screen)');
   assert(!featureIds.includes('feat_goals_gpa'), 'feat_goals_gpa card removed (no screen)');
-  assert(featureIds.includes('feat_cognitive_gym'), 'Preserves feat_cognitive_gym');
+  // Esraa, Dec 2026: الصالة المعرفية deleted - visual puzzles unsuited to blind-first users.
+  assert(!featureIds.includes('feat_cognitive_gym'), 'feat_cognitive_gym removed from the Work & Create feature list');
   assert(!featureIds.includes('feat_analytics'), 'feat_analytics card removed (no screen)');
 
   // ─────────────────────────────────────────────────────────────────────────────

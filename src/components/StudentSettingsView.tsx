@@ -733,7 +733,7 @@ export default function StudentSettingsView({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'}
-      className="flex-1 w-full min-h-full bg-[#F5F9FD] dark:bg-[#0A2342] text-slate-900 dark:text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="flex-1 w-full min-h-full bg-[#F5F9FD] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       <div className="max-w-7xl mx-auto space-y-6 pb-20">
 
@@ -747,7 +747,7 @@ export default function StudentSettingsView({
                   onClick={onNavigateBack}
                   aria-label={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                   title={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-[#082344] hover:bg-white hover:dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] hover:border-[#1769AA]/50 text-slate-700 dark:text-[#C4D3E5] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] hover:border-[#1769AA]/50 text-slate-700 dark:text-[#C4D3E5] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 >
                   <ArrowLeft className="w-4 h-4 rtl:rotate-180 text-[#1769AA] dark:text-[#4B9FE1]" />
                   <span className="text-xs font-bold hidden sm:inline">{localize(profile.language, 'Back', 'رجوع')}</span>
@@ -800,7 +800,7 @@ export default function StudentSettingsView({
           <div 
             role="tablist"
             aria-label={localize(profile.language, 'Personalization Sections', 'أقسام التخصيص والإعدادات')}
-            className="grid grid-cols-2 gap-2 pb-4 pt-2 border-b border-slate-200 dark:border-[#16395E]"
+            className="grid grid-cols-2 gap-2 pb-4 pt-2 border-b border-slate-200 dark:border-[#33404E]"
           >
             {tabsConfig.map((t, tabIndex) => {
               const TabIcon = t.icon;
@@ -847,7 +847,7 @@ export default function StudentSettingsView({
                   className={`${tabsConfig.length % 2 === 1 && tabIndex === tabsConfig.length - 1 ? 'col-span-2' : ''} min-w-0 min-h-[48px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-start gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isSelected 
                       ? 'bg-[#1769AA] text-white shadow-md' 
-                      : 'bg-white dark:bg-[#082344] text-slate-800 dark:text-[#A9C4DD] hover:text-slate-900 hover:dark:text-[#F4F7FB] hover:bg-slate-50 hover:dark:bg-[#0D2542] border border-slate-300 shadow-sm dark:border-[#16395E]'
+                      : 'bg-white dark:bg-[#1A232E] text-slate-800 dark:text-[#A9C4DD] hover:text-slate-900 hover:dark:text-[#F4F7FB] hover:bg-slate-50 hover:dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E]'
                   }`}
                 >
                   <TabIcon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#1769AA] dark:text-[#4B9FE1]'}`} />
@@ -871,9 +871,9 @@ export default function StudentSettingsView({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
               {/* CARD A: ACCESSIBILITY SETTINGS (إعدادات الوصول) */}
-              <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
                 <div>
-                  <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 mb-6">
+                  <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6">
                     <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                       <UserCheck className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
                       <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -904,7 +904,7 @@ export default function StudentSettingsView({
                             className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               fontSizeScale === scale
                                 ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                             }`}
                           >
                             {scale === 'normal' && (isAr ? 'عادي (100%)' : L('Normal'))}
@@ -917,7 +917,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Word highlighting follows what the voice reports; shown honestly per voice */}
-                    <div className="space-y-2 rounded-xl border-2 border-slate-300 dark:border-[#16395E] p-3 shadow-sm">
+                    <div className="space-y-2 rounded-xl border-2 border-slate-300 dark:border-[#33404E] p-3 shadow-sm">
                       <p className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
                         {isAr ? 'تمييز الكلمة أثناء القراءة بصوت عالٍ' : L('Word highlight while reading aloud')}
                       </p>
@@ -934,7 +934,7 @@ export default function StudentSettingsView({
                           speak(isAr ? 'هذه جملة قصيرة لاختبار تتبع الكلمات.' : 'This is a short sentence to test word tracking.', isAr ? 'Arabic' : 'English');
                           window.setTimeout(() => setWordStatus(getWordTrackingStatus()), 2500);
                         }}
-                        className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 dark:border-[#16395E] bg-slate-100 dark:bg-[#082344] text-xs font-bold text-slate-900 dark:text-[#F4F7FB]"
+                        className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 dark:border-[#33404E] bg-slate-100 dark:bg-[#1A232E] text-xs font-bold text-slate-900 dark:text-[#F4F7FB]"
                       >
                         {isAr ? 'اختبار تتبع الكلمات' : L('Test word tracking')}
                       </button>
@@ -959,7 +959,7 @@ export default function StudentSettingsView({
                             className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               contrastMode === mode
                                 ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                             }`}
                           >
                             {mode === 'dark' && (isAr ? 'داكن أزرق' : L('Dark Blue'))}
@@ -971,7 +971,7 @@ export default function StudentSettingsView({
 
                     {/* Reduce Motion & Screen Reader Auto-Speak */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={reduceMotion}
@@ -984,7 +984,7 @@ export default function StudentSettingsView({
                         </span>
                       </label>
 
-                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={screenReader}
@@ -1002,9 +1002,9 @@ export default function StudentSettingsView({
               </div>
 
               {/* CARD B: INTERFACE & LANGUAGE PREFERENCES */}
-              <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
                 <div>
-                  <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 mb-6">
+                  <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6">
                     <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                       <Globe className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
                       <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -1033,7 +1033,7 @@ export default function StudentSettingsView({
                           className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'Arabic'
                               ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                           }`}
                         >
                           <span>العربية (RTL)</span>
@@ -1044,7 +1044,7 @@ export default function StudentSettingsView({
                           className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'English'
                               ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                           }`}
                         >
                           <span>English (LTR)</span>
@@ -1055,7 +1055,7 @@ export default function StudentSettingsView({
                           className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'French'
                               ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                           }`}
                         >
                           <span>Français (LTR)</span>
@@ -1084,7 +1084,7 @@ export default function StudentSettingsView({
                             className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               explanationDetail === det
                                 ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
                             }`}
                           >
                             {det === 'concise' && (isAr ? 'موجز وسريع' : L('Concise'))}
@@ -1098,7 +1098,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Sign Out Button (Canonical Retention) */}
-                <div className="pt-4 border-t border-slate-200 dark:border-[#16395E] flex items-center justify-between">
+                <div className="pt-4 border-t border-slate-200 dark:border-[#33404E] flex items-center justify-between">
                   <span className="text-xs text-slate-600 dark:text-[#A9C4DD]">
                     {localize(profile.language, 'Signed in as student profile', 'مسجل الدخول كملف طالب')}
                   </span>
@@ -1123,9 +1123,9 @@ export default function StudentSettingsView({
               {/* ═════════════════════════════════════════════════════════════════
                   CARD E: AI SERVICE & API KEY (BYOK - مفتاح الذكاء الاصطناعي)
                  ═════════════════════════════════════════════════════════════════ */}
-              <div className="col-span-1 lg:col-span-2 bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
+              <div className="col-span-1 lg:col-span-2 bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start flex flex-col justify-between">
                 <div>
-                  <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                         <Key className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1149,7 +1149,7 @@ export default function StudentSettingsView({
                           <span>{localize(profile.language, 'Personal Key Configured', 'مفتاح خاص مفعّل')}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]">
                           <span>{localize(profile.language, 'Using Server Key', 'استخدام مفتاح السيرفر')}</span>
                         </span>
                       )}
@@ -1170,7 +1170,7 @@ export default function StudentSettingsView({
                           placeholder="AIzaSy..."
                           autoComplete="off"
                           spellCheck="false"
-                          className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] placeholder:text-slate-400 dark:placeholder:text-[#A9C4DD]/40 pe-11"
+                          className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] placeholder:text-slate-400 dark:placeholder:text-[#A9C4DD]/40 pe-11"
                         />
                         <button
                           type="button"
@@ -1230,8 +1230,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-voice"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                     <Volume2 className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1259,7 +1259,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Browser Pitch Limitation Notice */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#082344] border border-slate-300 shadow-sm dark:border-[#16395E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
                 <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{isAr ? 'ملاحظة توافقية المتصفح ونظام التشغيل' : L('Browser & OS Compatibility Notice')}</span>
@@ -1279,7 +1279,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'لغة النطق الصوتي' : L('Speech Language')}
                     value={speechLanguage}
                     onChange={(e) => setSpeechLanguage(e.target.value as SpeechLanguage)}
-                    className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   >
                     <option value="ar-SA">العربية الفصحى (ar-SA)</option>
                     <option value="ar-EG">اللهجة المصرية (ar-EG)</option>
@@ -1297,7 +1297,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'اختيار الصوت المثبت على جهازك' : L('System Voice Selection')}
                     value={voiceSelection}
                     onChange={(e) => setVoiceSelection(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   >
                     <option value="default">{isAr ? 'الصوت الافتراضي للمنظومة' : L('System Default Voice')}</option>
                     {availableVoices.map((v, i) => (
@@ -1357,7 +1357,7 @@ export default function StudentSettingsView({
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Arabic Tashkeel & Phonetics', 'التشكيل والنطق الصوتي')}
                   </label>
-                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={pronounceTashkeel}
@@ -1385,7 +1385,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'طريقة نطق الأرقام والأعداد' : L('Numeral Pronunciation Mode')}
                     value={numeralPronunciation}
                     onChange={(e) => setNumeralPronunciation(e.target.value as NumeralPronunciation)}
-                    className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   >
                     <option value="arabic_words">{isAr ? 'ألفاظ عربية كاملة (مثال: خمسة وعشرون)' : L('Full Number in Words (e.g. Twenty Five)')}</option>
                     <option value="individual_digits">{isAr ? 'أرقام منفصلة خانة بخانة (مثال: اثنان خمسة)' : L('Individual Digits (e.g. Two Five)')}</option>
@@ -1407,8 +1407,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-descriptions"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4">
                 <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                   <BookOpen className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
                   <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -1437,7 +1437,7 @@ export default function StudentSettingsView({
                       className={`p-3 rounded-xl border text-xs font-bold transition-all text-start ${
                         visualDetail === 'concise'
                           ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]'
+                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'موجز وسريع' : L('Concise')}</span>
@@ -1452,7 +1452,7 @@ export default function StudentSettingsView({
                       className={`p-3 rounded-xl border text-xs font-bold transition-all text-start ${
                         visualDetail === 'detailed'
                           ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]'
+                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'مفصل شامل' : L('Detailed')}</span>
@@ -1472,7 +1472,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'لهجة الوصف الصوتي' : L('Description Dialect & Tone')}
                     value={descLanguage}
                     onChange={(e) => setDescLanguage(e.target.value as any)}
-                    className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   >
                     <option value="Arabic">{isAr ? 'العربية الفصحى المبسطة' : L('Simplified Modern Standard Arabic')}</option>
                     <option value="Egyptian Ammiya">{isAr ? 'العامية المصرية الودودة' : L('Friendly Egyptian Arabic (Ammiya)')}</option>
@@ -1489,7 +1489,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'العملة المفضلة لكشف الفئات والأسعار' : L('Preferred Currency')}
                     value={preferredCurrency}
                     onChange={(e) => setPreferredCurrency(e.target.value as PreferredCurrency)}
-                    className="w-full bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   >
                     <option value="EGP">{isAr ? 'الجنيه المصري (EGP)' : L('Egyptian Pound (EGP)')}</option>
                     <option value="SAR">{isAr ? 'الريال السعودي (SAR)' : L('Saudi Riyal (SAR)')}</option>
@@ -1516,7 +1516,7 @@ export default function StudentSettingsView({
                       className={`p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'metric'
                           ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]'
+                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
                       }`}
                     >
                       <span>{isAr ? 'المتر والسنتيمتر (متري)' : L('Meters & Centimeters (Metric)')}</span>
@@ -1527,7 +1527,7 @@ export default function StudentSettingsView({
                       className={`p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'imperial'
                           ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#082344] border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]'
+                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
                       }`}
                     >
                       <span>{isAr ? 'القدم والبوصة (إمبراطوري)' : L('Feet & Inches (Imperial)')}</span>
@@ -1554,8 +1554,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-shortcuts"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                     <Keyboard className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1575,7 +1575,7 @@ export default function StudentSettingsView({
                 <button
                   type="button"
                   onClick={handleRestoreDefaultShortcuts}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#082344] hover:bg-white hover:dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] text-xs font-bold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-xs font-bold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{localize(profile.language, 'Restore Default Shortcuts', 'استعادة الاختصارات الافتراضية')}</span>
@@ -1583,7 +1583,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Personal Voice Command Phrase */}
-              <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] space-y-3">
+              <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] space-y-3">
                 <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                   {localize(profile.language, 'Personal Voice Wake Phrase', 'عبارة التنبيه الصوتي المخصصة')}
                 </label>
@@ -1593,7 +1593,7 @@ export default function StudentSettingsView({
                     value={personalVoiceCommandPhrase}
                     onChange={(e) => setPersonalVoiceCommandPhrase(e.target.value)}
                     placeholder={isAr ? 'مثال: رفيقي استمع' : L('e.g. Rafiqi Listen')}
-                    className="flex-1 bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="flex-1 bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-[#A9C4DD]/80">
@@ -1610,10 +1610,10 @@ export default function StudentSettingsView({
                 <h3 className="text-sm font-bold text-slate-900 dark:text-[#F4F7FB]">
                   {localize(profile.language, 'System Navigation & Control Shortcuts', 'جدول الاختصارات والتنقل السريع')}
                 </h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#16395E]">
+                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#33404E]">
                   <table className="w-full text-start text-xs border-collapse">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-[#082344] border-b border-slate-200 dark:border-[#16395E] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
+                      <tr className="bg-slate-100 dark:bg-[#1A232E] border-b border-slate-200 dark:border-[#33404E] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
                         <th className="p-3 text-start">{isAr ? 'المفتاح' : L('Key')}</th>
                         <th className="p-3 text-start">{isAr ? 'الإجراء' : L('Action')}</th>
                         <th className="p-3 text-start">{isAr ? 'الوصف' : L('Description')}</th>
@@ -1622,9 +1622,9 @@ export default function StudentSettingsView({
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-[#16395E]/50">
                       {shortcutsList.map((sc) => (
-                        <tr key={sc.id} className="hover:bg-slate-100/50 dark:hover:bg-[#082344]/50 transition-colors">
+                        <tr key={sc.id} className="hover:bg-slate-100/50 dark:hover:bg-[#232F3C]/50 transition-colors">
                           <td className="p-3 font-mono font-bold text-[#1769AA] dark:text-[#4B9FE1] whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E]">
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E]">
                               {sc.keyCombo}
                             </span>
                           </td>
@@ -1659,8 +1659,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-history"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                     <History className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1690,7 +1690,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Transparent Storage Explanation */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#082344] border border-slate-300 shadow-sm dark:border-[#16395E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
                 <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>{isAr ? 'شفافية التخزين المحلي والخصوصية' : L('Storage Provenance & Privacy')}</span>
@@ -1701,7 +1701,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Enable / Disable Reading History Toggle */}
-              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+              <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={readingHistoryEnabled}
@@ -1726,7 +1726,7 @@ export default function StudentSettingsView({
                 </h3>
 
                 {readingHistory.length === 0 ? (
-                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
+                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-center space-y-2">
                     <Book className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
                       {localize(
@@ -1741,7 +1741,7 @@ export default function StudentSettingsView({
                     {readingHistory.map((item) => (
                       <div 
                         key={item.id}
-                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                       >
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center gap-2">
@@ -1766,7 +1766,7 @@ export default function StudentSettingsView({
                           </div>
 
                           {/* Progress Bar */}
-                          <div className="w-full max-w-md h-1.5 bg-white dark:bg-[#0D2542] rounded-full overflow-hidden">
+                          <div className="w-full max-w-md h-1.5 bg-white dark:bg-[#1A232E] rounded-full overflow-hidden">
                             <div 
                               className="h-full bg-[#1769AA] rounded-full"
                               style={{ width: `${item.progressPercent}%` }}
@@ -1803,8 +1803,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-memory"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                     <ShieldCheck className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -1834,7 +1834,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Privacy Notice Banner */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#082344] border border-slate-300 shadow-sm dark:border-[#16395E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E] text-xs text-slate-800 dark:text-[#A9C4DD] space-y-1">
                 <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold">
                   <Lock className="w-4 h-4 shrink-0" />
                   <span>{isAr ? 'سياسة الخصوصية الصارمة' : L('Strict Privacy Policy')}</span>
@@ -1846,7 +1846,7 @@ export default function StudentSettingsView({
 
               {/* Opt-in & Pause Controls */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+                <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={memoryOptIn}
@@ -1864,7 +1864,7 @@ export default function StudentSettingsView({
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] cursor-pointer">
+                <label className="flex items-center gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isMemoryPaused}
@@ -1885,7 +1885,7 @@ export default function StudentSettingsView({
 
               {/* Add Memory Item with Sensitive Data Validation */}
               {memoryOptIn && (
-                <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] space-y-3">
+                <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] space-y-3">
                   <h3 className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
                     {localize(profile.language, 'Add Verified Memory Note', 'إضافة ملاحظة ذاكرة موثقة')}
                   </h3>
@@ -1895,7 +1895,7 @@ export default function StudentSettingsView({
  aria-label={isAr ? 'تصنيف ملاحظة الذاكرة' : L('Memory Note Category')}
                       value={newMemoryCategory}
                       onChange={(e) => setNewMemoryCategory(e.target.value as any)}
-                      className="bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                      className="bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                     >
                       <option value="topic_interest">{isAr ? 'اهتمامات دراسية' : L('Topic Interest')}</option>
                       <option value="room_landmark">{isAr ? 'معلم مكاني بالغرفة' : L('Room Landmark')}</option>
@@ -1912,7 +1912,7 @@ export default function StudentSettingsView({
                         setMemoryValidationError(null);
                       }}
                       placeholder={isAr ? 'اكتب ملاحظة (مثال: مفاتيح الخزانة في الدرج العلوي)' : L('Write a note (e.g. Desk is near window)')}
-                      className="sm:col-span-2 bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                      className="sm:col-span-2 bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                     />
                   </div>
 
@@ -1944,7 +1944,7 @@ export default function StudentSettingsView({
                 </h3>
 
                 {memoryEntries.length === 0 ? (
-                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-center space-y-2">
+                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-center space-y-2">
                     <ShieldCheck className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
                       {localize(
@@ -1959,7 +1959,7 @@ export default function StudentSettingsView({
                     {memoryEntries.map((mem) => (
                       <div 
                         key={mem.id}
-                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] flex items-start justify-between gap-4"
+                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] flex items-start justify-between gap-4"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -2002,7 +2002,7 @@ export default function StudentSettingsView({
             aria-labelledby="tab-privacy"
             className="space-y-4"
           >
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#0D2542] border border-slate-200 dark:border-[#16395E] space-y-3 text-start">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] space-y-3 text-start">
               <h2 className="text-sm font-black text-slate-900 dark:text-[#F4F7FB] flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
                 <span>{localize(profile.language, 'Privacy & Security', 'الخصوصية والأمان')}</span>
@@ -2033,8 +2033,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-offline"
             className="space-y-6"
           >
-            <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
-              <div className="border-b border-slate-200 dark:border-[#16395E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-[28px] p-6 sm:p-8 space-y-6 shadow-lg text-start">
+              <div className="border-b border-slate-200 dark:border-[#33404E] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
                     <Wifi className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -2062,10 +2062,10 @@ export default function StudentSettingsView({
               </div>
 
               {/* Capability Matrix Table */}
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#16395E]">
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#33404E]">
                 <table className="w-full text-start text-xs border-collapse">
                   <thead>
-                    <tr className="bg-slate-100 dark:bg-[#082344] border-b border-slate-200 dark:border-[#16395E] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
+                    <tr className="bg-slate-100 dark:bg-[#1A232E] border-b border-slate-200 dark:border-[#33404E] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
                       <th className="p-3 text-start">{isAr ? 'الميزة والخدمة' : L('Feature')}</th>
                       <th className="p-3 text-start">{isAr ? 'العمل دون إنترنت' : L('Offline Status')}</th>
                       <th className="p-3 text-start">{isAr ? 'التوضيح الفني والحقيقة' : L('Technical Truth')}</th>
@@ -2073,7 +2073,7 @@ export default function StudentSettingsView({
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-[#16395E]/50">
                     {OFFLINE_CAPABILITY_MATRIX.map((cap) => (
-                      <tr key={cap.featureId} className="hover:bg-slate-100/50 dark:hover:bg-[#082344]/50 transition-colors">
+                      <tr key={cap.featureId} className="hover:bg-slate-100/50 dark:hover:bg-[#232F3C]/50 transition-colors">
                         <td className="p-3 font-bold text-slate-900 dark:text-[#F4F7FB]">
                           {isAr ? cap.nameAr : L(cap.nameEn)}
                         </td>
@@ -2084,7 +2084,7 @@ export default function StudentSettingsView({
                               <span>{isAr ? 'يعمل دون إنترنت' : L('Works Offline')}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-slate-600 dark:text-[#A9C4DD]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]">
                               <span>{isAr ? 'يتطلب اتصال سحابي' : L('Requires Cloud')}</span>
                             </span>
                           )}
@@ -2102,9 +2102,9 @@ export default function StudentSettingsView({
         )}
 
         {/* ── BOTTOM GLOBAL SAVE BANNER (Reference Match) ── */}
-        <div className="pt-2 border-t border-slate-200 dark:border-[#16395E]">
+        <div className="pt-2 border-t border-slate-200 dark:border-[#33404E]">
           {saveStatus === 'saving' && (
-            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#082344]/80 border border-[#1769AA]/30 flex items-center gap-3">
+            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#1A232E]/80 border border-[#1769AA]/30 flex items-center gap-3">
               <Loader2 className="w-5 h-5 animate-spin text-[#1769AA] dark:text-[#4B9FE1] shrink-0" />
               <div>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -2118,7 +2118,7 @@ export default function StudentSettingsView({
           )}
 
           {saveStatus === 'saved' && (
-            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#082344]/80 border border-[#1769AA]/30 flex items-center gap-3">
+            <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#1A232E]/80 border border-[#1769AA]/30 flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1] shrink-0" />
               <div>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -2152,7 +2152,7 @@ export default function StudentSettingsView({
       {/* Confirmation Modal for Resetting Defaults */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="flex items-center gap-3 text-sky-400">
               <div className="p-2.5 rounded-xl bg-sky-400/10 border border-sky-400/70">
                 <AlertCircle className="w-6 h-6 text-sky-400" />
@@ -2174,7 +2174,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer"
               >
                 {localize(profile.language, 'Cancel', 'إلغاء')}
               </button>
@@ -2193,7 +2193,7 @@ export default function StudentSettingsView({
       {/* Confirmation Modal for Clearing Memory */}
       {showClearMemoryConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl">
+          <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl">
             <div className="flex items-center gap-3 text-rose-400">
               <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
                 <Trash2 className="w-6 h-6 text-rose-400" />
@@ -2213,7 +2213,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={() => setShowClearMemoryConfirm(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD]"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD]"
               >
                 {localize(profile.language, 'Cancel', 'إلغاء')}
               </button>
@@ -2232,7 +2232,7 @@ export default function StudentSettingsView({
       {/* Confirmation Modal for Clearing History */}
       {showClearHistoryConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white dark:bg-[#0D2542] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl">
+          <div className="bg-white dark:bg-[#1A232E] border border-[rgba(56,139,190,0.35)] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 text-start shadow-2xl">
             <div className="flex items-center gap-3 text-rose-400">
               <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
                 <Trash2 className="w-6 h-6 text-rose-400" />
@@ -2252,7 +2252,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={() => setShowClearHistoryConfirm(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#082344] border border-slate-200 dark:border-[#16395E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD]"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-xs font-semibold text-slate-600 dark:text-[#A9C4DD]"
               >
                 {localize(profile.language, 'Cancel', 'إلغاء')}
               </button>

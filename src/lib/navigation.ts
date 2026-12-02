@@ -35,7 +35,8 @@ export interface RouteState {
 
 export const VALID_VIEWS: readonly AppView[] = [
   'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security', // Removed (Esraa, Dec 2026): toolkit page deleted; old #toolkit links fall back home
- 'gym', 'privacy', 'intelligence', 'blind_home', 'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
+ 'privacy', 'intelligence', 'blind_home', // 'gym' removed (Esraa, Dec 2026): الصالة المعرفية deleted; old #gym links fall back home
+  'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
   'privacy_policy', 'terms',
 ] as const;
 

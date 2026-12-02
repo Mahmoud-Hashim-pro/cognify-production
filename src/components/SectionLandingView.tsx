@@ -250,15 +250,7 @@ export default function SectionLandingView({
             icon: Sparkles,
             featureIds: ['feat_chart_describer', 'feat_smart_form_filler'],
           },
-          {
-            id: 'grp_executive_tracking',
-            titleEn: 'Academic Planning, Goals & Cognitive Functions',
-            titleAr: 'الجدول الأكاديمي وتتبع الأهداف والذاكرة',
-            descEn: 'Auditory deadline alerts, GPA simulations, and working memory exercises.',
-            descAr: 'تنبيهات صوتية بالمواعيد، محاكاة المعدل التراكمي، وتمارين الذاكرة العاملة والتركيز.',
-            icon: Clock,
-            featureIds: ['feat_cognitive_gym'], // planner/goals/analytics cards removed (no screens) — Esraa, Dec 2026
-          },
+          // Removed (Esraa, Dec 2026): grp_executive_tracking card - its only remaining feature was the deleted الصالة المعرفية. Re-add with real screens.
         ];
 
       case 'move_explore':
