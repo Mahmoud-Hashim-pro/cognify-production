@@ -1439,7 +1439,10 @@ export function verbalizeMathExpression(mathText: string, lang: 'ar' | 'en' = 'a
  * Maps standard characters to Unicode Braille block (\u2800 - \u28FF)
  */
 export function convertTextToBrailleUnicode(text: string): string {
-  // Mapping standard letters to Unicode Braille patterns
+  // Unified Arabic Braille (Grade 1) + English Grade 1.
+  // Table verified letter-by-letter (Esraa, Dec 2026) against the Unified Arabic
+  // Braille standard used by liblouis (Mada Qatar portal, braille.mada.org.qa),
+  // matching World Braille Usage 3rd ed.
   const brailleMap: Record<string, string> = {
     ' ': '\u2800', // Blank
     // English
@@ -1448,33 +1451,77 @@ export function convertTextToBrailleUnicode(text: string): string {
     'k': '\u2805', 'l': '\u2807', 'm': '\u280D', 'n': '\u281D', 'o': '\u2815',
     'p': '\u280F', 'q': '\u281F', 'r': '\u2817', 's': '\u280E', 't': '\u281E',
     'u': '\u2825', 'v': '\u2827', 'w': '\u283A', 'x': '\u282D', 'y': '\u283D', 'z': '\u2835',
-    // Arabic Grade 1 Braille
-    'ا': '\u2801', 'أ': '\u2801', 'إ': '\u280A', 'آ': '\u281C',
-    'ب': '\u2803', 'ت': '\u281E', 'ث': '\u2839', 'ج': '\u281A', 'ح': '\u2833',
-    'خ': '\u282D', 'د': '\u2819', 'ذ': '\u283B', 'ر': '\u2817', 'ز': '\u2835',
-    'س': '\u280E', 'ش': '\u2829', 'ص': '\u282F', 'ض': '\u282B', 'ط': '\u283E',
-    'ظ': '\u283F', 'ع': '\u2837', 'غ': '\u2823', 'ف': '\u280B', 'ق': '\u281F',
-    'ك': '\u2805', 'ل': '\u2807', 'م': '\u280D', 'ن': '\u281D', 'ه': '\u2813',
-    'و': '\u2825', 'ي': '\u280A', 'ى': '\u2815', 'ة': '\u2821', 'ء': '\u2804',
-    // Numerals (with number sign \u283C)
-    '1': '\u2801', '2': '\u2803', '3': '\u2809', '4': '\u2819', '5': '\u2811',
-    '6': '\u280B', '7': '\u281B', '8': '\u2813', '9': '\u280A', '0': '\u281A',
+    // Arabic alphabet (Grade 1)
+    'ا': '\u2801', 'ب': '\u2803', 'ت': '\u281E', 'ث': '\u2839', 'ج': '\u281A',
+    'ح': '\u2831', 'خ': '\u282D', 'د': '\u2819', 'ذ': '\u282E', 'ر': '\u2817',
+    'ز': '\u2835', 'س': '\u280E', 'ش': '\u2829', 'ص': '\u282F', 'ض': '\u282B',
+    'ط': '\u283E', 'ظ': '\u283F', 'ع': '\u2837', 'غ': '\u2823', 'ف': '\u280B',
+    'ق': '\u281F', 'ك': '\u2805', 'ل': '\u2807', 'م': '\u280D', 'ن': '\u281D',
+    'ه': '\u2813', 'و': '\u283A', 'ي': '\u280A',
+    // Hamza carriers and derived letters
+    'ء': '\u2804', 'آ': '\u281C', 'أ': '\u280C', 'ؤ': '\u2833', 'إ': '\u2828',
+    'ئ': '\u283D', 'ى': '\u2815', 'ة': '\u2821',
+    // Diacritics (harakat) - each its own cell, written after its consonant
+    '\u064E': '\u2802', // fatha
+    '\u064B': '\u2806', // tanween fath
+    '\u0650': '\u2811', // kasra
+    '\u064D': '\u2814', // tanween kasr
+    '\u064F': '\u2825', // damma
+    '\u064C': '\u2822', // tanween damm
+    '\u0652': '\u2812', // sukoun
+    '\u0651': '\u2820', // shadda (reordered BEFORE its consonant below)
     // Punctuation
     '.': '\u2832', ',': '\u2802', '،': '\u2802', '?': '\u2826', '؟': '\u2826',
     '!': '\u2816', ':': '\u2812', ';': '\u2830', '؛': '\u2830',
   };
+  // Digits follow the French convention: number sign, then a-j cells.
+  const digitCells: Record<string, string> = {
+    '1': '\u2801', '2': '\u2803', '3': '\u2809', '4': '\u2819', '5': '\u2811',
+    '6': '\u280B', '7': '\u281B', '8': '\u2813', '9': '\u280A', '0': '\u281A',
+    '١': '\u2801', '٢': '\u2803', '٣': '\u2809', '٤': '\u2819', '٥': '\u2811',
+    '٦': '\u280B', '٧': '\u281B', '٨': '\u2813', '٩': '\u280A', '٠': '\u281A',
+  };
+  const NUMBER_SIGN = '\u283C';
+  const LAM_ALEF = '\u2827'; // لا ligature
+  const SHADDA = '\u0651';
 
   let braille = '';
   const lower = text.toLowerCase();
+  let inNumber = false;
 
   for (let i = 0; i < lower.length; i++) {
     const ch = lower[i];
+    const next = lower[i + 1];
+
+    if (digitCells[ch]) {
+      if (!inNumber) {
+        braille += NUMBER_SIGN;
+        inNumber = true;
+      }
+      braille += digitCells[ch];
+      continue;
+    }
+    if (ch !== '.' && ch !== ',') inNumber = false;
+
+    // Shadda is written before the consonant it doubles.
+    if (next === SHADDA && brailleMap[ch]) {
+      braille += brailleMap[SHADDA] + brailleMap[ch];
+      i++; // consume the shadda
+      continue;
+    }
+    // لام-ألف ligature is a single cell.
+    if (ch === 'ل' && next === 'ا') {
+      braille += LAM_ALEF;
+      i++;
+      continue;
+    }
+
     if (brailleMap[ch]) {
       braille += brailleMap[ch];
     } else if (/\s/.test(ch)) {
       braille += '\u2800';
     } else {
-      // Unmapped character: output as is or blank
+      // Unmapped character: keep it visible so nothing is silently dropped.
       braille += ch;
     }
   }

@@ -773,10 +773,12 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
       },
       {
         id: 'feat_caregiver_support',
-        titleEn: 'Caregiver Hub & Accessible Support',
-        titleAr: 'دائرة الرعاية والدعم التيسيري',
-        descEn: 'Consent-based caregiver linking and instant accessible technical support for assistive software.',
-        descAr: 'ربط اختياري مع أولياء الأمور والمعلمين بموافقة صريحة، مع دعم فني ميسر لكافة الأدوات.',
+        // Relabeled (Esraa, Dec 2026): no caregiver-linking feature exists; the target is the
+        // Support Center (FAQ + email). Honest name instead of a promised care circle.
+        titleEn: 'Support & Assistance',
+        titleAr: 'الدعم والمساعدة',
+        descEn: 'Answers to common questions and a direct email channel to the support team.',
+        descAr: 'إجابات للأسئلة الشائعة وقناة تواصل مباشرة مع فريق الدعم بالبريد.',
         iconName: 'LifeBuoy',
         status: 'ready',
         statusLabelEn: 'Ready',

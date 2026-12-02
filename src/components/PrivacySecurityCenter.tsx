@@ -247,14 +247,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="w-full min-h-screen bg-[#080409] text-slate-100 p-4 sm:p-8 font-sans relative">
+    <div className="w-full min-h-screen bg-[#0B0F14] text-slate-100 p-4 sm:p-8 font-sans relative">
       {/* Background glow ambiance */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#4A1224]/40 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto space-y-8 relative z-10">
         {/* Plain-language disclosure: who can see what */}
-        <div className="bg-[#0E0610]/95 border border-[#4A1224]/40 rounded-2xl p-4 sm:p-5 text-xs leading-relaxed text-slate-300 space-y-1.5">
+        <div className="bg-[#1A232E] border border-[#33404E] rounded-2xl p-4 sm:p-5 text-xs leading-relaxed text-slate-300 space-y-1.5">
           <p className="font-bold text-slate-100">
             {isArabic ? 'مين يقدر يشوف بياناتك؟' : L('Who can see your data?')}
           </p>
@@ -266,11 +266,11 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
         </div>
 
         {/* Header Cockpit */}
-        <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-4 sm:p-8 backdrop-blur-xl shadow-2xl">
+        <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-4 sm:p-8 backdrop-blur-xl shadow-2xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#4A1224]/30 border border-[#5BB0F0]/30 rounded-2xl text-[#5BB0F0]">
+                <div className="p-3 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1]">
                   <Shield className="w-7 h-7" />
                 </div>
                 <div>
@@ -290,14 +290,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Lock className="w-3.5 h-3.5" /> FERPA / GDPR Compliant
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A1224]/30 text-[#5BB0F0] border border-[#5BB0F0]/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/30">
                 <Cpu className="w-3.5 h-3.5" /> SHA-256 Guarded
               </span>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#4A1224]/60 pb-4">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#33404E] pb-4">
             {[
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
               { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
@@ -311,8 +311,8 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-2xl text-sm text-start leading-snug font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold shadow-lg shadow-[#5BB0F0]/20'
-                      : 'bg-white text-slate-800 border border-slate-300 shadow-sm dark:bg-[#080409] dark:text-slate-300 dark:border-[#4A1224]/60 dark:hover:border-[#4A1224]/50 dark:hover:text-white'
+                      ? 'bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold shadow-lg shadow-[#1769AA]/20'
+                      : 'bg-white text-slate-800 border border-slate-300 shadow-sm dark:bg-[#1A232E] dark:text-slate-300 dark:border-[#33404E] dark:hover:border-[#1769AA] dark:hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -326,21 +326,23 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 2: Self-Service Data Export */}
         {activeTab === 'export' && (
-          <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Download className="w-5 h-5 text-[#5BB0F0]" />
+                  <Download className="w-5 h-5 text-[#4B9FE1]" />
                   {isArabic ? 'تصدير البيانات الشخصية (GDPR Article 20)' : L('Self-Service Data Portability')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Export complete student history: state, cognitive stage, concept mastery, spaced retention, and spatial memories in signed JSON.
+                  {isArabic
+                    ? 'صدّر سجلّك الأكاديمي كامل: الحالة، المرحلة المعرفية، إتقان المفاهيم، المراجعة المتباعدة، والذاكرة المكانية في ملف JSON موقّع.'
+                    : L('Export complete student history: state, cognitive stage, concept mastery, spaced retention, and spatial memories in signed JSON.')}
                 </p>
               </div>
 
               <button
                 onClick={handleGenerateExport}
-                className="py-2.5 px-5 bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold rounded-2xl hover:bg-[#5BB0F0] transition shadow-lg shadow-[#5BB0F0]/20 flex items-center gap-2 text-sm"
+                className="py-2.5 px-5 bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold rounded-2xl hover:bg-[#0D4778] transition shadow-lg shadow-[#1769AA]/20 flex items-center gap-2 text-sm"
               >
                 <Download className="w-4 h-4" />
                 {isArabic ? 'إنشاء حزمة التصدير الآن' : L('Generate Export Package')}
@@ -348,7 +350,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             </div>
 
             {exportChecksum && (
-              <div className="p-4 bg-[#080409] border border-emerald-500/30 rounded-2xl flex items-center gap-3">
+              <div className="p-4 bg-[#0B0F14] border border-emerald-500/30 rounded-2xl flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 <div className="overflow-hidden">
                   <span className="text-xs text-slate-400 block font-semibold">Package SHA-256 Integrity Checksum</span>
@@ -371,12 +373,12 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                       a.click();
                       URL.revokeObjectURL(url);
                     }}
-                    className="text-[#5BB0F0] hover:underline font-semibold"
+                    className="text-[#4B9FE1] hover:underline font-semibold"
                   >
                     Download .json file
                   </button>
                 </div>
-                <pre className="p-4 bg-[#080409] border border-[#4A1224]/60 rounded-2xl text-xs font-mono text-slate-300 max-h-72 overflow-y-auto">
+                <pre className="p-4 bg-[#0B0F14] border border-[#33404E] rounded-2xl text-xs font-mono text-slate-300 max-h-72 overflow-y-auto">
                   {exportJson}
                 </pre>
               </div>
@@ -386,7 +388,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 3: Cascade Erasure */}
         {activeTab === 'erasure' && (
-          <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div>
               <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
                 <Trash2 className="w-5 h-5" />
@@ -412,7 +414,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                     aria-label={isArabic ? 'تأكيد الرغبة في محو جميع بيانات الطالب بشكل نهائي لا رجعة فيه' : L('Confirm irrevocable erasure of all student data')}
                     checked={erasureConfirmed}
                     onChange={e => setErasureConfirmed(e.target.checked)}
-                    className="w-4 h-4 rounded bg-slate-800 border-[#4A1224]/50 text-rose-500 focus:ring-0"
+                    className="w-4 h-4 rounded bg-slate-800 border-[#33404E] text-rose-500 focus:ring-0"
                   />
                   <span>
                     I confirm that I want to irrevocably erase all data for student <code className="text-white font-mono">{activeStudent.uid}</code>.
@@ -433,28 +435,28 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="p-6 bg-[#080409] border border-emerald-500/30 rounded-2xl space-y-4">
+              <div className="p-6 bg-[#0B0F14] border border-emerald-500/30 rounded-2xl space-y-4">
                 <div className="flex items-center gap-3 text-emerald-400">
                   <CheckCircle2 className="w-6 h-6" />
                   <h4 className="text-base font-bold">Cascade Erasure Successfully Completed</h4>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                  <div className="p-3 bg-[#0E0610] rounded-xl border border-[#4A1224]/60">
+                  <div className="p-3 bg-[#0B0F14] rounded-xl border border-[#33404E]">
                     <span className="text-xs text-slate-400 block font-bold">Profile Wiped</span>
                     <span className="text-sm font-bold text-emerald-400">
                       {erasureManifest.recordsWiped.profileState ? 'Yes' : 'No'}
                     </span>
                   </div>
-                  <div className="p-3 bg-[#0E0610] rounded-xl border border-[#4A1224]/60">
+                  <div className="p-3 bg-[#0B0F14] rounded-xl border border-[#33404E]">
                     <span className="text-xs text-slate-400 block font-bold">Events Redacted</span>
                     <span className="text-sm font-bold text-emerald-400">{erasureManifest.recordsWiped.learningEventsRedacted}</span>
                   </div>
-                  <div className="p-3 bg-[#0E0610] rounded-xl border border-[#4A1224]/60">
+                  <div className="p-3 bg-[#0B0F14] rounded-xl border border-[#33404E]">
                     <span className="text-xs text-slate-400 block font-bold">Spatial Memories</span>
                     <span className="text-sm font-bold text-emerald-400">{erasureManifest.recordsWiped.spatialMemoriesWiped}</span>
                   </div>
-                  <div className="p-3 bg-[#0E0610] rounded-xl border border-[#4A1224]/60">
+                  <div className="p-3 bg-[#0B0F14] rounded-xl border border-[#33404E]">
                     <span className="text-xs text-slate-400 block font-bold">Presence Cleaned</span>
                     <span className="text-sm font-bold text-emerald-400">
                       {erasureManifest.recordsWiped.presenceCleaned ? 'Yes' : 'No'}
@@ -462,9 +464,9 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#4A1224]/60">
+                <div className="pt-2 border-t border-[#33404E]">
                   <span className="text-xs text-slate-400 block font-semibold">Cryptographic Erasure Receipt Hash</span>
-                  <span className="text-xs font-mono text-[#5BB0F0] break-all">{erasureManifest.receiptHash}</span>
+                  <span className="text-xs font-mono text-[#4B9FE1] break-all">{erasureManifest.receiptHash}</span>
                 </div>
               </div>
             )}
@@ -473,11 +475,11 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 4: Tamper-Resistant Audit Trail */}
         {activeTab === 'audit' && (
-          <div className="bg-[#0E0610]/95 border border-[#4A1224]/60 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-[#5BB0F0]" />
+                  <FileCheck className="w-5 h-5 text-[#4B9FE1]" />
                   {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
@@ -518,14 +520,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
               {auditChain.map((entry, index) => (
                 <div
                   key={entry.id}
-                  className="p-4 bg-[#080409] border border-[#4A1224]/60 rounded-2xl hover:border-[#4A1224]/50 transition space-y-2"
+                  className="p-4 bg-[#0B0F14] border border-[#33404E] rounded-2xl hover:border-[#33404E] transition space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-[#5BB0F0] font-mono font-bold">
+                      <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-[#4B9FE1] font-mono font-bold">
                         Block #{index}
                       </span>
-                      <span className="px-2 py-0.5 rounded-lg bg-[#4A1224]/40 text-[#5BB0F0] font-semibold">
+                      <span className="px-2 py-0.5 rounded-lg bg-[#1769AA]/15 text-[#4B9FE1] font-semibold">
                         {entry.action}
                       </span>
                       <span className="text-slate-400 font-mono">actor: {entry.actorUid}</span>
@@ -542,7 +544,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                     </div>
                     <div className="truncate">
                       <span className="text-slate-500">entryHash: </span>
-                      <span className="text-[#5BB0F0]">{entry.entryHash.slice(0, 24)}...</span>
+                      <span className="text-[#4B9FE1]">{entry.entryHash.slice(0, 24)}...</span>
                     </div>
                   </div>
                 </div>

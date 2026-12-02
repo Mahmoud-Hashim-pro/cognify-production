@@ -106,6 +106,7 @@ import { runVisualCompanionPhase3Verification } from './visualCompanionPhase3Ver
 import { runVisualCompanionPhase4Verification } from './visualCompanionPhase4Verification.js';
 import { runVisualCompanionPhase5RealWorldValidation } from './visualCompanionPhase5RealWorldValidation.js';
 import { runAudioDocumentIntelligencePhase6Verification } from './audioDocumentIntelligencePhase6Verification.js';
+import { runBrailleUnifiedArabicMappingVerification } from './brailleUnifiedArabicMappingVerification.js';
 import { runGlobalExperiencePhase6Verification } from './globalExperiencePhase6Verification.js';
 import { runVisualCompanionPhase6Verification } from './visualCompanionPhase6Verification.js';
 import { runAudioDocumentIntelligencePhase7Verification } from './audioDocumentIntelligencePhase7Verification.js';
@@ -2471,6 +2472,9 @@ Keep practicing closures with higher-order functions!
     const phase6Res = await runAudioDocumentIntelligencePhase6Verification();
     totalPassed += phase6Res.passed;
     totalFailed += phase6Res.failed;
+    const brailleRes = await runBrailleUnifiedArabicMappingVerification();
+    totalPassed += brailleRes.passed;
+    totalFailed += brailleRes.failed;
   }
 
   // 75. Rafiqi Global Application Experience & UI/UX Architecture (Phase 6)

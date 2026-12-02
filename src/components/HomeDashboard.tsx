@@ -12,6 +12,8 @@ import {
   SectionFeatureItem 
 } from '../lib/sections';
 import { isArabicLocale, localize, L, isFrenchActive } from '../lib/translations';
+import { sectionToolButtons } from './SectionToolBar';
+import { FEATURE_SHORT_NAMES } from '../lib/sectionShortNames';
 import { 
   Eye, 
   BookOpen, 
@@ -488,6 +490,35 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   <p className="hidden text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2">
                     {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
                   </p>
+
+                  {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
+                      no hidden dropdowns - the home hub carries every page openly. */}
+                  <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
+                    {sectionToolButtons(sec.id).map((f) => {
+                      const FIcon = getSectionIconComponent(f.iconName);
+                      const short = FEATURE_SHORT_NAMES[f.id];
+                      const label = short ? (isAr ? short[1] : L(short[0])) : (isAr ? f.titleAr : L(f.titleEn));
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
+                          }}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+                            isDarkMode
+                              ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'
+                          }`}
+                        >
+                          <FIcon className="w-3.5 h-3.5 shrink-0 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="hidden pt-2 border-t border-slate-200 dark:border-[#24476F] flex items-center justify-between text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">

@@ -3183,8 +3183,8 @@ export default function AudioDocumentIntelligenceView({
 
                 <p className="text-xs text-[#94A3B8]">
                   {isAr
-                    ? 'ملاحظة التوافق: يدعم ترميز يونيكود الموحد لبرايل (Grade 1 Unicode). يتم نقل الإشارات لأجهزة برايل المتصلة بالبلوتوث أو الـ USB تلقائياً عبر قارئ الشاشة (NVDA / TalkBack / VoiceOver).'
-                    : L('Compatibility notice: Outputs standard Unicode Braille patterns (\u2800-\u28FF) supported by refreshable Braille displays via active screen readers.')}
+                    ? 'ملاحظة: التحويل لبرايل العربي الموحد (Grade 1) بترميز يونيكود. ملف .BRF يصلح للطابعات البارزة وأجهزة العرض اللي بتقبل برايل يونيكود. أما قارئ الشاشة فبيحوّل النص العادي لبرايل بنفسه على جهازك المتصل، ومش محتاج الملف ده.'
+                    : L('Note: converts to Unified Arabic Grade 1 Unicode Braille. The .BRF file suits embossers and displays that accept Unicode braille. Your screen reader already translates plain text to braille on a connected display and does not need this file.')}
                 </p>
               </div>
             </section>

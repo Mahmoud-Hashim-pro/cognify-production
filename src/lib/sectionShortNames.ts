@@ -42,7 +42,7 @@ export const FEATURE_SHORT_NAMES: Record<string, [string, string]> = {
   feat_offline_connectivity_status: ['Offline status', 'العمل دون إنترنت'],
   feat_student_profile: ['My progress', 'تقدمي'],
   feat_privacy_security: ['Privacy & security', 'الخصوصية والأمان'],
-  feat_caregiver_support: ['Caregiver hub', 'دائرة الرعاية'],
+  feat_caregiver_support: ['Support', 'الدعم والمساعدة'],
 };
 
 export const GROUP_SHORT_NAMES: Record<string, [string, string]> = {
