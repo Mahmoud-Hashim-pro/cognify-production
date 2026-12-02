@@ -22,7 +22,6 @@ export type VoiceIntent =
   | { type: 'repeat' }
   | { type: 'stop' }
   | { type: 'speech_rate'; direction: 'up' | 'down' }
-  | { type: 'sos' }
   | { type: 'where_am_i' }
   | { type: 'whats_around' }
   | { type: 'street_name' }
@@ -57,11 +56,6 @@ const has = (t: string, ...words: string[]) => {
 export function parseVoiceCommand(rawText: string): VoiceIntent | null {
   const t = normalizeArabic(rawText);
   if (!t) return null;
-
-  // Emergency first: must never be shadowed by another keyword.
-  if (has(t, 'au secours', 'a l aide', 'aidez moi', 'aide moi', 'urgence', 'danger', 'ساعدوني', 'ساعدني', 'النجده', 'نجده', 'طوارئ', 'استغاثه', 'انقذوني', 'انقذني', 'خطر', 'emergency', 'help me', 'sos')) {
-    return { type: 'sos' };
-  }
 
   if (has(t, 'arrete', 'tais toi', 'silence', 'وقف', 'قف', 'اسكت', 'بطل كلام', 'كفايه', 'stop', 'quiet', 'silence')) {
     return { type: 'stop' };
@@ -136,6 +130,6 @@ export function voiceCommandsHelp(isArabic: boolean): string {
     return "Vous pouvez dire : ouvre la caméra, lis le texte, quel billet est-ce, code-barres, navigation, où suis-je, qu'y a-t-il autour de moi, nom de la rue, heure, météo, mes rappels, retour, lis l'écran, répète, stop, plus vite, plus lent. En cas d'urgence, dites : au secours.";
   }
   return isArabic
-    ? 'تقدر تقول: افتح الكاميرا، اقرالي نص، العملة دي بكام، الباركود، تنقل، أنا فين، إيه حواليا، اسم الشارع، الوقت، الطقس، تذكيراتي، ارجع، اقرا الشاشة، اعد، وقف، وأسرع أو أبطئ الصوت. وللطوارئ قول ساعدوني.'
-    : L('You can say: open the camera, read text, what banknote is this, barcode, navigate, where am I, what is around me, street name, time, weather, my reminders, go back, read the screen, repeat, stop, faster or slower speech. For an emergency say help me.');
+    ? 'تقدر تقول: افتح الكاميرا، اقرالي نص، العملة دي بكام، الباركود، تنقل، أنا فين، إيه حواليا، اسم الشارع، الوقت، الطقس، تذكيراتي، ارجع، اقرا الشاشة، اعد، وقف، وأسرع أو أبطئ الصوت.'
+    : L('You can say: open the camera, read text, what banknote is this, barcode, navigate, where am I, what is around me, street name, time, weather, my reminders, go back, read the screen, repeat, stop, faster or slower speech.');
 }

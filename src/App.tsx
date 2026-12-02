@@ -1667,8 +1667,7 @@ export default function App() {
           </main>
 
           {/* Global blind-first controls: floating hold-to-talk voice button,
-            triple-tap / shake SOS, and the SOS modal — available on EVERY screen
-            for blind and low-vision users. */}
+            available on EVERY screen for blind and low-vision users. */}
         {user && profile?.accessibilityMode === 'Visual' && (
           <Suspense fallback={null}>
             <GlobalVoiceControls

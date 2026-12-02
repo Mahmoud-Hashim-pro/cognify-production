@@ -87,7 +87,6 @@ export function useGlobalVoiceControl({
             stop: { type: 'stop' },
             faster: { type: 'speech_rate', direction: 'up' },
             slower: { type: 'speech_rate', direction: 'down' },
-            sos: { type: 'sos' },
             where_am_i: { type: 'where_am_i' },
             whats_around: { type: 'whats_around' },
             street_name: { type: 'street_name' },

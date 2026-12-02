@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { L } from '../lib/translations';
-import { Camera, BookOpen, Footprints, Siren } from 'lucide-react';
+import { Camera, BookOpen, Footprints } from 'lucide-react';
 import { UserProfile } from '../types';
 import { AppView } from '../lib/access';
 import { DisabilityTab } from '../lib/navigation';
@@ -11,11 +11,6 @@ export interface BlindHomeViewProps {
   profile: UserProfile;
   isArabic: boolean;
   onNavigate: (view: AppView, tab?: DisabilityTab) => void;
-}
-
-/** Ask the global controls (mounted in App) to start the emergency SOS flow. */
-export function requestGlobalSOS() {
-  window.dispatchEvent(new CustomEvent('rafiqi:trigger-sos'));
 }
 
 /**
@@ -92,16 +87,6 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
       className: 'bg-indigo-700 hover:bg-indigo-600 focus-visible:ring-indigo-300',
       onClick: () => onNavigate('voice_navigation'),
     },
-    {
-      key: 'sos',
-      labelAr: 'طوارئ',
-      labelEn: 'Emergency',
-      hintAr: 'يبعت مكانك لأهلك فورا',
-      hintEn: 'Sends your location to your people now',
-      icon: <Siren className="w-14 h-14" aria-hidden="true" />,
-      className: 'bg-red-700 hover:bg-red-600 focus-visible:ring-red-300',
-      onClick: () => requestGlobalSOS(),
-    },
   ];
 
   return (
@@ -113,7 +98,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
           </h1>
           <p className="text-xl text-slate-300" aria-live="polite">
             {isArabic
-              ? 'دوس مطولا على زر الميكروفون الأخضر تحت واتكلم، أو اختار زر من الأربعة.'
+              ? 'دوس مطولا على زر الميكروفون الأخضر تحت واتكلم، أو اختار زر من الثلاثة.'
               : L('Press and hold the green microphone button below and talk, or pick one of the four buttons.')}
           </p>
         </header>
@@ -135,12 +120,6 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
             </button>
           ))}
         </div>
-
-        <p className="text-center text-lg text-slate-400">
-          {isArabic
-            ? 'وللطوارئ كمان: هز الموبايل بقوة، أو دوس على زر الميكروفون 3 مرات بسرعة، أو قول ساعدوني.'
-            : L('For emergencies you can also: shake the phone hard, triple-tap the microphone button, or say help me.')}
-        </p>
       </div>
     </div>
   );

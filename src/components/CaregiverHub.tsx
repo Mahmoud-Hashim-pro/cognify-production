@@ -6,7 +6,6 @@ import {
   Users,
   Download,
   Upload,
-  AlertCircle,
   CheckCircle2,
   Phone,
   MessageCircle,
@@ -17,7 +16,6 @@ import {
   Mic,
   Brain,
   FileJson,
-  Check,
   Flame,
   Smile,
   Frown,
@@ -35,7 +33,6 @@ import { UserProfile, SensoryEmotionLog } from '../types';
 import { EmergencyContact } from '../lib/contacts';
 import { decryptVisionMemory } from '../lib/userCryptoEngine';
 import { loadContacts, saveContacts, syncContactsToCloud, restoreContactsFromCloud, sendWhatsAppMessage, isValidContactPhone } from '../lib/contacts';
-import { triggerHapticAlert } from '../lib/hapticNavEngine';
 import {
   listenPendingCaregiverRequests,
   approveCaregiverLinkRequest,
@@ -187,8 +184,6 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
       toast.error(isAr ? 'حصل خطأ، حاول تاني' : isFr ? 'Une erreur est survenue' : 'Something went wrong');
     }
   };
-  const [testSent, setTestSent] = useState(false);
-
   const t = (en: string, ar: string, fr?: string) => {
     if (isAr) return ar;
     if (isFr && fr) return fr;
@@ -231,22 +226,6 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
     toast.success(t('Profile exported successfully', 'تم تصدير ملف الإعدادات بنجاح'));
   };
 
-  // Test Emergency SOS Dispatch
-  const handleTestSOS = () => {
-    triggerHapticAlert('warning');
-    const primary = contacts.find((c) => c.isPrimaryEmergency) || contacts[0];
-    if (primary && isValidContactPhone(primary.phone)) {
-      const testMsg = isAr
-        ? '🔔 تجربة نظام الطوارئ من Rafiqi: نداء الاستغاثة يعمل بنجاح!'
-        : L('🔔 Rafiqi Emergency SOS Test: Alert system is functioning correctly!');
-      sendWhatsAppMessage(primary.phone, testMsg);
-      setTestSent(true);
-      toast.success(t('Test message opened for primary contact', 'تم تجهيز رسالة التجربة للمرافق'));
-      setTimeout(() => setTestSent(false), 3000);
-    } else {
-      toast.info(t('Please add an emergency contact first', 'سجل رقم المرافق أولاً لإجراء التجربة'));
-    }
-  };
 
   // Print / Export Weekly Clinical Summary for ABA & Speech Therapists
   const handlePrintWeeklyClinicalReport = () => {
@@ -520,7 +499,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 {t('Caregiver & Specialist Command Hub', 'لوحة تحكم المرافق والمختص الطبي', 'Centre Accompagnant & Spécialiste')}
               </h1>
               <p className={`hidden sm:block text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                {t('Telemetry, safety controls, sensory pattern analytics and clinical insights', 'متابعة المؤشرات الحيوية، التحليل السريري للأنماط الحسية، تجربة الطوارئ وجواز الوصول')}
+                {t('Telemetry, safety controls, sensory pattern analytics and clinical insights', 'متابعة المؤشرات الحيوية، التحليل السريري للأنماط الحسية وجواز الوصول')}
               </p>
             </div>
           </div>
@@ -783,31 +762,18 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           </div>
         </div>
 
-        {/* Safety & SOS Testing Section */}
+        {/* Registered Emergency Contacts */}
         <div className="p-5 rounded-3xl bg-[#150917] border border-[#4A1224]/50 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="font-black text-base flex items-center gap-2 text-white">
-                <AlertCircle className="w-5 h-5 text-rose-400" />
-                <span>{t('Safety & Emergency SOS Verification', 'فحص واختبار أمان نداء الاستغاثة والطوارئ')}</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {t('Test the emergency dispatch pipeline to ensure caregiver notification works reliably.', 'تأكد من وصول رسائل الطوارئ لجهات الاتصال المسجلة بدون مشاكل.')}
-              </p>
-            </div>
-
-            <button
-              onClick={handleTestSOS}
-              className={`min-h-[44px] px-5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer ${
-                testSent ? 'bg-emerald-600 text-white' : 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-950/50'
-              }`}
-            >
-              {testSent ? <Check className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
-              <span>{testSent ? t('Test Sent!', 'تم الإرسال!') : t('Send Test SOS', 'إرسال نداء تجريبي')}</span>
-            </button>
+          <div>
+            <h3 className="font-black text-base flex items-center gap-2 text-white">
+              <Phone className="w-5 h-5 text-rose-400" />
+              <span>{t('Emergency Contacts', 'أرقام الطوارئ')}</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {t('The people Rafiqi alerts when a meltdown or an urgent state is logged.', 'الأشخاص اللي رفيقي ينبههم لما تتسجل حالة انفجار حسي أو حالة عاجلة.')}
+            </p>
           </div>
 
-          {/* Registered Emergency Contacts List */}
           <p className="text-xs leading-relaxed text-slate-400 bg-[#111622] border border-[#4A1224]/40 rounded-xl p-3">
             {t(
               'A caregiver\'s number is their personal data: in an emergency, their number and your location are sent to them. Only save a number after the person agrees, and you can delete it anytime.',
