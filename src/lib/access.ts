@@ -4,7 +4,7 @@ import { UserProfile, AccountPath } from '../types';
 export type AppView =
   | 'chat' | 'profile' | 'settings' | 'video' | 'disability' | 'book_studio' | 'toolkit' | 'audio_document_intelligence' | 'productivity' | 'mobility' | 'communicate' | 'communication'
   | 'admin' | 'support' | 'privacy_security'
-  | 'learning' | 'goals' | 'gpa' | 'analytics' | 'planner' | 'memory'
+  | 'learning' | 'gpa' | 'memory'
   | 'gym' | 'iq' | 'institution' | 'france' | 'privacy' | 'intelligence'
   | 'teacher' | 'parent' | 'evaluation' | 'ai_quality'
   | 'resilience' | 'tenancy' | 'developer_api' | 'retention'

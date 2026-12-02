@@ -106,7 +106,7 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
   'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
- 'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', ] as const;
+ 'gym', 'privacy', 'intelligence', ] as const;
 
 export default function App() {
   const [user, loading, authError] = useAuthState(auth);
