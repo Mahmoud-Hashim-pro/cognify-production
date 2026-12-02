@@ -30,6 +30,32 @@ export function findWordRange(display: string, word: string, cursor: number): Wo
   return null;
 }
 
+/**
+ * Collapses whitespace the same way splitTextForSpeech does (runs become one space, edges
+ * trimmed) and keeps, for every character of the normalized copy, its index in the source.
+ * Speech pieces are located in the normalized copy; the map converts their ranges back to the
+ * text shown on screen, so highlighting lands on the real letters.
+ */
+export function normalizeWsWithMap(src: string): { norm: string; map: number[] } {
+  let norm = '';
+  const map: number[] = [];
+  let pendingSpace = -1;
+  for (let i = 0; i < src.length; i++) {
+    if (/\s/.test(src[i])) {
+      if (norm.length > 0 && pendingSpace < 0) pendingSpace = i;
+      continue;
+    }
+    if (pendingSpace >= 0) {
+      norm += ' ';
+      map.push(pendingSpace);
+      pendingSpace = -1;
+    }
+    norm += src[i];
+    map.push(i);
+  }
+  return { norm, map };
+}
+
 /** Keeps the moving cursor for one text. */
 export class WordTracker {
   private cursor = 0;

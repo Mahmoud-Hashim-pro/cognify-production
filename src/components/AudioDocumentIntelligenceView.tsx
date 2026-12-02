@@ -60,6 +60,7 @@ import LiveScanGuide from './LiveScanGuide';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
+import { WordTracker, normalizeWsWithMap, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, whenVoicesReady, splitTextForSpeech } from '../lib/tts';
 import { toast } from './Toast';
 import { BrandLogo } from './ui/BrandLogo';
@@ -128,6 +129,11 @@ const textHasTableRows = (text: string): boolean =>
   text.split('\n').some((line) => line.includes('|') || line.includes('\t'));
 
 
+
+// Some PDFs store Arabic as shaped presentation glyphs that speech engines cannot pronounce;
+// fold them to normal letters. The same folded text is shown on screen, so highlight ranges
+// always line up with what is spoken.
+const foldForSpeech = (t: string): string => t.replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]+/g, (m) => m.normalize('NFKC'));
 
 export default function AudioDocumentIntelligenceView({
   profile,
@@ -251,10 +257,17 @@ export default function AudioDocumentIntelligenceView({
       if (pages.length === 0) throw new Error('empty');
       showOcrPages(pages);
       setDocTitle(book.title);
-      setCurrentPage(1);
-      const msg = isAr
-        ? `تم فتح "${book.title}": ${pages.length} صفحة من ${book.totalPages}.`
-        : L(`Opened "${book.title}": ${pages.length} of ${book.totalPages} pages.`);
+      // Resume where she stopped last time, when a reading position was saved.
+      const entry = getDocumentReadingHistory().find((h) => h.title === book.title);
+      const resumePage = entry ? Math.min(Math.max(1, entry.lastPageNumber), pages.length) : 1;
+      setCurrentPage(resumePage);
+      const msg = resumePage > 1
+        ? (isAr
+          ? `تم فتح "${book.title}" عند صفحة ${resumePage}، مكان ما وقفت المرة اللي فاتت.`
+          : L(`Opened "${book.title}" at page ${resumePage}, where you stopped last time.`))
+        : (isAr
+          ? `تم فتح "${book.title}": ${pages.length} صفحة من ${book.totalPages}.`
+          : L(`Opened "${book.title}": ${pages.length} of ${book.totalPages} pages.`));
       toast.success(msg);
       announce(msg);
     } catch {
@@ -564,6 +577,9 @@ export default function AudioDocumentIntelligenceView({
   };
   const [readingHistory, setReadingHistory] = useState<DocumentReadingHistoryItem[]>([]);
   const [isReadingDocAloud, setIsReadingDocAloud] = useState<boolean>(false);
+  const [spokenWord, setSpokenWord] = useState<WordRange | null>(null);
+  const [spokenPiece, setSpokenPiece] = useState<WordRange | null>(null);
+  const [highlightMode, setHighlightMode] = useState<'word' | 'piece' | null>(null);
   const [quizError, setQuizError] = useState<string | null>(null);
   const [notesError, setNotesError] = useState<string | null>(null);
   const [readAloudError, setReadAloudError] = useState<string | null>(null);
@@ -899,6 +915,9 @@ export default function AudioDocumentIntelligenceView({
   const pauseOrStopAudio = () => {
     readAloudRunRef.current += 1;
     setIsReadingDocAloud(false);
+    setSpokenWord(null);
+    setSpokenPiece(null);
+    setHighlightMode(null);
     cancelSpeech();
     setIsPlayingAudio(false);
     announce(isAr ? 'تم إيقاف القراءة الصوتية.' : L('Audio stopped.'));
@@ -1198,17 +1217,50 @@ export default function AudioDocumentIntelligenceView({
     // Long pages are read in short pieces: Android Chrome silently drops or cuts
     // one long utterance, which looked like "Read Page Aloud does nothing".
     // Some PDFs store Arabic as shaped presentation glyphs that speech engines cannot pronounce; fold them to normal letters.
-    const pieces = splitTextForSpeech(text.replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]+/g, (m) => m.normalize('NFKC')));
-    runSpeechPieces(pieces, text.slice(0, 100), isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `);
+    const folded = foldForSpeech(text);
+    // Pieces are located in the whitespace-normalized copy; the map converts their ranges
+    // back to the text on screen so the highlight lands on the real letters.
+    const { norm, map } = normalizeWsWithMap(folded);
+    const pieces = splitTextForSpeech(norm);
+    const pieceRanges: Array<WordRange | null> = [];
+    let cursor = 0;
+    for (const pc of pieces) {
+      const idx = norm.indexOf(pc, cursor);
+      if (idx < 0) {
+        pieceRanges.push(null);
+      } else {
+        cursor = idx + pc.length;
+        pieceRanges.push({ start: map[idx], end: map[idx + pc.length - 1] + 1 });
+      }
+    }
+    setSpokenWord(null);
+    setSpokenPiece(null);
+    setHighlightMode(null);
+    runSpeechPieces(pieces, text.slice(0, 100), isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `, {
+      tracker: new WordTracker(norm),
+      map,
+      pieceRanges,
+    });
   };
 
   // Speaks pieces one after another. Errors are shown only if nothing has started yet;
   // once speech has really started, a late hiccup just stops quietly with a short note.
-  const runSpeechPieces = async (pieces: string[], announceText: string, announceHeader: string) => {
+  const runSpeechPieces = async (
+    pieces: string[],
+    announceText: string,
+    announceHeader: string,
+    highlight?: { tracker: WordTracker; map: number[]; pieceRanges: Array<WordRange | null> },
+  ) => {
     const runId = ++readAloudRunRef.current;
     let started = false;
+    // True once the voice reports a real word position. Many phone voices never do; then the
+    // current sentence is marked instead, and the UI says which mode is active.
+    let sawWord = false;
     setIsReadingDocAloud(true);
     setReadAloudError(null);
+    setSpokenWord(null);
+    setSpokenPiece(null);
+    setHighlightMode(null);
     announce(announceHeader + announceText);
 
     const fail = (reason?: string) => {
@@ -1230,6 +1282,9 @@ export default function AudioDocumentIntelligenceView({
       setReadAloudError(msg);
       toast.error(msg);
       announce(msg);
+      setSpokenWord(null);
+      setSpokenPiece(null);
+      setHighlightMode(null);
     };
 
     // Phones often have no voice list at the first call; wait briefly for it.
@@ -1239,6 +1294,9 @@ export default function AudioDocumentIntelligenceView({
       if (runId !== readAloudRunRef.current) return;
       if (i >= pieces.length) {
         setIsReadingDocAloud(false);
+        setSpokenWord(null);
+        setSpokenPiece(null);
+        setHighlightMode(null);
         return;
       }
       try {
@@ -1246,9 +1304,29 @@ export default function AudioDocumentIntelligenceView({
         const pieceLang = /[\u0600-\u06FF]/.test(pieces[i]) ? 'Arabic' : (/[A-Za-z]/.test(pieces[i]) ? 'English' : (isAr ? 'Arabic' : 'English'));
         speak(pieces[i], pieceLang, {
           rate: speechRate,
-          onStart: () => { started = true; },
-          onEnd: () => { started = true; speakPiece(i + 1); },
+          onStart: () => {
+            started = true;
+            if (highlight && !sawWord) {
+              setSpokenPiece(highlight.pieceRanges[i] ?? null);
+              setHighlightMode('piece');
+            }
+          },
+          onEnd: () => {
+            started = true;
+            if (highlight && !sawWord) setSpokenPiece(null);
+            speakPiece(i + 1);
+          },
           onError: fail,
+          onBoundary: ({ charIndex, spokenText }) => {
+            if (!highlight || runId !== readAloudRunRef.current) return;
+            const r = highlight.tracker.next(spokenText, charIndex);
+            if (r) {
+              sawWord = true;
+              setSpokenPiece(null);
+              setSpokenWord({ start: highlight.map[r.start], end: highlight.map[r.end - 1] + 1 });
+              setHighlightMode('word');
+            }
+          },
         });
       } catch {
         fail('synth-error');
@@ -2292,6 +2370,13 @@ export default function AudioDocumentIntelligenceView({
                         ? (isAr ? 'جارٍ القراءة بصوت عالٍ...' : L('Reading aloud...'))
                         : ''}
                     </span>
+                    {isReadingDocAloud && highlightMode === 'piece' && (
+                      <span data-testid="highlight-mode-note" className="w-full text-xs text-[#94A3B8]">
+                        {isAr
+                          ? 'بنعلّم على الجملة اللي بتتقرا. صوت جهازك مش بيدعم التتبع كلمة بكلمة.'
+                          : L('Marking the sentence being read. This voice does not support word-by-word tracking.')}
+                      </span>
+                    )}
                   </div>
                 </div>
               )}
@@ -2370,7 +2455,25 @@ export default function AudioDocumentIntelligenceView({
                 >
                   <h4 className={`font-bold text-sm mb-3 break-words [overflow-wrap:anywhere] ${readerColors ? '' : 'text-white'}`} style={readerColors ? { color: readerColors.color } : undefined}>{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
                   {(docPages[currentPage - 1]?.text || '').trim() ? (
-                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]" style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}>{docPages[currentPage - 1]?.text}</p>
+                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]" style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}>
+                      {(() => {
+                        const disp = foldForSpeech(docPages[currentPage - 1]?.text || '');
+                        const hl = isReadingDocAloud ? (spokenWord ?? spokenPiece) : null;
+                        if (!hl || hl.start >= disp.length) return disp;
+                        return (
+                          <>
+                            {disp.slice(0, hl.start)}
+                            <mark
+                              data-testid={spokenWord ? 'spoken-word-mark' : 'spoken-piece-mark'}
+                              className={spokenWord
+                                ? 'bg-amber-300 text-slate-900 rounded-sm'
+                                : 'bg-sky-200/70 text-inherit dark:bg-sky-800/70 rounded-sm'}
+                            >{disp.slice(hl.start, hl.end)}</mark>
+                            {disp.slice(hl.end)}
+                          </>
+                        );
+                      })()}
+                    </p>
                   ) : (
                     <div className="space-y-3" data-testid="empty-page-state">
                       <p className="text-[#F8FAFC] font-bold">
