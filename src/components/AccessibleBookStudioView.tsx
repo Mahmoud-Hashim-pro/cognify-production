@@ -581,7 +581,7 @@ export default function AccessibleBookStudioView({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isProcessingFile}
-                  className={`p-4 rounded-2xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                  className={`p-4 rounded-xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isDarkMode
                       ? 'bg-rafiqi-surface-dark border-stone-800 hover:border-[#1769AA]/60 text-stone-200'
                       : 'bg-white border-stone-200 hover:border-[#1769AA]/50 text-stone-800 shadow-sm'
@@ -603,7 +603,7 @@ export default function AccessibleBookStudioView({
                 <button
                   type="button"
                   onClick={handleImportFromFileReader}
-                  className={`p-4 rounded-2xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                  className={`p-4 rounded-xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isDarkMode
                       ? 'bg-rafiqi-surface-dark border-stone-800 hover:border-indigo-700 text-stone-200'
                       : 'bg-white border-stone-200 hover:border-indigo-600 text-stone-800 shadow-sm'
@@ -818,7 +818,7 @@ export default function AccessibleBookStudioView({
                       key={tmplKey}
                       type="button"
                       onClick={() => handleSelectTemplate(tmplKey)}
-                      className={`p-4 rounded-2xl border text-start flex flex-col justify-between transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                      className={`p-4 rounded-xl border text-start flex flex-col justify-between transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                         isSelected
                           ? 'border-[#1769AA] bg-[#EAF4FC] dark:bg-[#1769AA]/15 ring-2 ring-[#1769AA] shadow-md'
                           : isDarkMode
@@ -1104,7 +1104,7 @@ export default function AccessibleBookStudioView({
                                         }))
                                       );
                                     }}
-                                    className={`px-2 py-1 rounded-lg border text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] cursor-pointer ${
+                                    className={`px-2 py-1 rounded-xl border text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] cursor-pointer ${
                                       isDarkMode ? 'bg-rafiqi-surface-dark border-stone-700 text-stone-200' : 'bg-white border-stone-300 text-stone-800'
                                     }`}
                                   >
@@ -1257,7 +1257,7 @@ export default function AccessibleBookStudioView({
                       type="button"
                       onClick={handleDownloadDocx}
                       disabled={isGeneratingDocx}
-                      className="px-5 py-3 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-2 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                      className="px-5 py-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-black text-xs uppercase tracking-wider shadow-md flex items-center gap-2 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                     >
                       {isGeneratingDocx ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1270,7 +1270,7 @@ export default function AccessibleBookStudioView({
                     <button
                       type="button"
                       onClick={handlePrintPdf}
-                      className={`px-4 py-3 rounded-2xl border font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer ${
+                      className={`px-4 py-3 rounded-xl border font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer ${
                         isDarkMode
                           ? 'bg-rafiqi-surface-dark border-stone-800 text-stone-200 hover:text-white'
                           : 'bg-stone-100 border-stone-200 text-stone-800 hover:text-stone-950'

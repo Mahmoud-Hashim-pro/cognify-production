@@ -144,7 +144,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
             </h3>
             <button
               onClick={handleDismiss}
-              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#16395E] transition-colors"
+              className="text-slate-400 hover:text-white p-1 rounded-xl hover:bg-[#16395E] transition-colors"
               aria-label={L('Close install banner', 'إغلاق نافذة التثبيت')}
             >
               <X className="w-4 h-4" />

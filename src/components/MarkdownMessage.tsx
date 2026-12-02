@@ -214,7 +214,7 @@ export default function MarkdownMessage({
                 return isBlock ? (
                   <code className={`font-mono text-[#4B9FE1] ${className || ''}`} {...p}>{children}</code>
                 ) : (
-                  <code className="px-2 py-0.5 rounded-lg bg-[#071B33] border border-[rgba(72,139,190,0.22)] text-[#4B9FE1] text-[0.85em] font-mono" {...p}>{children}</code>
+                  <code className="px-2 py-0.5 rounded-xl bg-[#071B33] border border-[rgba(72,139,190,0.22)] text-[#4B9FE1] text-[0.85em] font-mono" {...p}>{children}</code>
                 );
               },
               table: ({ node, ...p }: any) => <div className="overflow-x-auto my-4 rounded-xl border border-[rgba(72,139,190,0.22)] bg-[#071B33]/80"><table className="w-full text-xs text-[#F4F7FB] border-collapse" {...p} /></div>,

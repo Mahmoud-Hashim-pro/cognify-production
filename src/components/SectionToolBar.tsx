@@ -63,7 +63,7 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
               aria-selected={active}
               aria-label={isAr ? f.titleAr : L(f.titleEn)}
               onClick={() => onSelect(f)}
-              className={`min-w-0 max-w-full min-h-[44px] px-3.5 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+              className={`min-w-0 max-w-full min-h-[48px] px-3.5 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
                 active
                   ? 'bg-[#1769AA] border-[#1769AA] text-white'
                   : isDarkMode

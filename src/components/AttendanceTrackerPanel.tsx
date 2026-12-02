@@ -197,7 +197,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
                   type="button"
                   onClick={() => uid && deleteSubject(uid, s.id)}
                   aria-label={isArabic ? `حذف مادة ${s.name}` : `Delete subject ${s.name}`}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${isDarkMode ? 'text-[#94A3B8] hover:text-rose-400' : 'text-stone-400 hover:text-rose-500'}`}
+                  className={`p-1.5 rounded-xl transition-colors cursor-pointer ${isDarkMode ? 'text-[#94A3B8] hover:text-rose-400' : 'text-stone-400 hover:text-rose-500'}`}
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>

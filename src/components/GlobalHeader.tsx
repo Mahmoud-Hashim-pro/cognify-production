@@ -357,7 +357,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate?.('disability', 'hub')}
-            className={`flex items-center gap-1 px-1.5 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
+            className={`flex items-center gap-1 px-1.5 py-1 rounded-xl text-slate-500 dark:text-slate-400 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
             title={t('Return to Home Dashboard', 'الرجوع للرئيسية')}
           >
             <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -389,7 +389,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           aria-expanded={isSectionsOpen}
           aria-haspopup="true"
           data-testid="header-sections-menu"
-          className={`min-h-[44px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+          className={`min-h-[48px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
             isDarkMode ? 'border-[#24476F] text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-800 hover:bg-slate-100'
           }`}
         >
@@ -413,7 +413,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                   setIsSectionsOpen(false);
                   onSelectSection?.(sec.id);
                 }}
-                className={`w-full min-h-[44px] px-3 rounded-xl text-start text-sm font-semibold flex items-center justify-between gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`w-full min-h-[48px] px-3 rounded-xl text-start text-sm font-semibold flex items-center justify-between gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   currentSection === sec.id
                     ? 'bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1]'
                     : isDarkMode ? 'hover:bg-slate-800' : 'hover:bg-slate-100'
@@ -455,7 +455,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-controls="global-search-results"
             aria-autocomplete="list"
             placeholder={t('Search tools, features, sign dictionary...', 'ابحث في الأدوات، الميزات، وقاموس الإشارة...')}
-            className={`w-full min-h-[44px] md:min-h-[40px] text-sm md:text-xs font-medium ps-9 pe-12 py-2 rounded-xl border ${
+            className={`w-full min-h-[48px] md:min-h-[40px] text-sm md:text-xs font-medium ps-9 pe-12 py-2 rounded-xl border ${
               isDarkMode 
                 ? 'bg-[#112C4F] border-[#24476F] text-white placeholder-slate-400 focus:border-[#1769AA]' 
                 : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-[#1769AA]'
@@ -646,15 +646,15 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className={`flex items-center gap-2 p-1.5 min-h-[44px] rounded-xl border ${
+            className={`flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl border ${
               isDarkMode 
                 ? 'border-[#24476F] bg-[#112C4F] hover:bg-slate-800' 
                 : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
             } cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
               {profile.photoURL ? (
-                <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-lg" />
+                <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-xl" />
               ) : (
                 userInitial
               )}

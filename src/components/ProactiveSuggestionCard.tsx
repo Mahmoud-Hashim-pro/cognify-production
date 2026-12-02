@@ -184,7 +184,7 @@ export default function ProactiveSuggestionCard({
             {themeStyles.badgeText}
           </span>
           {(opportunity?.metadata?.daysOverdue || insight?.metricDelta) && (
-            <span className="text-xs font-medium text-slate-400 bg-[#0E0610]/70 px-2 py-0.5 rounded-lg border border-[#4A1224]/60">
+            <span className="text-xs font-medium text-slate-400 bg-[#0E0610]/70 px-2 py-0.5 rounded-xl border border-[#4A1224]/60">
               {insight?.metricDelta || `${opportunity?.metadata?.daysOverdue}d overdue`}
             </span>
           )}
@@ -196,7 +196,7 @@ export default function ProactiveSuggestionCard({
             onClick={() => setShowSettings(!showSettings)}
             aria-label={localize(language, 'Proactive Settings', 'إعدادات الاقتراحات')}
             title={localize(language, 'Proactive Settings', 'إعدادات الاقتراحات')}
-            className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-[#150917]/70 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-[#150917]/70 transition-colors"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
           </button>
@@ -204,7 +204,7 @@ export default function ProactiveSuggestionCard({
             onClick={handleDismissClick}
             aria-label={localize(language, 'Dismiss', 'تجاهل')}
             title={localize(language, 'Dismiss', 'تجاهل')}
-            className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-[#150917]/70 transition-colors"
+            className="p-1.5 text-slate-400 hover:text-slate-200 rounded-xl hover:bg-[#150917]/70 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -297,7 +297,7 @@ export default function ProactiveSuggestionCard({
           {/* Primary Action Button */}
           <button
             onClick={handleAcceptClick}
-            className={`flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r ${themeStyles.actionBtn} text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r ${themeStyles.actionBtn} text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer`}
           >
             <span>
               {opportunity
@@ -312,7 +312,7 @@ export default function ProactiveSuggestionCard({
           {/* Secondary "Not Now" Snooze Button */}
           <button
             onClick={handleSnoozeClick}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#0E0610]/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E0610]/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>{localize(language, 'Not Now', 'ليس الآن')}</span>

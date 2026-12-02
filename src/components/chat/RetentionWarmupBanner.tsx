@@ -149,7 +149,7 @@ export default function RetentionWarmupBanner({
         </button>
         <button
           onClick={() => setIsDismissed(true)}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+          className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
           title={isAr ? 'إغلاق' : isFr ? 'Fermer' : 'Dismiss'}
         >
           <X className="w-3.5 h-3.5" />

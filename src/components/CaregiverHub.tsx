@@ -509,7 +509,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           {onOpenPassport && (
             <button
               onClick={onOpenPassport}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] hover:from-[#1f7bc4] hover:to-[#1f7bc4] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] hover:from-[#1f7bc4] hover:to-[#1f7bc4] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-white" />
               <span>{t('Accessibility Passport', 'جواز السفر الميسر', 'Passeport Accessibilité')}</span>
@@ -519,7 +519,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             onClick={() => {
               window.location.hash = '#parent';
             }}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#4A1224]/60 hover:bg-[#831843]/60 text-[#5BB0F0] border border-[#5BB0F0]/40 font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#2D0B16]/50 active:scale-95 transition-all cursor-pointer"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#4A1224]/60 hover:bg-[#831843]/60 text-[#5BB0F0] border border-[#5BB0F0]/40 font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#2D0B16]/50 active:scale-95 transition-all cursor-pointer"
           >
             <Heart className="w-4 h-4 text-[#5BB0F0]" />
             <span>{t('Parent Intelligence & Growth', 'بوابة ولي الأمر والنمو الإدراكي', 'Portail Parental & Croissance')}</span>
@@ -830,14 +830,14 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={handleExportConfig}
-              className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{t('Download JSON Backup', 'تحميل نسخة احتياطية (JSON)')}</span>
             </button>
             <button
               onClick={handlePrintWeeklyClinicalReport}
-              className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>{t('Print Weekly Clinical Report (ABA/SLP)', 'طباعة التقرير السريري الأسبوعي (ABA/SLP)')}</span>
@@ -866,7 +866,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 value={editingPhone}
                 onChange={(e) => setEditingPhone(e.target.value)}
                 placeholder="+2010XXXXXXXX"
-                className="mt-1.5 w-full min-h-[44px] rounded-xl bg-[#111622] border border-[#4A1224]/60 px-3 py-2 text-white font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-rose-400"
+                className="mt-1.5 w-full min-h-[48px] rounded-xl bg-[#111622] border border-[#4A1224]/60 px-4 py-2.5 text-white font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-rose-400"
               />
             </label>
             <p className="text-xs leading-relaxed text-slate-400">
@@ -875,7 +875,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 'وقت الطوارئ، رفيقي بيبعت للرقم ده تنبيه فيه موقعك. الرقم ده بيانات شخصية بتاعته، فمتسجلوش غير لو هو موافق. وتقدر تمسحه في أي وقت.'
               )}
             </p>
-            <label className="flex items-start gap-3 cursor-pointer min-h-[44px]">
+            <label className="flex items-start gap-3 cursor-pointer min-h-[48px]">
               <input
                 type="checkbox"
                 aria-label={t('I confirm this person agreed to store their number and receive emergency alerts', 'أؤكد إن الشخص موافق على تسجيل رقمه واستقبال تنبيهات الطوارئ')}
@@ -893,13 +893,13 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             <div className="flex gap-2.5 pt-1">
               <button
                 onClick={handleSaveContactPhone}
-                className="flex-1 min-h-[48px] rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm active:scale-95 transition-all cursor-pointer"
+                className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm active:scale-95 transition-all cursor-pointer"
               >
                 {editingPhone.trim() ? t('Save number', 'حفظ الرقم') : t('Remove number', 'مسح الرقم')}
               </button>
               <button
                 onClick={() => setEditingContact(null)}
-                className="min-h-[48px] px-5 rounded-2xl bg-[#17355C] text-slate-300 font-bold text-sm active:scale-95 transition-all cursor-pointer"
+                className="min-h-[48px] px-5 rounded-xl bg-[#17355C] text-slate-300 font-bold text-sm active:scale-95 transition-all cursor-pointer"
               >
                 {t('Cancel', 'إلغاء')}
               </button>

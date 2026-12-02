@@ -576,7 +576,7 @@ Return STRICT JSON:
               type="button"
               onClick={onNavigateBack}
               aria-label={localize(profile.language, 'Back', 'رجوع')}
-              className="p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+              className="min-h-[48px] p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none px-4 py-2.5"
               title={localize(profile.language, 'Back', 'رجوع')}
             >
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
@@ -587,7 +587,7 @@ Return STRICT JSON:
               type="button"
               onClick={onMenuClick}
               aria-label={localize(profile.language, 'Open Menu', 'فتح القائمة')}
-              className="p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all md:hidden focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+              className="min-h-[48px] p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all md:hidden focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none px-4 py-2.5"
               title={localize(profile.language, 'Open Menu', 'فتح القائمة')}
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
@@ -976,7 +976,7 @@ Return STRICT JSON:
                   'Search in French, Arabic or English (e.g. café, metro, addition, صيدلية, حساب)...',
                   'ابحث بالفرنسية أو العربية أو الإنجليزية (مثلاً: قهوة، مترو، حساب، l\'addition)...'
                 )}
-                className="w-full bg-[#0E0610]/95 border border-[#4A1224]/60 text-white placeholder-slate-500 rounded-2xl px-5 py-3.5 text-xs focus:border-[#38BDF8]/60 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] shadow-xl transition-all"
+                className="min-h-[48px] w-full bg-[#0E0610]/95 border border-[#4A1224]/60 text-white placeholder-slate-500 rounded-2xl px-4 py-2.5 text-sm focus:border-[#38BDF8]/60 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] shadow-xl transition-all"
               />
             </div>
 

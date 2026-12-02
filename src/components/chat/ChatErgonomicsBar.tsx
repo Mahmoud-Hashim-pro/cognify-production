@@ -58,7 +58,7 @@ export default function ChatErgonomicsBar({
           type="button"
           onClick={handleDecreaseFont}
           disabled={currentIndex === 0}
-          className="p-1 rounded-lg text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+          className="p-1 rounded-xl text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
           title={localize(language, 'Decrease font size (A-)', 'تصغير حجم الخط (A-)')}
           aria-label="Decrease font size"
         >
@@ -76,7 +76,7 @@ export default function ChatErgonomicsBar({
           type="button"
           onClick={handleIncreaseFont}
           disabled={currentIndex === SCALE_ORDER.length - 1}
-          className="p-1 rounded-lg text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+          className="p-1 rounded-xl text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
           title={localize(language, 'Increase font size (A+)', 'تكبير حجم الخط (A+)')}
           aria-label="Increase font size"
         >

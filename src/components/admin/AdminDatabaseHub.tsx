@@ -365,7 +365,7 @@ export default function AdminDatabaseHub({
             onClick={pingDatabase}
             title={t('Refresh Now', 'تحديث الآن')}
             aria-label={t('Refresh database status now', 'تحديث حالة قاعدة البيانات الآن')}
-            className="p-2 bg-[#0D2542] hover:bg-slate-800 text-slate-300 border border-[#16395E]/60 rounded-xl transition-all hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus:outline-none"
+            className="min-h-[48px] p-2 bg-[#0D2542] hover:bg-slate-800 text-slate-300 border border-[#16395E]/60 rounded-xl transition-all hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400 focus:outline-none px-4 py-2.5"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -393,13 +393,13 @@ export default function AdminDatabaseHub({
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono text-slate-400 shrink-0 flex-wrap">
-          <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A2342]/80 border border-[#16395E]/60">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0A2342]/80 border border-[#16395E]/60">
             <Clock className="w-3 h-3 text-[#4B9FE1]" /> {t('Uptime: Live', 'التشغيل: مباشر')}
           </span>
-          <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A2342]/80 border border-[#16395E]/60">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0A2342]/80 border border-[#16395E]/60">
             <Lock className="w-3 h-3 text-emerald-400" /> SSL TLSv1.3
           </span>
-          <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0A2342]/80 border border-[#16395E]/60">
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0A2342]/80 border border-[#16395E]/60">
             <ShieldCheck className="w-3 h-3 text-indigo-400" /> {t('Auth: RS256 Active', 'المصادقة: RS256 نشطة')}
           </span>
         </div>
@@ -876,7 +876,7 @@ export default function AdminDatabaseHub({
         <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Query Latency (Ping)', 'زمن استجابة الاستعلام')}</span>
-            <div className="p-1.5 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+            <div className="p-1.5 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
               <Zap className="w-4 h-4" />
             </div>
           </div>
@@ -909,7 +909,7 @@ export default function AdminDatabaseHub({
         <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Active Connections', 'الاتصالات النشطة')}</span>
-            <div className="p-1.5 rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+            <div className="p-1.5 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -926,7 +926,7 @@ export default function AdminDatabaseHub({
         <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Allocated Storage', 'التخزين المخصّص')}</span>
-            <div className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <div className="p-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <HardDrive className="w-4 h-4" />
             </div>
           </div>
@@ -943,7 +943,7 @@ export default function AdminDatabaseHub({
         <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Total Stored Records', 'إجمالي السجلات المخزّنة')}</span>
-            <div className="p-1.5 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/30">
+            <div className="p-1.5 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/30">
               <Layers className="w-4 h-4" />
             </div>
           </div>
@@ -1076,7 +1076,7 @@ export default function AdminDatabaseHub({
           </div>
           <button
             onClick={() => setDeepDiagResult(null)}
-            className="text-slate-400 hover:text-white p-1 rounded-lg text-xs"
+            className="text-slate-400 hover:text-white p-1 rounded-xl text-xs"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1151,21 +1151,21 @@ export default function AdminDatabaseHub({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
+            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🤖 AI Gemini: <strong className="text-[#4B9FE1] font-mono">{httpMetrics.byCategory.gemini}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
+            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🛡️ Audits: <strong className="text-indigo-400 font-mono">{httpMetrics.byCategory.telemetry}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
+            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🔥 Firestore: <strong className="text-sky-400 font-mono">{httpMetrics.byCategory.firebase}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
+            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🌐 APIs: <strong className="text-emerald-400 font-mono">{httpMetrics.byCategory.internal + httpMetrics.byCategory.external}</strong>
             </span>
             <button
               onClick={resetSessionHttpMetrics}
-              className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors ml-1"
+              className="px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors ml-1"
               title={t('Reset session counter', 'تصفير عدّاد الجلسة')}
             >
               {t('Reset', 'تصفير')}
@@ -1224,7 +1224,7 @@ export default function AdminDatabaseHub({
                         {isArabic ? (QUOTA_NAME_AR[item.id] || item.name) : item.name}
                       </h4>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider border ${badgeCls}`}>
+                    <span className={`px-2 py-0.5 rounded-xl text-xs font-black uppercase tracking-wider border ${badgeCls}`}>
                       {item.percentUsed}%
                     </span>
                   </div>
@@ -1305,7 +1305,7 @@ export default function AdminDatabaseHub({
             <button
               type="button"
               onClick={handleDownloadFullBackup}
-              className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-emerald-500/40 rounded-2xl transition-all group text-left cursor-pointer"
+              className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-emerald-500/40 rounded-xl transition-all group text-left cursor-pointer"
             >
               <Download className="w-5 h-5 text-emerald-400 group-hover:scale-110 transition-transform mb-2" />
               <span className="text-xs font-black uppercase text-white tracking-wider flex items-center gap-1.5">
@@ -1319,7 +1319,7 @@ export default function AdminDatabaseHub({
           <button
             type="button"
             onClick={exportAllCsv}
-            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-[#4B9FE1]/40 rounded-2xl transition-all group text-left cursor-pointer"
+            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-[#4B9FE1]/40 rounded-xl transition-all group text-left cursor-pointer"
           >
             <FileJson className="w-5 h-5 text-[#4B9FE1] group-hover:scale-110 transition-transform mb-2" />
             <span className="text-xs font-black uppercase text-white tracking-wider">{t('Export Database CSV', 'تصدير قاعدة البيانات CSV')}</span>
@@ -1330,7 +1330,7 @@ export default function AdminDatabaseHub({
             type="button"
             onClick={handleCleanCache}
             disabled={isCleaningCache}
-            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-sky-400/70 rounded-2xl transition-all group disabled:opacity-50 text-left cursor-pointer"
+            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-sky-400/70 rounded-xl transition-all group disabled:opacity-50 text-left cursor-pointer"
           >
             {isCleaningCache ? (
               <Loader2 className="w-5 h-5 text-sky-400 animate-spin mb-2" />
@@ -1344,7 +1344,7 @@ export default function AdminDatabaseHub({
           <button
             type="button"
             onClick={handleDownloadAuditReport}
-            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-indigo-500/40 rounded-2xl transition-all group text-left cursor-pointer"
+            className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-indigo-500/40 rounded-xl transition-all group text-left cursor-pointer"
           >
             <BookOpen className="w-5 h-5 text-indigo-400 group-hover:scale-110 transition-transform mb-2" />
             <span className="text-xs font-black uppercase text-white tracking-wider">{t('Generate Audit Report (.md)', 'إنشاء تقرير تدقيق (.md)')}</span>
@@ -1376,7 +1376,7 @@ export default function AdminDatabaseHub({
               placeholder={t('Search UID, email, name...', 'ابحثي بـ UID أو الإيميل أو الاسم...')}
               value={dbSearchTerm}
               onChange={(e) => setDbSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-white placeholder:text-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] transition-all font-mono"
+              className="min-h-[48px] w-full pl-9 pr-8 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-sm text-white placeholder:text-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] transition-all font-mono px-4 py-2.5"
             />
             {dbSearchTerm && (
               <button
@@ -1461,7 +1461,7 @@ export default function AdminDatabaseHub({
                       <button
                         type="button"
                         onClick={() => setInspectedDocTab('chats')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'chats'
                             ? 'bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 shadow-sm'
                             : 'text-slate-400 hover:text-white'
@@ -1473,7 +1473,7 @@ export default function AdminDatabaseHub({
                       <button
                         type="button"
                         onClick={() => setInspectedDocTab('json')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'json'
                             ? 'bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 shadow-sm'
                             : 'text-slate-400 hover:text-white'
@@ -1549,7 +1549,7 @@ export default function AdminDatabaseHub({
                                       )}
                                     </div>
                                   </div>
-                                  <div className="p-1 rounded-lg bg-slate-800 text-slate-400">
+                                  <div className="p-1 rounded-xl bg-slate-800 text-slate-400">
                                     {isThreadOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                                   </div>
                                 </button>

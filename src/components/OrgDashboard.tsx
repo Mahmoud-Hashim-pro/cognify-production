@@ -90,7 +90,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
               onClick={onNavigateBack}
               aria-label={L("Back to Dashboard Hub", "الرجوع للوحة الميزات الرئيسية")}
               title={L("Back to Dashboard Hub", "الرجوع للوحة الميزات الرئيسية")}
-              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-2xl bg-[#0E0610] hover:bg-slate-800 border border-[#4A1224]/60 text-slate-300 hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[#0E0610] hover:bg-slate-800 border border-[#4A1224]/60 text-slate-300 hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
               <span className="text-xs font-bold">{L("Back", "رجوع")}</span>
@@ -102,7 +102,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
           <div>
             <h2 className="text-lg font-black text-text-main leading-none">
               {L("Organization Dashboard", "لوحة متابعة الجهة")}
-              <span className="ms-2 text-xs font-black text-primary bg-primary-soft px-2 py-0.5 rounded-lg align-middle">{org}</span>
+              <span className="ms-2 text-xs font-black text-primary bg-primary-soft px-2 py-0.5 rounded-xl align-middle">{org}</span>
             </h2>
             <p className="text-xs font-bold text-text-muted uppercase tracking-widest mt-1.5">
               {L("Your organization's users only — follow-up view", "مستخدمو جهتك فقط — لوحة متابعة")}
@@ -154,7 +154,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                       <tr key={u.uid} className={(idle ? "bg-sky-500/5 hover:bg-white/[0.02]" : "hover:bg-white/[0.02]") + " max-md:block max-md:border-b max-md:border-[#4A1224]/60"}>
                         <td className="p-4 font-bold text-slate-900 dark:text-white max-md:block max-md:!py-2">{u.name || u.email?.split('@')[0] || L("Unnamed", "بدون اسم")}</td>
                         <td className="p-4 max-md:block max-md:!py-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-[#150917]/80 text-slate-200 border border-[#4A1224]/50/50">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-[#150917]/80 text-slate-200 border border-[#4A1224]/50/50">
                             <Eye className="w-3.5 h-3.5 text-[#38BDF8]" /> {L("Visual", "بصري")}
                           </span>
                         </td>
@@ -176,7 +176,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                         <td className="p-4 text-end max-md:block max-md:!py-2">
                           <a
                             href={`mailto:${u.email}`}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-lg transition-colors border border-[#4A1224]/50"
+                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-colors border border-[#4A1224]/50"
                           >
                             <Mail className="w-3 h-3" /> {L("Email", "إيميل")}
                           </a>

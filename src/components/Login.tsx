@@ -476,7 +476,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 aria-selected={mode === 'email-login'}
                 aria-controls="panel-login"
                 onClick={() => { setMode('email-login'); setError(null); }}
-                className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`min-h-[48px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   mode === 'email-login'
                     ? 'bg-white dark:bg-[#1769AA] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -491,7 +491,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 aria-selected={mode === 'email-register'}
                 aria-controls="panel-register"
                 onClick={() => { setMode('email-register'); setError(null); }}
-                className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`min-h-[48px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   mode === 'email-register'
                     ? 'bg-white dark:bg-[#1769AA] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -554,7 +554,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-xs sm:text-sm font-medium rounded-xl py-3 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
               </div>
@@ -606,7 +606,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-xs sm:text-sm font-medium rounded-xl py-3 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
               </div>
@@ -628,7 +628,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     placeholder={t('Enter password (min 8 chars)', 'أدخل كلمة المرور (8 خانات على الأقل)')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-xs sm:text-sm font-medium rounded-xl py-3 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                   <button
                     type="button"
@@ -660,7 +660,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                       placeholder={t('Re-enter your password', 'أعد إدخال كلمة المرور للتأكيد')}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-xs sm:text-sm font-medium rounded-xl py-3 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                      className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                     />
                   </div>
                 </div>
@@ -727,7 +727,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 type="button"
                 onClick={handleGoogleAuth}
                 disabled={loading}
-                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] hover:bg-slate-100 dark:hover:bg-[#17355C]/60 text-slate-800 dark:text-[#F8FAFC] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] hover:bg-slate-100 dark:hover:bg-[#17355C]/60 text-slate-800 dark:text-[#F8FAFC] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 <Chrome className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
                 <span>{t('Continue with Google', 'المتابعة باستخدام جوجل')}</span>

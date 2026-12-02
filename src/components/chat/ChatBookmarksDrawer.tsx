@@ -79,7 +79,7 @@ export default function ChatBookmarksDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label={localize(language, 'Close saved insights drawer', 'إغلاق قائمة الملاحظات المحفوظة')}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 transition-colors focus-visible:ring-2 focus-visible:ring-[0A96A5] focus:outline-none"
+                className="min-h-[48px] p-1.5 rounded-xl text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 transition-colors focus-visible:ring-2 focus-visible:ring-[0A96A5] focus:outline-none px-4 py-2.5"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>

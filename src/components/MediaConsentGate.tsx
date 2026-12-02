@@ -106,14 +106,14 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
             type="button"
             onClick={onConsent}
             autoFocus
-            className="w-full min-h-[64px] rounded-2xl bg-sky-500 text-black text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+            className="w-full min-h-[64px] rounded-xl bg-sky-500 text-black text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
           >
             {isAr ? 'موافق' : L('I agree')}
           </button>
           <button
             type="button"
             onClick={onDecline}
-            className="w-full min-h-[64px] rounded-2xl bg-stone-800 border-2 border-stone-600 text-white text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400"
+            className="w-full min-h-[64px] rounded-xl bg-stone-800 border-2 border-stone-600 text-white text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400"
           >
             {isAr ? 'لا' : 'No'}
           </button>

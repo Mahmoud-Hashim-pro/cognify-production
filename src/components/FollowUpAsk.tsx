@@ -64,7 +64,7 @@ export default function FollowUpAsk({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') ask(); }}
-          className="flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
         />
         <button
           type="button"

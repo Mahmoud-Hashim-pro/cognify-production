@@ -530,10 +530,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-lg bg-slate-800 text-[#4B9FE1] font-mono font-bold">
+                      <span className="px-2 py-0.5 rounded-xl bg-slate-800 text-[#4B9FE1] font-mono font-bold">
                         Block #{index}
                       </span>
-                      <span className="px-2 py-0.5 rounded-lg bg-[#1769AA]/15 text-[#4B9FE1] font-semibold">
+                      <span className="px-2 py-0.5 rounded-xl bg-[#1769AA]/15 text-[#4B9FE1] font-semibold">
                         {entry.action}
                       </span>
                       <span className="text-slate-400 font-mono">actor: {entry.actorUid}</span>

@@ -322,7 +322,7 @@ export default function AccessibilityPassportModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-all focus-visible:ring-2 focus-visible:ring-slate-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all focus-visible:ring-2 focus-visible:ring-slate-400 focus:outline-none"
           >
             {t('Cancel', 'إلغاء', 'Annuler')}
           </button>
@@ -330,7 +330,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             <span>{isSaving ? t('Saving...', 'جاري الحفظ...') : t('Save & Activate Passport', 'حفظ وتفعيل الجواز')}</span>

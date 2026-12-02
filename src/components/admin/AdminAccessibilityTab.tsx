@@ -276,7 +276,7 @@ export default function AdminAccessibilityTab({
             {modeCounts.map(({ mode, label, cls, count }) => (
               <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${cls}`}>
                 {isArabic ? 'بصري' : label}
-                <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-lg font-mono text-white">{count}</span>
+                <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-xl font-mono text-white">{count}</span>
               </span>
             ))}
           </div>
@@ -295,7 +295,7 @@ export default function AdminAccessibilityTab({
             placeholder={t('Search accessibility users...', 'ابحثي في مستخدمي إمكانية الوصول...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
           />
         </div>
         <button

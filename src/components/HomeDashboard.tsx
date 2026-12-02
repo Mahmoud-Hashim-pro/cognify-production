@@ -330,7 +330,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={handleScrollToSections}
-              className="min-h-[44px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               aria-label={t('Explore Your Tools', 'استكشف أدواتك')}
             >
               <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -392,7 +392,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         onSelectSection(item.sectionId);
                       }
                     }}
-                    className={`w-full min-h-[44px] px-3 py-1.5 rounded-lg text-start flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
+                    className={`w-full min-h-[48px] px-3 py-1.5 rounded-xl text-start flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
                       isDarkMode ? 'hover:bg-[#17355C] text-slate-200' : 'hover:bg-slate-100 text-slate-800'
                     }`}
                   >
@@ -456,7 +456,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     onSelectSection(sec.id);
                   }
                 }}
-                className={`group p-3.5 rounded-2xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
+                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
@@ -501,7 +501,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                             onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
                           }}
                           onKeyDown={(e) => e.stopPropagation()}
-                          className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
                             isDarkMode
                               ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
                               : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'

@@ -152,7 +152,7 @@ export default function AdminUserDetailModal({
             type="button"
             onClick={onClose}
             aria-label={t('Close user details modal', 'إغلاق نافذة تفاصيل المستخدم')}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
+            className="min-h-[48px] p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none px-4 py-2.5"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -537,7 +537,7 @@ export default function AdminUserDetailModal({
                 <div className="space-y-2">
                   {user.tasks.map((task) => (
                     <div key={task.id} className="flex items-center gap-3 p-3.5 bg-[#0A2342] border border-[#16395E]/60 rounded-2xl text-xs">
-                      <div className={`p-1.5 rounded-lg ${task.completed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
+                      <div className={`p-1.5 rounded-xl ${task.completed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
                         {task.completed ? <Check className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                       </div>
                       <div className="flex-1 font-medium text-white">{task.content}</div>
@@ -559,7 +559,7 @@ export default function AdminUserDetailModal({
                 <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Firestore Document JSON', 'مستند Firestore (JSON)')}</h4>
                 <button
                   onClick={() => copyToClipboard(JSON.stringify(user, null, 2), t('JSON copied to clipboard', 'تم نسخ JSON'))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-lg transition-colors border border-[#16395E]/50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl transition-colors border border-[#16395E]/50"
                 >
                   <Copy className="w-3 h-3" /> {t('Copy JSON', 'نسخ JSON')}
                 </button>

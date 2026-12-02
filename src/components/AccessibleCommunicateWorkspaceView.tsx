@@ -592,7 +592,7 @@ ${incomingMessageText}`;
                     <button
                       type="button"
                       onClick={handleDisconnectAssistance}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <PhoneOff className="w-4 h-4" />
                       <span>{localize(profile.language, 'End & Stop Stream Now', 'إنهاء الاتصال وقطع البث فوراً')}</span>
@@ -617,7 +617,7 @@ ${incomingMessageText}`;
                       <button
                         type="button"
                         onClick={() => setSelectedProvider('trusted_contact')}
-                        className={`p-3.5 rounded-2xl border text-start flex items-center gap-3 transition-all cursor-pointer ${
+                        className={`p-3.5 rounded-xl border text-start flex items-center gap-3 transition-all cursor-pointer ${
                           selectedProvider === 'trusted_contact'
                             ? 'bg-[#1769AA]/20 border-[#1769AA] text-white shadow-md'
                             : 'bg-[#17355C] border-[#24476F] text-[#94A3B8]'
@@ -648,7 +648,7 @@ ${incomingMessageText}`;
                     type="button"
                     onClick={handleStartAssistanceRequest}
                     disabled={session.state === 'connecting'}
-                    className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                    className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
                     <Video className="w-5 h-5" />
                     <span>
@@ -771,7 +771,7 @@ ${incomingMessageText}`;
                             : L('Required fields reviewed. Remember: no form is submitted without your explicit confirmation.')
                         );
                       }}
-                      className="px-5 py-3 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="px-5 py-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <Check className="w-4 h-4" />
                       <span>{localize(profile.language, 'Confirm and Prepare Submission Review', 'تأكيد المراجعة واعتماد الاستمارة')}</span>
@@ -1062,7 +1062,7 @@ ${incomingMessageText}`;
                   rows={3}
                   placeholder={localize(profile.language, 'Paste the message you received', 'الصق الرسالة اللي وصلتك')}
                   aria-label={localize(profile.language, 'Message you received', 'الرسالة اللي وصلتك')}
-                  className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-[#94A3B8]">{localize(profile.language, 'Tone:', 'نبرة الرد:')}</span>
@@ -1104,7 +1104,7 @@ ${incomingMessageText}`;
                       onChange={(e) => setReplyText(e.target.value)}
                       rows={4}
                       aria-label={localize(profile.language, 'Draft reply, you can edit it', 'مسودة الرد، تقدر تعدلها')}
-                      className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                      className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                     />
                     <div className="p-3.5 rounded-xl bg-sky-950/20 border border-sky-400/70 text-sky-300 text-xs flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400" />
@@ -1189,7 +1189,7 @@ ${incomingMessageText}`;
                   value={paymentOcrText}
                   onChange={(e) => setPaymentOcrText(e.target.value)}
                   rows={2}
-                  className="w-full p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="min-h-[48px] w-full p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
                 />
                 <button
                   type="button"

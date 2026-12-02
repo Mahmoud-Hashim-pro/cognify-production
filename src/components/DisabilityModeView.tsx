@@ -915,7 +915,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             <button
               type="button"
               onClick={() => updateLanguage('English')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 !isAr ? 'bg-[#1769AA] text-white font-black shadow-xs' : 'text-slate-500 dark:text-[#94A3B8] hover:text-white'
               }`}
             >
@@ -924,7 +924,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             <button
               type="button"
               onClick={() => updateLanguage('Arabic')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isAr ? 'bg-[#1769AA] text-white font-black shadow-xs' : 'text-slate-500 dark:text-[#94A3B8] hover:text-white'
               }`}
             >
@@ -1068,7 +1068,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
           {/* Bottom Sidebar Accessibility Reassurance Badge */}
           <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] space-y-2 mt-auto text-start shadow-sm">
             <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1]">
-              <div className="w-8 h-8 rounded-lg bg-[#1769AA]/20 flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#1769AA]/20 flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
                 <Accessibility className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1134,7 +1134,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                   {/* Drawer Header */}
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24476F]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#1769AA] flex items-center justify-center text-white">
+                      <div className="w-8 h-8 rounded-xl bg-[#1769AA] flex items-center justify-center text-white">
                         <Brain className="w-4 h-4" />
                       </div>
                       <span className="font-bold text-slate-900 dark:text-[#F8FAFC] text-base">Rafiqi</span>
@@ -1142,7 +1142,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     <button
                       type="button"
                       onClick={() => setIsMobileSidebarOpen(false)}
-                      className="p-2 rounded-lg text-slate-500 dark:text-[#94A3B8] hover:text-white"
+                      className="p-2 rounded-xl text-slate-500 dark:text-[#94A3B8] hover:text-white"
                     >
                       <X className="w-5 h-5" />
                     </button>

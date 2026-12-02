@@ -141,7 +141,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') onManual(); }}
-          className="flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
         />
         <button type="button" onClick={onManual} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer">
           {loc('Look up', 'دوّر')}

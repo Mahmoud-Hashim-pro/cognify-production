@@ -186,7 +186,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             key={langOpt.id}
             type="button"
             onClick={() => setLanguage(langOpt.id as LanguagePreference)}
-            className={`min-h-[48px] p-4 rounded-2xl border-2 transition-all flex items-center justify-between cursor-pointer ${
+            className={`min-h-[48px] p-4 rounded-xl border-2 transition-all flex items-center justify-between cursor-pointer ${
               language === langOpt.id
                 ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] font-bold shadow-xs'
                 : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
@@ -613,7 +613,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               key={profileOpt.id}
               type="button"
               onClick={() => setOptionalAssistiveMode(profileOpt.id as any)}
-              className={`p-3.5 rounded-2xl border-2 text-start transition-all cursor-pointer flex flex-col gap-1.5 ${
+              className={`p-3.5 rounded-xl border-2 text-start transition-all cursor-pointer flex flex-col gap-1.5 ${
                 isSelected
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-slate-900 dark:text-white ring-2 ring-[#1769AA]/20 shadow-xs'
                   : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
@@ -621,7 +621,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                  <div className={`w-7 h-7 rounded-xl flex items-center justify-center ${
                     isSelected ? 'bg-[#1769AA] text-white' : 'bg-slate-100 dark:bg-[#0A2342] text-[#1769AA] dark:text-[#4B9FE1]'
                   }`}>
                     <Icon className="w-4 h-4" />

@@ -199,7 +199,7 @@ export default function ChatWorkspacePanel({
             <button
               onClick={() => setIsAdding(!isAdding)}
               title={localize(profile.language, 'Add study subject', 'إضافة مادة دراسية')}
-              className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-lg transition-all"
+              className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-xl transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -208,7 +208,7 @@ export default function ChatWorkspacePanel({
                 onClick={onClose}
                 aria-label="Collapse Workspace"
                 title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
-                className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-lg transition-all"
+                className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-xl transition-all"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
@@ -225,7 +225,7 @@ export default function ChatWorkspacePanel({
               value={newSubjectName}
               onChange={(e) => setNewSubjectName(e.target.value)}
               placeholder={localize(profile.language, 'Subject name (e.g. Algorithms)', 'اسم المادة (مثل الخوارزميات)')}
-              className="w-full bg-[0D2542] border border-[16395E]/50 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[0A96A5]"
+              className="min-h-[48px] w-full bg-[0D2542] border border-[16395E]/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[0A96A5]"
               autoFocus
             />
             <div className="flex items-center justify-end gap-2">
@@ -239,7 +239,7 @@ export default function ChatWorkspacePanel({
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-gradient-to-r from-sky-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-lg text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
+                className="px-3 py-1 bg-gradient-to-r from-sky-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>
@@ -261,7 +261,7 @@ export default function ChatWorkspacePanel({
               <div
                 key={sub.id}
                 onClick={() => onSelectSubject(sub)}
-                className={`w-full text-start p-3 rounded-2xl border transition-all cursor-pointer group relative ${
+                className={`w-full text-start p-3 rounded-xl border transition-all cursor-pointer group relative ${
                   isActive
                     ? 'bg-gradient-to-r from-[16395E]/50 via-[0A203A] to-[0A203A] border-[0A96A5]/60 shadow-lg shadow-[16395E]/20'
                     : 'bg-[0A203A]/80 border-[16395E]/50 hover:border-[0A96A5]/40 hover:bg-[#1C0B1E]'
@@ -269,7 +269,7 @@ export default function ChatWorkspacePanel({
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-[0D2542] border border-[16395E]/50 shrink-0">
+                    <div className="p-1.5 rounded-xl bg-[0D2542] border border-[16395E]/50 shrink-0">
                       {getSubjectIcon(sub.icon)}
                     </div>
                     <span className="text-xs font-bold text-slate-200 group-hover:text-white truncate">

@@ -671,7 +671,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             </button>
             <button
               onClick={() => setActiveSecurityAlert(null)}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-rose-900/50 transition-colors"
+              className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-rose-900/50 transition-colors"
               title={t('Dismiss Alert', 'إخفاء التنبيه')}
             >
               <X className="w-4 h-4" />
@@ -994,7 +994,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       placeholder={t('Search by name, email, UID, faculty, disability...', 'ابحثي بالاسم أو الإيميل أو UID أو الكلية أو نوع الإعاقة...')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-11 pr-4 py-3 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all"
+                      className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all px-4 py-2.5"
                     />
                   </div>
                   <div className="flex items-center gap-1.5 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl flex-wrap max-w-full">
@@ -1179,7 +1179,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                             <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Score', 'الدرجة')}</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">{t('Not set', 'غير محددة')}</span><span className="max-md:hidden">--</span></span>}</td>
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${presence.dotCls}`} />
                                   {presenceLabel(presence)}
                                 </span>
@@ -1194,7 +1194,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 <button
                                   onClick={() => setSelectedUserForModal(u)}
                                   title={t('Inspect full profile & details', 'عرض الملف الكامل والتفاصيل')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-lg border border-[#16395E]/50 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-xl border border-[#16395E]/50 transition-colors"
                                 >
                                   <Sliders className="w-3 h-3" /> {t('Details', 'التفاصيل')}
                                 </button>
@@ -1204,7 +1204,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     onClick={() => setPasswordModalUser(u)}
                                     disabled={busyUid === u.uid}
                                     title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${u.name || u.email}` : `Change / Reset Password for ${u.name || u.email}`}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
                                   >
                                     <Key className="w-3 h-3" /> {t('Reset Pass', 'إعادة كلمة السر')}
                                   </button>
@@ -1213,13 +1213,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 {isSuperAdminUser(u) ? (
                                   isFounderSuperAdmin(u.email) ? (
                                     <span
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/10 text-sky-400 border border-sky-500/25 text-xs font-black uppercase tracking-widest rounded-lg"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/10 text-sky-400 border border-sky-500/25 text-xs font-black uppercase tracking-widest rounded-xl"
                                       title={t('Founder Super Admin (Permanent)', 'مشرف عام مؤسس (دائم)')}
                                     >
                                       <Crown className="w-3 h-3 text-sky-400" /> {t('Founder', 'مؤسس')}
                                     </span>
                                   ) : norm(profile.email) === norm(u.email) ? (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 text-slate-400 border border-[#16395E]/50 text-xs font-bold uppercase tracking-widest rounded-lg">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 text-slate-400 border border-[#16395E]/50 text-xs font-bold uppercase tracking-widest rounded-xl">
                                       {t('(You)', '(أنت)')}
                                     </span>
                                   ) : canManageSuperAdmin(profile, u) ? (
@@ -1227,12 +1227,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                       onClick={() => handleToggleSuperAdmin(u, false)}
                                       disabled={busyUid === u.uid}
                                       title={t('Remove Super Admin', 'إزالة المشرف العام')}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
                                     >
                                       {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserMinus className="w-3 h-3" />} {t('Make Normal', 'تحويل لمستخدم')}
                                     </button>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl">
                                       <Crown className="w-3 h-3" /> {t('Super Admin', 'مشرف عام')}
                                     </span>
                                   )
@@ -1241,7 +1241,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     onClick={() => handleToggleSuperAdmin(u, true)}
                                     disabled={busyUid === u.uid}
                                     title={t('Promote to Super Admin User', 'ترقية لمشرف عام')}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
                                   >
                                     {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crown className="w-3 h-3" />} {t('Make Super Admin', 'تعيين مشرف عام')}
                                   </button>
@@ -1250,7 +1250,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 {canDeleteUser(u) && (
                                   <button
                                     onClick={() => handleDeleteUser(u)}
-                                    className="inline-flex items-center p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg transition-colors"
+                                    className="inline-flex items-center p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl transition-colors"
                                     title={t('Delete User', 'حذف المستخدم')}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1374,7 +1374,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 type="button"
                 onClick={closePhotoLightbox}
                 aria-label={t('Close photo viewer', 'إغلاق عارض الصور')}
-                className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
+                className="min-h-[48px] p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none px-4 py-2.5"
                 title={t('Close photo viewer', 'إغلاق عارض الصور')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />

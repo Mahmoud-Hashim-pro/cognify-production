@@ -30,7 +30,7 @@ const shell = (
           type="button"
           onClick={onBack}
           aria-label={isAr ? 'رجوع' : L('Back')}
-          className="min-h-[44px] min-w-[44px] p-2.5 text-stone-300 bg-[#162327] border border-stone-800 hover:text-white hover:bg-stone-800 shadow-sm rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]"
+          className="min-h-[44px] min-w-[44px] p-2.5 text-stone-300 bg-[#162327] border border-stone-800 hover:text-white hover:bg-stone-800 shadow-sm rounded-xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]"
         >
           <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
           <span className="text-xs font-bold hidden sm:inline">{isAr ? 'رجوع' : L('Back')}</span>

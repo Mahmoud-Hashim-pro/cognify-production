@@ -84,25 +84,25 @@ export default function ChatContextPanel({
     switch (type) {
       case 'google':
         return (
-          <div className="w-5 h-5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-xs">
+          <div className="w-5 h-5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-xs">
             G
           </div>
         );
       case 'github':
         return (
-          <div className="w-5 h-5 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
+          <div className="w-5 h-5 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400">
             <Github className="w-3 h-3" />
           </div>
         );
       case 'arxiv':
         return (
-          <div className="w-5 h-5 rounded-lg bg-[16395E]/40 border border-[0A96A5]/30 flex items-center justify-center text-[0A96A5]">
+          <div className="w-5 h-5 rounded-xl bg-[16395E]/40 border border-[0A96A5]/30 flex items-center justify-center text-[0A96A5]">
             <FileText className="w-3 h-3" />
           </div>
         );
       case 'course':
         return (
-          <div className="w-5 h-5 rounded-lg bg-sky-500/15 border border-sky-400/70 flex items-center justify-center text-sky-400">
+          <div className="w-5 h-5 rounded-xl bg-sky-500/15 border border-sky-400/70 flex items-center justify-center text-sky-400">
             <FolderGit2 className="w-3 h-3" />
           </div>
         );
@@ -148,7 +148,7 @@ export default function ChatContextPanel({
               onClick={onClose}
               aria-label="Close Context"
               title={localize(profile.language, 'Collapse Context Panel', 'طي لوحة المصادر')}
-              className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-lg transition-all"
+              className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-xl transition-all"
             >
               <ChevronRight className="w-4 h-4 rtl:rotate-180" />
             </button>
@@ -166,7 +166,7 @@ export default function ChatContextPanel({
               key={source.id}
               onClick={() => onCiteSource(source)}
               title={localize(profile.language, 'Click to ground explanation with this source', 'اضغط لتوثيق الشرح من هذا المصدر')}
-              className="p-3 rounded-2xl bg-[0A203A]/90 border border-[16395E]/50 hover:border-[0A96A5]/50 hover:bg-[#1C0B1E] transition-all cursor-pointer group shadow-sm"
+              className="p-3 rounded-xl bg-[0A203A]/90 border border-[16395E]/50 hover:border-[0A96A5]/50 hover:bg-[#1C0B1E] transition-all cursor-pointer group shadow-sm"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">

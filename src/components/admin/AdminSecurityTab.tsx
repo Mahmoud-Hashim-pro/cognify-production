@@ -321,7 +321,7 @@ export default function AdminSecurityTab({
             placeholder={t('Search users, emails, UIDs, IPs, routes, or details...', 'ابحثي في المستخدمين أو الإيميلات أو UID أو IP أو المسارات...')}
             value={securitySearchTerm}
             onChange={(e) => setSecuritySearchTerm(e.target.value)}
-            className="w-full pl-10 pr-9 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] focus:ring-1 focus:ring-[#4B9FE1]/30 transition-all font-mono"
+            className="min-h-[48px] w-full pl-10 pr-9 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] focus:ring-1 focus:ring-[#4B9FE1]/30 transition-all font-mono px-4 py-2.5"
           />
           {securitySearchTerm && (
             <button
@@ -437,7 +437,7 @@ export default function AdminSecurityTab({
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-lg text-emerald-400">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-xl text-emerald-400">
                         {record.ip}
                         <button
                           onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : `IP ${record.ip} copied`)}

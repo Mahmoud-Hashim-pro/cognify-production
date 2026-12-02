@@ -90,7 +90,7 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
                 setOpen(false);
                 it.onSelect();
               }}
-              className={`w-full min-h-[44px] px-3 rounded-lg text-xs font-bold flex items-center gap-2.5 text-start cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`w-full min-h-[48px] px-3 rounded-xl text-xs font-bold flex items-center gap-2.5 text-start cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 it.active
                   ? 'bg-[#1769AA] text-white'
                   : it.danger

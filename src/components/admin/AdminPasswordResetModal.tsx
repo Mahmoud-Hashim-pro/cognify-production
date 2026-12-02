@@ -48,7 +48,7 @@ export default function AdminPasswordResetModal({
             onClick={onClose}
             disabled={isSending}
             aria-label={t('Close password reset modal', 'إغلاق نافذة إعادة التعيين')}
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
+            className="min-h-[48px] p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none px-4 py-2.5"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

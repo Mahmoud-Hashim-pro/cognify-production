@@ -473,7 +473,7 @@ export default function ProfilePage({
                   });
                   setIsEditing(true);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-2xl bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 cursor-pointer active:scale-95"
               >
                 <Edit3 className="w-3.5 h-3.5" /> 
                 <span>{localize(profile.language, 'Edit Profile', 'تعديل الملف')}</span>
@@ -483,7 +483,7 @@ export default function ProfilePage({
                 <button 
                   type="button"
                   onClick={() => { setIsEditing(false); setEditedProfile(profile); }}
-                  className="px-4 py-2 rounded-2xl bg-[#082344] border border-[#16395E] text-[#B8C7D9] hover:text-white font-bold text-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#082344] border border-[#16395E] text-[#B8C7D9] hover:text-white font-bold text-xs transition-all active:scale-95 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5 inline mr-1" />
                   <span>{localize(profile.language, 'Cancel', 'إلغاء')}</span>
@@ -492,7 +492,7 @@ export default function ProfilePage({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} 
                   <span>{saving ? localize(profile.language, 'Saving...', 'جاري الحفظ...') : localize(profile.language, 'Save Changes', 'حفظ التعديلات')}</span>
@@ -584,7 +584,7 @@ export default function ProfilePage({
                   value={editedProfile.name || ''}
                   onChange={(e) => handleChange('name', e.target.value)}
                   placeholder={studentDisplayName}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1]"
+                  className="min-h-[48px] w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1]"
                 />
               </div>
 
@@ -724,7 +724,7 @@ export default function ProfilePage({
                 
                 {/* University Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -739,7 +739,7 @@ export default function ProfilePage({
 
                 {/* Faculty / Major Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
                     <BookOpen className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -754,7 +754,7 @@ export default function ProfilePage({
 
                 {/* Member Since Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -773,7 +773,7 @@ export default function ProfilePage({
                 <button
                   type="button"
                   onClick={() => setShowPassportModal(true)}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#082344] hover:bg-[#102C4D] border border-[#16395E] hover:border-[#4B9FE1]/40 text-[#4B9FE1] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-95"
+                  className="w-full py-3 px-4 rounded-xl bg-[#082344] hover:bg-[#102C4D] border border-[#16395E] hover:border-[#4B9FE1]/40 text-[#4B9FE1] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-95"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#4B9FE1]" />
                   <span>{localize(profile.language, 'Universal Accommodation Passport', 'جواز السفر الميسر الشامل')}</span>
@@ -864,7 +864,7 @@ export default function ProfilePage({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(true)}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{localize(profile.language, 'Clear history', 'مسح السجل')}</span>
@@ -895,7 +895,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={handleClearActivity}
                       disabled={clearingActivity}
-                      className="min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       {clearingActivity ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -912,7 +912,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={() => setShowClearConfirm(false)}
                       disabled={clearingActivity}
-                      className="min-h-[44px] px-4 rounded-xl border border-[#16395E] text-[#F4F7FB] hover:border-[#4B9FE1]/60 text-xs font-bold cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-xl border border-[#16395E] text-[#F4F7FB] hover:border-[#4B9FE1]/60 text-xs font-bold cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       {localize(profile.language, 'Cancel', 'إلغاء')}
                     </button>
