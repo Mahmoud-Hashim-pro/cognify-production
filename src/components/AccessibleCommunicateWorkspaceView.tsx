@@ -359,8 +359,8 @@ ${incomingMessageText}`;
   // Tools definition
   const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
     { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
-    { id: 'voice_notes', titleAr: 'تفريغ وتلخيص الرسائل الصوتية', titleEn: 'Voice Notes & Summaries', icon: Volume2 },
-    { id: 'social_assistant', titleAr: 'وصف صور وصياغة الردود', titleEn: 'Social & Messaging', icon: ImageIcon },
+    { id: 'voice_notes', titleAr: 'الرسائل الصوتية', titleEn: 'Voice Notes', icon: Volume2 },
+    { id: 'social_assistant', titleAr: 'وصف الصور والردود', titleEn: 'Social & Replies', icon: ImageIcon },
   ];
 
   return (
@@ -483,7 +483,7 @@ ${incomingMessageText}`;
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F] [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1"
+        className="z-20 shrink-0 grid grid-cols-3 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F]"
       >
         {tools.map((t) => {
           const IconComponent = t.icon;
@@ -497,13 +497,13 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`min-w-0 sm:shrink-0 flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2 min-h-[48px] leading-snug text-center rounded-xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`min-w-0 flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 min-h-[64px] leading-tight text-center rounded-2xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
                   ? 'bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/40 border border-[#4B9FE1]'
                   : 'bg-[#17355C] text-[#94A3B8] border border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]/50'
               }`}
             >
-              <IconComponent className="w-4 h-4 text-[#4B9FE1]" />
+              <IconComponent className={`w-5 h-5 shrink-0 ${isSelected ? 'text-white' : 'text-[#4B9FE1]'}`} />
               <span>{isAr ? t.titleAr : L(t.titleEn)}</span>
             </button>
           );

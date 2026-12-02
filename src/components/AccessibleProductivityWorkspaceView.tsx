@@ -176,9 +176,9 @@ export default function AccessibleProductivityWorkspaceView({
     dialect: isAr ? 'msa' : 'english',
     length: 'medium',
   });
-  const [generatedDraft, setGeneratedDraft] = useState<GeneratedEmailDraft>(() =>
-    generateEmailDraft(emailInput)
-  );
+  // No draft until the user asks for one: an unrequested template shown as
+  // "your draft" would be fake content.
+  const [generatedDraft, setGeneratedDraft] = useState<GeneratedEmailDraft | null>(null);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 3. POWERPOINT CREATOR STATE
@@ -770,7 +770,7 @@ export default function AccessibleProductivityWorkspaceView({
                   activeTool === 'voice_doc'
                     ? exportDocumentToPlainText(voiceDoc)
                     : activeTool === 'writing_assistant'
-                    ? generatedDraft.fullDraftText
+                    ? (generatedDraft ? generatedDraft.fullDraftText : (isAr ? 'لا توجد مسودة بعد. املأ النموذج واضغط توليد المسودة.' : L('No draft yet. Fill the form and press generate.')))
                     : activeTool === 'powerpoint_creator'
                     ? `الشريحة ${currentSlideIndex + 1}: ${presentationModel.slides[currentSlideIndex]?.title}. ${presentationModel.slides[currentSlideIndex]?.bulletPoints.join('. ')}`
                     : activeTool === 'excel_assistant'
@@ -790,10 +790,11 @@ export default function AccessibleProductivityWorkspaceView({
 
       {/* ── SUB-NAV: 6 ACCESSIBLE PRODUCTIVITY TABS ── */}
       <nav
+        role="tablist"
         aria-label={localize(profile.language, 'Productivity Workspace Tools', 'أدوات مساحة الإنتاجية')}
         className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 py-1">
+        <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1">
           {tools.map((t) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
@@ -801,12 +802,13 @@ export default function AccessibleProductivityWorkspaceView({
               <button
                 key={t.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => {
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`min-w-0 sm:shrink-0 min-h-[48px] px-3 py-2 justify-center text-center leading-snug rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                className={`min-w-0 w-full min-h-[56px] px-3 py-2 justify-center text-center leading-snug rounded-2xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
                   isActive
                     ? 'bg-[#1769AA] text-white shadow-md'
                     : 'bg-[#112C4F] text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F]'
@@ -1199,11 +1201,14 @@ export default function AccessibleProductivityWorkspaceView({
                     <h3 className="text-base font-bold text-[#F8FAFC]">
                       {localize(profile.language, 'Generated Draft Review', 'مراجعة المسودة الكاملة')}
                     </h3>
-                    <span className="text-xs text-[#94A3B8]">
-                      {generatedDraft.wordCount} {localize(profile.language, 'words', 'كلمة')}
-                    </span>
+                    {generatedDraft && (
+                      <span className="text-xs text-[#94A3B8]">
+                        {generatedDraft.wordCount} {localize(profile.language, 'words', 'كلمة')}
+                      </span>
+                    )}
                   </div>
 
+                  {generatedDraft && (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -1233,12 +1238,25 @@ export default function AccessibleProductivityWorkspaceView({
                       <span>{localize(profile.language, 'Copy Draft', 'نسخ المسودة')}</span>
                     </button>
                   </div>
+                  )}
                 </div>
 
-                {/* Draft Content Card */}
-                <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-3 font-mono text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap select-all">
-                  {generatedDraft.fullDraftText}
-                </div>
+                {/* Draft Content Card (empty until the user generates one) */}
+                {generatedDraft ? (
+                  <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-3 font-mono text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap select-all">
+                    {generatedDraft.fullDraftText}
+                  </div>
+                ) : (
+                  <div className="p-8 rounded-xl bg-[#0A2342] border border-dashed border-[#24476F] text-center space-y-2">
+                    <Mail className="w-8 h-8 mx-auto text-[#4B9FE1]" aria-hidden="true" />
+                    <p className="text-sm font-bold text-[#F8FAFC]">
+                      {localize(profile.language, 'No draft yet', 'لا توجد مسودة بعد')}
+                    </p>
+                    <p className="text-xs text-[#94A3B8] leading-relaxed">
+                      {localize(profile.language, 'Fill the form and press "Generate draft" and the text appears here.', 'املأ النموذج واضغط "توليد المسودة" والنص يظهر هنا.')}
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Strict Security Disclaimer */}
@@ -1248,7 +1266,7 @@ export default function AccessibleProductivityWorkspaceView({
                 className="p-3.5 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-2.5"
               >
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">{generatedDraft.disclaimer}</p>
+                <p className="leading-relaxed">{generatedDraft ? generatedDraft.disclaimer : (isAr ? EMAIL_SECURITY_DISCLAIMER_AR : EMAIL_SECURITY_DISCLAIMER_EN)}</p>
               </div>
             </div>
           </section>

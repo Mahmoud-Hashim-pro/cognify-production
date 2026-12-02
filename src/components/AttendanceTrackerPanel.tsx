@@ -11,6 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import { L } from '../lib/translations';
 import { CalendarCheck, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import {
   subscribeToAttendance,
@@ -40,7 +41,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const unsubAuth = auth.onAuthStateChanged((user) => setUid(user?.uid ?? null));
+    const unsubAuth = onAuthStateChanged(auth, (user) => setUid(user?.uid ?? null));
     return () => unsubAuth();
   }, []);
 
