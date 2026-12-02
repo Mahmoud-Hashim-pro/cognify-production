@@ -624,12 +624,6 @@ export default function AccessibleBookStudioView({
 
               </div>
 
-              {/* Info line, not a button: reassurance that the source text is never altered */}
-              <p className="flex items-center gap-2 text-xs text-stone-500 dark:text-[#8A96A3]">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span>{isArLocale ? 'حفظ الأصول: النص الأصلي محفوظ دائماً وتقدري ترجعي ليه في أي وقت قبل التصدير.' : L('Non-destructive Formatting: your original text is always kept, and you can revert to it anytime before export.')}</span>
-              </p>
-
               {/* Educational Metadata Form Card */}
               <div
                 className={`p-5 sm:p-6 rounded-3xl border space-y-4 ${
@@ -744,8 +738,8 @@ export default function AccessibleBookStudioView({
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {isArLocale
-                    ? 'ضمان الأمانة: يحافظ الاستوديو على النص الأصلي والعناوين والأسئلة بدقة كاملة. يتم تجاهل وحدات الماكرو القديمة والعناصر غير المتوافقة مع قارئات الشاشة لضمان التوافقية والمعيارية.'
-                    : L('Formatting Notice: Source text, headings, and questions are preserved verbatim. Incompatible legacy macros or non-standard formatting are omitted to guarantee full screen-reader compliance.')}
+                    ? 'النص الأصلي يُحفظ كما هو، والعناصر غير المتوافقة تُستبعد.'
+                    : L('Source text is kept verbatim; incompatible elements are omitted.')}
                 </p>
               </div>
 
@@ -774,17 +768,12 @@ export default function AccessibleBookStudioView({
                   }`}
                   placeholder={
                     isArLocale
-                      ? 'الصق هنا محتوى الدرس، الشرح، الأسئلة والتدريبات، أو الفصول التعليمية...\nمثال:\nالفصل الأول: الحركة الموجية\nتعتبر الأمواج من أهم الظواهر الفيزيائية الطبيعية...\nس 1: عرف التردد وسعة الموجة؟\nس 2: اختر الإجابة الصحيحة:\n[A] التردد يقاس بالهرتز\n[B] السرعة تقاس بالنيوتن'
+                      ? 'الصقي هنا محتوى الدرس أو الأسئلة... مثال: الفصل الأول: الحركة الموجية'
                       : L('Paste lecture content, chapters, review exercises, or questions here...')
                   }
                 />
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-stone-500 dark:text-stone-400">
-                    {isArLocale
-                      ? 'يمكنك الانتقال للخطوة التالية لاختيار القالب والتحكم بالهيكل الأكاديمي'
-                      : L('Proceed to Step 2 to select templates and formatting presets')}
-                  </span>
+                <div className="flex items-center justify-end pt-2">
                   <button
                     type="button"
                     onClick={() => setActiveStep(2)}
@@ -815,9 +804,7 @@ export default function AccessibleBookStudioView({
                   {isArLocale ? 'اختر قالب المستند الأكاديمي المناسب' : L('Choose Academic Document Template')}
                 </h2>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
-                  {isArLocale
-                    ? 'يقوم الاستوديو بتطبيق الأنماط الهيكلية الاحترافية (عناوين Word، مساحات الإجابة، والغلاف) وفق الغرض التعليمي'
-                    : L('Applies real Word styles, TOC, cover page, and answer spaces according to educational purpose')}
+                  {isArLocale ? 'القالب يحدد الغلاف والفهرس ومساحات الإجابة' : L('The template sets cover, TOC, and answer spaces')}
                 </p>
               </div>
 
@@ -949,7 +936,7 @@ export default function AccessibleBookStudioView({
                       className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] cursor-pointer"
                     />
                     <span className="text-xs font-bold">
-                      {isArLocale ? 'إدراج صفحة غلاف كاملة (Cover Page)' : L('Include Title Cover Page')}
+                      {isArLocale ? 'إدراج صفحة غلاف كاملة' : L('Include Title Cover Page')}
                     </span>
                   </label>
 
@@ -963,7 +950,7 @@ export default function AccessibleBookStudioView({
                       className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] cursor-pointer"
                     />
                     <span className="text-xs font-bold">
-                      {isArLocale ? 'إدراج فهرس محتويات (Table of Contents)' : L('Include Table of Contents')}
+                      {isArLocale ? 'إدراج فهرس محتويات' : L('Include Table of Contents')}
                     </span>
                   </label>
 
@@ -977,7 +964,7 @@ export default function AccessibleBookStudioView({
                       className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] cursor-pointer"
                     />
                     <span className="text-xs font-bold">
-                      {isArLocale ? 'إدراج ملحق نموذج الإجابة (Answer Key)' : L('Include Answer Key Appendix')}
+                      {isArLocale ? 'إدراج ملحق نموذج الإجابة' : L('Include Answer Key Appendix')}
                     </span>
                   </label>
                 </div>
@@ -1023,9 +1010,7 @@ export default function AccessibleBookStudioView({
                     {isArLocale ? 'الهيكل الأكاديمي وبنك الأسئلة المكتشفة' : L('Structured Outline & Question Inspector')}
                   </h2>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
-                    {isArLocale
-                      ? 'يمكنك فحص العناوين، تصحيح نوع السؤال (اختيار من متعدد / صح وخطأ / مقالي)، وتعديل الدرجات ومساحات الحل'
-                      : L('Inspect sections, review recognized question types, and fine-tune response spaces')}
+                    {isArLocale ? 'راجعي الأقسام ونوع كل سؤال ودرجاته' : L('Review sections, question types, and marks')}
                   </p>
                 </div>
 
@@ -1036,6 +1021,25 @@ export default function AccessibleBookStudioView({
 
               {/* Sections & Questions Tree */}
               <div data-testid="document-structure-preview" className="space-y-4">
+                {sections.length === 0 && (
+                  <div className={`p-6 rounded-2xl border text-center space-y-3 ${
+                    isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-white border-stone-200 shadow-sm'
+                  }`}>
+                    <p className="text-xs sm:text-sm font-bold text-stone-600 dark:text-stone-300">
+                      {isArLocale ? 'لا يوجد محتوى بعد' : L('No content yet')}
+                    </p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                      {isArLocale ? 'أضيفي المحتوى في الخطوة الأولى ليظهر الهيكل هنا.' : L('Add content in Step 1 and the outline appears here.')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveStep(1)}
+                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                    >
+                      {isArLocale ? 'الرجوع لإضافة المحتوى' : L('Back to add content')}
+                    </button>
+                  </div>
+                )}
                 {sections.map((sec, sIdx) => {
                   return (
                     <div
@@ -1104,9 +1108,9 @@ export default function AccessibleBookStudioView({
                                       isDarkMode ? 'bg-rafiqi-surface-dark border-stone-700 text-stone-200' : 'bg-white border-stone-300 text-stone-800'
                                     }`}
                                   >
-                                    <option value="mcq">{isArLocale ? 'اختيار من متعدد (MCQ)' : L('Multiple Choice')}</option>
-                                    <option value="true_false">{isArLocale ? 'صح أم خطأ (True/False)' : L('True / False')}</option>
-                                    <option value="fill_blank">{isArLocale ? 'أكمل الفراغات (Fill Blank)' : L('Fill in Blank')}</option>
+                                    <option value="mcq">{isArLocale ? 'اختيار من متعدد' : L('Multiple Choice')}</option>
+                                    <option value="true_false">{isArLocale ? 'صح أم خطأ' : L('True / False')}</option>
+                                    <option value="fill_blank">{isArLocale ? 'أكمل الفراغات' : L('Fill in Blank')}</option>
                                     <option value="short_answer">{isArLocale ? 'سؤال قصير وإجابة' : L('Short Answer')}</option>
                                     <option value="essay">{isArLocale ? 'سؤال مقالي وشرح' : L('Essay Question')}</option>
                                     <option value="matching">{isArLocale ? 'توصيل ومطابقة' : L('Matching Exercise')}</option>
@@ -1184,7 +1188,8 @@ export default function AccessibleBookStudioView({
                 <button
                   type="button"
                   onClick={() => setActiveStep(4)}
-                  className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm"
+                  disabled={sections.length === 0}
+                  className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                 >
                   <span>{isArLocale ? 'متابعة: التصدير والمعاينة النهائية' : L('Next: Export & Download')}</span>
                   <ChevronRight className={`w-4 h-4 ${isArLocale ? 'rotate-180' : ''}`} />
@@ -1196,7 +1201,33 @@ export default function AccessibleBookStudioView({
           {/* ═════════════════════════════════════════════════════════════════
               STEP 4: STUDIO EXPORT, WORD (.DOCX), PDF & HISTORY
              ═════════════════════════════════════════════════════════════════ */}
-          {activeStep === 4 && (
+          {activeStep === 4 && (() => {
+            // Honest gating (Esraa, Dec 2026): no "ready for export" with no content.
+            const hasExportContent = rawContent.trim().length > 0 && metadata.title.trim().length > 0;
+            if (!hasExportContent) {
+              return (
+                <motion.div key="step-4-empty" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-4">
+                  <div className={`p-6 rounded-2xl border text-center space-y-3 ${
+                    isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-white border-stone-200 shadow-sm'
+                  }`}>
+                    <p className="text-sm font-black text-stone-700 dark:text-stone-200">
+                      {isArLocale ? 'لا يوجد مستند جاهز للتصدير' : L('No document ready to export')}
+                    </p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                      {isArLocale ? 'العنوان والمحتوى مطلوبان في الخطوة الأولى.' : L('A title and content are required in Step 1.')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setActiveStep(1)}
+                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                    >
+                      {isArLocale ? 'الرجوع للخطوة الأولى' : L('Back to Step 1')}
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            }
+            return (
             <motion.div
               key="step-4"
               initial={{ opacity: 0, y: 8 }}
@@ -1294,7 +1325,7 @@ export default function AccessibleBookStudioView({
                   </div>
                   <span className="text-xs text-stone-400">
                     {stats.sectionsCount > 0
-                      ? (isArLocale ? 'قراءة متسقة بالكامل لقارئات الشاشة (Screen Readers)' : L('Accessible reading order verified'))
+                      ? (isArLocale ? 'قراءة متسقة بالكامل لقارئات الشاشة' : L('Accessible reading order verified'))
                       : (isArLocale ? 'أضف محتوى عشان نتحقق من ترتيب القراءة' : L('Add content to check the reading order'))}
                   </span>
                 </div>
@@ -1352,7 +1383,8 @@ export default function AccessibleBookStudioView({
                 </div>
               </div>
             </motion.div>
-          )}
+            );
+          })()}
 
         </div>
       </main>
