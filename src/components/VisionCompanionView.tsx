@@ -2129,7 +2129,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => handleDetailLevelChange('concise')}
                 className={`px-2 py-1 rounded-xl font-bold transition-all ${
-                  detailLevel === 'concise' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                  detailLevel === 'concise' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Concise descriptions', 'أوصاف موجزة')}
               >
@@ -2139,7 +2139,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => handleDetailLevelChange('standard')}
                 className={`px-2 py-1 rounded-xl font-bold transition-all ${
-                  detailLevel === 'standard' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                  detailLevel === 'standard' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Standard descriptions', 'أوصاف متوسطة')}
               >
@@ -2149,7 +2149,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => handleDetailLevelChange('detailed')}
                 className={`px-2 py-1 rounded-xl font-bold transition-all ${
-                  detailLevel === 'detailed' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                  detailLevel === 'detailed' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Detailed comprehensive descriptions', 'أوصاف تفصيلية شاملة')}
               >
@@ -2199,7 +2199,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   type="button"
                   onClick={() => handleSelectLang(lang)}
                   className={`px-2 py-1 rounded-xl font-bold uppercase transition-all ${
-                    companionLang === lang ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                    companionLang === lang ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                   }`}
                 >
                   {lang}
@@ -2254,7 +2254,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   1
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2262,7 +2262,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   2
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2270,7 +2270,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   3
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2320,7 +2320,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   <div className="flex items-center justify-center w-full">
                     <div
                       className={`w-7 h-7 rounded-xl flex items-center justify-center ${
-                        isSelected ? 'bg-[#1769AA] text-[#0A2342]' : 'bg-[#092747] text-[#1769AA]'
+                        isSelected ? 'bg-[#1769AA] text-white' : 'bg-[#092747] text-[#1769AA]'
                       }`}
                     >
                       <ToolIcon className="w-4 h-4" />
@@ -2713,7 +2713,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-4 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
                       >
                         {t('Retry Camera', 'إعادة محاولة الكاميرا')}
                       </button>
@@ -2744,7 +2744,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2777,7 +2777,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2810,7 +2810,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Upload className="w-4 h-4 text-[#0A2342]" />
                         <span>{uploadBtnLabel}</span>
@@ -2841,7 +2841,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2874,7 +2874,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{t('Retry Camera', 'إعادة محاولة الكاميرا')}</span>
@@ -3224,7 +3224,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     }
                     className="px-5 py-2.5 rounded-full bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] font-bold text-xs sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                   >
-                    <div className="w-7 h-7 rounded-full bg-[#1769AA] text-[#0A2342] flex items-center justify-center font-bold">
+                    <div className="w-7 h-7 rounded-full bg-[#1769AA] text-white flex items-center justify-center font-bold">
                       {isSpeaking ? (
                         <span className="w-2.5 h-2.5 bg-[#0A2342] rounded-xs" />
                       ) : (
@@ -3267,7 +3267,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   onClick={() => setShowFollowUp((prev) => !prev)}
                   className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                     showFollowUp
-                      ? 'bg-[#1769AA] text-[#0A2342] border-[#1769AA]'
+                      ? 'bg-[#1769AA] text-white border-[#1769AA]'
                       : 'bg-[#082344] border-[#07558A] text-[#F5F8FF] hover:border-[#1769AA]'
                   }`}
                 >
@@ -3951,7 +3951,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
-                className="px-5 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
               >
                 {t('Close', 'إغلاق')}
               </button>
@@ -4020,7 +4020,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         speak(res.message, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
                     }
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
                 >
                   {t('Query', 'استعلام')}
                 </button>
@@ -4068,7 +4068,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => setShowSpatialMemory(false)}
-                className="px-5 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
               >
                 {t('Close', 'إغلاق')}
               </button>
@@ -4133,7 +4133,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={saveMemory}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#1769AA] text-[#0A2342] hover:bg-[#0878BD] hover:text-white transition-colors"
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#1769AA] text-white hover:bg-[#0878BD] hover:text-white transition-colors"
               >
                 {t('Save', 'حفظ')}
               </button>

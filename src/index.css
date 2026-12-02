@@ -1073,6 +1073,9 @@ html.high-contrast button:focus-visible {
 .tool-light .bg-\[\#0B131E\],
 .tool-light .bg-\[\#09101A\] { background-color: #F1F5F9 !important; }
 .tool-light .text-\[\#FFA4A4\] { color: #B91C1C !important; }
+/* Privacy/security + section toolbar dark surfaces in light mode */
+.tool-light .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
+.tool-light .border-\[\#33404E\] { border-color: #E2E8F0 !important; }
 .tool-light .text-\[\#93FFD8\] { color: #047857 !important; }
 .tool-light .bg-\[\#0D2542\]\/40,
 .tool-light .bg-\[\#0D2542\]\/70,
