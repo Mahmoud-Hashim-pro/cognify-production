@@ -124,6 +124,8 @@ interface AudioDocumentIntelligenceViewProps {
   onMenuClick?: () => void;
   isDarkMode?: boolean;
   toggleTheme?: () => void;
+  /** Deep-linked tab from the route (#audio_document_intelligence/<tab>). */
+  initialTab?: IntelligenceTab;
 }
 
 const textHasTableRows = (text: string): boolean =>
@@ -140,9 +142,12 @@ export default function AudioDocumentIntelligenceView({
   profile,
   onNavigateBack,
   isDarkMode = true,
+  initialTab,
 }: AudioDocumentIntelligenceViewProps) {
   const isAr = isArabicLocale(profile.language);
-  const [activeTab, setActiveTab] = useState<IntelligenceTab>('lecture');
+  const [activeTab, setActiveTab] = useState<IntelligenceTab>(() =>
+    initialTab && ['lecture', 'reader', 'ask_content', 'advanced'].includes(initialTab) ? initialTab : 'lecture'
+  );
   const [announceText, setAnnounceText] = useState<string>('');
 
   // ─────────────────────────────────────────────────────────────
@@ -564,9 +569,6 @@ export default function AudioDocumentIntelligenceView({
   // ─────────────────────────────────────────────────────────────
   // Phase 6.4 State: Advanced Reading (Table, Math, Vocab, Braille)
   // ─────────────────────────────────────────────────────────────
-  const [sampleTableText, setSampleTableText] = useState<string>(
-    '| المادة | الدرجة | التقدير |\n| الحاسب الآلي | 95 | ممتاز |\n| اللغة العربية | 90 | ممتاز |\n| الرياضيات | 88 | جيد جداً |'
-  );
   const [parsedTable, setParsedTable] = useState<ParsedTableData | null>(null);
   const [tableSelectedCell, setTableSelectedCell] = useState<{ row: number; col: number }>({ row: 0, col: 0 });
   const [sampleMathText, setSampleMathText] = useState<string>('');
@@ -604,13 +606,13 @@ export default function AudioDocumentIntelligenceView({
   }, []);
 
   // The table reader works on the document loaded in the Reader tab. With no
-  // document it shows a sample table and says so, instead of pretending.
+  // document it shows an honest empty state - no demo rows (Esraa, Dec 2026).
   const tableSourceIsDocument = Boolean((docText || '').trim());
   const documentHasTable = tableSourceIsDocument && textHasTableRows(docText);
   useEffect(() => {
-    setParsedTable(parseTableStructure(tableSourceIsDocument ? docText : sampleTableText, isAr ? 'ar' : 'en'));
+    setParsedTable(tableSourceIsDocument ? parseTableStructure(docText, isAr ? 'ar' : 'en') : null);
     setTableSelectedCell({ row: 0, col: 0 });
-  }, [docText, tableSourceIsDocument, isAr, sampleTableText]);
+  }, [docText, tableSourceIsDocument, isAr]);
 
   // Keyboard accessibility shortcuts: Space (Play/Pause), Escape (Stop speech), R (Replay)
   useEffect(() => {
@@ -3027,7 +3029,7 @@ export default function AudioDocumentIntelligenceView({
                 <p className="text-[#4B9FE1] text-xs font-bold" data-testid="table-source">
                   {tableSourceIsDocument
                     ? (isAr ? `الجدول من المستند: ${docTitle}` : `Table from your document: ${docTitle}`)
-                    : (isAr ? 'جدول تجريبي — مفيش مستند محمّل. حمّل مستند من قارئ المستندات عشان تقرا جدوله.' : L('Sample table — no document loaded. Upload one in the Reader tab to read its table.'))}
+                    : (isAr ? 'مفيش مستند محمّل — افتح مستند من تبويب قارئ المستندات الأول وهيبقى جدوله هنا.' : L('No document loaded - open one in the Reader tab first and its table will appear here.'))}
                 </p>
 
                 {tableSourceIsDocument && !documentHasTable && (
@@ -3038,7 +3040,7 @@ export default function AudioDocumentIntelligenceView({
                   </p>
                 )}
 
-                {parsedTable && (!tableSourceIsDocument || documentHasTable) && (
+                {parsedTable && tableSourceIsDocument && documentHasTable && (
                   <div className="space-y-3 text-xs">
                     <p className="text-[#94A3B8] leading-relaxed">{parsedTable.tableSummary}</p>
 

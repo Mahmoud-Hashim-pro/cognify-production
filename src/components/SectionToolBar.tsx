@@ -33,11 +33,15 @@ interface Props {
   isDarkMode: boolean;
   isActive: (f: SectionFeatureItem) => boolean;
   onSelect: (f: SectionFeatureItem) => void;
+  /** Views already reachable from the page's own tabs/cards - the switcher must not repeat them (one-door rule). */
+  excludeViews?: string[];
 }
 
-export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, onSelect }: Props) {
+export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, onSelect, excludeViews }: Props) {
   const section = getProductSection(sectionId);
-  const buttons = sectionToolButtons(sectionId);
+  const allButtons = sectionToolButtons(sectionId);
+  const excluded = new Set(excludeViews || []);
+  const buttons = allButtons.filter((f) => !excluded.has(f.targetView) && !(f.targetView === 'communication' && excluded.has('communicate')));
   // A tool page can host the switcher in its own header row (ToolSwitcherSlot).
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {

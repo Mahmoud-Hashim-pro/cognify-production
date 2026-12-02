@@ -273,10 +273,10 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
           </h3>
         </div>
         <p className={`text-xs leading-relaxed ${textCls}`} dir="auto">
-          {workout.question}
+          {isArabic ? workout.questionAr : workout.question}
         </p>
         <div className="grid sm:grid-cols-2 gap-2">
-          {workout.options.map((opt, oi) => {
+          {(isArabic ? workout.optionsAr : workout.options).map((opt, oi) => {
             const answered = workoutAnswer !== null;
             const isCorrect = oi === workout.correctIndex;
             const isChosen = oi === workoutAnswer;
@@ -310,7 +310,7 @@ export const CognitiveGymPanel: React.FC<CognitiveGymPanelProps> = ({ isArabic, 
               : isArabic
                 ? '✗ إجابة غير صحيحة. '
                 : L('✗ Not quite. ')}
-            {workout.explanation}
+            {isArabic ? workout.explanationAr : workout.explanation}
           </p>
         )}
       </div>

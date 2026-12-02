@@ -104,6 +104,8 @@ interface DisabilityModeViewProps {
   onStreamingUpdate?: (text: string) => void;
   onSTTStateChange?: (active: boolean) => void;
   currentTab?: DisabilityTab;
+  /** Deep-linked settings sub-tab (#settings/<tab>). */
+  initialSettingsTab?: import('./StudentSettingsView').SettingsTabId;
   onTabChange?: (tab: DisabilityTab) => void;
   setProfile?: (profile: UserProfile) => void;
   isDarkMode?: boolean;
@@ -224,6 +226,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   onStreamingUpdate,
   onSTTStateChange,
   currentTab,
+  initialSettingsTab,
   onTabChange,
   setProfile,
   isDarkMode = true,
@@ -860,23 +863,19 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
           {[
             { id: 'hub' as const, labelEn: 'All Tools', labelAr: 'جميع الأدوات', Icon: Grid },
             { id: 'vision' as const, labelEn: 'Visual Assistant', labelAr: 'المساعد البصري', Icon: Eye },
-            { id: 'study' as const, labelEn: 'Learning & Study', labelAr: 'التعلم والدراسة', Icon: GraduationCap },
+            // Removed (Esraa, Dec 2026): 'study' suite button filtered nothing after the legacy catalog
+            // was removed - it only highlighted itself. DASHBOARD_CATEGORIES entry kept for tests.
+
             { id: 'chat' as const, labelEn: 'AI Tutor', labelAr: 'الذكاء الاصطناعي', Icon: Brain },
           ].map((suite) => {
-            const isSelected =
-              suite.id === 'study'
-                ? activeTab === 'hub' && selectedCategory === 'study'
-                : activeTab === suite.id;
+            const isSelected = activeTab === suite.id;
 
             return (
               <button
                 key={suite.id}
                 type="button"
                 onClick={() => {
-                  if (suite.id === 'study') {
-                    handleSelectSection(null);
-                    setSelectedCategory('study');
-                  } else if (suite.id === 'hub') {
+                  if (suite.id === 'hub') {
                     handleSelectSection(null);
                   } else {
                     handleSelectSection(null);
@@ -1518,6 +1517,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     onNavigate={onNavigate}
                     isDarkMode={isDarkMode}
                     toggleTheme={toggleTheme}
+                    initialTab={initialSettingsTab}
                   />
                 </React.Suspense>
               </motion.div>

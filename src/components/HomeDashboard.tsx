@@ -32,7 +32,6 @@ import {
   HelpCircle, 
   Plus, 
   Activity, 
-  LifeBuoy,
   Search,
   X
 } from 'lucide-react';
@@ -580,36 +579,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         )}
       </section>
 
-      {/* ── E. ACCESSIBLE SUPPORT SHORTCUT (Compact Footer Bar) ── */}
-      <section 
-        aria-label={t('Support and Assistance', 'الدعم والمساعدة')}
-        className={`px-4 py-3 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-slate-50 border-slate-200'
-        } transition-colors`}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
-            <LifeBuoy className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-slate-900 dark:text-white">
-              {t('Accessible Support & Guides', 'الدعم والمساعدة والإرشادات')}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-              {t('Reach human specialists, explore accessibility documentation, or report an issue.', 'تواصل مع أخصائي التيسير، أو استكشف أدلة الاستخدام.')}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate?.('support')}
-          className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-          aria-label={t('Open Support and Assistance', 'فتح قسم الدعم والمساعدة')}
-        >
-          <span>{t('Open Support', 'فتح الدعم والمساعدة')}</span>
-          <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-        </button>
-      </section>
+      {/* Removed (Esraa, Dec 2026): support shortcut footer - الدعم والمساعدة has one door now,
+          inside قسم التخصيص والإعدادات. One-door rule: no duplicate entry points. */}
+
     </div>
   );
 };

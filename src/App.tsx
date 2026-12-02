@@ -622,6 +622,13 @@ export default function App() {
     }
     return currentView === f.targetView;
   };
+  // One-door rule: the switcher never lists tools the open page already shows.
+  // Every page's own tabs are its targetView's features, so the current view is
+  // always excluded; التخصيص also carries الخصوصية والأمان as its own tab card.
+  const switcherExcludeViews: string[] = (() => {
+    const self = currentView === 'communication' ? ['communication', 'communicate'] : [currentView as string];
+    return currentView === 'settings' ? [...self, 'privacy_security'] : self;
+  })();
   const barSection: ProductSectionId | null = (() => {
     // The profile page is reached from the avatar; no feature chip row above it.
     if (currentView === 'profile') return null;
@@ -1357,18 +1364,25 @@ export default function App() {
             </main>
           </div>
         );
-      case 'audio_document_intelligence':
+      case 'audio_document_intelligence': {
+        // Deep-link support: #audio_document_intelligence/<tab> (e.g. from feature cards).
+        const tab = (window.location.hash.match(/^#audio_document_intelligence\/([a-z_]+)/) || [])[1];
         return (
           <AudioDocumentIntelligenceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
+            initialTab={tab as any}
           />
         );
-      case 'productivity':
+      }
+      case 'productivity': {
+        // Deep-link support: #productivity/<tool> (e.g. from feature cards).
+        const tool = (window.location.hash.match(/^#productivity\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleProductivityWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
@@ -1383,6 +1397,7 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'mobility': {
         // التبويب المطلوب يأتي من الرابط (#mobility/<tool>) - كانت البطاقات تهبط دائماً على التبويب الأول
         const mobilityHashTool = window.location.hash.match(/^#mobility\/([a-z_]+)/)?.[1];
@@ -1397,15 +1412,19 @@ export default function App() {
         );
       }
       case 'communication':
-      case 'communicate':
+      case 'communicate': {
+        // Deep-link support: #communication/<tool>.
+        const tool = (window.location.hash.match(/^#communication\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleCommunicateWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'profile':
         return (
           <DisabilityModeView
@@ -1502,6 +1521,7 @@ export default function App() {
             onStreamingUpdate={(text) => setCurrentAIResponse(text)}
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
+            initialSettingsTab={(window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any}
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;
               if (newTab === 'progress') {
@@ -1674,6 +1694,7 @@ export default function App() {
               isDarkMode={isDarkMode}
               isActive={isFeatureActive}
               onSelect={(f) => openSectionFeature(barSection, f)}
+              excludeViews={switcherExcludeViews}
             />
           )}
 

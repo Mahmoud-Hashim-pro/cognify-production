@@ -76,6 +76,10 @@ export function parseRoute(hashString: string): RouteState {
   if (clean === 'terms' || clean === 'terms-of-service' || clean === 'terms_of_service') return { view: 'terms' };
   if (clean === 'intelligence') return { view: 'profile' };
   if (clean === 'admin' || clean === 'users' || clean === 'database') return { view: 'admin' };
+  if (clean === 'audio_document_intelligence' || clean.startsWith('audio_document_intelligence/')) {
+    const subTool = clean.split('/')[1] as any;
+    return { view: 'audio_document_intelligence', tab: subTool, params: subTool ? { tool: subTool } : undefined };
+  }
   if (clean === 'productivity' || clean.startsWith('productivity/')) {
     const subTool = clean.split('/')[1] as any;
     return { view: 'productivity', tab: subTool, params: subTool ? { tool: subTool } : undefined };
@@ -213,6 +217,9 @@ export function buildHash(route: RouteState): string {
   }
   if (route.view === 'settings') {
     return route.tab ? `#settings/${route.tab}` : '#settings';
+  }
+  if (route.view === 'productivity' || route.view === 'audio_document_intelligence') {
+    return route.tab ? `#${route.view}/${route.tab}` : `#${route.view}`;
   }
   return `#${route.view}`;
 }

@@ -216,16 +216,9 @@ ${incomingMessageText}`;
   };
 
   // ── 6. PAYMENT GUIDANCE STATE ──
-  const [paymentOcrText, setPaymentOcrText] = useState(
-    'إشعار دفع خدمة فوري رقم الكود: 78923412 المطلوب: 180 ج.م صلاحية الكود: 24 ساعة'
-  );
-  const [paymentResult, setPaymentResult] = useState<PaymentGuidanceResult | null>(() =>
-    evaluatePaymentGuidance(
-      'إشعار دفع خدمة فوري رقم الكود: 78923412 المطلوب: 180 ج.م',
-      'مئتا جنيه مصري (200 EGP)',
-      'Arabic'
-    )
-  );
+  // No prefilled notice or fabricated analysis: empty until the user pastes a real one (Esraa, Dec 2026)
+  const [paymentOcrText, setPaymentOcrText] = useState('');
+  const [paymentResult, setPaymentResult] = useState<PaymentGuidanceResult | null>(null);
 
   // Speech helper
   const speakText = (text: string) => {

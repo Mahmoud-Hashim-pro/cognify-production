@@ -4,7 +4,6 @@ import { UserProfile, CognitiveLevel, UserRole, ChatThread } from "../types";
 import { 
   User, 
   Settings, 
-  LifeBuoy, 
   MessageSquare, 
   AlertCircle, 
   Database, 
@@ -168,21 +167,8 @@ export default function Sidebar({
     active: (currentView === 'disability' && currentSection === sec.id) || (sec.id === 'personalize' && (currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'))),
   }));
 
-  // ── GROUP 4: SUPPORT & SYSTEM CONTROLS ──
-  const supportItems = [
-    {
-      id: 'support',
-      label: t('Help & Support', 'الدعم والمساعدة'),
-      icon: LifeBuoy,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        setCurrentView('support');
-        window.location.hash = '#support';
-      },
-      active: currentView === 'support',
-    },
-  ];
+  // Removed (Esraa, Dec 2026): الدعم والمساعدة drawer entry duplicated the support
+  // center's real home inside التخصيص والإعدادات (دائرة الرعاية). One door only.
 
   const navBtn = (active: boolean) =>
     `group flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} w-full min-h-[44px] py-2 rounded-xl text-[13px] font-medium text-start transition-all relative select-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none cursor-pointer ${
@@ -334,27 +320,13 @@ export default function Sidebar({
 
         {/* ── 4. SUPPORT & SYSTEM (HELP, SETTINGS, ADMIN) ── */}
         <div className="pt-2 pb-0.5">
-          {!isCollapsed && (
+          {!isCollapsed && isAdmin && (
             <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider px-3 pb-1 uppercase`}>
               {t('Support & System', 'الدعم والنظام')}
             </div>
           )}
 
           <div className="flex flex-col gap-0.5">
-            {supportItems.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                onClick={item.action}
-                className={navBtn(item.active)}
-                aria-current={item.active ? 'page' : undefined}
-                title={item.label}
-              >
-                <item.icon className={navIcon(item.active)} aria-hidden="true" />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </button>
-            ))}
-
             {/* Admin Portal (Staff Only) */}
             {isAdmin && (
               <button
