@@ -95,10 +95,13 @@ export async function runPhase10MobilityTests() {
   }
 
   // Check Preserved Legacy Features
+  // Esraa, Dec 2026: these cards were removed — duplicates of vision tools / stale no-destination entries.
   const legacySpatial = moveSection?.features.find((f) => f.id === 'feat_spatial_locator');
-  assert(!!legacySpatial, 'Legacy feat_spatial_locator is preserved in Section 4');
+  assert(!legacySpatial, 'feat_spatial_locator card removed from Section 4 (duplicate of object finder)');
   const legacyRadar = moveSection?.features.find((f) => f.id === 'feat_ambient_radar');
-  assert(!!legacyRadar, 'Legacy feat_ambient_radar is preserved in Section 4');
+  assert(!legacyRadar, 'feat_ambient_radar card removed from Section 4 (stale, no radar screen)');
+  const legacyHazard = moveSection?.features.find((f) => f.id === 'feat_hazard_pulse');
+  assert(!legacyHazard, 'feat_hazard_pulse card removed from Section 4 (duplicate of scene tool)');
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 2. STRICT MOBILITY SAFETY INVARIANTS & ANTI-GUARANTEE RULES

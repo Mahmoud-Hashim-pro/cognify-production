@@ -111,7 +111,9 @@ export default function AccessibleCommunicateWorkspaceView({
 
   // Active Tool state
   const [activeTool, setActiveTool] = useState<CommunicateToolId>(() =>
-    VALID_COMMUNICATE_TOOLS.includes(initialTool) ? initialTool : 'handwriting'
+    initialTool && VALID_COMMUNICATE_TOOLS.includes(initialTool) && initialTool !== 'handwriting' && initialTool !== 'voice_notes'
+      ? initialTool
+      : 'social_assistant'
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -357,9 +359,10 @@ ${incomingMessageText}`;
   };
 
   // Tools definition
+  // Esraa, Dec 2026: handwriting and voice-notes tabs removed as duplicate doors —
+  // handwriting lives in the vision page quick reads, transcription in Audio & Documents.
+  // This page keeps its unique job: describing chat images and drafting replies.
   const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
-    { id: 'voice_notes', titleAr: 'الرسائل الصوتية', titleEn: 'Voice Notes', icon: Volume2 },
     { id: 'social_assistant', titleAr: 'وصف الصور والردود', titleEn: 'Social & Replies', icon: ImageIcon },
   ];
 
@@ -479,7 +482,8 @@ ${incomingMessageText}`;
         </button>
       </section>
 
-      {/* ── TOOL NAVIGATION BAR (TABLIST) ── */}
+      {/* ── TOOL NAVIGATION BAR (TABLIST) — hidden while a single tool remains ── */}
+      {tools.length > 1 && (
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
@@ -509,6 +513,7 @@ ${incomingMessageText}`;
           );
         })}
       </nav>
+      )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
       <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 pb-24 space-y-4">

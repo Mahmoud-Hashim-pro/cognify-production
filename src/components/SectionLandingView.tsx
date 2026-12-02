@@ -257,7 +257,7 @@ export default function SectionLandingView({
             descEn: 'Auditory deadline alerts, GPA simulations, and working memory exercises.',
             descAr: 'تنبيهات صوتية بالمواعيد، محاكاة المعدل التراكمي، وتمارين الذاكرة العاملة والتركيز.',
             icon: Clock,
-            featureIds: ['feat_academic_planner', 'feat_goals_gpa', 'feat_cognitive_gym', 'feat_analytics'],
+            featureIds: ['feat_cognitive_gym'], // planner/goals/analytics cards removed (no screens) — Esraa, Dec 2026
           },
         ];
 
@@ -297,7 +297,7 @@ export default function SectionLandingView({
             descEn: 'Haptic vibration alerts for steps/drop-offs and visual radar for environmental sounds.',
             descAr: 'نبضات اهتزاز لمسية فورية عند السلالم ورادار بصري للأصوات المحيطة لتأمين الحركة.',
             icon: Radio,
-            featureIds: ['feat_spatial_locator', 'feat_hazard_pulse', 'feat_ambient_radar'],
+            featureIds: [], // spatial/hazard/radar cards removed (duplicates + stale) — Esraa, Dec 2026
           },
         ];
 
@@ -305,17 +305,15 @@ export default function SectionLandingView({
         return [
           {
             id: 'grp_notes_prescriptions',
-            titleEn: 'Handwriting, Voice Notes & Social Messaging',
-            titleAr: 'الخط اليدوي والرسائل الصوتية والمحادثات',
-            descEn: 'Prescription OCR, voice note summaries, and social image descriptions with draft review.',
-            descAr: 'قراءة الروشتات الطبية، تفريغ الرسائل الصوتية، ووصف صور المحادثات مع مراجعة الردود.',
+            titleEn: 'Social Messaging',
+            titleAr: 'وصف الصور والردود',
+            descEn: 'Social image descriptions with draft review.',
+            descAr: 'وصف صور المحادثات مع مراجعة الردود.',
             icon: FileText,
+            // handwriting/voice-notes cards removed as duplicate doors (Esraa, Dec 2026);
+            // form/payment ids never had features.
             featureIds: [
-              'feat_handwriting_reader',
-              'feat_form_communication_assistant',
-              'feat_voice_message_transcription',
               'feat_social_message_describer',
-              'feat_payment_currency_guidance',
             ],
           },
         ];

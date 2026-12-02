@@ -524,17 +524,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           <Search className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        {/* The one primary action of the whole app */}
-        <button
-          type="button"
-          onClick={() => onNavigate?.('disability', 'vision')}
-          data-testid="header-primary-action"
-          className="min-h-[44px] px-3 sm:px-4 rounded-full bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1769AA] transition-colors"
-          aria-label={t('What is in front of me? Open the visual assistant', 'ماذا أمامي الآن؟ افتح المساعد البصري')}
-        >
-          <Eye className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{t('What is in front of me?', 'ماذا أمامي الآن؟')}</span>
-        </button>
+        {/* Removed (Esraa, Dec 2026): the header eye was a fifth door to the vision camera and
+            collided with the floating accessibility-panel eye. The camera stays reachable from the
+            See & Understand section, the home quick action, and the voice button. */}
 
         {/* Language Switcher */}
         <div

@@ -80,11 +80,13 @@ export async function runPhase11CommunicateTests() {
   assert(flagshipFeat?.isPrimaryAction === true, 'feat_accessible_communication_workspace is marked as primary action');
 
   // Check Sub-features for Phase 11
+  // Esraa, Dec 2026: handwriting and voice-message cards removed as duplicate doors
+  // (handwriting stays in vision quick reads; transcription stays in Audio & Documents).
   const subFeatureIds = [
-    'feat_handwriting_reader',
-    'feat_voice_message_transcription',
     'feat_social_message_describer',
   ];
+  assert(!commSection?.features.find((f) => f.id === 'feat_handwriting_reader'), 'handwriting card removed from Communicate section');
+  assert(!commSection?.features.find((f) => f.id === 'feat_voice_message_transcription'), 'voice-message card removed from Communicate section');
   for (const id of subFeatureIds) {
     const feat = commSection?.features.find((f) => f.id === id);
     assert(!!feat, `Communicate feature "${id}" is registered`);
