@@ -17,6 +17,7 @@ import {
   ArrowLeft, Database, Terminal, Key, Check, AlertCircle
 } from "lucide-react";
 import { sectionOf } from "../lib/access";
+import { isArabicLocale } from "../lib/translations";
 import { USER_SUBCOLLECTIONS } from "../types/privacySecurity";
 import {
   DatabaseHealthReport,
@@ -83,6 +84,19 @@ const sanitizeCsvCell = (val: unknown): string => {
 };
 
 export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }: AdminDashboardProps) {
+  const isAr = isArabicLocale(profile?.language);
+  const t = (en: string, ar: string) => (isAr ? ar : en);
+  const presenceLabel = (p: { label: string; labelAr: string }) => (isAr ? p.labelAr : p.label);
+  const roleLabel = (r?: string) => {
+    if (!r) return t('Student', 'طالب');
+    const map: Record<string, string> = { Student: 'طالب', Teacher: 'معلم', Parent: 'ولي أمر', Admin: 'مشرف', Organization: 'منظمة' };
+    return isAr ? (map[r] || r) : r;
+  };
+  const levelLabel = (l?: string) => {
+    if (!l) return t('Intermediate', 'متوسط');
+    const map: Record<string, string> = { Beginner: 'مبتدئ', Intermediate: 'متوسط', Advanced: 'متقدم' };
+    return isAr ? (map[l] || l) : l;
+  };
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [usersError, setUsersError] = useState<string | null>(null);
@@ -183,10 +197,10 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     try {
       await navigator.clipboard.writeText(text);
       if (isMountedRef.current) setCopiedText(text);
-      toast.success(label, 'Copied');
+      toast.success(label, t('Copied', 'تم النسخ'));
       setTimeout(() => { if (isMountedRef.current) setCopiedText(null); }, 2500);
     } catch {
-      toast.error('Could not copy to clipboard.', 'Copy failed');
+      toast.error(t('Could not copy to clipboard.', 'تعذّر النسخ.'), t('Copy failed', 'فشل النسخ'));
     }
   };
 
@@ -310,9 +324,9 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       await clearSecurityAudits();
       setSecurityAudits([]);
       setActiveSecurityAlert(null);
-      toast.success('Security audit logs successfully cleared.', 'Logs Purged');
+      toast.success(t('Security audit logs successfully cleared.', 'تم مسح سجلات المراجعة الأمنية.'), t('Logs Purged', 'تم مسح السجلات'));
     } catch {
-      toast.error('Failed to clear security audit logs.', 'Purge Failed');
+      toast.error(t('Failed to clear security audit logs.', 'فشل مسح السجلات.'), t('Purge Failed', 'فشل المسح'));
     } finally {
       if (isMountedRef.current) setIsClearingAudits(false);
     }
@@ -324,15 +338,15 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
   const handleDeleteUser = async (u: UserProfile) => {
     if (!canManageAdmins) {
-      toast.error("Only a super admin can delete users.", "Not allowed");
+      toast.error(t('Only a super admin can delete users.', 'فقط المشرف العام يمكنه حذف المستخدمين.'), t('Not allowed', 'غير مسموح'));
       return;
     }
     if (isPermanent(u.email)) {
-      toast.error("Super admins and permanent admins can never be deleted.", "Protected account");
+      toast.error(t('Super admins and permanent admins can never be deleted.', 'المشرفون العامون والدائمون لا يمكن حذفهم.'), t('Protected account', 'حساب محمي'));
       return;
     }
     if (norm(u.email) === norm(profile.email)) {
-      toast.error("You can't delete your own account from here.", "Not allowed");
+      toast.error(t("You can't delete your own account from here.", 'لا يمكنك حذف حسابك من هنا.'), t('Not allowed', 'غير مسموح'));
       return;
     }
     if (window.confirm(`Delete "${u.name || u.email}"? This action will permanently remove their profile document, chat threads, goals, learning records, and subcollections.`)) {
@@ -368,10 +382,10 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           console.warn('[handleDeleteUser] Server endpoint deletion notice:', serverErr);
         }
 
-        toast.success(`User "${u.name || u.email}" and all associated data records were permanently deleted.`, "Account & Data Purged");
+        toast.success(isAr ? `تم حذف المستخدم "${u.name || u.email}" وكل بياناته نهائياً.` : `User "${u.name || u.email}" and all associated data records were permanently deleted.`, t('Account & Data Purged', 'تم حذف الحساب والبيانات'));
       } catch (error) {
         console.error("Delete user error:", error);
-        toast.error("Failed to delete user.", "Delete failed");
+        toast.error(t('Failed to delete user.', 'فشل حذف المستخدم.'), t('Delete failed', 'فشل الحذف'));
       } finally {
         if (isMountedRef.current) setBusyUid(null);
       }
@@ -382,8 +396,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     if (!canManageSuperAdmin(profile, u)) return;
     const label = u.name || u.email;
     if (!window.confirm(makeSuper
-      ? `Promote "${label}" to SUPER ADMIN USER?\n\nThey will receive full infrastructure, user administration, and audit permissions.`
-      : `Demote "${label}" to USER?\n\nTheir administrative and elevated privileges will be revoked.`)) return;
+      ? (isAr ? `ترقية "${label}" لمشرف عام؟\n\ن سيحصل على صلاحيات كاملة للبنية التحتية وإدارة المستخدمين والمراجعة.` : `Promote "${label}" to SUPER ADMIN USER?\n\nThey will receive full infrastructure, user administration, and audit permissions.`)
+      : (isAr ? `تخفيض "${label}" لمستخدم عادي؟\n\ن سيتم سحب صلاحياته الإدارية.` : `Demote "${label}" to USER?\n\nTheir administrative and elevated privileges will be revoked.`))) return;
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), {
@@ -391,8 +405,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
         isAdmin: makeSuper ? true : false,
       });
       toast.success(
-        makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a User.`,
-        "Role Updated"
+        isAr ? (makeSuper ? `${label} أصبح مشرفاً عاماً.` : `${label} أصبح مستخدماً عادياً.`) : (makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a User.`),
+        t('Role Updated', 'تم تحديث الدور')
       );
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
         setSelectedUserForModal({
@@ -403,7 +417,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       }
     } catch (error) {
       console.error("Toggle super admin error:", error);
-      toast.error("Failed to update user role.", "Update failed");
+      toast.error(t('Failed to update user role.', 'فشل تحديث دور المستخدم.'), t('Update failed', 'فشل التحديث'));
     } finally {
       if (isMountedRef.current) setBusyUid(null);
     }
@@ -412,11 +426,11 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   const handleSendPasswordReset = async (targetUser?: UserProfile | null) => {
     const u = targetUser || passwordModalUser;
     if (!u || !u.email) {
-      toast.error("User does not have a valid email address.", "Invalid Email");
+      toast.error(t('User does not have a valid email address.', 'المستخدم ليس لديه بريد إلكتروني صالح.'), t('Invalid Email', 'بريد غير صالح'));
       return;
     }
     if (!isSuperAdmin) {
-      toast.error("Only Super Admins can reset user passwords.", "Permission Denied");
+      toast.error(t('Only Super Admins can reset user passwords.', 'فقط المشرفون العامون يمكنهم إعادة تعيين كلمات المرور.'), t('Permission Denied', 'صلاحية مرفوضة'));
       return;
     }
     setIsSendingPasswordReset(true);
@@ -437,22 +451,22 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
         // Silently continue if firestore write has non-fatal error
       }
       toast.success(
-        `Password reset instructions and link sent to ${u.email}`,
-        "Password Reset Dispatched"
+        isAr ? `تم إرسال تعليمات ورابط إعادة التعيين إلى ${u.email}` : `Password reset instructions and link sent to ${u.email}`,
+        t('Password Reset Dispatched', 'تم إرسال إعادة التعيين')
       );
       setPasswordModalUser(null);
     } catch (error: any) {
       console.error("Password reset error:", error);
       const code = error?.code || '';
-      let msg = "Failed to send password reset email.";
+      let msg = t('Failed to send password reset email.', 'فشل إرسال بريد إعادة التعيين.');
       if (code === 'auth/user-not-found') {
-        msg = "No user found with this email in Firebase Authentication.";
+        msg = t('No user found with this email in Firebase Authentication.', 'لا يوجد مستخدم بهذا البريد في Firebase.');
       } else if (code === 'auth/invalid-email') {
-        msg = "The email address is formatted incorrectly.";
+        msg = t('The email address is formatted incorrectly.', 'صيغة البريد الإلكتروني غير صحيحة.');
       } else if (error?.message) {
         msg = error.message;
       }
-      toast.error(msg, "Password Reset Failed");
+      toast.error(msg, t('Password Reset Failed', 'فشلت إعادة التعيين'));
     } finally {
       if (isMountedRef.current) setIsSendingPasswordReset(false);
     }
@@ -460,20 +474,20 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
   const handleUpdatePoints = async (u: UserProfile, delta: number) => {
     if (!canManageAdmins) {
-      toast.error("Only super administrators are authorized to update student points.", "Unauthorized");
+      toast.error(t('Only super administrators are authorized to update student points.', 'فقط المشرفون العامون يمكنهم تعديل نقاط الطلاب.'), t('Unauthorized', 'غير مصرّح'));
       return;
     }
     const newPoints = Math.max(0, (u.points || 0) + delta);
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), { points: newPoints });
-      toast.success(`Updated ${u.name || u.email}'s points to ${newPoints}`, 'Points adjusted');
+      toast.success(isAr ? `تم تحديث نقاط ${u.name || u.email} إلى ${newPoints}` : `Updated ${u.name || u.email}'s points to ${newPoints}`, t('Points adjusted', 'تم تعديل النقاط'));
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
         setSelectedUserForModal({ ...selectedUserForModal, points: newPoints });
       }
     } catch (err) {
       console.error("Update points error:", err);
-      toast.error("Failed to update points.", "Update error");
+      toast.error(t('Failed to update points.', 'فشل تحديث النقاط.'), t('Update error', 'خطأ في التحديث'));
     } finally {
       if (isMountedRef.current) setBusyUid(null);
     }
@@ -481,19 +495,19 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
   const handleUpdateCognitiveLevel = async (u: UserProfile, newLevel: CognitiveLevel) => {
     if (!canManageAdmins) {
-      toast.error("Only super administrators are authorized to change cognitive level.", "Unauthorized");
+      toast.error(t('Only super administrators are authorized to change cognitive level.', 'فقط المشرفون العامون يمكنهم تغيير المستوى.'), t('Unauthorized', 'غير مصرّح'));
       return;
     }
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), { level: newLevel });
-      toast.success(`Level changed to ${newLevel}`, 'Profile updated');
+      toast.success(isAr ? `تم تغيير المستوى إلى ${levelLabel(newLevel)}` : `Level changed to ${newLevel}`, t('Profile updated', 'تم تحديث الملف'));
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
         setSelectedUserForModal({ ...selectedUserForModal, level: newLevel });
       }
     } catch (err) {
       console.error("Update cognitive level error:", err);
-      toast.error("Failed to update cognitive level.", "Update error");
+      toast.error(t('Failed to update cognitive level.', 'فشل تحديث المستوى.'), t('Update error', 'خطأ في التحديث'));
     } finally {
       if (isMountedRef.current) setBusyUid(null);
     }
@@ -503,13 +517,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), { country: newCountry });
-      toast.success(`Updated ${u.name || u.email}'s country`, 'Country updated');
+      toast.success(isAr ? `تم تحديث بلد ${u.name || u.email}` : `Updated ${u.name || u.email}'s country`, t('Country updated', 'تم تحديث البلد'));
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
         setSelectedUserForModal({ ...selectedUserForModal, country: newCountry });
       }
     } catch (err) {
       console.error("Update country error:", err);
-      toast.error("Failed to update country.", "Update error");
+      toast.error(t('Failed to update country.', 'فشل تحديث البلد.'), t('Update error', 'خطأ في التحديث'));
     } finally {
       if (isMountedRef.current) setBusyUid(null);
     }
@@ -523,7 +537,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     a.download = `rafiqi-all-users-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast.success(`Exported ${users.length} full user records as JSON.`, 'Backup Downloaded');
+    toast.success(isAr ? `تم تصدير ${users.length} سجل مستخدم كامل كـ JSON.` : `Exported ${users.length} full user records as JSON.`, t('Backup Downloaded', 'تم تنزيل النسخة الاحتياطية'));
   };
 
   const exportAllCsv = () => {
@@ -554,7 +568,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     a.download = `rafiqi-directory-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast.success(`Exported ${users.length} users to CSV.`, 'Excel file ready');
+    toast.success(isAr ? `تم تصدير ${users.length} مستخدم إلى CSV.` : `Exported ${users.length} users to CSV.`, t('Excel file ready', 'ملف Excel جاهز'));
   };
 
   const copyAllDirectoryEmails = async () => {
@@ -603,14 +617,15 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-[#0A2342] text-slate-100 p-6">
         <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h2 className="text-2xl font-black uppercase tracking-tighter">Access Denied</h2>
-        <p className="text-slate-400 font-medium text-sm mt-2">You do not have administrative privileges.</p>
+        <h2 className="text-2xl font-black uppercase tracking-tighter">{t('Access Denied', 'الوصول مرفوض')}</h2>
+        <p className="text-slate-400 font-medium text-sm mt-2">{t('You do not have administrative privileges.', 'ليس لديك صلاحيات إدارية.')}</p>
       </div>
     );
   }
 
   return (
     <div
+      dir={isAr ? 'rtl' : 'ltr'}
       data-security-zone={adminView === 'database' ? 'database-dashboard' : 'admin-dashboard'}
       className={`flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#0A2342] text-slate-100 relative overflow-hidden custom-scrollbar font-sans ${isDarkTheme ? "" : "admin-light"} admin-stack selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen`}
     >
@@ -629,7 +644,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             </span>
             <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
             <div className="text-xs md:text-sm text-slate-100 min-w-0 truncate">
-              <span className="font-black text-rose-400 uppercase tracking-wider mr-2">🚨 DevTools Inspect Detected:</span>
+              <span className="font-black text-rose-400 uppercase tracking-wider mr-2">{t('🚨 DevTools Inspect Detected:', '🚨 تم رصد فتح أدوات المطور:')}</span>
               <span className="font-bold text-white mr-1.5">{activeSecurityAlert.name || activeSecurityAlert.email}</span>
               <span className="text-slate-300 mr-2">({activeSecurityAlert.email})</span>
               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-rose-900/60 border border-rose-500/40 px-2 py-0.5 rounded text-rose-200">
@@ -637,7 +652,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <button
                   onClick={() => copyToClipboard(activeSecurityAlert.ip, `IP copied: ${activeSecurityAlert.ip}`)}
                   className="hover:text-white transition-colors"
-                  title="Copy IP Address"
+                  title={t('Copy IP Address', 'نسخ عنوان IP')}
                 >
                   <Copy className="w-3 h-3" />
                 </button>
@@ -657,7 +672,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             <button
               onClick={() => setActiveSecurityAlert(null)}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-rose-900/50 transition-colors"
-              title="Dismiss Alert"
+              title={t('Dismiss Alert', 'إخفاء التنبيه')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -674,13 +689,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             title="Back to Assistant / العودة للمساعد"
           >
             <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-            <span className="text-xs font-bold hidden sm:inline">Back</span>
+            <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع')}</span>
           </button>
         )}
         <button
           onClick={onMenuClick}
-          aria-label="Toggle menu"
-          title="Open Menu"
+          aria-label={t('Toggle menu', 'فتح القائمة')}
+          title={t('Open Menu', 'فتح القائمة')}
           className="p-2.5 text-slate-400 hover:text-slate-100 bg-[#082344]/90 hover:bg-slate-800/90 border border-[#16395E]/50/70 rounded-xl active:scale-95 shrink-0"
         >
           <Menu className="w-5 h-5" />
@@ -710,23 +725,23 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight leading-none">
-                  Rafiqi Admin Hub
+                  {t('Rafiqi Admin Hub', 'لوحة تحكم رفيقى')}
                 </h2>
                 {isSuperAdmin && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-widest bg-sky-500/15 text-sky-400 border border-sky-400/70">
-                    <Crown className="w-3 h-3" /> Super Admin
+                    <Crown className="w-3 h-3" /> {t('Super Admin', 'مشرف عام')}
                   </span>
                 )}
               </div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 break-words">
-                {adminView === 'database' ? 'Infrastructure & Database Operations (Frankfurt europe-west1)' :
-                 adminView === 'security' ? 'Security & DevTools Inspect Telemetry Stream' :
-                 adminView === 'accessibility' ? 'Accessibility Center · Accessibility Users Command' :
-                 adminView === 'analytics' ? 'System Insights & Cognitive Diagnostics' :
-                 adminView === 'tenancy' ? 'Multi-Tenant Business & Organization Management' :
-                 adminView === 'api' ? 'Developer API Console, Webhooks & Token Quotas' :
-                 adminView === 'resilience' ? 'System Resilience, Circuit Breakers & Failover Hub' :
-                 'Global User Directory & Access Management'}
+                {adminView === 'database' ? t('Infrastructure & Database Operations (Frankfurt europe-west1)', 'البنية التحتية وعمليات قاعدة البيانات (فرانكفورت europe-west1)') :
+                 adminView === 'security' ? t('Security & DevTools Inspect Telemetry Stream', 'سجل الأمان ومراقبة أدوات المطور') :
+                 adminView === 'accessibility' ? t('Accessibility Center · Accessibility Users Command', 'مركز إمكانية الوصول · إدارة مستخدميها') :
+                 adminView === 'analytics' ? t('System Insights & Cognitive Diagnostics', 'إحصائيات النظام والتشخيصات') :
+                 adminView === 'tenancy' ? t('Multi-Tenant Business & Organization Management', 'إدارة المنظمات والأعمال متعددة المستأجرين') :
+                 adminView === 'api' ? t('Developer API Console, Webhooks & Token Quotas', 'وحدة تحكم المطورين API والحصص') :
+                 adminView === 'resilience' ? t('System Resilience, Circuit Breakers & Failover Hub', 'مرونة النظام وقواطع الحماية والتبديل التلقائي') :
+                 t('Global User Directory & Access Management', 'دليل المستخدمين العام وإدارة الوصول')}
               </p>
             </div>
           </div>
@@ -740,7 +755,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   adminView === 'directory' ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
-                <Users className="w-3.5 h-3.5" /> Directory
+                <Users className="w-3.5 h-3.5" /> {t('Directory', 'الدليل')}
               </button>
               <button
                 onClick={() => setAdminView('accessibility')}
@@ -748,7 +763,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   adminView === 'accessibility' ? 'bg-rose-500 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
-                <Accessibility className="w-3.5 h-3.5" /> Accessibility
+                <Accessibility className="w-3.5 h-3.5" /> {t('Accessibility', 'إمكانية الوصول')}
               </button>
               <button
                 onClick={() => setAdminView('analytics')}
@@ -756,7 +771,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   adminView === 'analytics' ? 'bg-indigo-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
-                <BarChart2 className="w-3.5 h-3.5" /> Insights
+                <BarChart2 className="w-3.5 h-3.5" /> {t('Insights', 'الإحصائيات')}
               </button>
               {isAdmin && (
                 <button
@@ -765,7 +780,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     adminView === 'database' ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                   }`}
                 >
-                  <Database className="w-3.5 h-3.5" /> Database
+                  <Database className="w-3.5 h-3.5" /> {t('Database', 'قاعدة البيانات')}
                   {isSuperAdmin ? (
                     <Crown className="w-3 h-3 text-sky-300" />
                   ) : (
@@ -780,7 +795,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     adminView === 'security' ? 'bg-rose-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                   }`}
                 >
-                  <ShieldAlert className="w-3.5 h-3.5" /> Inspect Tracker
+                  <ShieldAlert className="w-3.5 h-3.5" /> {t('Inspect Tracker', 'متتبع الفحص')}
                   {securityAudits.length > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full text-xs bg-rose-500/40 text-white border border-rose-400/50 font-mono">
                       {securityAudits.length}
@@ -796,7 +811,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       adminView === 'tenancy' ? 'bg-cyan-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                     }`}
                   >
-                    <Building2 className="w-3.5 h-3.5" /> Tenancy
+                    <Building2 className="w-3.5 h-3.5" /> {t('Tenancy', 'المنظمات')}
                   </button>
                   <button
                     onClick={() => setAdminView('api')}
@@ -812,7 +827,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       adminView === 'resilience' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                     }`}
                   >
-                    <Activity className="w-3.5 h-3.5" /> Resilience
+                    <Activity className="w-3.5 h-3.5" /> {t('Resilience', 'المرونة')}
                   </button>
                 </>
               )}
@@ -852,7 +867,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <div role="alert" className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-200 flex items-start gap-3 backdrop-blur-xl">
                   <AlertCircle className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                   <div className="flex-1 text-sm">
-                    <p className="font-bold mb-0.5">Directory Data Notice</p>
+                    <p className="font-bold mb-0.5">{t('Directory Data Notice', 'تنبيه بيانات الدليل')}</p>
                     <p className="text-xs text-sky-300/90 leading-relaxed">{usersError}</p>
                   </div>
                 </div>
@@ -865,10 +880,10 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       <Crown className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-black text-white uppercase tracking-tight">Super Admin Team</h3>
+                      <h3 className="text-base font-black text-white uppercase tracking-tight">{t('Super Admin Team', 'فريق المشرفين العامين')}</h3>
                       <p className="text-xs font-medium text-slate-400 mt-0.5">
-                        {superAdmins.length} verified Super Admin User{superAdmins.length === 1 ? '' : 's'}
-                        {canManageAdmins ? ' · Super admin management active' : ' · Standard admin access'}
+                        {t(`${superAdmins.length} verified Super Admin Users`, `${superAdmins.length} مشرف عام موثّق`)}
+                        {canManageAdmins ? t(' · Super admin management active', ' · إدارة المشرفين العامين مفعّلة') : t(' · Standard admin access', ' · وصول مشرف عادي')}
                       </p>
                     </div>
                   </div>
@@ -891,12 +906,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                               setPhotoLightboxUser(a);
                             }
                           }}
-                          title={a.photoURL ? 'Click to inspect photo' : undefined}
+                          title={a.photoURL ? t('Click to inspect photo', 'اضغطي لمعاينة الصورة') : undefined}
                         >
                           {a.photoURL && !failedAvatarUrls[a.photoURL] ? (
                             <img
                               src={a.photoURL}
-                              alt={a.name || 'Super Admin Avatar'}
+                              alt={a.name || t('Super Admin Avatar', 'صورة مشرف عام')}
                               onError={() => setFailedAvatarUrls(prev => ({ ...prev, [a.photoURL!]: true }))}
                               className="w-10 h-10 rounded-2xl object-cover border border-sky-400/70 hover:border-[#1769AA] transition-all shadow-md bg-slate-800"
                             />
@@ -907,25 +922,25 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           )}
                           <span
                             className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${getUserPresenceStatus(a).dotCls}`}
-                            title={`Status: ${getUserPresenceStatus(a).label}`}
+                            title={isAr ? `الحالة: ${presenceLabel(getUserPresenceStatus(a))}` : `Status: ${getUserPresenceStatus(a).label}`}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-white text-sm truncate">{a.name || a.email?.split('@')[0]}</span>
-                            {isMe && <span className="text-xs font-black text-slate-400 uppercase tracking-wider">(you)</span>}
+                            {isMe && <span className="text-xs font-black text-slate-400 uppercase tracking-wider">{t('(you)', '(أنت)')}</span>}
                           </div>
                           <div className="text-xs text-slate-400 truncate" title={a.email}>{a.email}</div>
                         </div>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 bg-sky-500/20 text-sky-300 border border-sky-400/70">
                           <Crown className="w-3 h-3" />
-                          Super Admin
+                          {t('Super Admin', 'مشرف عام')}
                         </span>
                         {isSuperAdmin && a.email && (
                           <button
                             onClick={() => setPasswordModalUser(a)}
                             disabled={busyUid === a.uid}
-                            title={`Change / Reset Password for ${a.email}`}
+                            title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${a.email}` : `Change / Reset Password for ${a.email}`}
                             className="p-1.5 rounded-xl text-sky-300 hover:bg-sky-500/20 transition-colors disabled:opacity-50 shrink-0"
                           >
                             <Key className="w-3.5 h-3.5" />
@@ -935,7 +950,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           <button
                             onClick={() => handleToggleSuperAdmin(a, false)}
                             disabled={busyUid === a.uid}
-                            title="Remove Super Admin"
+                            title={t('Remove Super Admin', 'إزالة المشرف العام')}
                             className="p-1.5 rounded-xl text-rose-400 hover:bg-rose-500/20 transition-colors disabled:opacity-50 shrink-0"
                           >
                             {busyUid === a.uid ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />}
@@ -955,7 +970,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   </div>
                   <div className="min-w-0">
                     <div className="text-2xl md:text-3xl font-black text-white leading-none">{users.length}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">Total</div>
+                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{t('Total', 'الإجمالي')}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 sm:p-5 rounded-3xl border min-w-0 backdrop-blur-xl bg-[#082344]/70 border-[#16395E]/60">
@@ -964,7 +979,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   </div>
                   <div className="min-w-0">
                     <div className="text-2xl md:text-3xl font-black text-white leading-none">{normalUserCount}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">Users</div>
+                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{t('Users', 'المستخدمون')}</div>
                   </div>
                 </div>
               </section>
@@ -976,7 +991,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                     <input
                       type="text"
-                      placeholder="Search by name, email, UID, faculty, disability..."
+                      placeholder={t('Search by name, email, UID, faculty, disability...', 'ابحثي بالاسم أو الإيميل أو UID أو الكلية أو نوع الإعاقة...')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="w-full pl-11 pr-4 py-3 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all"
@@ -989,7 +1004,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                         roleFilter === 'all' ? 'bg-slate-700 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
                     >
-                      All Roles
+                      {t('All Roles', 'كل الأدوار')}
                     </button>
                     <button
                       onClick={() => setRoleFilter('superadmin')}
@@ -997,7 +1012,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                         roleFilter === 'superadmin' ? 'bg-sky-500 text-slate-950 font-black shadow-lg shadow-sky-500/20' : 'text-sky-400 hover:text-sky-300 hover:bg-sky-500/10'
                       }`}
                     >
-                      <Crown className="w-3 h-3" /> Super Admins ({superAdminCount})
+                      <Crown className="w-3 h-3" /> {t('Super Admins', 'المشرفون العامون')} ({superAdminCount})
                     </button>
                     <button
                       onClick={() => setRoleFilter('normal')}
@@ -1005,7 +1020,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                         roleFilter === 'normal' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
                     >
-                      <UserIcon className="w-3 h-3" /> Users ({normalUserCount})
+                      <UserIcon className="w-3 h-3" /> {t('Users', 'المستخدمون')} ({normalUserCount})
                     </button>
 
                     <div className="w-px h-5 bg-slate-800 my-auto mx-1" />
@@ -1017,13 +1032,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           ? 'bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/20'
                           : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
                       }`}
-                      title="Filter users who are active on Rafiqi right now"
+                      title={t('Filter users who are active on Rafiqi right now', 'عرض النشطين على رفيقى الآن فقط')}
                     >
                       <span className="relative flex h-2 w-2">
                         <span className={`animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 ${onlyOnlineFilter ? 'inline-flex' : 'hidden'}`} />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                       </span>
-                      Online Now ({onlineUsersCount})
+                      {t('Online Now', 'متصل الآن')} ({onlineUsersCount})
                     </button>
                   </div>
                 </div>
@@ -1033,7 +1048,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     onClick={copyAllDirectoryEmails}
                     className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-xl border border-[#16395E]/50 transition-all shadow-md active:scale-95"
                   >
-                    <Copy className="w-3.5 h-3.5" /> Copy Emails
+                    <Copy className="w-3.5 h-3.5" /> {t('Copy Emails', 'نسخ الإيميلات')}
                   </button>
                   <button
                     onClick={exportAllCsv}
@@ -1045,7 +1060,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     onClick={exportAllJson}
                     className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95"
                   >
-                    <FileJson className="w-3.5 h-3.5" /> JSON Backup
+                    <FileJson className="w-3.5 h-3.5" /> {t('JSON Backup', 'نسخة JSON')}
                   </button>
                 </div>
               </div>
@@ -1054,7 +1069,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {loading ? (
                 <div className="flex flex-col items-center justify-center p-24">
                   <Loader2 className="w-10 h-10 text-[#4B9FE1] animate-spin" />
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-4">Loading directory...</p>
+                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-4">{t('Loading directory...', 'جاري تحميل الدليل...')}</p>
                 </div>
               ) : (
                 <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl overflow-hidden">
@@ -1062,13 +1077,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     <table className="w-full text-left border-collapse max-md:block">
                       <thead className="max-md:hidden">
                         <tr className="bg-[#082344]/95 text-xs uppercase font-black tracking-widest text-slate-400 border-b border-[#16395E]/60">
-                          <th className="p-4">User &amp; Profile Photo</th>
-                          <th className="p-4">System Role</th>
-                          <th className="p-4">Points</th>
-                          <th className="p-4">Score</th>
-                          <th className="p-4">Live Presence &amp; Active</th>
-                          <th className="p-4">Email</th>
-                          <th className="p-4 text-right">Actions</th>
+                          <th className="p-4">{t('User & Profile Photo', 'المستخدم والصورة الشخصية')}</th>
+                          <th className="p-4">{t('System Role', 'الدور')}</th>
+                          <th className="p-4">{t('Points', 'النقاط')}</th>
+                          <th className="p-4">{t('Score', 'الدرجة')}</th>
+                          <th className="p-4">{t('Live Presence & Active', 'الحضور والنشاط')}</th>
+                          <th className="p-4">{t('Email', 'الإيميل')}</th>
+                          <th className="p-4 text-right">{t('Actions', 'إجراءات')}</th>
                         </tr>
                       </thead>
                       <tbody className="text-sm font-medium text-slate-200 divide-y divide-slate-800/60 max-md:block">
@@ -1091,12 +1106,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                       setPhotoLightboxUser(u);
                                     }
                                   }}
-                                  title={u.photoURL ? 'Click to inspect full-size photo' : undefined}
+                                  title={u.photoURL ? t('Click to inspect full-size photo', 'اضغطي لمعاينة الصورة بالحجم الكامل') : undefined}
                                 >
                                   {u.photoURL && !failedAvatarUrls[u.photoURL] ? (
                                     <img
                                       src={u.photoURL}
-                                      alt={u.name || 'User Avatar'}
+                                      alt={u.name || t('User Avatar', 'صورة المستخدم')}
                                       onError={() => setFailedAvatarUrls(prev => ({ ...prev, [u.photoURL!]: true }))}
                                       className="w-10 h-10 rounded-2xl object-cover border border-[#16395E]/60 group-hover/avatar:border-[#1769AA] group-hover/avatar:scale-105 transition-all shadow-md bg-slate-800"
                                     />
@@ -1107,13 +1122,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   )}
                                   <span
                                     className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-900 ${presence.dotCls}`}
-                                    title={`Status: ${presence.label}`}
+                                    title={isAr ? `الحالة: ${presenceLabel(presence)}` : `Status: ${presence.label}`}
                                   />
                                 </div>
 
                                 <div className="min-w-0">
                                   <div className="font-bold text-white group-hover:text-[#4B9FE1] transition-colors flex items-center gap-1.5 truncate">
-                                    <span className="truncate">{u.name || u.email?.split('@')[0] || 'Unnamed User'}</span>
+                                    <span className="truncate">{u.name || u.email?.split('@')[0] || t('Unnamed User', 'مستخدم بلا اسم')}</span>
                                     {presence.status === 'online' && (
                                       <span className="px-1.5 py-0.2 rounded text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                                         Live
@@ -1128,7 +1143,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     <button
                                       onClick={(e) => { e.stopPropagation(); copyToClipboard(u.uid, `UID copied: ${u.uid}`); }}
                                       className="text-slate-500 hover:text-[#4B9FE1] p-0.5 transition-colors"
-                                      title="Copy Firebase UID"
+                                      title={t('Copy Firebase UID', 'نسخ معرّف Firebase')}
                                     >
                                       {copiedText === u.uid ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                                     </button>
@@ -1140,17 +1155,17 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                               <div className="flex flex-col gap-1.5 items-start">
                                 {isSuperAdminUser(u) ? (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/70 shadow-sm shadow-sky-500/10">
-                                    <Crown className="w-3 h-3 text-sky-400" /> Super Admin User
+                                    <Crown className="w-3 h-3 text-sky-400" /> {t('Super Admin User', 'مشرف عام')}
                                   </span>
                                 ) : (
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-800/90 text-slate-300 border border-[#16395E]/50/70">
-                                    <UserIcon className="w-3 h-3 text-slate-400" /> User
+                                    <UserIcon className="w-3 h-3 text-slate-400" /> {t('User', 'مستخدم')}
                                   </span>
                                 )}
                                 <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-                                  <span>{u.role || 'Student'}</span>
+                                  <span>{roleLabel(u.role)}</span>
                                   <span>•</span>
-                                  <span className="uppercase">{u.level || 'Intermediate'}</span>
+                                  <span className="uppercase">{levelLabel(u.level)}</span>
                                   {u.country && u.country !== 'Unknown' && u.country !== 'N/A' && (
                                     <>
                                       <span>•</span>
@@ -1160,13 +1175,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 </div>
                               </div>
                             </td>
-                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-white"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>Points</span>{u.points || 0}</td>
-                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>Score</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">Not set</span><span className="max-md:hidden">--</span></span>}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-white"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Points', 'النقاط')}</span>{u.points || 0}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Score', 'الدرجة')}</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">{t('Not set', 'غير محددة')}</span><span className="max-md:hidden">--</span></span>}</td>
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${presence.dotCls}`} />
-                                  {presence.label}
+                                  {presenceLabel(presence)}
                                 </span>
                                 <span className="text-xs text-slate-500 font-mono">
                                   {formatDate(newestActiveIso(u))}
@@ -1178,20 +1193,20 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                               <div className="flex items-center justify-end gap-1.5 flex-wrap">
                                 <button
                                   onClick={() => setSelectedUserForModal(u)}
-                                  title="Inspect full profile &amp; details"
+                                  title={t('Inspect full profile & details', 'عرض الملف الكامل والتفاصيل')}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-lg border border-[#16395E]/50 transition-colors"
                                 >
-                                  <Sliders className="w-3 h-3" /> Details
+                                  <Sliders className="w-3 h-3" /> {t('Details', 'التفاصيل')}
                                 </button>
 
                                 {isSuperAdmin && (
                                   <button
                                     onClick={() => setPasswordModalUser(u)}
                                     disabled={busyUid === u.uid}
-                                    title={`Change / Reset Password for ${u.name || u.email}`}
+                                    title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${u.name || u.email}` : `Change / Reset Password for ${u.name || u.email}`}
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
                                   >
-                                    <Key className="w-3 h-3" /> Reset Pass
+                                    <Key className="w-3 h-3" /> {t('Reset Pass', 'إعادة كلمة السر')}
                                   </button>
                                 )}
 
@@ -1199,36 +1214,36 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   isFounderSuperAdmin(u.email) ? (
                                     <span
                                       className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/10 text-sky-400 border border-sky-500/25 text-xs font-black uppercase tracking-widest rounded-lg"
-                                      title="Founder Super Admin (Permanent)"
+                                      title={t('Founder Super Admin (Permanent)', 'مشرف عام مؤسس (دائم)')}
                                     >
-                                      <Crown className="w-3 h-3 text-sky-400" /> Founder
+                                      <Crown className="w-3 h-3 text-sky-400" /> {t('Founder', 'مؤسس')}
                                     </span>
                                   ) : norm(profile.email) === norm(u.email) ? (
                                     <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 text-slate-400 border border-[#16395E]/50 text-xs font-bold uppercase tracking-widest rounded-lg">
-                                      (You)
+                                      {t('(You)', '(أنت)')}
                                     </span>
                                   ) : canManageSuperAdmin(profile, u) ? (
                                     <button
                                       onClick={() => handleToggleSuperAdmin(u, false)}
                                       disabled={busyUid === u.uid}
-                                      title="Remove Super Admin"
+                                      title={t('Remove Super Admin', 'إزالة المشرف العام')}
                                       className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
                                     >
-                                      {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserMinus className="w-3 h-3" />} Make Normal
+                                      {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserMinus className="w-3 h-3" />} {t('Make Normal', 'تحويل لمستخدم')}
                                     </button>
                                   ) : (
                                     <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg">
-                                      <Crown className="w-3 h-3" /> Super Admin
+                                      <Crown className="w-3 h-3" /> {t('Super Admin', 'مشرف عام')}
                                     </span>
                                   )
                                 ) : canManageSuperAdmin(profile, u) ? (
                                   <button
                                     onClick={() => handleToggleSuperAdmin(u, true)}
                                     disabled={busyUid === u.uid}
-                                    title="Promote to Super Admin User"
+                                    title={t('Promote to Super Admin User', 'ترقية لمشرف عام')}
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-lg transition-colors disabled:opacity-50"
                                   >
-                                    {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crown className="w-3 h-3" />} Make Super Admin
+                                    {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crown className="w-3 h-3" />} {t('Make Super Admin', 'تعيين مشرف عام')}
                                   </button>
                                 ) : null}
 
@@ -1236,7 +1251,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   <button
                                     onClick={() => handleDeleteUser(u)}
                                     className="inline-flex items-center p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-lg transition-colors"
-                                    title="Delete User"
+                                    title={t('Delete User', 'حذف المستخدم')}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1248,7 +1263,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                         }) : (
                           <tr>
                             <td colSpan={8} className="p-12 text-center text-slate-500 font-medium">
-                              No users found matching &quot;{searchTerm}&quot;
+                              {t('No users found matching', 'لا يوجد مستخدمون مطابقون لـ')} &quot;{searchTerm}&quot;
                             </td>
                           </tr>
                         )}
@@ -1265,6 +1280,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
             <AdminAccessibilityTab
               users={users}
               copyToClipboard={copyToClipboard}
+              isArabic={isAr}
             />
           )}
 
@@ -1272,12 +1288,14 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           {adminView === 'analytics' && (
             <AdminAnalyticsTab
               users={users}
+              isArabic={isAr}
             />
           )}
 
           {/* ════ VIEW 4: SUPER ADMIN DATABASE OPERATIONS HUB ════ */}
           {adminView === 'database' && (
             <AdminDatabaseHub
+              isArabic={isAr}
               users={users}
               securityAudits={securityAudits}
               isAdmin={isAdmin}
@@ -1295,6 +1313,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           {/* ════ VIEW 5: DEVTOOLS INSPECT SECURITY TRACKER ════ */}
           {adminView === 'security' && (
             <AdminSecurityTab
+              isArabic={isAr}
               securityAudits={securityAudits}
               isInspectOwner={isInspectOwner}
               auditLimit={auditLimit}
@@ -1346,7 +1365,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-white">
-                    {photoLightboxUser?.name || photoLightboxUser?.email || 'User Profile Photo'}
+                    {photoLightboxUser?.name || photoLightboxUser?.email || t('User Profile Photo', 'الصورة الشخصية')}
                   </h4>
                   <p className="text-xs text-slate-400">{photoLightboxUser?.email}</p>
                 </div>
@@ -1354,9 +1373,9 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               <button
                 type="button"
                 onClick={closePhotoLightbox}
-                aria-label="Close photo viewer"
+                aria-label={t('Close photo viewer', 'إغلاق عارض الصور')}
                 className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
-                title="Close photo viewer"
+                title={t('Close photo viewer', 'إغلاق عارض الصور')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -1366,7 +1385,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {photoLightboxUrl && !failedAvatarUrls[photoLightboxUrl] ? (
                 <img
                   src={photoLightboxUrl}
-                  alt={photoLightboxUser?.name || 'High resolution profile avatar'}
+                  alt={photoLightboxUser?.name || t('High resolution profile avatar', 'الصورة الشخصية بدقة عالية')}
                   onError={() => setFailedAvatarUrls(prev => ({ ...prev, [photoLightboxUrl!]: true }))}
                   className="max-h-[60vh] max-w-full rounded-xl object-contain shadow-2xl"
                 />
@@ -1384,7 +1403,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   return (
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                       <span className={`w-2 h-2 rounded-full ${p.dotCls}`} />
-                      {p.label}
+                      {presenceLabel(p)}
                     </span>
                   );
                 })()}
@@ -1396,13 +1415,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-colors border border-[#16395E]/50"
                 >
-                  Open Original
+                  {t('Open Original', 'فتح الأصلية')}
                 </a>
                 <button
-                  onClick={() => copyToClipboard(photoLightboxUrl, 'Photo URL copied')}
+                  onClick={() => copyToClipboard(photoLightboxUrl, t('Photo URL copied', 'تم نسخ رابط الصورة'))}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 hover:bg-[#1769AA] text-slate-950 rounded-xl text-xs font-black transition-colors"
                 >
-                  <Copy className="w-3 h-3" /> Copy URL
+                  <Copy className="w-3 h-3" /> {t('Copy URL', 'نسخ الرابط')}
                 </button>
               </div>
             </div>
@@ -1413,6 +1432,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       {/* ── USER DETAILS & PROFILE MODAL ─────────────────────────────────────── */}
       {selectedUserForModal && (
         <AdminUserDetailModal
+          isArabic={isAr}
           user={selectedUserForModal}
           callerProfile={profile}
           onClose={() => setSelectedUserForModal(null)}
@@ -1435,6 +1455,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       {/* ── PASSWORD RESET MODAL ───────────────────────────────────────────── */}
       {passwordModalUser && (
         <AdminPasswordResetModal
+          isArabic={isAr}
           user={passwordModalUser}
           isSending={isSendingPasswordReset}
           onClose={() => setPasswordModalUser(null)}

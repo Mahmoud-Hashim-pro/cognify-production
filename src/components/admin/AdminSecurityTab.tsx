@@ -7,6 +7,7 @@ import {
 import { SecurityAuditRecord } from "../../lib/securityTracker";
 
 export interface AdminSecurityTabProps {
+  isArabic?: boolean;
   securityAudits: SecurityAuditRecord[];
   isInspectOwner: boolean;
   auditLimit: number;
@@ -17,6 +18,7 @@ export interface AdminSecurityTabProps {
 }
 
 export default function AdminSecurityTab({
+  isArabic = false,
   securityAudits,
   isInspectOwner,
   auditLimit,
@@ -25,6 +27,7 @@ export default function AdminSecurityTab({
   isClearingAudits,
   copyToClipboard,
 }: AdminSecurityTabProps) {
+  const t = (en: string, ar: string) => (isArabic ? ar : en);
   const [securitySearchTerm, setSecuritySearchTerm] = useState<string>("");
   const [securityUserFilter, setSecurityUserFilter] = useState<string>("all");
   const [securityTriggerFilter, setSecurityTriggerFilter] = useState<string>("all");
@@ -58,7 +61,12 @@ export default function AdminSecurityTab({
 
   // Read-only summary of the audit records that are already loaded (no extra reads, no writes).
   const securitySummary = useMemo(() => {
-    const TYPE_LABELS: Record<string, string> = {
+    const TYPE_LABELS: Record<string, string> = isArabic ? {
+      devtools_inspect_shortcut: 'اختصار الفحص (F12)',
+      devtools_opened: 'تم فتح أدوات المطور',
+      contextmenu_inspect: 'فحص بزر الفأرة الأيمن',
+      debugger_probe: 'محاولة تتبع (Debugger)',
+    } : {
       devtools_inspect_shortcut: 'Inspect shortcut (F12, Ctrl+Shift+I)',
       devtools_opened: 'Developer tools opened',
       contextmenu_inspect: 'Right-click inspect',
@@ -136,7 +144,7 @@ export default function AdminSecurityTab({
     setSecurityUserFilter("all");
     setSecurityTriggerFilter("all");
     setAuditLimit(500);
-    toast.success('Showing all recorded activities (500 limit)', 'All Activities Loaded');
+    toast.success(t('Showing all recorded activities (500 limit)', 'عرض كل الأنشطة المسجلة (حد 500)'), t('All Activities Loaded', 'تم تحميل كل الأنشطة'));
   };
 
   const handleResetSecurityFilters = () => {
@@ -151,9 +159,9 @@ export default function AdminSecurityTab({
         <div className="w-16 h-16 rounded-3xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-400">
           <Lock className="w-8 h-8" />
         </div>
-        <h3 className="text-xl font-black text-white uppercase tracking-tight">Security Tracker Restricted Access</h3>
+        <h3 className="text-xl font-black text-white uppercase tracking-tight">{t('Security Tracker Restricted Access', 'متتبع الأمان — وصول مقيّد')}</h3>
         <p className="text-sm text-slate-400 leading-relaxed">
-          The DevTools Inspect Telemetry &amp; Security Audit stream is strictly restricted to modyhashim2006@gmail.com.
+          {t('The DevTools Inspect Telemetry & Security Audit stream is strictly restricted to modyhashim2006@gmail.com.', 'سجل مراقبة أدوات المطور والتدقيق الأمني مقيّد حصرياً على modyhashim2006@gmail.com.')}
         </p>
       </div>
     );
@@ -172,20 +180,20 @@ export default function AdminSecurityTab({
               {filteredAudits.length !== securityAudits.length ? `${filteredAudits.length} / ${securityAudits.length}` : securityAudits.length}
             </div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">
-              {filteredAudits.length !== securityAudits.length ? 'Filtered / Total' : 'Inspects Logged'}
+              {filteredAudits.length !== securityAudits.length ? t('Filtered / Total', 'المفلتر / الإجمالي') : t('Inspects Logged', 'عمليات فحص مسجلة')}
             </div>
           </div>
         </div>
 
         <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
-          <div className="p-3 rounded-2xl bg-[#16395E]/40 text-[#00AEB8] border border-[#00AEB8]/30">
+          <div className="p-3 rounded-2xl bg-[#16395E]/40 text-[#4B9FE1] border border-[#4B9FE1]/30">
             <Globe className="w-6 h-6" />
           </div>
           <div>
             <div className="text-3xl font-black text-white leading-none font-mono">
               {new Set(securityAudits.map(s => s.ip)).size}
             </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">Unique IP Addresses</div>
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{t('Unique IP Addresses', 'عناوين IP فريدة')}</div>
           </div>
         </div>
 
@@ -197,7 +205,7 @@ export default function AdminSecurityTab({
             <div className="text-3xl font-black text-white leading-none font-mono">
               {securityAudits.filter(s => s.eventType === 'devtools_inspect_shortcut').length}
             </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">Shortcut Probes (F12)</div>
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{t('Shortcut Probes (F12)', 'محاولات الاختصار (F12)')}</div>
           </div>
         </div>
 
@@ -209,7 +217,7 @@ export default function AdminSecurityTab({
             <div className="text-3xl font-black text-white leading-none font-mono">
               {securityAudits.filter(s => s.eventType === 'contextmenu_inspect').length}
             </div>
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">Right-Click Inspects</div>
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{t('Right-Click Inspects', 'فحص بزر الفأرة الأيمن')}</div>
           </div>
         </div>
       </section>
@@ -218,17 +226,17 @@ export default function AdminSecurityTab({
       <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 space-y-4">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-rose-400" />
-          <h3 className="text-sm font-black text-white uppercase tracking-tight">Recent security events</h3>
+          <h3 className="text-sm font-black text-white uppercase tracking-tight">{t('Recent security events', 'أحدث الأحداث الأمنية')}</h3>
         </div>
         <p className="text-xs text-slate-400 leading-relaxed">
-          These are page-inspection signals recorded by the app (developer tools, inspect shortcuts, right-click inspect). They are not proof of an attack: a student pressing F12 looks the same. Server-side events such as blocked requests or rate-limit hits are not recorded here.
+          {t('These are page-inspection signals recorded by the app (developer tools, inspect shortcuts, right-click inspect). They are not proof of an attack: a student pressing F12 looks the same. Server-side events such as blocked requests or rate-limit hits are not recorded here.', 'دي إشارات فحص صفحات بيسجلها التطبيق (أدوات المطور، اختصارات الفحص، زر الفأرة الأيمن). مش دليل هجوم: طالب ضاغط F12 بيبقى شكله نفس الشي. الأحداث من السيرفر زي الطلبات المرفوضة مش مسجلة هنا.')}
         </p>
         {securityAudits.length === 0 ? (
-          <p className="text-xs font-bold text-slate-300">No security events recorded yet.</p>
+          <p className="text-xs font-bold text-slate-300">{t('No security events recorded yet.', 'لا توجد أحداث أمنية مسجلة بعد.')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 min-w-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">By type</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('By type', 'حسب النوع')}</div>
               {securitySummary.types.map((t) => (
                 <div key={t.type} className="flex items-center justify-between gap-3 text-xs">
                   <span className="text-slate-200 min-w-0">{t.label}</span>
@@ -237,21 +245,21 @@ export default function AdminSecurityTab({
               ))}
             </div>
             <div className="space-y-2 min-w-0">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Repeated from one IP (3+ in 10 minutes)</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Repeated from one IP (3+ in 10 minutes)', 'متكرر من نفس IP (3+ خلال 10 دقائق)')}</div>
               {securitySummary.repeated.length === 0 ? (
-                <p className="text-xs text-slate-300">None in the loaded records.</p>
+                <p className="text-xs text-slate-300">{t('None in the loaded records.', 'لا يوجد في السجلات المحمّلة.')}</p>
               ) : (
                 securitySummary.repeated.map((r) => (
                   <div key={r.ip} className="flex items-start justify-between gap-3 text-xs">
                     <span className="text-slate-200 font-mono min-w-0 break-all">{r.ip}</span>
-                    <span className="text-rose-400 font-bold shrink-0">{r.burst} events, {r.who.size} {r.who.size === 1 ? 'account' : 'accounts'}</span>
+                    <span className="text-rose-400 font-bold shrink-0">{r.burst} {t('events', 'حدث')}، {r.who.size} {isArabic ? 'حساب' : (r.who.size === 1 ? 'account' : 'accounts')}</span>
                   </div>
                 ))
               )}
             </div>
           </div>
         )}
-        <p className="text-xs text-slate-500">Based on the {securityAudits.length} most recent records loaded (limit {auditLimit}).</p>
+        <p className="text-xs text-slate-500">{t('Based on the', 'بناءً على آخر')} {securityAudits.length} {t('most recent records loaded (limit', 'سجل محمّل (حد')} {auditLimit}).</p>
       </section>
 
       {/* Stream Controls: Live Beacon + Action Buttons */}
@@ -263,17 +271,17 @@ export default function AdminSecurityTab({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />
             </span>
             <span className="text-xs font-black uppercase tracking-widest text-slate-300">
-              Live Telemetry Stream (Active Detection)
+              {t('Live Telemetry Stream (Active Detection)', 'البث المباشر للمراقبة (رصد نشط)')}
             </span>
           </div>
 
           <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-[#16395E]/50">
-            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? 'activities' : `of ${securityAudits.length} activities`}
+            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? t('activities', 'نشاط') : (isArabic ? `من ${securityAudits.length} نشاط` : `of ${securityAudits.length} activities`)}
           </span>
 
           {auditLimit > 50 && (
-            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#16395E]/60 text-[#00AEB8] border border-[#00AEB8]/40">
-              All Records Loaded (500 max)
+            <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#16395E]/60 text-[#4B9FE1] border border-[#4B9FE1]/40">
+              {t('All Records Loaded (500 max)', 'كل السجلات محمّلة (500 كحد أقصى)')}
             </span>
           )}
         </div>
@@ -283,13 +291,13 @@ export default function AdminSecurityTab({
             onClick={handleShowAllActivities}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 ${
               auditLimit > 50 && !securitySearchTerm && securityUserFilter === 'all' && securityTriggerFilter === 'all'
-                ? 'bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 shadow-[#00AEB8]/20 ring-2 ring-[#00AEB8] font-extrabold'
-                : 'bg-slate-800 hover:bg-slate-700 text-[#00AEB8] border border-[#00AEB8]/30'
+                ? 'bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 shadow-[#4B9FE1]/20 ring-2 ring-[#4B9FE1] font-extrabold'
+                : 'bg-slate-800 hover:bg-slate-700 text-[#4B9FE1] border border-[#4B9FE1]/30'
             }`}
-            title="Reset all filters and load all activities from database"
+            title={t('Reset all filters and load all activities from database', 'إعادة تعيين الفلاتر وتحميل كل الأنشطة')}
           >
             <Layers className="w-3.5 h-3.5" />
-            Show All Activities
+            {t('Show All Activities', 'عرض كل الأنشطة')}
           </button>
 
           <button
@@ -298,7 +306,7 @@ export default function AdminSecurityTab({
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
           >
             {isClearingAudits ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-            Clear Security Logs
+            {t('Clear Security Logs', 'مسح السجلات الأمنية')}
           </button>
         </div>
       </div>
@@ -310,16 +318,16 @@ export default function AdminSecurityTab({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             type="text"
-            placeholder="Search users, emails, UIDs, IPs, routes, or details..."
+            placeholder={t('Search users, emails, UIDs, IPs, routes, or details...', 'ابحثي في المستخدمين أو الإيميلات أو UID أو IP أو المسارات...')}
             value={securitySearchTerm}
             onChange={(e) => setSecuritySearchTerm(e.target.value)}
-            className="w-full pl-10 pr-9 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#00AEB8] focus:ring-1 focus:ring-[#00AEB8]/30 transition-all font-mono"
+            className="w-full pl-10 pr-9 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] focus:ring-1 focus:ring-[#4B9FE1]/30 transition-all font-mono"
           />
           {securitySearchTerm && (
             <button
               onClick={() => setSecuritySearchTerm('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-0.5 rounded-full"
-              title="Clear search"
+              title={t('Clear search', 'مسح البحث')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -332,12 +340,12 @@ export default function AdminSecurityTab({
           <select
             value={securityUserFilter}
             onChange={(e) => setSecurityUserFilter(e.target.value)}
-            className="w-full px-3 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#00AEB8] focus:ring-1 focus:ring-[#00AEB8]/30 transition-all cursor-pointer font-bold"
+            className="w-full px-3 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] focus:ring-1 focus:ring-[#4B9FE1]/30 transition-all cursor-pointer font-bold"
           >
-            <option value="all">All Users ({uniqueAuditUsers.length})</option>
+            <option value="all">{t('All Users', 'كل المستخدمين')} ({uniqueAuditUsers.length})</option>
             {uniqueAuditUsers.map((u) => (
               <option key={u.key} value={u.key}>
-                {u.name} ({u.count} {u.count === 1 ? 'event' : 'events'})
+                {u.name} ({u.count} {isArabic ? 'حدث' : (u.count === 1 ? 'event' : 'events')})
               </option>
             ))}
           </select>
@@ -349,20 +357,20 @@ export default function AdminSecurityTab({
           <select
             value={securityTriggerFilter}
             onChange={(e) => setSecurityTriggerFilter(e.target.value)}
-            className="w-full px-3 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#00AEB8] focus:ring-1 focus:ring-[#00AEB8]/30 transition-all cursor-pointer font-bold"
+            className="w-full px-3 py-2.5 bg-[#0A2342] border border-[#16395E]/60 rounded-xl text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] focus:ring-1 focus:ring-[#4B9FE1]/30 transition-all cursor-pointer font-bold"
           >
-            <option value="all">All Triggers ({securityAudits.length})</option>
+            <option value="all">{t('All Triggers', 'كل المشغّلات')} ({securityAudits.length})</option>
             <option value="devtools_inspect_shortcut">
               F12 / Shortcut ({securityAudits.filter(s => s.eventType === 'devtools_inspect_shortcut').length})
             </option>
             <option value="contextmenu_inspect">
-              Right-Click Inspect ({securityAudits.filter(s => s.eventType === 'contextmenu_inspect').length})
+              {t('Right-Click Inspect', 'فحص بزر الفأرة الأيمن')} ({securityAudits.filter(s => s.eventType === 'contextmenu_inspect').length})
             </option>
             <option value="devtools_opened">
-              DevTools Opened ({securityAudits.filter(s => s.eventType === 'devtools_opened').length})
+              {t('DevTools Opened', 'أدوات المطور مفتوحة')} ({securityAudits.filter(s => s.eventType === 'devtools_opened').length})
             </option>
             <option value="debugger_probe">
-              Debugger Probe ({securityAudits.filter(s => s.eventType === 'debugger_probe').length})
+              {t('Debugger Probe', 'محاولة تتبع')} ({securityAudits.filter(s => s.eventType === 'debugger_probe').length})
             </option>
           </select>
         </div>
@@ -372,10 +380,10 @@ export default function AdminSecurityTab({
           <button
             onClick={handleResetSecurityFilters}
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold transition-all shrink-0"
-            title="Reset all active filters"
+            title={t('Reset all active filters', 'إعادة تعيين الفلاتر النشطة')}
           >
             <X className="w-3.5 h-3.5" />
-            Reset Filters
+            {t('Reset Filters', 'إعادة الفلاتر')}
           </button>
         )}
       </div>
@@ -386,12 +394,12 @@ export default function AdminSecurityTab({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-[#082344]/95 text-xs uppercase font-black tracking-widest text-slate-400 border-b border-[#16395E]/60">
-                <th className="p-4">User / Perpetrator</th>
-                <th className="p-4">Client Public IP</th>
-                <th className="p-4">Inspect Trigger</th>
-                <th className="p-4">Route Path</th>
-                <th className="p-4">Timestamp</th>
-                <th className="p-4">Details</th>
+                <th className="p-4">{t('User / Perpetrator', 'المستخدم')}</th>
+                <th className="p-4">{t('Client Public IP', 'عنوان IP العام')}</th>
+                <th className="p-4">{t('Inspect Trigger', 'نوع الفحص')}</th>
+                <th className="p-4">{t('Route Path', 'المسار')}</th>
+                <th className="p-4">{t('Timestamp', 'التوقيت')}</th>
+                <th className="p-4">{t('Details', 'التفاصيل')}</th>
               </tr>
             </thead>
             <tbody className="text-sm font-medium text-slate-200 divide-y divide-slate-800/60">
@@ -402,7 +410,7 @@ export default function AdminSecurityTab({
                     : record.eventType === 'contextmenu_inspect'
                     ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
                     : record.eventType === 'devtools_opened'
-                    ? 'bg-[#16395E]/60 text-[#00AEB8] border-[#00AEB8]/40'
+                    ? 'bg-[#16395E]/60 text-[#4B9FE1] border-[#4B9FE1]/40'
                     : 'bg-sky-500/20 text-sky-300 border-sky-400/70';
 
                 return (
@@ -413,7 +421,7 @@ export default function AdminSecurityTab({
                           {(record.name || record.email || '?').charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <div>{record.name || 'Unnamed User'}</div>
+                          <div>{record.name || t('Unnamed User', 'مستخدم بلا اسم')}</div>
                           <div className="text-xs text-slate-400">{record.email}</div>
                         </div>
                       </div>
@@ -421,10 +429,10 @@ export default function AdminSecurityTab({
                         <span className="font-mono text-xs text-slate-500">UID: {record.uid}</span>
                         <button
                           onClick={() => setSecurityUserFilter(record.uid || record.email || 'anonymous')}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-[#00AEB8] hover:text-[#00AEB8] transition-colors"
-                          title={`Filter all activities for ${record.name || record.email}`}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#4B9FE1] hover:text-[#4B9FE1] transition-colors"
+                          title={isArabic ? `عرض كل أنشطة ${record.name || record.email}` : `Filter all activities for ${record.name || record.email}`}
                         >
-                          <Filter className="w-2.5 h-2.5" /> Filter User
+                          <Filter className="w-2.5 h-2.5" /> {t('Filter User', 'فلترة المستخدم')}
                         </button>
                       </div>
                     </td>
@@ -432,16 +440,16 @@ export default function AdminSecurityTab({
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-lg text-emerald-400">
                         {record.ip}
                         <button
-                          onClick={() => copyToClipboard(record.ip, `IP ${record.ip} copied`)}
+                          onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : `IP ${record.ip} copied`)}
                           className="text-slate-500 hover:text-white transition-colors"
-                          title="Copy IP"
+                          title={t('Copy IP', 'نسخ IP')}
                         >
                           <Copy className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => setSecuritySearchTerm(record.ip)}
-                          className="text-slate-500 hover:text-[#00AEB8] transition-colors"
-                          title="Filter by this IP address"
+                          className="text-slate-500 hover:text-[#4B9FE1] transition-colors"
+                          title={t('Filter by this IP address', 'فلترة بهذا العنوان')}
                         >
                           <Search className="w-3 h-3" />
                         </button>
@@ -449,17 +457,18 @@ export default function AdminSecurityTab({
                     </td>
                     <td className="p-4">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider border ${badgeColor}`}>
-                        {record.eventType === 'devtools_inspect_shortcut' ? 'F12 / Shortcut' :
+                        {isArabic ? ({ devtools_inspect_shortcut: 'F12 / اختصار', contextmenu_inspect: 'زر أيمن', devtools_opened: 'أدوات المطور', debugger_probe: 'تتبع' }[record.eventType] || record.eventType) : (
+                         record.eventType === 'devtools_inspect_shortcut' ? 'F12 / Shortcut' :
                          record.eventType === 'contextmenu_inspect' ? 'Right Click Inspect' :
                          record.eventType === 'devtools_opened' ? 'DevTools Docked' :
-                         record.eventType}
+                         record.eventType)}
                       </span>
                     </td>
                     <td className="p-4 font-mono text-xs text-slate-300">{record.path}</td>
                     <td className="p-4 text-xs text-slate-400 whitespace-nowrap">
                       <div>{formatDate(record.timestamp)}</div>
                       <div className="text-xs text-slate-500 font-mono">
-                        {Math.round((Date.now() - record.timestampMs) / 1000)}s ago
+                        {isArabic ? `منذ ${Math.round((Date.now() - record.timestampMs) / 1000)} ث` : `${Math.round((Date.now() - record.timestampMs) / 1000)}s ago`}
                       </div>
                     </td>
                     <td className="p-4 text-xs text-slate-400 max-w-xs truncate" title={record.details || record.userAgent}>
@@ -473,20 +482,20 @@ export default function AdminSecurityTab({
                     {securityAudits.length > 0 ? (
                       <div className="space-y-3">
                         <Filter className="w-10 h-10 text-sky-400/50 mx-auto" />
-                        <p className="text-white font-bold text-sm">No security activities match your filter.</p>
-                        <p className="text-xs text-slate-400">Try adjusting your search query, selected user, or trigger type.</p>
+                        <p className="text-white font-bold text-sm">{t('No security activities match your filter.', 'لا توجد أنشطة مطابقة للفلتر.')}</p>
+                        <p className="text-xs text-slate-400">{t('Try adjusting your search query, selected user, or trigger type.', 'جرّبي تعديل البحث أو المستخدم أو نوع المشغّل.')}</p>
                         <button
                           onClick={handleShowAllActivities}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                         >
                           <Layers className="w-3.5 h-3.5" />
-                          Show All Activities
+                          {t('Show All Activities', 'عرض كل الأنشطة')}
                         </button>
                       </div>
                     ) : (
                       <div>
                         <ShieldCheck className="w-10 h-10 text-emerald-400/50 mx-auto mb-2" />
-                        No element inspect attempts logged yet. Real-time telemetry is actively listening.
+                        {t('No element inspect attempts logged yet. Real-time telemetry is actively listening.', 'لا توجد محاولات فحص مسجلة بعد. المراقبة اللحظية شغالة.')}
                       </div>
                     )}
                   </td>

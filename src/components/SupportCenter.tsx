@@ -27,7 +27,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
       icon: Activity,
       q: t('What is the Health Score / Academic Operating System?', 'إيه درجة الصحة / نظام التشغيل الأكاديمي؟'),
       a: t('A 0–100 score built from your grades, attendance, task completion, consistency, and engagement. It is calculated by formulas (not the AI) and is explainable — tap "Why these scores?" to see the factors. With little data it shows "Calibrating" instead of a fake number.',
-           'درجة من 100 بتتحسب من درجاتك وحضورك وإنجاز المهام والانتظام والتفاعل. بتتحسب بمعادلات (مش الـ AI) وقابلة للشرح — دوس "ليه الدرجات دي؟" تشوف العوامل. لو الداتا قليلة بتعرض "Calibrating" بدل رقم مزيّف.'),
+           'درجة من 100 بتتحسب من درجاتك وحضورك وإنجاز المهام والانتظام والتفاعل. بتتحسب بمعادلات (مش الـ AI) وقابلة للشرح — دوس "ليه الدرجات دي؟" تشوف العوامل. لو الداتا قليلة بتعرض "جاري المعايرة" بدل رقم مزيّف.'),
     },
     {
       icon: Globe,

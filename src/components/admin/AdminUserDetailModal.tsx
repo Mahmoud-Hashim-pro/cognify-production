@@ -25,6 +25,7 @@ const formatDate = (isoString?: string) => {
 };
 
 export interface AdminUserDetailModalProps {
+  isArabic?: boolean;
   user: UserProfile;
   callerProfile: UserProfile;
   onClose: () => void;
@@ -41,6 +42,7 @@ export interface AdminUserDetailModalProps {
 }
 
 export default function AdminUserDetailModal({
+  isArabic = false,
   user,
   callerProfile,
   onClose,
@@ -55,6 +57,7 @@ export default function AdminUserDetailModal({
   onUpdateCountry,
   copyToClipboard,
 }: AdminUserDetailModalProps) {
+  const t = (en: string, ar: string) => (isArabic ? ar : en);
   const [modalTab, setModalTab] = useState<'profile' | 'chats' | 'tasks' | 'logins' | 'raw'>('profile');
   const [userLoginHistory, setUserLoginHistory] = useState<LoginHistoryRecord[]>([]);
   const [loadingLogins, setLoadingLogins] = useState(false);
@@ -82,6 +85,7 @@ export default function AdminUserDetailModal({
   }, [user.uid]);
 
   const modalPresence = getUserPresenceStatus(user);
+  const presenceText = isArabic ? (modalPresence.labelAr || modalPresence.label) : modalPresence.label;
   const isSuperAdmin = isSuperAdminUser(callerProfile);
 
   return (
@@ -103,16 +107,16 @@ export default function AdminUserDetailModal({
                   onOpenPhotoLightbox(user.photoURL, user);
                 }
               }}
-              title={user.photoURL ? "Click to view full-size profile photo" : undefined}
+              title={user.photoURL ? t('Click to view full-size profile photo', 'اضغطي لعرض الصورة بحجم كامل') : undefined}
             >
               {user.photoURL ? (
                 <img
                   src={user.photoURL}
-                  alt={user.name || 'User Avatar'}
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#00AEB8]/40 shadow-lg group-hover:scale-105 transition-transform bg-slate-800"
+                  alt={user.name || t('User Avatar', 'صورة المستخدم')}
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-[#4B9FE1]/40 shadow-lg group-hover:scale-105 transition-transform bg-slate-800"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-[#16395E]/60 text-[#00AEB8] font-black text-xl flex items-center justify-center border border-[#00AEB8]/40">
+                <div className="w-14 h-14 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] font-black text-xl flex items-center justify-center border border-[#4B9FE1]/40">
                   {(user.name || user.email || '?').charAt(0).toUpperCase()}
                 </div>
               )}
@@ -123,20 +127,20 @@ export default function AdminUserDetailModal({
               )}
               <span
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-900 ${modalPresence.dotCls}`}
-                title={`Live Status: ${modalPresence.label}`}
+                title={isArabic ? `الحالة المباشرة: ${presenceText}` : `Live Status: ${modalPresence.label}`}
               />
             </div>
             <div className="min-w-0">
               <h3 id="user-detail-modal-title" className="text-lg font-black text-white truncate">
-                {user.name || user.email?.split('@')[0] || 'User Profile'}
+                {user.name || user.email?.split('@')[0] || t('User Profile', 'ملف المستخدم')}
               </h3>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-xs font-medium text-slate-400 truncate">{user.email}</span>
                 <button
                   type="button"
-                  onClick={() => copyToClipboard(user.uid, `Firebase UID copied: ${user.uid}`)}
-                  className="inline-flex items-center gap-1 font-mono text-xs text-slate-400 hover:text-[#00AEB8] bg-slate-800/80 px-2 py-0.5 rounded transition-colors"
-                  title="Copy Firebase UID"
+                  onClick={() => copyToClipboard(user.uid, isArabic ? `تم نسخ معرّف Firebase: ${user.uid}` : `Firebase UID copied: ${user.uid}`)}
+                  className="inline-flex items-center gap-1 font-mono text-xs text-slate-400 hover:text-[#4B9FE1] bg-slate-800/80 px-2 py-0.5 rounded transition-colors"
+                  title={t('Copy Firebase UID', 'نسخ معرّف Firebase')}
                 >
                   <span>UID: {user.uid.slice(0, 12)}…</span>
                   <Copy className="w-2.5 h-2.5" aria-hidden="true" />
@@ -147,7 +151,7 @@ export default function AdminUserDetailModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close user details modal"
+            aria-label={t('Close user details modal', 'إغلاق نافذة تفاصيل المستخدم')}
             className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -157,17 +161,17 @@ export default function AdminUserDetailModal({
         {/* Modal Tabs */}
         <div className="flex border-b border-[#16395E]/60 bg-[#082344]/95 px-6 gap-2">
           {[
-            { id: 'profile', label: 'Overview & Details', icon: UserIcon },
-            { id: 'logins', label: userLoginHistory.length > 0 ? `Logins (${userLoginHistory.length})` : 'Login History', icon: Globe },
-            { id: 'chats', label: `Chats (${user.chatThreads?.length || 0})`, icon: MessageSquare },
-            { id: 'tasks', label: `Tasks (${user.tasks?.length || 0})`, icon: ListTodo },
+            { id: 'profile', label: t('Overview & Details', 'نظرة عامة والتفاصيل'), icon: UserIcon },
+            { id: 'logins', label: userLoginHistory.length > 0 ? (isArabic ? `تسجيلات الدخول (${userLoginHistory.length})` : `Logins (${userLoginHistory.length})`) : t('Login History', 'سجل الدخول'), icon: Globe },
+            { id: 'chats', label: isArabic ? `المحادثات (${user.chatThreads?.length || 0})` : `Chats (${user.chatThreads?.length || 0})`, icon: MessageSquare },
+            { id: 'tasks', label: isArabic ? `المهام (${user.tasks?.length || 0})` : `Tasks (${user.tasks?.length || 0})`, icon: ListTodo },
             { id: 'raw', label: 'Raw JSON', icon: FileJson },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setModalTab(id as any)}
               className={`flex items-center gap-1.5 py-3.5 px-3.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
-                modalTab === id ? 'border-[#00AEB8] text-[#00AEB8]' : 'border-transparent text-slate-400 hover:text-white'
+                modalTab === id ? 'border-[#4B9FE1] text-[#4B9FE1]' : 'border-transparent text-slate-400 hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" /> {label}
@@ -190,23 +194,23 @@ export default function AdminUserDetailModal({
                   </span>
                   <div>
                     <span className="text-xs font-black uppercase tracking-wider block">
-                      Real-Time Presence: {modalPresence.label}
+                      {t('Real-Time Presence', 'الحالة المباشرة')}: {presenceText}
                     </span>
                     <span className="text-xs text-slate-300 font-normal">
                       {modalPresence.status === 'online'
-                        ? 'User is actively on Rafiqi right now.'
+                        ? t('User is actively on Rafiqi right now.', 'المستخدم متصل برفيقي الآن.')
                         : modalPresence.status === 'away'
-                        ? `Last recorded interaction was ~${modalPresence.minutesAgo} minutes ago.`
-                        : 'User is currently offline.'}
+                        ? (isArabic ? `آخر تفاعل مسجل منذ ~${modalPresence.minutesAgo} دقيقة.` : `Last recorded interaction was ~${modalPresence.minutesAgo} minutes ago.`)
+                        : t('User is currently offline.', 'المستخدم غير متصل حالياً.')}
                     </span>
                   </div>
                 </div>
                 {user.photoURL && (
                   <button
                     onClick={() => onOpenPhotoLightbox(user.photoURL!, user)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#082344]/90 hover:bg-slate-800 text-[#00AEB8] border border-[#00AEB8]/30 rounded-xl text-xs font-bold transition-all shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#082344]/90 hover:bg-slate-800 text-[#4B9FE1] border border-[#4B9FE1]/30 rounded-xl text-xs font-bold transition-all shrink-0"
                   >
-                    <Eye className="w-3.5 h-3.5" /> View Photo
+                    <Eye className="w-3.5 h-3.5" /> {t('View Photo', 'عرض الصورة')}
                   </button>
                 )}
               </div>
@@ -214,97 +218,97 @@ export default function AdminUserDetailModal({
               {/* Key Stats Bar */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
-                  <div className="text-xs font-bold text-slate-400 uppercase">Points</div>
-                  <div className="text-xl font-black text-[#00AEB8] mt-1 font-mono">{user.points || 0}</div>
+                  <div className="text-xs font-bold text-slate-400 uppercase">{t('Points', 'النقاط')}</div>
+                  <div className="text-xl font-black text-[#4B9FE1] mt-1 font-mono">{user.points || 0}</div>
                 </div>
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
-                  <div className="text-xs font-bold text-slate-400 uppercase">Cognitive Score</div>
+                  <div className="text-xs font-bold text-slate-400 uppercase">{t('Cognitive Score', 'الدرجة المعرفية')}</div>
                   <div className="text-xl font-black text-white mt-1 font-mono">{user.iqScore || '--'}</div>
                 </div>
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
-                  <div className="text-xs font-bold text-slate-400 uppercase">Cognitive Level</div>
-                  <div className="text-sm font-black text-white mt-1.5 uppercase">{user.level || 'Intermediate'}</div>
+                  <div className="text-xs font-bold text-slate-400 uppercase">{t('Cognitive Level', 'المستوى المعرفي')}</div>
+                  <div className="text-sm font-black text-white mt-1.5 uppercase">{isArabic ? ({ Basic: 'أساسي', Intermediate: 'متوسط', Advanced: 'متقدم' }[(user.level || 'Intermediate') as string] || user.level) : (user.level || 'Intermediate')}</div>
                 </div>
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
-                  <div className="text-xs font-bold text-slate-400 uppercase">Section</div>
+                  <div className="text-xs font-bold text-slate-400 uppercase">{t('Section', 'القسم')}</div>
                   <div className="text-sm font-black text-white mt-1.5">{sectionOf(user)}</div>
                 </div>
               </div>
 
               {/* Academic & Bio Info */}
               <div className="bg-[#0A2342] p-5 rounded-2xl border border-[#16395E]/60 space-y-3.5 text-xs font-medium">
-                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">Academic &amp; System Info</h4>
+                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Academic & System Info', 'المعلومات الأكاديمية والنظام')}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div><span className="text-slate-400">University:</span> <span className="font-bold text-white">{user.university || 'N/A'}</span></div>
-                  <div><span className="text-slate-400">Faculty:</span> <span className="font-bold text-white">{user.faculty || 'N/A'}</span></div>
-                  <div><span className="text-slate-400">Department:</span> <span className="font-bold text-white">{user.department || 'N/A'}</span></div>
-                  <div><span className="text-slate-400">Role:</span> <span className="font-bold text-white">{user.role || 'Student'}</span></div>
+                  <div><span className="text-slate-400">{t('University:', 'الجامعة:')}</span> <span className="font-bold text-white">{user.university || 'N/A'}</span></div>
+                  <div><span className="text-slate-400">{t('Faculty:', 'الكلية:')}</span> <span className="font-bold text-white">{user.faculty || 'N/A'}</span></div>
+                  <div><span className="text-slate-400">{t('Department:', 'القسم العلمي:')}</span> <span className="font-bold text-white">{user.department || 'N/A'}</span></div>
+                  <div><span className="text-slate-400">{t('Role:', 'الدور:')}</span> <span className="font-bold text-white">{user.role || 'Student'}</span></div>
                   <div>
-                    <span className="text-slate-400">System Role:</span>{' '}
+                    <span className="text-slate-400">{t('System Role:', 'دور النظام:')}</span>{' '}
                     {isSuperAdminUser(user) ? (
                       <span className="inline-flex items-center gap-1 font-bold text-sky-400">
-                        <Crown className="w-3.5 h-3.5" /> Super Admin User
+                        <Crown className="w-3.5 h-3.5" /> {t('Super Admin User', 'مشرف عام')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 font-bold text-slate-300">
-                        <UserIcon className="w-3.5 h-3.5 text-slate-400" /> User
+                        <UserIcon className="w-3.5 h-3.5 text-slate-400" /> {t('User', 'مستخدم')}
                       </span>
                     )}
                   </div>
-                  <div><span className="text-slate-400">Language:</span> <span className="font-bold text-white">{user.language || 'English'}</span></div>
+                  <div><span className="text-slate-400">{t('Language:', 'اللغة:')}</span> <span className="font-bold text-white">{user.language || 'English'}</span></div>
                   <div>
-                    <span className="text-slate-400">Country:</span>{' '}
+                    <span className="text-slate-400">{t('Country:', 'البلد:')}</span>{' '}
                     <span className="font-bold text-emerald-400">
                       {formatCountryName(user.country)}
                     </span>
                   </div>
                   {user.city && (
                     <div>
-                      <span className="text-slate-400">City:</span>{' '}
+                      <span className="text-slate-400">{t('City:', 'المدينة:')}</span>{' '}
                       <span className="font-bold text-white">{user.city}</span>
                     </div>
                   )}
                   <div>
-                    <span className="text-slate-400">Last Active:</span>{' '}
+                    <span className="text-slate-400">{t('Last Active:', 'آخر نشاط:')}</span>{' '}
                     <span className="font-bold text-white">{formatDate(newestActiveIso(user))}</span>
                   </div>
                   {user.lastLoginDevice && (
                     <div>
-                      <span className="text-slate-400">Device:</span>{' '}
+                      <span className="text-slate-400">{t('Device:', 'الجهاز:')}</span>{' '}
                       <span className="font-bold text-slate-300">{user.lastLoginDevice}</span>
                     </div>
                   )}
                   {user.lastIp && (
                     <div>
-                      <span className="text-slate-400">Last IP:</span>{' '}
-                      <span className="font-mono text-[#00AEB8] font-bold text-xs bg-[#0D2542] px-2 py-0.5 rounded border border-[#16395E]/60">
+                      <span className="text-slate-400">{t('Last IP:', 'آخر IP:')}</span>{' '}
+                      <span className="font-mono text-[#4B9FE1] font-bold text-xs bg-[#0D2542] px-2 py-0.5 rounded border border-[#16395E]/60">
                         {user.lastIp}
                       </span>
                     </div>
                   )}
                   {user.passwordResetRequestedAt && (
                     <div>
-                      <span className="text-slate-400">Last Pass Reset:</span>{' '}
+                      <span className="text-slate-400">{t('Last Pass Reset:', 'آخر إعادة كلمة سر:')}</span>{' '}
                       <span className="font-bold text-sky-300 font-mono text-xs">
                         {formatDate(user.passwordResetRequestedAt)}
                       </span>
                     </div>
                   )}
                   {user.disabilityType && (
-                    <div><span className="text-slate-400">Disability:</span> <span className="font-bold text-rose-400">{user.disabilityType}</span></div>
+                    <div><span className="text-slate-400">{t('Disability:', 'نوع الإعاقة:')}</span> <span className="font-bold text-rose-400">{user.disabilityType}</span></div>
                   )}
                   {user.accessibilityMode && user.accessibilityMode !== 'None' && (
-                    <div><span className="text-slate-400">Active Mode:</span> <span className="font-bold text-sky-400">{user.accessibilityMode}</span></div>
+                    <div><span className="text-slate-400">{t('Active Mode:', 'الوضع النشط:')}</span> <span className="font-bold text-sky-400">{user.accessibilityMode}</span></div>
                   )}
                   {user.organization && (
-                    <div><span className="text-slate-400">Organization:</span> <span className="font-bold text-[#00AEB8]">{user.organization}</span></div>
+                    <div><span className="text-slate-400">{t('Organization:', 'المؤسسة:')}</span> <span className="font-bold text-[#4B9FE1]">{user.organization}</span></div>
                   )}
                 </div>
               </div>
 
               {/* Admin Actions */}
               <div className="bg-[#0A2342] p-5 rounded-2xl border border-[#16395E]/60 space-y-3">
-                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">Admin Adjustments</h4>
+                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Admin Adjustments', 'إجراءات المشرف')}</h4>
                 <div className="flex flex-wrap items-center gap-2.5">
                   {/* Role Promotion / Demotion */}
                   {canManageSuperAdmin(callerProfile, user) && (
@@ -314,7 +318,7 @@ export default function AdminUserDetailModal({
                         disabled={busyUid === user.uid}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                       >
-                        <UserMinus className="w-3.5 h-3.5" /> Demote to Normal User
+                        <UserMinus className="w-3.5 h-3.5" /> {t('Demote to Normal User', 'تخفيض لمستخدم عادي')}
                       </button>
                     ) : (
                       <button
@@ -322,7 +326,7 @@ export default function AdminUserDetailModal({
                         disabled={busyUid === user.uid}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                       >
-                        <Crown className="w-3.5 h-3.5" /> Promote to Super Admin User
+                        <Crown className="w-3.5 h-3.5" /> {t('Promote to Super Admin User', 'ترقية لمشرف عام')}
                       </button>
                     )
                   )}
@@ -334,7 +338,7 @@ export default function AdminUserDetailModal({
                       disabled={busyUid === user.uid}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                     >
-                      <Key className="w-3.5 h-3.5" /> Change / Reset Password
+                      <Key className="w-3.5 h-3.5" /> {t('Change / Reset Password', 'تغيير / إعادة تعيين كلمة السر')}
                     </button>
                   )}
 
@@ -343,16 +347,16 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onUpdatePoints(user, 50)}
                         disabled={busyUid === user.uid}
-                        className="px-3.5 py-1.5 bg-gradient-to-r from-sky-400 via-[#00AEB8] to-rose-600 text-slate-950 text-xs font-bold rounded-xl hover:bg-[#00AEB8] transition-colors disabled:opacity-50"
+                        className="px-3.5 py-1.5 bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 text-xs font-bold rounded-xl hover:bg-[#4B9FE1] transition-colors disabled:opacity-50"
                       >
-                        +50 Points
+                        {t('+50 Points', '+50 نقطة')}
                       </button>
                       <button
                         onClick={() => onUpdatePoints(user, -50)}
                         disabled={busyUid === user.uid}
                         className="px-3.5 py-1.5 bg-[#0D2542] border border-[#16395E]/50 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-50"
                       >
-                        -50 Points
+                        {t('-50 Points', '-50 نقطة')}
                       </button>
                       <select
                         value={user.level || 'Intermediate'}
@@ -360,9 +364,9 @@ export default function AdminUserDetailModal({
                         disabled={busyUid === user.uid}
                         className="bg-[#0D2542] border border-[#16395E]/50 text-white text-xs font-bold rounded-xl px-3 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] cursor-pointer"
                       >
-                        <option value="Basic">Level: Basic</option>
-                        <option value="Intermediate">Level: Intermediate</option>
-                        <option value="Advanced">Level: Advanced</option>
+                        <option value="Basic">{t('Level: Basic', 'المستوى: أساسي')}</option>
+                        <option value="Intermediate">{t('Level: Intermediate', 'المستوى: متوسط')}</option>
+                        <option value="Advanced">{t('Level: Advanced', 'المستوى: متقدم')}</option>
                       </select>
                     </>
                   )}
@@ -371,9 +375,9 @@ export default function AdminUserDetailModal({
                     onChange={(e) => onUpdateCountry(user, e.target.value)}
                     disabled={busyUid === user.uid}
                     className="bg-[#0D2542] border border-[#16395E]/50 text-white text-xs font-bold rounded-xl px-3 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] cursor-pointer"
-                    title="Set or update user's country"
+                    title={t("Set or update user's country", 'تحديد أو تحديث بلد المستخدم')}
                   >
-                    <option value="" disabled>Set Country...</option>
+                    <option value="" disabled>{t('Set Country...', 'حددي البلد...')}</option>
                     {COMMON_COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.name} ({c.code})
@@ -381,10 +385,10 @@ export default function AdminUserDetailModal({
                     ))}
                   </select>
                   <a
-                    href={`mailto:${user.email}?subject=Message from Rafiqi Admin`}
+                    href={`mailto:${user.email}?subject=${isArabic ? 'رسالة من إدارة رفيقي' : 'Message from Rafiqi Admin'}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-xl hover:bg-slate-700 transition-colors border border-[#16395E]/50"
                   >
-                    <Mail className="w-3.5 h-3.5" /> Send Email
+                    <Mail className="w-3.5 h-3.5" /> {t('Send Email', 'إرسال إيميل')}
                   </a>
                 </div>
               </div>
@@ -396,16 +400,16 @@ export default function AdminUserDetailModal({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">
-                    Login &amp; Geolocation History
+                    {t('Login & Geolocation History', 'سجل الدخول والموقع الجغرافي')}
                   </h4>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Historical login sessions, detected countries, and device footprints.
+                    {t('Historical login sessions, detected countries, and device footprints.', 'جلسات الدخول السابقة والبلدان المكتشفة وبصمات الأجهزة.')}
                   </p>
                 </div>
                 {loadingLogins && (
-                  <div className="flex items-center gap-2 text-xs text-[#00AEB8]">
+                  <div className="flex items-center gap-2 text-xs text-[#4B9FE1]">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Fetching logs…</span>
+                    <span>{t('Fetching logs…', 'جاري تحميل السجلات…')}</span>
                   </div>
                 )}
               </div>
@@ -435,7 +439,7 @@ export default function AdminUserDetailModal({
                             )}
                             {isLatest && (
                               <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-md text-xs font-bold uppercase tracking-wider">
-                                Latest Session
+                                {t('Latest Session', 'أحدث جلسة')}
                               </span>
                             )}
                           </div>
@@ -447,7 +451,7 @@ export default function AdminUserDetailModal({
                         <div className="mt-2.5 pt-2.5 border-t border-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                           <span className="flex items-center gap-1.5">
                             <Cpu className="w-3 h-3 text-slate-500" />
-                            {record.device || 'Standard Web Client'}
+                            {record.device || t('Standard Web Client', 'متصفح ويب عادي')}
                           </span>
                           {record.ip && (
                             <span className="font-mono text-slate-500 text-xs">
@@ -462,38 +466,38 @@ export default function AdminUserDetailModal({
               ) : (
                 <div className="p-6 bg-[#0A2342] border border-[#16395E]/60 rounded-2xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-[#16395E]/30 text-[#00AEB8] border border-[#00AEB8]/20">
+                    <div className="p-2.5 rounded-xl bg-[#16395E]/30 text-[#4B9FE1] border border-[#4B9FE1]/20">
                       <Globe className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-white font-bold text-xs">Primary Recorded Location</div>
+                      <div className="text-white font-bold text-xs">{t('Primary Recorded Location', 'الموقع الأساسي المسجل')}</div>
                       <div className="text-xs text-slate-400">
-                        Captured from user profile telemetry (available even when offline).
+                        {t('Captured from user profile telemetry (available even when offline).', 'مأخوذ من بيانات الملف الشخصي (متاح حتى لو غير متصل).')}
                       </div>
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3 pt-2 text-xs border-t border-slate-900">
                     <div>
-                      <span className="text-slate-500 block text-xs uppercase">Last Known Country</span>
+                      <span className="text-slate-500 block text-xs uppercase">{t('Last Known Country', 'آخر بلد معروف')}</span>
                       <span className="font-bold text-emerald-400">
                         {formatCountryName(user.country)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-xs uppercase">Last Active Timestamp</span>
+                      <span className="text-slate-500 block text-xs uppercase">{t('Last Active Timestamp', 'توقيت آخر نشاط')}</span>
                       <span className="font-mono text-slate-300 text-xs">
                         {formatDate(newestActiveIso(user))}
                       </span>
                     </div>
                     {user.city && (
                       <div>
-                        <span className="text-slate-500 block text-xs uppercase">Last Known City</span>
+                        <span className="text-slate-500 block text-xs uppercase">{t('Last Known City', 'آخر مدينة معروفة')}</span>
                         <span className="font-bold text-white">{user.city}</span>
                       </div>
                     )}
                     {user.lastLoginDevice && (
                       <div>
-                        <span className="text-slate-500 block text-xs uppercase">Last Device</span>
+                        <span className="text-slate-500 block text-xs uppercase">{t('Last Device', 'آخر جهاز')}</span>
                         <span className="text-slate-300">{user.lastLoginDevice}</span>
                       </div>
                     )}
@@ -505,13 +509,13 @@ export default function AdminUserDetailModal({
 
           {modalTab === 'chats' && (
             <div className="space-y-3">
-              <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">Saved Chat Sessions</h4>
+              <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Saved Chat Sessions', 'المحادثات المحفوظة')}</h4>
               {user.chatThreads && user.chatThreads.length > 0 ? (
                 <div className="space-y-2">
                   {user.chatThreads.map((thread) => (
                     <div key={thread.id} className="p-4 bg-[#0A2342] border border-[#16395E]/60 rounded-2xl space-y-1">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-white">{thread.title || 'Untitled Chat'}</span>
+                        <span className="font-bold text-white">{thread.title || t('Untitled Chat', 'محادثة بلا عنوان')}</span>
                         <span className="text-xs text-slate-400">{formatDate(thread.updatedAt)}</span>
                       </div>
                       {thread.lastMessageSnippet && (
@@ -521,14 +525,14 @@ export default function AdminUserDetailModal({
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-slate-500 text-xs">No saved chat sessions for this user.</div>
+                <div className="p-8 text-center text-slate-500 text-xs">{t('No saved chat sessions for this user.', 'لا توجد محادثات محفوظة لهذا المستخدم.')}</div>
               )}
             </div>
           )}
 
           {modalTab === 'tasks' && (
             <div className="space-y-3">
-              <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">Tasks &amp; Objectives</h4>
+              <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Tasks & Objectives', 'المهام')}</h4>
               {user.tasks && user.tasks.length > 0 ? (
                 <div className="space-y-2">
                   {user.tasks.map((task) => (
@@ -538,13 +542,13 @@ export default function AdminUserDetailModal({
                       </div>
                       <div className="flex-1 font-medium text-white">{task.content}</div>
                       <span className={`text-xs font-black uppercase ${task.completed ? 'text-emerald-400' : 'text-sky-400'}`}>
-                        {task.completed ? 'Completed' : 'Pending'}
+                        {task.completed ? t('Completed', 'مكتملة') : t('Pending', 'قيد الانتظار')}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-slate-500 text-xs">No tasks recorded for this user.</div>
+                <div className="p-8 text-center text-slate-500 text-xs">{t('No tasks recorded for this user.', 'لا توجد مهام مسجلة لهذا المستخدم.')}</div>
               )}
             </div>
           )}
@@ -552,12 +556,12 @@ export default function AdminUserDetailModal({
           {modalTab === 'raw' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">Firestore Document JSON</h4>
+                <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Firestore Document JSON', 'مستند Firestore (JSON)')}</h4>
                 <button
-                  onClick={() => copyToClipboard(JSON.stringify(user, null, 2), 'JSON copied to clipboard')}
+                  onClick={() => copyToClipboard(JSON.stringify(user, null, 2), t('JSON copied to clipboard', 'تم نسخ JSON'))}
                   className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-lg transition-colors border border-[#16395E]/50"
                 >
-                  <Copy className="w-3 h-3" /> Copy JSON
+                  <Copy className="w-3 h-3" /> {t('Copy JSON', 'نسخ JSON')}
                 </button>
               </div>
               <pre className="p-4 bg-[#0A2342] text-emerald-400 font-mono text-xs rounded-2xl overflow-x-auto border border-[#16395E]/60 max-h-96 custom-scrollbar">
