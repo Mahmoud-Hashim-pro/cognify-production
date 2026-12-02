@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, X, Volume2, VolumeX } from 'lucide-react';
-import { analyzeFrame, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../lib/frameGuidance';
+import { analyzeFrame, AutoCapture, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../lib/frameGuidance';
 import { speak, cancelSpeech } from '../lib/tts';
 import { L } from '../lib/translations';
 
@@ -27,14 +27,17 @@ interface Props {
 export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const captureRef = useRef<() => void>(() => {});
   const speakerRef = useRef(new CueSpeaker());
   const motionRef = useRef(new MotionFilter());
+  const autoCapRef = useRef(new AutoCapture());
   const prevLumaRef = useRef<Uint8ClampedArray | null>(null);
   const busyRef = useRef(busy);
   const voiceRef = useRef(true);
   const [voiceOn, setVoiceOn] = useState(true);
   const [cueId, setCueId] = useState<CueId | null>(null);
   const [cameraError, setCameraError] = useState(false);
+  const [autoNote, setAutoNote] = useState<string | null>(null);
 
   busyRef.current = busy;
   voiceRef.current = voiceOn;
@@ -96,6 +99,22 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
       const moving = motionRef.current.next(report?.motion ?? null);
       const id = chooseCue(report, moving);
       setCueId(id);
+      // Auto-capture: after the ok state holds steadily for a moment, say what
+      // is happening and photograph. Fires once per steady stretch; the manual
+      // button below always works too.
+      if (autoCapRef.current.next(id === 'ok', Date.now())) {
+        const note = isAr ? 'الصفحة جاهزة. بصوّر دلوقتي.' : L('The page looks ready. Taking the photo now.');
+        setAutoNote(note);
+        window.setTimeout(() => setAutoNote(null), 4000);
+        if (voiceRef.current) {
+          speakerRef.current.setSpeaking(true);
+          speak(note, isAr ? 'ar' : 'en', {
+            onEnd: () => speakerRef.current.setSpeaking(false),
+            onError: () => speakerRef.current.setSpeaking(false),
+          });
+        }
+        window.setTimeout(() => captureRef.current(), 600);
+      }
       const toSay = speakerRef.current.next(id, Date.now());
       if (toSay && voiceRef.current) {
         const cue = cueFor(toSay);
@@ -139,6 +158,7 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
       0.92,
     );
   };
+  captureRef.current = capture;
 
   const cue = cueId ? cueFor(cueId) : null;
 
@@ -183,7 +203,7 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
             className="text-sm font-bold leading-relaxed text-slate-900 dark:text-white min-h-[1.5rem]"
             data-testid="live-scan-cue"
           >
-            {cue ? (isAr ? cue.ar : cue.en) : (isAr ? 'بنجهّز الكاميرا…' : L('Starting the camera…'))}
+            {autoNote ?? (cue ? (isAr ? cue.ar : cue.en) : (isAr ? 'بنجهّز الكاميرا…' : L('Starting the camera…')))}
           </p>
           <button
             type="button"
@@ -196,8 +216,8 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
           </button>
           <p className="text-xs leading-relaxed text-[#94A3B8]">
             {isAr
-              ? 'التوجيه بيساعدك بس مبيضمنش قراءة كاملة. زرار التصوير شغال حتى لو فيه تحذير.'
-              : L('Guidance helps but never promises a complete read. The capture button always works, even with a warning.')}
+              ? 'لما الصفحة تبقى واضحة وثابتة ثواني، بصوّر لوحدي وبقراها. التوجيه بيساعدك بس مبيضمنش قراءة كاملة، وزرار التصوير شغال دايمن.'
+              : L('When the page stays clear and steady for a moment, I photograph it myself and read it. Guidance helps but never promises a complete read, and the capture button always works.')}
           </p>
         </>
       )}

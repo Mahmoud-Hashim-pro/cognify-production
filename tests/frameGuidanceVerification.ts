@@ -1,4 +1,4 @@
-import { analyzeFrame, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../src/lib/frameGuidance.js';
+import { analyzeFrame, AutoCapture, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../src/lib/frameGuidance.js';
 
 const W = 320, H = 240;
 
@@ -92,5 +92,15 @@ export function runFrameGuidanceVerification(): { passed: number; failed: number
   assert(mf.next(null) === false, 'no previous frame means no motion claim');
   assert(chooseCue(analyzeFrame(simulatedFrame(), W, H), true) === 'steady', 'the smoothed moving state can raise the steady cue');
   assert(chooseCue(analyzeFrame(simulatedFrame({ cx: 120, cy: 90, angle: 20 }), W, H, simulatedFrame()), false) !== 'steady', 'the smoothed calm state keeps the raw motion reading from nagging');
+
+  // Auto-capture: once per steady ok stretch, never on a passing ok frame.
+  const ac = new AutoCapture();
+  assert(ac.next(true, 0) === false, 'auto-capture does not fire on the first ok frame');
+  assert(ac.next(true, 1000) === false, 'auto-capture waits for the ok state to hold');
+  assert(ac.next(true, 2100) === true, 'auto-capture fires once the ok state holds');
+  assert(ac.next(true, 2600) === false, 'auto-capture does not fire twice for one steady stretch');
+  assert(ac.next(false, 3000) === false, 'leaving the ok state resets auto-capture');
+  assert(ac.next(true, 3100) === false, 'a new ok stretch starts the hold again');
+  assert(ac.next(true, 5200) === true, 'auto-capture fires again for a new steady stretch');
   return { passed, failed };
 }

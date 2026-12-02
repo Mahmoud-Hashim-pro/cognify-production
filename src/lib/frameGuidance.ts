@@ -267,6 +267,30 @@ export class MotionFilter {
 /** A cue that persists is repeated at most this often (milliseconds). */
 export const CUE_REPEAT_MS = 12000;
 
+/** How long the ok state must hold before the guided camera photographs by itself. */
+export const AUTO_CAPTURE_HOLD_MS = 2000;
+
+/**
+ * Auto-capture for the guided camera: fires once after the ok state holds for
+ * AUTO_CAPTURE_HOLD_MS, then latches until the framing leaves ok, so it never
+ * photographs twice for one steady stretch. The manual button always remains.
+ */
+export class AutoCapture {
+  private okSince: number | null = null;
+  private fired = false;
+
+  /** Feed whether this frame's cue is ok; returns true exactly once per steady ok stretch. */
+  next(isOk: boolean, nowMs: number): boolean {
+    if (!isOk) { this.okSince = null; this.fired = false; return false; }
+    if (this.fired) return false;
+    if (this.okSince === null) { this.okSince = nowMs; return false; }
+    if (nowMs - this.okSince >= AUTO_CAPTURE_HOLD_MS) { this.fired = true; return true; }
+    return false;
+  }
+
+  reset(): void { this.okSince = null; this.fired = false; }
+}
+
 /**
  * Decides when to speak. A new cue must hold for two readings in a row (no flicker), a cue that
  * stays is repeated at most every 12 seconds, "ok" is said once per time it is reached, and

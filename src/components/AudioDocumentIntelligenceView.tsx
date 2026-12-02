@@ -357,6 +357,7 @@ export default function AudioDocumentIntelligenceView({
     const adding = isAr ? 'بنقرا الصفحة اللي صورتها على الجهاز...' : L('Reading the page you photographed on this device...');
     setCameraPagesNote(adding);
     announce(adding);
+    speak(adding, isAr ? 'Arabic' : 'English');
     let worker: any = null;
     // A hung OCR step (worker that never loads, recognition that never settles)
     // must not leave the spinner forever: cap the whole read and fail honestly.
@@ -377,6 +378,18 @@ export default function AudioDocumentIntelligenceView({
       const ocrModule = await import('../lib/onDeviceOcr');
       worker = await ocrModule.createOcrWorker();
       const result = await withTimeout(ocrModule.ocrImageDataUrl(worker, dataUrl));
+      const cleanText = (result.text || '').trim();
+      if (!cleanText) {
+        // Empty OCR must never look like success: no page is added and the user
+        // is told, out loud, that nothing readable was found.
+        const msg = isAr
+          ? 'الصفحة اتصوّرت بس مقدرناش نلاقي فيها كلام واضح. جرّبي إضاءة أحسن أو ثبّتي الموبايل أكتر.'
+          : L('The photo was taken but I could not find clear text on it. Try better light or hold the phone steadier.');
+        setCameraPagesNote(msg);
+        announce(msg);
+        speak(msg, isAr ? 'Arabic' : 'English');
+        return;
+      }
       const pageNum = docPages.length + 1;
       const pageText = result.lowConfidence
         ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${result.text}`
@@ -390,11 +403,15 @@ export default function AudioDocumentIntelligenceView({
         setDocTitle(isAr ? 'صفحات مصوّرة' : L('Photographed pages'));
         setDocType('pdf');
       }
+      // Blind-first: a photographed page is read aloud right away. Listening is
+      // how the user verifies the scan; silence after capture reads as broken.
       const msg = isAr
-        ? `تمت إضافة صفحة ${pageNum}. ${nextPages.length} صفحة في المستند دلوقتي. صوّر الصفحة اللي بعدها أو اضغط قراءة الصفحة.`
-        : L(`Page ${pageNum} added. ${nextPages.length} pages in the document now. Photograph the next page or tap Read Page.`);
+        ? `تمت إضافة صفحة ${pageNum}. بقراها دلوقتي. لو فيه صفحة تانية، صوّريها عادي.`
+        : L(`Page ${pageNum} added. Reading it now. If there is another page, photograph it as usual.`);
       setCameraPagesNote(msg);
       announce(msg);
+      setCurrentPage(pageNum);
+      readPageAloud(pageNum, nextPages);
     } catch (err) {
       const timedOut = err === timeoutError;
       const msg = timedOut
@@ -406,6 +423,7 @@ export default function AudioDocumentIntelligenceView({
           : L('Could not read this page on the device. Try a clearer photo or better light.'));
       setCameraPagesNote(msg);
       announce(msg);
+      speak(msg, isAr ? 'Arabic' : 'English');
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
       try { await worker?.terminate(); } catch { /* ignore */ }
@@ -1212,8 +1230,8 @@ export default function AudioDocumentIntelligenceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const readCurrentPageAloud = () => {
-    const page = docPages[currentPage - 1];
+  const readPageAloud = (pageNum: number, pages: { pageNum: number; text: string; isScanned?: boolean }[] = docPages) => {
+    const page = pages[pageNum - 1];
     if (!page) return;
 
     const text = (page.text || '').trim();
@@ -1255,12 +1273,14 @@ export default function AudioDocumentIntelligenceView({
     setSpokenWord(null);
     setSpokenPiece(null);
     setHighlightMode(null);
-    runSpeechPieces(pieces, text.slice(0, 100), isAr ? `قراءة الصفحة ${currentPage}: ` : `Reading Page ${currentPage}: `, {
+    runSpeechPieces(pieces, text.slice(0, 100), isAr ? `قراءة الصفحة ${pageNum}: ` : `Reading Page ${pageNum}: `, {
       tracker: new WordTracker(norm),
       map,
       pieceRanges,
     });
   };
+
+  const readCurrentPageAloud = () => readPageAloud(currentPage);
 
   // Speaks pieces one after another. Errors are shown only if nothing has started yet;
   // once speech has really started, a late hiccup just stops quietly with a short note.
@@ -2227,7 +2247,7 @@ export default function AudioDocumentIntelligenceView({
                     {showLiveGuide && (
                       <LiveScanGuide
                         isAr={isAr}
-                        busy={cameraPagesBusy}
+                        busy={cameraPagesBusy || isReadingDocAloud}
                         onCapture={(f) => void processPhotoFile(f)}
                         onClose={() => setShowLiveGuide(false)}
                       />
