@@ -505,7 +505,7 @@ html.high-contrast button:focus-visible {
 
 /* --- Dark Theme Overrides (Cognify Redesign v2: near-black + violet) --- */
 .dark body {
-  background-color: #09090B !important;
+  background-color: #0B0F14 !important;
 }
 
 /* Backgrounds */
@@ -1475,3 +1475,31 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
 .tool-light .donut-track { stroke: #DCE8F5 !important; }
 :root:not(.dark) .tool-auto .donut-track { stroke: #DCE8F5 !important; }
+
+/* ==========================================================================
+   DARK THEME "MINIMAL" REFRESH (Esraa's pick, Dec 2026)
+   Flat deep-charcoal background; cards are clearly separated solid slabs with
+   crisp borders and real shadow depth ("كله قطعه واحده" fix). Dark theme
+   only - every rule is scoped under html.dark, light theme is untouched.
+   ========================================================================== */
+html.dark body { background-image: none !important; }
+html.dark [class*="bg-[#071B33]"],
+html.dark [class*="bg-[#0B131E]"] { background-color: #0B0F14 !important; }
+html.dark [class*="blur-[140px]"] { display: none !important; }
+html.dark [class*="bg-[#0A2342]"],
+html.dark [class*="bg-[#082344]"],
+html.dark [class*="bg-[#0E2745]"],
+html.dark [class*="bg-[#0D2542]"],
+html.dark [class*="bg-[#092747]"],
+html.dark [class*="bg-[#112C4F]"],
+html.dark [class*="bg-[#16395E]"],
+html.dark [class*="bg-[#17355C]"],
+html.dark [class*="bg-[#102C4D]"] { background-color: #1A232E !important; }
+html.dark [class*="border-[#07558A]"],
+html.dark [class*="border-[#24476F]"],
+html.dark [class*="border-[#16395E]"] { border-color: #33404E !important; }
+html.dark [class*="rounded-3xl"],
+html.dark [class*="rounded-2xl"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 12px 28px rgba(0,0,0,0.50) !important; }
+html.dark [class*="text-[#B9CDE3]"],
+html.dark [class*="text-[#A9C4DD]"],
+html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
