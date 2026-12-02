@@ -1548,7 +1548,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <input
                     ref={sheetUploadRef}
                     type="file"
@@ -1562,7 +1562,7 @@ export default function AccessibleProductivityWorkspaceView({
                     type="button"
                     onClick={() => sheetUploadRef.current?.click()}
                     disabled={isReadingSheet}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
                   >
                     <Upload className="w-4 h-4" />
                     <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
@@ -1570,7 +1570,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <Plus className="w-4 h-4" />
                     <span>{localize(profile.language, 'Add Row', 'إضافة صف')}</span>
@@ -1581,7 +1581,7 @@ export default function AccessibleProductivityWorkspaceView({
                       const sum = generateSpreadsheetSummary(spreadsheetModel);
                       speakText(isAr ? sum.summaryTextAr : L(sum.summaryTextEn));
                     }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>{localize(profile.language, 'Verbalize Summary', 'استماع للتحليل الإحصائي')}</span>
@@ -1602,7 +1602,7 @@ export default function AccessibleProductivityWorkspaceView({
                       URL.revokeObjectURL(url);
                       toast.success(localize(profile.language, 'Downloaded .CSV file', 'تم تحميل ملف CSV المعتمد'));
                     }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <Download className="w-4 h-4" />
                     <span>{localize(profile.language, 'Download .CSV', 'تحميل CSV')}</span>
@@ -1622,7 +1622,7 @@ export default function AccessibleProductivityWorkspaceView({
                       URL.revokeObjectURL(url);
                       toast.success(localize(profile.language, 'Downloaded Excel XML file', 'تم تحميل ملف Excel XML'));
                     }}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="col-span-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <FileDown className="w-4 h-4" />
                     <span>{localize(profile.language, 'Excel XML', 'ملف Excel')}</span>
@@ -1637,7 +1637,7 @@ export default function AccessibleProductivityWorkspaceView({
                     type="text"
                     value={formulaInput}
                     onChange={(e) => setFormulaInput(e.target.value)}
-                    placeholder="=SUM(B1:B4) or =AVERAGE(B1:B4)"
+                    placeholder={isAr ? '=SUM(B1:B4) أو =AVERAGE(B1:B4)' : '=SUM(B1:B4) or =AVERAGE(B1:B4)'}
                     className="flex-1 min-h-[44px] px-4 py-2 font-mono text-sm bg-[#112C4F] border border-[#24476F] rounded-xl text-[#F8FAFC]"
                   />
                   <button

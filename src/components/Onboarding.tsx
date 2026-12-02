@@ -189,7 +189,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             className={`min-h-[48px] p-4 rounded-2xl border-2 transition-all flex items-center justify-between cursor-pointer ${
               language === langOpt.id
                 ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] font-bold shadow-xs'
-                : 'border-slate-200 dark:border-[#22354E] bg-white dark:bg-[#131E2E] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
+                : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
             }`}
           >
             <span className="text-sm font-bold">{langOpt.label}</span>
@@ -211,7 +211,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex flex-col gap-1 ${
                 dialect === 'ar-EG'
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
-                  : 'border-slate-200 dark:border-[#22354E] bg-white dark:bg-[#131E2E] text-slate-600 dark:text-slate-400'
+                  : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-600 dark:text-slate-400'
               }`}
             >
               <span>اللهجة المصرية (Egyptian Arabic)</span>
@@ -223,7 +223,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex flex-col gap-1 ${
                 dialect === 'ar-MSA'
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
-                  : 'border-slate-200 dark:border-[#22354E] bg-white dark:bg-[#131E2E] text-slate-600 dark:text-slate-400'
+                  : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-600 dark:text-slate-400'
               }`}
             >
               <span>الفصحى المعاصرة (Modern Standard)</span>
@@ -234,7 +234,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       )}
 
       {/* Speech Voice & Audio Preview */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start space-y-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Volume2 className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -298,7 +298,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Theme Preference */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start space-y-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-900 dark:text-white">
             {t('Theme Mode', 'مظهر الواجهة (نهاري / ليلي)')}
@@ -314,7 +314,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* High Contrast Mode Toggle */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start flex items-center justify-between shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start flex items-center justify-between shadow-xs">
         <div className="space-y-1 pe-4">
           <span className="text-xs font-bold text-slate-900 dark:text-white block">
             {t('High Contrast Mode (WCAG AAA)', 'وضع التباين العالي الفائق')}
@@ -339,7 +339,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Font Size Scaling */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start space-y-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Type className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
@@ -358,7 +358,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 fontSizeScale === scale
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
-                  : 'border-slate-300 dark:border-[#31486B] bg-slate-50 dark:bg-[#0B1523] text-slate-700 dark:text-slate-200'
+                  : 'border-slate-300 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] text-slate-700 dark:text-slate-200'
               }`}
             >
               {scale === 'normal' ? t('Normal', 'عادي') :
@@ -370,7 +370,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Reduce Motion */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start flex items-center justify-between shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start flex items-center justify-between shadow-xs">
         <div className="space-y-1 pe-4">
           <span className="text-xs font-bold text-slate-900 dark:text-white block">
             {t('Reduce Motion & Animations', 'تقليل الحركة والانتقالات')}
@@ -399,7 +399,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#22354E] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A283D] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -439,7 +439,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Speech Rate Controls */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start space-y-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-slate-900 dark:text-white">
             {t('Speech Rate', 'سرعة النطق الصوتي')}
@@ -457,7 +457,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                 speechRate === rate
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
-                  : 'border-slate-300 dark:border-[#31486B] bg-slate-50 dark:bg-[#0B1523] text-slate-700 dark:text-slate-200'
+                  : 'border-slate-300 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] text-slate-700 dark:text-slate-200'
               }`}
             >
               {rate}x
@@ -467,7 +467,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Description Depth Preference */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start space-y-3 shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start space-y-3 shadow-xs">
         <label className="text-xs font-bold text-slate-900 dark:text-white block">
           {t('Description Detail Level', 'مستوى تفصيل الأوصاف والشروحات')}
         </label>
@@ -484,7 +484,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer text-center ${
                 descriptionDetail === item.id
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
-                  : 'border-slate-300 dark:border-[#31486B] bg-slate-50 dark:bg-[#0B1523] text-slate-700 dark:text-slate-200'
+                  : 'border-slate-300 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] text-slate-700 dark:text-slate-200'
               }`}
             >
               <span>{t(item.labelEn, item.labelAr)}</span>
@@ -494,7 +494,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Auto Speech Readout Toggle */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#131E2E] border border-slate-200 dark:border-[#22354E] text-start flex items-center justify-between shadow-xs">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-start flex items-center justify-between shadow-xs">
         <div className="space-y-1 pe-4">
           <span className="text-xs font-bold text-slate-900 dark:text-white block">
             {t('Auto-Read Screen Descriptions', 'القراءة الصوتية التلقائية للمشاهد')}
@@ -523,7 +523,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#22354E] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A283D] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -616,13 +616,13 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               className={`p-3.5 rounded-2xl border-2 text-start transition-all cursor-pointer flex flex-col gap-1.5 ${
                 isSelected
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-slate-900 dark:text-white ring-2 ring-[#1769AA]/20 shadow-xs'
-                  : 'border-slate-200 dark:border-[#22354E] bg-white dark:bg-[#131E2E] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
+                  : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
               }`}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    isSelected ? 'bg-[#1769AA] text-white' : 'bg-slate-100 dark:bg-[#0B1523] text-[#1769AA] dark:text-[#4B9FE1]'
+                    isSelected ? 'bg-[#1769AA] text-white' : 'bg-slate-100 dark:bg-[#0A2342] text-[#1769AA] dark:text-[#4B9FE1]'
                   }`}>
                     <Icon className="w-4 h-4" />
                   </div>
@@ -643,7 +643,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#22354E] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A283D] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -667,7 +667,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       key="step-5"
       initial={{ opacity: 0, scale: 0.95 }} 
       animate={{ opacity: 1, scale: 1 }}
-      className="flex flex-col items-center gap-6 w-full max-w-lg bg-white dark:bg-[#131E2E] p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200 dark:border-[#22354E] text-center"
+      className="flex flex-col items-center gap-6 w-full max-w-lg bg-white dark:bg-[#112C4F] p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-200 dark:border-[#24476F] text-center"
     >
       <div className="w-16 h-16 bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1] rounded-2xl flex items-center justify-center mx-auto border border-[#1769AA]/30">
         <CheckCircle className="w-9 h-9" />
@@ -683,21 +683,21 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       </div>
 
       {/* Summary Review Card */}
-      <div className="w-full bg-slate-50 dark:bg-[#0B1523] p-4 rounded-2xl border border-slate-200 dark:border-[#22354E] text-start space-y-2.5 text-xs">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#22354E]/60">
+      <div className="w-full bg-slate-50 dark:bg-[#0A2342] p-4 rounded-2xl border border-slate-200 dark:border-[#24476F] text-start space-y-2.5 text-xs">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]/60">
           <span className="text-slate-500 dark:text-[#94A3B8]">{t('Language', 'اللغة')}</span>
           <span className="font-bold text-slate-900 dark:text-white">
             {language === 'Arabic' ? t('Arabic', 'العربية') : t('English', 'الإنجليزية')}
             {dialect ? ` (${dialect === 'ar-EG' ? t('Egyptian', 'مصري') : dialect})` : ''}
           </span>
         </div>
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#22354E]/60">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]/60">
           <span className="text-slate-500 dark:text-[#94A3B8]">{t('Appearance', 'المظهر والتباين')}</span>
           <span className="font-bold text-slate-900 dark:text-white capitalize">
             {themeMode === 'dark' ? t('Dark', 'داكن') : themeMode === 'light' ? t('Light', 'فاتح') : t('System', 'تلقائي')} · {highContrast ? t('High Contrast', 'تباين عالي') : t('Standard', 'قياسي')}
           </span>
         </div>
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#22354E]/60">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]/60">
           <span className="text-slate-500 dark:text-[#94A3B8]">{t('Text Scale', 'حجم الخط')}</span>
           <span className="font-bold text-slate-900 dark:text-white capitalize">
             {fontSizeScale === 'normal' ? t('Normal', 'عادي')
@@ -706,7 +706,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               : t('Extra Large', 'كبير جداً')}
           </span>
         </div>
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#22354E]/60">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]/60">
           <span className="text-slate-500 dark:text-[#94A3B8]">{t('Speech Speed', 'سرعة النطق')}</span>
           <span className="font-bold text-slate-900 dark:text-white">{speechRate}x</span>
         </div>
@@ -733,7 +733,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#22354E] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A283D] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -743,7 +743,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
           type="button"
           onClick={finishOnboarding}
           disabled={isSubmitting}
-          className="flex-1 min-h-[48px] bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-[#1769AA]/25 transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
+          className="flex-1 min-h-[48px] bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#0D4778] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-[#1769AA]/25 transition-all flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-50"
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">
@@ -764,7 +764,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   return (
     <div 
       dir={isRtl ? 'rtl' : 'ltr'} 
-      className="fixed inset-0 bg-slate-50 dark:bg-[#071426] text-slate-900 dark:text-[#F8FAFC] z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
+      className="fixed inset-0 bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
     >
       {/* Top Header: Skip Directly to Dashboard + Log Out */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6 z-50">
@@ -772,7 +772,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={finishOnboarding}
-          className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#131E2E] hover:bg-slate-100 dark:hover:bg-[#1A283D] text-[#1769AA] dark:text-[#4B9FE1] rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#22354E] shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1] rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           title={t('Skip setup and go directly to Dashboard', 'تخطي الإعداد والدخول للرئيسية فوراً')}
         >
           <span>{t('Skip for now', 'تخطي الآن')}</span>
@@ -799,7 +799,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             window.location.hash = '';
             window.location.reload();
           }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#131E2E] hover:bg-slate-100 dark:hover:bg-[#1A283D] text-slate-500 dark:text-[#94A3B8] hover:text-rose-500 rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#22354E] shadow-xs cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-rose-500 rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">{t('Log Out', 'تسجيل الخروج')}</span>
@@ -826,7 +826,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
                       ? 'bg-[#1769AA] text-white ring-4 ring-[#1769AA]/20 scale-105'
                       : step > s.id
                       ? 'bg-emerald-600 text-white cursor-pointer'
-                      : 'bg-white dark:bg-[#131E2E] border-2 border-slate-200 dark:border-[#22354E] text-slate-400'
+                      : 'bg-white dark:bg-[#112C4F] border-2 border-slate-200 dark:border-[#24476F] text-slate-400'
                   }`}
                 >
                   {step > s.id ? <Check className="w-4 h-4" /> : s.id}
@@ -839,7 +839,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               </div>
               {i < arr.length - 1 && (
                 <div className={`flex-1 h-0.5 mx-1 transition-colors ${
-                  step > s.id ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-[#22354E]'
+                  step > s.id ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-[#24476F]'
                 }`} />
               )}
             </div>
