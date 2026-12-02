@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rafiqi-v18';
+const CACHE_NAME = 'rafiqi-v19';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -26,13 +26,11 @@ self.addEventListener('install', (event) => {
         }
       }
     }).then(async () => {
-      // Normally wait for the client's go-ahead before activating: index.html
-      // shows an update toast and sends SKIP_WAITING only after the user
-      // confirms. With no open pages there is nobody to disrupt, so a fresh
-      // install (or an update downloaded in the background) activates now and
-      // nobody is stranded on an old build.
-      const openPages = await self.clients.matchAll({ includeUncontrolled: true });
-      if (openPages.length === 0) await self.skipWaiting();
+      // Auto-update: activate immediately, never wait for a user to confirm a
+      // toast. The old flow stranded users on stale builds whenever they missed
+      // or dismissed the update prompt. index.html reloads open pages once on
+      // controllerchange, so everyone lands on the new build automatically.
+      await self.skipWaiting();
     })
   );
 });
