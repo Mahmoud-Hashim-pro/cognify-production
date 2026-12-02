@@ -1071,6 +1071,7 @@ html.high-contrast button:focus-visible {
 .tool-light .bg-\[\#082344\]\/60 { background-color: #EAF1FA !important; }
 .tool-light .bg-\[\#0A2342\]\/80 { background-color: #F1F5F9 !important; }
 .tool-light .bg-\[\#0B131E\],
+.tool-light .bg-\[\#0B0F14\],
 .tool-light .bg-\[\#09101A\] { background-color: #F1F5F9 !important; }
 .tool-light .text-\[\#FFA4A4\] { color: #B91C1C !important; }
 /* Privacy/security + section toolbar dark surfaces in light mode */
