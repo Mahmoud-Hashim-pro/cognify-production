@@ -1503,3 +1503,13 @@ html.dark [class*="rounded-2xl"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) in
 html.dark [class*="text-[#B9CDE3]"],
 html.dark [class*="text-[#A9C4DD]"],
 html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
+
+/* Variable-based pages (Book Studio, ui kit, Support Center) join the minimal
+   dark palette: the rafiqi-* dark tokens flip to the same flat charcoal so no
+   page keeps the old saturated blue. Dark only; light theme untouched. */
+html.dark {
+  --color-rafiqi-bg-dark: #0B0F14;
+  --color-rafiqi-surface-dark: #1A232E;
+  --color-rafiqi-surface-elevated: #1F2933;
+  --color-rafiqi-border-dark: #33404E;
+}
