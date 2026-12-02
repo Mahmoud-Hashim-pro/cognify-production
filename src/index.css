@@ -1000,7 +1000,11 @@ html.high-contrast button:focus-visible {
 .tool-light { color-scheme: light; }
 .tool-light .bg-\[\#0A2342\] { background-color: #F5F9FD !important; }
 .tool-light .bg-\[\#112C4F\],
-.tool-light .bg-\[\#112C4F\]\/95 { background-color: #FFFFFF !important; }
+.tool-light .bg-\[\#112C4F\]\/95 {
+  background-color: #FFFFFF !important;
+  /* Light-theme cards need visible elevation, not flat white on white. */
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+}
 .tool-light .bg-\[\#17355C\],
 .tool-light .bg-\[\#17355C\]\/60,
 .tool-light .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }

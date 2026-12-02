@@ -881,7 +881,11 @@ export default function AccessibleProductivityWorkspaceView({
                       toast.success(localize(profile.language, 'Exported Word (.docx)', 'تم تصدير مستند Word (.docx)'));
                       speakText(isAr ? 'تم تصدير ملف الوورد بنجاح' : L('Exported Word document successfully'));
                     }}
-                    className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer border transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                      isDarkMode
+                        ? 'bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border-[#24476F]'
+                        : 'bg-white hover:bg-slate-50 text-[#1769AA] border-slate-300 shadow-sm'
+                    }`}
                   >
                     <Download className="w-4 h-4" />
                     <span>{localize(profile.language, 'Download .DOCX', 'تحميل Word')}</span>

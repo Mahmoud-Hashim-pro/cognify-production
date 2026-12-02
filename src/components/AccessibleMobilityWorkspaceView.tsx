@@ -15,7 +15,6 @@
  */
 
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
-import { ClampedNotice } from './ui/ClampedNotice';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -524,11 +523,11 @@ export default function AccessibleMobilityWorkspaceView({
       >
         <div className="max-w-7xl mx-auto flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-          <ClampedNotice isAr={isAr}>
-            <p className="leading-relaxed font-semibold">
-              {isAr ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
-            </p>
-          </ClampedNotice>
+          {/* Safety text is shown in full, never clamped: a truncated warning reads
+              as a broken banner and a safety advisory must not look optional. */}
+          <p className="flex-1 min-w-0 leading-relaxed font-semibold">
+            {isAr ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
+          </p>
         </div>
       </aside>
 

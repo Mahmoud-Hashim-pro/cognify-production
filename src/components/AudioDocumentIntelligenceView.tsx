@@ -3141,7 +3141,7 @@ export default function AudioDocumentIntelligenceView({
               <div className="flex flex-col items-stretch gap-3 border-b border-[#24476F] pb-3">
                 <h2 id="braille-title" className="text-sm font-bold text-white flex items-center gap-2">
                   <BookMarked className="w-4 h-4 text-[#4B9FE1]" />
-                  <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية (Braille Displays)' : L('Refreshable Braille Display Compatibility')}</span>
+                  <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية' : L('Refreshable Braille Display Compatibility')}</span>
                 </h2>
                 <button
                   type="button"

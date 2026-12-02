@@ -966,11 +966,11 @@ ${incomingMessageText}`;
           <div className="space-y-4">
             <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
+                <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <ImageIcon className="w-6 h-6" />
                 </div>
-                <div>
-                  <h2 className="text-lg font-bold text-[#F8FAFC]">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-snug">
                     {localize(profile.language, 'Social Image Describer & Reply Drafter', 'واصف صور المحادثات ومساعد الصياغة')}
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">

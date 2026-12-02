@@ -456,44 +456,38 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     onSelectSection(sec.id);
                   }
                 }}
-                className={`group p-3 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-2 shadow-xs ${
+                className={`group p-3.5 rounded-2xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
-                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-h-[64px]`}
+                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
                 aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                      {t(`Section ${sec.numericOrder} of 6`, `القسم ${sec.numericOrder} من 6`)}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-[#94A3B8] font-semibold">
-                      {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
+                <div className="flex items-center gap-2.5">
+                  <div className="relative shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors">
+                      <SecIcon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
+                      {sec.numericOrder}
                     </span>
                   </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
-                      <SecIcon className="w-4.5 h-4.5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors line-clamp-2 break-words">
-                        {isAr ? sec.titleAr : L(sec.titleEn)}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-[#94A3B8] hidden">
-                        {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
-                      </p>
-                    </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
+                      {isAr ? sec.titleAr : L(sec.titleEn)}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
+                      {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
+                    </p>
                   </div>
+                  <span className="shrink-0 self-start text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
+                    {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
+                  </span>
+                </div>
 
-                  <p className="hidden text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2">
-                    {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
-                  </p>
-
-                  {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
-                      no hidden dropdowns - the home hub carries every page openly. */}
-                  <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
+                {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
+                    no hidden dropdowns - the home hub carries every page openly. */}
+                <div className="flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
                     {sectionToolButtons(sec.id).map((f) => {
                       const FIcon = getSectionIconComponent(f.iconName);
                       const short = FEATURE_SHORT_NAMES[f.id];
@@ -519,12 +513,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       );
                     })}
                   </div>
-                </div>
-
-                <div className="hidden pt-2 border-t border-slate-200 dark:border-[#24476F] flex items-center justify-between text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">
-                  <span>{t('Explore Section Suite', 'استكشف أدوات القسم')}</span>
-                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isAr ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />
-                </div>
               </div>
             );
           })}
