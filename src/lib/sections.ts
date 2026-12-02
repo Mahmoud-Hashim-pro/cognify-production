@@ -15,6 +15,7 @@
 import React from 'react';
 import {
   Eye,
+  Leaf,
   BookOpen,
   Briefcase,
   Compass,
@@ -556,6 +557,21 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         targetView: 'mobility',
         targetTab: 'gps_nav',
       },
+      {
+        id: 'feat_environment_assistant',
+        titleEn: 'Adaptive Environment Assistant',
+        titleAr: 'مساعد البيئة التكيفية',
+        descEn: 'Checks ambient light and surrounding noise on-device and suggests real adaptations, without inventing readings.',
+        descAr: 'يفحص إضاءة المكان والضجيج المحيط على الجهاز نفسه ويقترح تعديلات حقيقية مناسبة، دون اختلاق أي قراءات.',
+        iconName: 'Leaf',
+        status: 'ready',
+        statusLabelEn: 'Ready',
+        statusLabelAr: 'جاهز للاستخدام',
+        tagsEn: ['Ambient Light', 'Noise Check', 'On-device'],
+        tagsAr: ['الإضاءة المحيطة', 'فحص الضجيج', 'على الجهاز'],
+        targetView: 'mobility',
+        targetTab: 'environment',
+      },
       // Removed (Esraa, Dec 2026): duplicate door — opens the same object-finder tool as feat_object_finder in See & Understand. Code (vision object tool) is unchanged; only this extra card went away.
       // Removed (Esraa, Dec 2026): duplicate door — opens the same scene tool as feat_visual_assistant. Obstacle alerts still live inside the visual assistant itself.
       // Removed (Esraa, Dec 2026): stale card — its target (toolkit radar tab) no longer exists anywhere in the app.
@@ -825,6 +841,7 @@ export function getSectionIconComponent(iconName: string): React.ComponentType<{
     case 'History': return History;
     case 'Wifi': return Wifi;
     case 'Layers': return Layers;
+    case 'Leaf': return Leaf;
     default: return Sparkles;
   }
 }

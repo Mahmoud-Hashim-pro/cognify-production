@@ -20,6 +20,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Compass,
+  Leaf,
   Eye,
   MapPin,
   Navigation,
@@ -52,6 +53,7 @@ import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
 import MobilityCameraTool from './MobilityCameraTool';
 import AroundMe from './AroundMe';
+import { AdaptiveEnvironmentPanel } from './AdaptiveEnvironmentPanel';
 import {
   getMobilitySafetyAdvisory,
   MOBILITY_SAFETY_DISCLAIMER_AR,
@@ -80,9 +82,10 @@ export type MobilityToolId =
   | 'transit_assistant'
   | 'places_directory'
   | 'gps_nav'
-  | 'around_me';
+  | 'around_me'
+  | 'environment';
 
-const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'places_directory', 'gps_nav', 'around_me'];
+const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'places_directory', 'gps_nav', 'around_me', 'environment'];
 
 
 interface AccessibleMobilityWorkspaceViewProps {
@@ -399,6 +402,8 @@ export default function AccessibleMobilityWorkspaceView({
     { id: 'places_directory', titleAr: 'دليل الأماكن المهيأة', titleEn: 'Places Directory', icon: Building },
     { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', icon: Navigation },
     { id: 'around_me', titleAr: 'إيه اللي حواليا', titleEn: "What's Around Me", icon: Compass },
+    // بيت مساعد البيئة الجديد بعد إزالة صفحة الأدوات المكررة (الإضاءة والضجيج)
+    { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', icon: Leaf },
   ];
 
   const safetyAdvisory = getMobilitySafetyAdvisory();
@@ -563,6 +568,15 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── MAIN CONTENT ── */}
       <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
         {activeTool === 'around_me' && <AroundMe isAr={isAr} onResult={setCamText} />}
+        {activeTool === 'environment' && (
+          <div className="p-4">
+            <AdaptiveEnvironmentPanel
+              isArabic={isAr}
+              isDarkMode={!!isDarkMode}
+              currentA11y={profile.disabilityType ?? ''}
+            />
+          </div>
+        )}
         {activeTool === 'place_desc' && <MobilityCameraTool isAr={isAr} kind="place" onResult={setCamText} />}
         {activeTool === 'sign_reader' && <MobilityCameraTool isAr={isAr} kind="sign" onResult={setCamText} />}
         {activeTool === 'entrance_door' && <MobilityCameraTool isAr={isAr} kind="entrance" onResult={setCamText} />}

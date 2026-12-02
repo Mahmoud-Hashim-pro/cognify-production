@@ -20,6 +20,7 @@ import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } fr
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
 import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
+import CognitiveGymPanel from "./components/CognitiveGymPanel";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -1317,10 +1318,48 @@ export default function App() {
           />
         );
       case 'gym':
+        // الصالة المعرفية صفحة مستقلة: كانت تحويلة داخل صفحة الأدوات المكررة (أُزيلت)
+        return (
+          <div
+            className={`min-h-screen w-full min-w-0 max-w-full overflow-x-hidden font-sans ${
+              isDarkMode ? 'bg-[#0B1110] text-stone-100' : 'bg-stone-50 text-stone-900'
+            }`}
+          >
+            <header className="sticky top-0 z-10 border-b border-stone-200 dark:border-stone-800 bg-inherit">
+              <div className="max-w-3xl mx-auto flex items-center gap-2 p-3">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="min-h-[48px] min-w-[48px] rounded-full grid place-items-center hover:bg-stone-200/60 dark:hover:bg-stone-800/60"
+                  aria-label={localize(activeProfile.language, 'Back', 'رجوع')}
+                >
+                  <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+                </button>
+                <h1 className="text-base font-black flex-1 truncate">
+                  {localize(activeProfile.language, 'Cognitive Gym', 'الصالة المعرفية')}
+                </h1>
+                {handleOpenMobileMenu && (
+                  <button
+                    type="button"
+                    onClick={handleOpenMobileMenu}
+                    className="min-h-[48px] min-w-[48px] rounded-full grid place-items-center hover:bg-stone-200/60 dark:hover:bg-stone-800/60"
+                    aria-label={localize(activeProfile.language, 'Menu', 'القائمة')}
+                  >
+                    <Menu className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            </header>
+            <main className="max-w-3xl mx-auto p-4">
+              <CognitiveGymPanel
+                isArabic={isArabicLocale(activeProfile.language)}
+                isDarkMode={isDarkMode}
+              />
+            </main>
+          </div>
+        );
       case 'toolkit':
-        if (currentView === 'gym') {
-          try { sessionStorage.setItem('rafiqi_toolkit_category', 'cognitive_gym'); } catch {}
-        }
+        // مسار قديم للروابط المحفوظة فقط - لا توجد بطاقة أو رابط مرئي يقود إليه (يُحذف مع ملفه لاحقاً)
         return (
           <UnifiedAccessibilityToolkitView
             profile={activeProfile}
@@ -1363,15 +1402,19 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'mobility':
+      case 'mobility': {
+        // التبويب المطلوب يأتي من الرابط (#mobility/<tool>) - كانت البطاقات تهبط دائماً على التبويب الأول
+        const mobilityHashTool = window.location.hash.match(/^#mobility\/([a-z_]+)/)?.[1];
         return (
           <AccessibleMobilityWorkspaceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
+            initialTool={mobilityHashTool as any}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'communication':
       case 'communicate':
         return (

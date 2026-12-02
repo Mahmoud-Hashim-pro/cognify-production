@@ -1782,8 +1782,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                           <button
                             type="button"
                             onClick={() => {
-                              if (onNavigate) (onNavigate as any)('toolkit');
-                              else handleSelectTab('hub');
+                              openVisualTool('read');
                             }}
                             className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                           >
@@ -1824,8 +1823,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                           icon: ScanLine,
                           tone: 'teal' as const,
                           action: () => {
-                            if (onNavigate) (onNavigate as any)('toolkit');
-                            else handleSelectTab('hub');
+                            openVisualTool('read');
                           },
                         },
                         {
@@ -2187,12 +2185,11 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                           <button
                             type="button"
                             onClick={() => {
-                              if (onNavigate) (onNavigate as any)('toolkit');
-                              else handleSelectTab('hub');
+                              openVisualTool('read');
                             }}
                             className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <span>{localize(profile.language, 'Open Scanner Toolkit', 'فتح منظومة السكانر')}</span>
+                            <span>{localize(profile.language, 'Open Camera Scanner', 'فتح سكانر الكاميرا')}</span>
                             <ChevronRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
                           </button>
                         </div>
