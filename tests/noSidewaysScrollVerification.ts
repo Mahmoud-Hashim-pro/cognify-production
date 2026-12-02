@@ -14,7 +14,6 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 const rows = [
   'src/components/SectionToolBar.tsx',
   'src/components/ui/Tabs.tsx',
-  'src/components/UnifiedAccessibilityToolkitView.tsx',
 ];
 for (const f of rows) {
   check(`${f} has no overflow-x scroller`, !/overflow-x-(auto|scroll)/.test(read(f)));

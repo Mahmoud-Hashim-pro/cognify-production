@@ -90,7 +90,6 @@ const ChatInterface = lazyWithRetry(() => import("./components/ChatInterface"));
 const PrivacySecurityCenter = lazyWithRetry(() => import("./components/PrivacySecurityCenter"));
 const AccessibilityOverlay = lazyWithRetry(() => import("./components/AccessibilityOverlay"));
 const AccessibleBookStudioView = lazyWithRetry(() => import("./components/AccessibleBookStudioView"));
-const UnifiedAccessibilityToolkitView = lazyWithRetry(() => import("./components/UnifiedAccessibilityToolkitView"));
 const AudioDocumentIntelligenceView = lazyWithRetry(() => import("./components/AudioDocumentIntelligenceView"));
 const AccessibleProductivityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleProductivityWorkspaceView"));
 const AccessibleMobilityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleMobilityWorkspaceView"));
@@ -105,7 +104,7 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
  'gym', 'privacy', 'intelligence', ] as const;
 
 export default function App() {
@@ -1357,24 +1356,6 @@ export default function App() {
               />
             </main>
           </div>
-        );
-      case 'toolkit':
-        // مسار قديم للروابط المحفوظة فقط - لا توجد بطاقة أو رابط مرئي يقود إليه (يُحذف مع ملفه لاحقاً)
-        return (
-          <UnifiedAccessibilityToolkitView
-            profile={activeProfile}
-            onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={handleBack}
-            onOpenBookStudio={(content, title) => {
-              if (content) {
-                try {
-                  sessionStorage.setItem('rafiqi_book_studio_import', JSON.stringify({ text: content, title }));
-                } catch {}
-              }
-              navigateTo('book_studio');
-            }}
-            isDarkMode={isDarkMode}
-          />
         );
       case 'audio_document_intelligence':
         return (

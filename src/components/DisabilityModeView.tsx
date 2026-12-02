@@ -513,8 +513,8 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       Icon: ScanLine,
       isFeatured: true,
       action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
-        else handleSelectTab('hub');
+        if (openVisualTool) openVisualTool('read');
+        else handleSelectTab('vision');
       },
     },
     {
@@ -663,7 +663,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       Icon: FileText,
       isFeatured: false,
       action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
+        if (onNavigate) (onNavigate as any)('audio_document_intelligence');
         else handleSelectTab('hub');
       },
     },
@@ -681,9 +681,9 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       tagsAr: ['مغزى الملصق', 'سياق ثقافي', 'شرح الرسوم'],
       Icon: Sparkles,
       isFeatured: false,
-      action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
-        else handleSelectTab('hub');
+      action: ({ openVisualTool, handleSelectTab }) => {
+        if (openVisualTool) openVisualTool('product');
+        else handleSelectTab('vision');
       },
     },
     {

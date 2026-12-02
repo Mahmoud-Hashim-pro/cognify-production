@@ -43,7 +43,6 @@ const profile:any={uid:new URLSearchParams(location.search).get('uid')||'u1',ema
       productivity:()=>import('../src/components/AccessibleProductivityWorkspaceView'),
       mobility:()=>import('../src/components/AccessibleMobilityWorkspaceView'),
       audiodoc:()=>import('../src/components/AudioDocumentIntelligenceView'),
-      toolkit:()=>import('../src/components/UnifiedAccessibilityToolkitView'),
       bookstudio:()=>import('../src/components/AccessibleBookStudioView'),
       support:()=>import('../src/components/SupportCenter'),
       knownpeople:()=>import('../src/components/KnownPeopleView'),

@@ -153,13 +153,6 @@ test('Sticker Explainer: Detects animated WebP without claiming unauthorized API
   assert.strictEqual(animResult.isAnimated, true);
 });
 
-test('Sticker Explainer: Supports clipboard paste and file upload honestly', () => {
-  const code = fs.readFileSync(path.join(rootDir, 'src/components/UnifiedAccessibilityToolkitView.tsx'), 'utf-8');
-  assert.ok(code.includes('handlePaste') || code.includes('addEventListener(\'paste\''), 'Must support clipboard paste');
-  assert.ok(code.includes('detectWebpAnimation'), 'Must inspect sticker WebP format');
-  assert.ok(code.includes('isAnalyzingSticker'), 'Must communicate active processing state');
-});
-
 // ============================================================================
 // F. Saved Results & History Workflows
 // ============================================================================

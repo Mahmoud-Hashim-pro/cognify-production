@@ -98,8 +98,8 @@ it('Blocks unauthenticated guest from accessing admin view', () => {
   assert.strictEqual(canAccessView(null, 'admin', false), false);
 });
 
-it('Allows special needs student to access assistive toolkit', () => {
-  assert.strictEqual(canAccessView(specialNeedsStudent, 'toolkit', false), true);
+it('Allows special needs student to access the mobility assistant', () => {
+  assert.strictEqual(canAccessView(specialNeedsStudent, 'mobility', false), true);
 });
 
 it('Allows special needs student to access accessible book studio', () => {

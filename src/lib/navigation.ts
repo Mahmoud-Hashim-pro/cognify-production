@@ -34,7 +34,7 @@ export interface RouteState {
 }
 
 export const VALID_VIEWS: readonly AppView[] = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security', // Removed (Esraa, Dec 2026): toolkit page deleted; old #toolkit links fall back home
  'gym', 'privacy', 'intelligence', 'blind_home', 'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
   'privacy_policy', 'terms',
 ] as const;
@@ -141,7 +141,6 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct disability tab shorthands (e.g. #vision, #deaf, #hub, #progress, #book_studio, #toolkit)
-  if (clean === 'toolkit' || clean === 'assistant') return { view: 'toolkit' };
   // صفحة الأدوات أُزيلت من الواجهة: روابط السكانر والملصقات القديمة تفتح أدوات الرؤية الحقيقية مباشرة
   if (clean === 'scanner') return { view: 'disability', tab: 'vision', params: { tool: 'read' } };
   if (clean === 'stickers') return { view: 'disability', tab: 'vision', params: { tool: 'product' } };
@@ -366,8 +365,6 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : L('Productivity Workspace & Assistant');
     case 'book_studio':
       return isAr ? 'استوديو الكتب والمستندات' : L('Accessible Book Studio');
-    case 'toolkit':
-      return isAr ? 'منظومة أدوات الوصول' : L('Accessibility Toolkit');
     case 'chat':
       return isAr ? 'المعلم الذكي المهيأ' : L('Accessible AI Tutor');
     case 'profile':

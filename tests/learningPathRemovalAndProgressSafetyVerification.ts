@@ -5,7 +5,7 @@
  * 1. Learning Path is eliminated from VALID_VIEWS and VALID_DISABILITY_TABS.
  * 2. Dedicated route aliases (#learning, #learning_hub, #learning-hub, #curriculum) recover gracefully to hub.
  * 3. My Progress routes (#profile, #progress, #my_progress) remain active and functional.
- * 4. Other disability-mode tools (#vision, #deaf, #caregiver, #orchestrator, #toolkit, #book_studio) remain intact.
+ * 4. Other disability-mode tools (#vision, #deaf, #caregiver, #orchestrator, #book_studio) remain intact.
  * 5. Visual tool deep links (#currency, #color, #object, #face, #read, #scene) continue working.
  * 6. Sidebar.tsx contains no Learning Path entries, buttons, or GraduationCap icon.
  * 7. DisabilityModeView.tsx contains no learning_path card, no buttons, and no LearningHub view.
@@ -79,7 +79,8 @@ async function runVerification() {
 
     assert.strictEqual(parseRoute('#vision').tab, 'vision');
     assert.strictEqual(parseRoute('#caregiver').tab, 'caregiver');
-    assert.strictEqual(parseRoute('#toolkit').view, 'toolkit');
+    // Toolkit page deleted (Dec 2026): old #toolkit links must fall back to the hub, never a dead view.
+    assert.strictEqual(parseRoute('#toolkit').view, 'disability');
     assert.strictEqual(parseRoute('#book_studio').view, 'book_studio');
   });
 
