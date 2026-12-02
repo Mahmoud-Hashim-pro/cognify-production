@@ -1,4 +1,7 @@
-const CACHE_NAME = 'rafiqi-v19';
+// v20: every Vercel build now runs scripts/stamp-sw-version.mjs (see vercel.json
+// buildCommand), which appends a unique -build-<timestamp> to this name on every
+// deploy, so browsers always detect a new service worker and activate it.
+const CACHE_NAME = 'rafiqi-v20';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
