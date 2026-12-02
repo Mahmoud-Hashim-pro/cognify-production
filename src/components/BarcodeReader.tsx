@@ -147,7 +147,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
           {loc('Look up', 'دوّر')}
         </button>
       </div>
-      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />}
+      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />}
       {status === 'working' && (
         <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />

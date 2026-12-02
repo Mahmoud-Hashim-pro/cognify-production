@@ -1010,7 +1010,7 @@ ${incomingMessageText}`;
                 </label>
                 <input id="social-image-upload" type="file" accept="image/*" onChange={handleSocialImagePicked} className="sr-only" />
                 {socialPreview && (
-                  <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />
+                  <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
                 )}
                 {socialStatus === 'working' && (
                   <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">

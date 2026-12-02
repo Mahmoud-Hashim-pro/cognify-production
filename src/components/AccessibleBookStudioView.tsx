@@ -723,7 +723,7 @@ export default function AccessibleBookStudioView({
                       }`}
                     >
                       <option value="ar">{isArLocale ? 'العربية (RTL من اليمين لليسار)' : L('Arabic (RTL)')}</option>
-                      <option value="en">{isArLocale ? 'الإنجليزية (LTR)' : L('English (LTR)')}</option>
+                      <option value="en">{isArLocale ? 'الإنجليزية (من اليسار)' : L('English (LTR)')}</option>
                       <option value="mixed">{isArLocale ? 'ثنائي اللغة (عربي ومصطلحات إنجليزية)' : L('Bilingual (Arabic & English)')}</option>
                     </select>
                   </div>
