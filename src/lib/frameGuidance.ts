@@ -2,7 +2,8 @@
  * Live framing help for photographing a page. Free and on-device: it only looks at a small
  * grey copy of the camera frame. It reports what it can measure (light, shake, page edges cut
  * off, distance, tilt, sharpness) and says plainly when it cannot tell. It never says the page
- * is perfect. Thresholds were tuned on simulated frames, so they need checking on a real phone.
+ * is perfect. Most thresholds were tuned on simulated frames and still need checking on a real
+ * phone; the motion threshold was retuned from real-phone feedback (see THRESHOLDS.motion).
  */
 
 export interface PageBox { x0: number; y0: number; x1: number; y1: number }
@@ -204,7 +205,12 @@ export function analyzeFrame(luma: Uint8ClampedArray, w: number, h: number, prev
 
 export const THRESHOLDS = {
   dark: 55,
-  motion: 10,
+  // Motion: raised from 10 after real-phone feedback (a held phone hovers around
+  // 6-14 from sensor noise and autofocus breathing and nagged constantly). The
+  // MotionFilter below adds hysteresis: movement is flagged above `motion` and
+  // cleared only below `motionExit`.
+  motion: 18,
+  motionExit: 12,
   glare: 0.22,
   closer: 0.35,
   tooClose: 0.97,
@@ -214,10 +220,11 @@ export const THRESHOLDS = {
 };
 
 /** The one most useful cue for this frame, in priority order. */
-export function chooseCue(r: FrameReport | null): CueId {
+export function chooseCue(r: FrameReport | null, moving?: boolean): CueId {
   if (!r) return 'unavailable';
   if ((r.pageLuma ?? r.meanLuma) < THRESHOLDS.dark) return 'dark';
-  if (r.motion !== null && r.motion > THRESHOLDS.motion) return 'steady';
+  const isMoving = moving ?? (r.motion !== null && r.motion > THRESHOLDS.motion);
+  if (isMoving) return 'steady';
   if (r.saturatedFrac > THRESHOLDS.glare && r.page.found) return 'glare';
   if (!r.page.found) return 'no_page';
   const t = r.page.touches;
@@ -236,8 +243,33 @@ export function chooseCue(r: FrameReport | null): CueId {
 }
 
 /**
+ * Smooths the raw per-frame motion reading before it may raise the steady cue.
+ * An exponential moving average damps single-frame spikes (autofocus, lighting
+ * flicker), and hysteresis keeps the state from flapping: flagged above
+ * THRESHOLDS.motion, cleared only below THRESHOLDS.motionExit.
+ */
+export class MotionFilter {
+  private ema: number | null = null;
+  private moving = false;
+
+  /** Feed the frame's motion value (null when there is no previous frame); get the smoothed moving decision. */
+  next(motion: number | null): boolean {
+    if (motion === null) { this.ema = null; this.moving = false; return false; }
+    this.ema = this.ema === null ? motion : 0.35 * motion + 0.65 * this.ema;
+    if (!this.moving && this.ema > THRESHOLDS.motion) this.moving = true;
+    else if (this.moving && this.ema < THRESHOLDS.motionExit) this.moving = false;
+    return this.moving;
+  }
+
+  reset(): void { this.ema = null; this.moving = false; }
+}
+
+/** A cue that persists is repeated at most this often (milliseconds). */
+export const CUE_REPEAT_MS = 12000;
+
+/**
  * Decides when to speak. A new cue must hold for two readings in a row (no flicker), a cue that
- * stays is repeated at most every 7 seconds, "ok" is said once per time it is reached, and
+ * stays is repeated at most every 12 seconds, "ok" is said once per time it is reached, and
  * nothing is spoken while the last cue is still being said.
  */
 export class CueSpeaker {
@@ -260,7 +292,7 @@ export class CueSpeaker {
       return id;
     }
     if (id === 'ok' || id === 'unavailable') return null;
-    if (nowMs - this.lastSpokenAt >= 7000) { this.lastSpokenAt = nowMs; return id; }
+    if (nowMs - this.lastSpokenAt >= CUE_REPEAT_MS) { this.lastSpokenAt = nowMs; return id; }
     return null;
   }
 }

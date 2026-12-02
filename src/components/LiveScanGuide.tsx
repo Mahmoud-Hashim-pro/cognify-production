@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, X, Volume2, VolumeX } from 'lucide-react';
-import { analyzeFrame, chooseCue, CueSpeaker, cueFor, lumaFromRgba, type CueId } from '../lib/frameGuidance';
+import { analyzeFrame, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../lib/frameGuidance';
 import { speak, cancelSpeech } from '../lib/tts';
 import { L } from '../lib/translations';
 
@@ -28,6 +28,7 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const speakerRef = useRef(new CueSpeaker());
+  const motionRef = useRef(new MotionFilter());
   const prevLumaRef = useRef<Uint8ClampedArray | null>(null);
   const busyRef = useRef(busy);
   const voiceRef = useRef(true);
@@ -90,7 +91,10 @@ export default function LiveScanGuide({ isAr, busy, onCapture, onClose }: Props)
       } catch {
         report = null; // this device cannot analyse the frame: say so honestly
       }
-      const id = chooseCue(report);
+      // Motion goes through smoothing + hysteresis first, so a normally held
+      // phone does not raise the steady cue and the cue does not flap.
+      const moving = motionRef.current.next(report?.motion ?? null);
+      const id = chooseCue(report, moving);
       setCueId(id);
       const toSay = speakerRef.current.next(id, Date.now());
       if (toSay && voiceRef.current) {

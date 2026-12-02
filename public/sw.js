@@ -12,11 +12,27 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    }).then(() => {
-      // Wait for the client's go-ahead before activating: index.html shows an
-      // update toast and sends SKIP_WAITING only after the user confirms.
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const path of STATIC_ASSETS) {
+        try {
+          const response = await fetch(path, { cache: 'no-store' });
+          // Never store a redirected or off-origin answer (for example a
+          // hosting-provider sign-in page) as the app shell: the offline
+          // fallback would then serve that page instead of the app.
+          const sameOrigin = response.url && new URL(response.url).origin === self.location.origin;
+          if (response.ok && sameOrigin) await cache.put(path, response);
+        } catch {
+          // Offline at install time: the navigation handler fills the cache later.
+        }
+      }
+    }).then(async () => {
+      // Normally wait for the client's go-ahead before activating: index.html
+      // shows an update toast and sends SKIP_WAITING only after the user
+      // confirms. With no open pages there is nobody to disrupt, so a fresh
+      // install (or an update downloaded in the background) activates now and
+      // nobody is stranded on an old build.
+      const openPages = await self.clients.matchAll({ includeUncontrolled: true });
+      if (openPages.length === 0) await self.skipWaiting();
     })
   );
 });
@@ -96,7 +112,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          // Only a same-origin page is the app shell. Anything else (a redirect
+          // to the hosting provider's sign-in, an error page) is passed straight
+          // through: caching it as the shell, or hiding it behind a stale cached
+          // shell, strands users on frozen old builds and masks the sign-in wall.
+          const sameOriginPage = response && response.status === 200 && response.url && new URL(response.url).origin === self.location.origin;
+          if (sameOriginPage) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
           }

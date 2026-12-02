@@ -2217,7 +2217,8 @@ export default function AudioDocumentIntelligenceView({
                         onClick={() => setShowLiveGuide(true)}
                         disabled={cameraPagesBusy}
                         data-testid="camera-guided-open"
-                        className="w-full min-h-[48px] px-4 py-2 rounded-xl border-2 border-slate-300 dark:border-[#24476F] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
+                        aria-label={isAr ? 'كاميرا بتوجيه صوتي' : L('Voice-guided camera')}
+                        className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{isAr ? 'كاميرا بتوجيه صوتي' : L('Voice-guided camera')}</span>

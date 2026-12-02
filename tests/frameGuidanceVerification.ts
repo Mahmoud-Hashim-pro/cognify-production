@@ -1,4 +1,4 @@
-import { analyzeFrame, chooseCue, CueSpeaker, cueFor, lumaFromRgba, type CueId } from '../src/lib/frameGuidance.js';
+import { analyzeFrame, chooseCue, CueSpeaker, MotionFilter, cueFor, lumaFromRgba, type CueId } from '../src/lib/frameGuidance.js';
 
 const W = 320, H = 240;
 
@@ -71,12 +71,26 @@ export function runFrameGuidanceVerification(): { passed: number; failed: number
   assert(s.next('closer', 0) === null, 'a cue is not spoken on its first reading');
   assert(s.next('closer', 400) === 'closer', 'a cue is spoken once it holds for two readings');
   assert(s.next('closer', 800) === null, 'the same cue is not repeated at once');
-  assert(s.next('closer', 7600) === 'closer', 'a cue that stays is repeated after 7 seconds');
-  s.next('ok', 8000); assert(s.next('ok', 8400) === 'ok', 'ok is said once when reached');
+  assert(s.next('closer', 7600) === null, 'a cue that stays is not repeated within 12 seconds');
+  assert(s.next('closer', 12400) === 'closer', 'a cue that stays is repeated after 12 seconds');
+  s.next('ok', 13000); assert(s.next('ok', 13400) === 'ok', 'ok is said once when reached');
   assert(s.next('ok', 20000) === null, 'ok is not repeated');
   const s2 = new CueSpeaker(); s2.next('dark', 0); s2.setSpeaking(true);
   assert(s2.next('dark', 400) === null, 'nothing is spoken over a cue still being said');
   const s3 = new CueSpeaker(); s3.next('dark', 0); s3.next('closer', 400);
   assert(s3.next('dark', 800) === null, 'a flickering reading does not speak');
+
+  // Motion smoothing + hysteresis (real-phone retune: handheld noise must not nag).
+  const mf = new MotionFilter();
+  assert(mf.next(9) === false, 'normal handheld noise does not raise the steady cue');
+  assert(mf.next(30) === false, 'a single motion spike does not raise the steady cue');
+  mf.next(25);
+  assert(mf.next(25) === true, 'sustained movement raises the steady cue');
+  assert(mf.next(14) === true, 'the cue stays while movement stays above the exit level (no flapping)');
+  mf.next(8);
+  assert(mf.next(6) === false, 'the cue clears once movement settles below the exit level');
+  assert(mf.next(null) === false, 'no previous frame means no motion claim');
+  assert(chooseCue(analyzeFrame(simulatedFrame(), W, H), true) === 'steady', 'the smoothed moving state can raise the steady cue');
+  assert(chooseCue(analyzeFrame(simulatedFrame({ cx: 120, cy: 90, angle: 20 }), W, H, simulatedFrame()), false) !== 'steady', 'the smoothed calm state keeps the raw motion reading from nagging');
   return { passed, failed };
 }
