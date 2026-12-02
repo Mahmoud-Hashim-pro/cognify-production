@@ -28,6 +28,12 @@ export function useEmergencySOS({
   const [sosIncidentId, setSosIncidentId] = useState<string>('');
   const [sosDispatchedChannels, setSosDispatchedChannels] = useState<string[]>([]);
   const isMountedRef = useRef(true);
+  // Guards against repeat dispatches: the countdown effect used to re-fire on every
+  // parent render (unstable deps) while the countdown sat at 0, spamming identical
+  // error toasts and repeat phone calls (Esraa 49729782). One trigger = one dispatch.
+  const dispatchFiredRef = useRef(false);
+  const speakSafeRef = useRef(speakSafe);
+  speakSafeRef.current = speakSafe;
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -40,6 +46,7 @@ export function useEmergencySOS({
     setShowEmergencyModal(false);
     setEmergencyCountdown(null);
     setSosDispatchStatus('idle');
+    dispatchFiredRef.current = false;
   }, []);
 
   const triggerEmergencySOS = useCallback(
@@ -50,6 +57,7 @@ export function useEmergencySOS({
       setSosDispatchStatus('idle');
       setSosIncidentId('');
       setSosDispatchedChannels([]);
+      dispatchFiredRef.current = false;
 
       if (typeof navigator !== 'undefined' && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -78,6 +86,11 @@ export function useEmergencySOS({
   useEffect(() => {
     if (emergencyCountdown === null) return;
     if (emergencyCountdown <= 0) {
+      // Fire exactly once per trigger, then clear the countdown so no re-render,
+      // geolocation update, or prop-identity change can dispatch again.
+      if (dispatchFiredRef.current) return;
+      dispatchFiredRef.current = true;
+      setEmergencyCountdown(null);
       setSosDispatchStatus('sending');
       const currentContacts = loadContacts();
       const lat = emergencyGeoCoords?.lat;
@@ -110,19 +123,17 @@ export function useEmergencySOS({
               ? `تم استلام وتوثيق الاستغاثة بالخادم (${res.incidentId})`
               : `SOS confirmed by server (${res.incidentId})`
           );
-          speakSafe(
+          speakSafeRef.current(
             isArabic
               ? 'تم تأكيد وصول نداء الاستغاثة بنجاح إلى الخادم والمرافقين'
               : L('Emergency SOS confirmed and dispatched by server')
           );
         } else {
+          // Failure is shown once as the SOS modal's inline status with the direct-call
+          // button; no error toast (toasts are transient and stack, the modal is where
+          // the user already is). The spoken warning and one direct-call fallback stay.
           setSosDispatchStatus('failed');
-          toast.error(
-            isArabic
-              ? 'تعذر الإرسال التلقائي عبر الخادم، يرجى الاتصال المباشر!'
-              : L('Server dispatch failed, please call directly')
-          );
-          speakSafe(
+          speakSafeRef.current(
             isArabic
               ? 'تنبيه: تعذر الإرسال التلقائي، جاري التحويل للاتصال المباشر'
               : L('Warning: Automated dispatch failed')
@@ -142,7 +153,8 @@ export function useEmergencySOS({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [emergencyCountdown, emergencyGeoCoords, isArabic, profile?.name, profile?.uid, speakSafe]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emergencyCountdown, emergencyGeoCoords, isArabic, profile?.name, profile?.uid]);
 
   return {
     showEmergencyModal,

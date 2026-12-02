@@ -50,6 +50,7 @@ import {
   FileQuestion,
   ShieldCheck,
   Mic,
+  Square,
   Lightbulb,
   Microscope,
   Camera,
@@ -106,6 +107,7 @@ import {
   AudioTranscriptSegment,
 } from '../lib/documentExtractor';
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
+import { downloadNativeDocx } from '../lib/docxExport';
 import { takePendingSharedFile } from '../lib/shareTarget';
 import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDeviceOcr';
 import { saveScannedPage, getScannedPages, listScannedBooks, deleteScannedBook, type ScannedBookMeta } from '../lib/scannedBookStore';
@@ -155,6 +157,15 @@ export default function AudioDocumentIntelligenceView({
   const [transcriptionStatusMsg, setTranscriptionStatusMsg] = useState<string>('');
   const [transcript, setTranscript] = useState<string>('');
   const [segments, setSegments] = useState<AudioTranscriptSegment[]>([]);
+  // Live lecture recording (ported from the removed Document Studio, Esraa 49719265)
+  const [isRecordingLecture, setIsRecordingLecture] = useState(false);
+  const [lectureRecordSeconds, setLectureRecordSeconds] = useState(0);
+  const lectureRecorderRef = useRef<MediaRecorder | null>(null);
+  const lectureRecordStreamRef = useRef<MediaStream | null>(null);
+  const lectureChunksRef = useRef<Blob[]>([]);
+  const lectureRecordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Language the generated study summary is written in (ar/en/fr), independent of UI language
+  const [summaryLang, setSummaryLang] = useState<'ar' | 'en' | 'fr'>(profile?.language === 'English' ? 'en' : profile?.language === 'French' ? 'fr' : 'ar');
   const [activeSegmentIndex, setActiveSegmentIndex] = useState<number>(0);
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
   const [speechRate, setSpeechRate] = useState<number>(1.0);
@@ -641,7 +652,10 @@ export default function AudioDocumentIntelligenceView({
   const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    acceptLectureAudioFile(file);
+  };
 
+  const acceptLectureAudioFile = (file: File) => {
     const validation = validateLectureAudioFile(file);
     if (!validation.valid) {
       const err = isAr ? validation.errorMessageAr : L(validation.errorMessageEn);
@@ -665,6 +679,113 @@ export default function AudioDocumentIntelligenceView({
       : `Selected audio "${file.name}" (${validation.format}, ${validation.sizeFormatted}). Ready to transcribe.`;
     toast.success(msg);
     announce(msg);
+  };
+
+  // ── Live lecture recording → same validation + transcription pipeline as uploads ──
+  const stopLectureRecordTimer = () => {
+    if (lectureRecordTimerRef.current) {
+      clearInterval(lectureRecordTimerRef.current);
+      lectureRecordTimerRef.current = null;
+    }
+  };
+
+  const startLectureRecording = async () => {
+    if (isRecordingLecture) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      lectureChunksRef.current = [];
+      lectureRecordStreamRef.current = stream;
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) lectureChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        lectureRecordStreamRef.current = null;
+        const blob = new Blob(lectureChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        lectureChunksRef.current = [];
+        if (blob.size === 0) {
+          const emptyMsg = isAr ? 'لم يتم التقاط أي صوت في التسجيل.' : L('No audio was captured in the recording.');
+          toast.warning(emptyMsg);
+          announce(emptyMsg);
+          return;
+        }
+        const file = new File([blob], `lecture-recording-${Date.now()}.webm`, { type: blob.type || 'audio/webm' });
+        acceptLectureAudioFile(file);
+      };
+      lectureRecorderRef.current = recorder;
+      recorder.start(1000);
+      setIsRecordingLecture(true);
+      setLectureRecordSeconds(0);
+      lectureRecordTimerRef.current = setInterval(() => setLectureRecordSeconds((s) => s + 1), 1000);
+      const msg = isAr ? 'بدأ تسجيل المحاضرة. اضغط إيقاف التسجيل عند الانتهاء.' : L('Lecture recording started. Press stop when done.');
+      announce(msg);
+      speak(msg, isAr ? 'Arabic' : 'English');
+    } catch (err: any) {
+      const errMsg = isAr
+        ? 'تعذر الوصول للميكروفون. اسمح بإذن الميكروفون أو ارفع ملفاً صوتياً بدلاً منه.'
+        : L('Microphone unavailable. Allow mic permission or upload an audio file instead.');
+      toast.error(errMsg);
+      announce(errMsg);
+    }
+  };
+
+  const stopLectureRecording = () => {
+    if (!isRecordingLecture) return;
+    stopLectureRecordTimer();
+    setIsRecordingLecture(false);
+    try {
+      lectureRecorderRef.current?.stop();
+    } catch { /* recorder already stopped */ }
+    lectureRecorderRef.current = null;
+    const msg = isAr ? 'انتهى التسجيل. الملف جاهز للتفريغ الصوتي.' : L('Recording finished. Ready to transcribe.');
+    announce(msg);
+    speak(msg, isAr ? 'Arabic' : 'English');
+  };
+
+  useEffect(() => {
+    return () => {
+      stopLectureRecordTimer();
+      try { lectureRecorderRef.current?.stop(); } catch { /* noop */ }
+      lectureRecordStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  // ── Word export of the transcript + study summary (ported from Document Studio) ──
+  const handleExportLectureDocx = async () => {
+    if (!transcript) {
+      toast.warning(isAr ? 'يرجى تفريغ المحاضرة أولاً' : L('Please transcribe the lecture first'));
+      return;
+    }
+    try {
+      const summaryText = lectureSummary
+        ? [
+            lectureSummary.shortSummary,
+            lectureSummary.detailedSummary,
+            lectureSummary.mainIdeas.length > 0
+              ? (summaryLang === 'ar' ? 'الأفكار الرئيسية:\n' : 'Main ideas:\n') + lectureSummary.mainIdeas.map((idea) => `- ${idea}`).join('\n')
+              : '',
+          ].filter(Boolean).join('\n\n')
+        : (summaryLang === 'ar' ? 'تفريغ صوتي للمحاضرة' : 'Lecture transcript');
+      await downloadNativeDocx({
+        title: audioFileName || (summaryLang === 'ar' ? 'محاضرة' : 'Lecture'),
+        summary: summaryText,
+        fullText: transcript,
+        lang: summaryLang,
+        authorOrSource: 'Rafiqi',
+        date: new Date().toISOString().slice(0, 10),
+      });
+      const msg = isAr ? 'تم تنزيل ملف Word للمحاضرة.' : L('Lecture Word document downloaded.');
+      toast.success(msg);
+      announce(msg);
+    } catch (err: any) {
+      toast.error(err?.message || (isAr ? 'تعذر تصدير ملف Word' : L('Could not export the Word document')));
+    }
   };
 
   const startTranscription = async () => {
@@ -718,6 +839,7 @@ export default function AudioDocumentIntelligenceView({
   };
 
   const handleResetAudio = () => {
+    if (isRecordingLecture) stopLectureRecording();
     pauseOrStopAudio();
     setAudioFile(null);
     setAudioFileName('');
@@ -880,7 +1002,7 @@ export default function AudioDocumentIntelligenceView({
     announce(isAr ? 'جارٍ استخراج الملخص الذكي الموثق من نص المحاضرة...' : L('Generating structured lecture summary...'));
 
     try {
-      const summary = await generateStructuredLectureSummary(transcript, isAr ? 'ar' : 'en', profile);
+      const summary = await generateStructuredLectureSummary(transcript, summaryLang, profile);
       setLectureSummary(summary);
       const msg = isAr ? 'تم توليد الملخص الدراسي الشامل بنجاح.' : L('Study summary generated successfully.');
       toast.success(msg);
@@ -1512,11 +1634,36 @@ export default function AudioDocumentIntelligenceView({
                 <button
                   type="button"
                   onClick={() => audioInputRef.current?.click()}
-                  className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                  disabled={isRecordingLecture}
+                  className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Upload className="w-4 h-4" />
                   <span>{isAr ? 'اختيار ملف صوتي' : L('Choose Audio')}</span>
                 </button>
+                <button
+                  type="button"
+                  data-testid="lecture-record-btn"
+                  onClick={isRecordingLecture ? stopLectureRecording : startLectureRecording}
+                  aria-live="polite"
+                  className={`w-full min-h-[48px] px-4 py-2 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer ${
+                    isRecordingLecture ? 'bg-[#C43D4D] hover:bg-[#A93240]' : 'bg-[#16845B] hover:bg-[#116B49]'
+                  }`}
+                >
+                  {isRecordingLecture ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  <span>
+                    {isRecordingLecture
+                      ? (isAr
+                          ? `إيقاف التسجيل (${Math.floor(lectureRecordSeconds / 60)}:${String(lectureRecordSeconds % 60).padStart(2, '0')})`
+                          : `Stop recording (${Math.floor(lectureRecordSeconds / 60)}:${String(lectureRecordSeconds % 60).padStart(2, '0')})`)
+                      : (isAr ? 'سجّل المحاضرة مباشرة' : L('Record the lecture live'))}
+                  </span>
+                </button>
+                {isRecordingLecture && (
+                  <p className="text-xs text-[#FFA4A4] flex items-center gap-2" role="status">
+                    <span className="w-2 h-2 rounded-full bg-[#C43D4D] animate-pulse" aria-hidden="true" />
+                    {isAr ? 'جارٍ التسجيل من الميكروفون...' : L('Recording from the microphone...')}
+                  </p>
+                )}
               </div>
 
               {/* Privacy Notice Disclosure */}
@@ -1825,6 +1972,25 @@ export default function AudioDocumentIntelligenceView({
                       <Sparkles className="w-4 h-4 text-[#4B9FE1]" />
                       <span>{isAr ? 'الملخص الدراسي الذكي الموثق' : L('Smart Grounded Study Summary')}</span>
                     </h3>
+                    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0A2342] border border-[#1769AA]/40 text-xs font-bold w-fit" role="group" aria-label={isAr ? 'لغة الملخص' : L('Summary language')}>
+                      {([
+                        { id: 'ar' as const, label: 'عربي' },
+                        { id: 'en' as const, label: 'EN' },
+                        { id: 'fr' as const, label: 'FR' },
+                      ]).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setSummaryLang(opt.id)}
+                          aria-pressed={summaryLang === opt.id}
+                          className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                            summaryLang === opt.id ? 'bg-[#1769AA] text-white' : 'text-[#94A3B8] hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
                     <button
                       type="button"
                       onClick={handleGenerateSummary}
@@ -1833,6 +1999,15 @@ export default function AudioDocumentIntelligenceView({
                     >
                       {isGeneratingSummary ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                       <span>{isAr ? 'توليد الملخص' : L('Generate Summary')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="lecture-export-docx-btn"
+                      onClick={handleExportLectureDocx}
+                      className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#0D2542] hover:bg-[#1769AA]/40 border border-[#1769AA]/60 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{isAr ? 'تنزيل المحاضرة كملف Word' : L('Download lecture as Word')}</span>
                     </button>
                   </div>
 

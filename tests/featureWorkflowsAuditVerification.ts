@@ -103,10 +103,11 @@ test('File Reader: Rejects oversized files according to strict quota boundaries'
   assert.ok(oversizedAudio.error?.includes('FILE_TOO_LARGE'), 'Must return FILE_TOO_LARGE error for audio');
 });
 
-test('File Reader: DocumentStudioModal provides retry state for failed files', () => {
-  const code = fs.readFileSync(path.join(rootDir, 'src/components/DocumentStudioModal.tsx'), 'utf-8');
-  assert.ok(code.includes('lastFailedFile'), 'Must maintain lastFailedFile state');
-  assert.ok(code.includes('processDocumentFile(lastFailedFile)'), 'Must allow instant retry on failure');
+test('Lectures: live recording, Word export and summary languages available after Document Studio removal', () => {
+  const code = fs.readFileSync(path.join(rootDir, 'src/components/AudioDocumentIntelligenceView.tsx'), 'utf-8');
+  assert.ok(code.includes('startLectureRecording') && code.includes('stopLectureRecording'), 'Must record lectures live from the microphone');
+  assert.ok(code.includes('handleExportLectureDocx'), 'Must export the lecture to a Word document');
+  assert.ok(code.includes('summaryLang'), 'Must let the user pick the summary language');
 });
 
 // ============================================================================

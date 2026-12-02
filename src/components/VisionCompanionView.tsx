@@ -72,6 +72,7 @@ import {
   getSpatialObjects,
   querySpatialMemory,
   loadSpatialObjectsFromFirestore,
+  formatTimeElapsed,
 } from '../lib/spatialMemoryEngine';
 import {
   createVisualCompanionSession,
@@ -367,9 +368,6 @@ const COMPANION_LANG_STORAGE_KEY = 'rafiqi_vision_companion_lang';
 
 export { cleanVisionDescription } from '../lib/visionCleaner';
 import { cleanVisionDescription } from '../lib/visionCleaner';
-export { exportToWordDocument, DOC_HISTORY_KEY } from './DocumentStudioModal';
-export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
-import DocumentStudioModal from './DocumentStudioModal';
 import HandwritingReader from './HandwritingReader';
 import GuidedPageReader from './GuidedPageReader';
 import LabelReader from './LabelReader';
@@ -613,14 +611,11 @@ export default function VisionCompanionView({
   // Targeted Object Query & Saved Memories
   const [targetItemQuery, setTargetItemQuery] = useState('');
   const [memorySearchQuery, setMemorySearchQuery] = useState('');
-  const [selectedMemoryCategory, setSelectedMemoryCategory] = useState<'all' | 'person' | 'object' | 'document'>('all');
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
-  const [showHandwriting, setShowHandwriting] = useState(false);
-  const [showLabel, setShowLabel] = useState(false);
-  const [showLive, setShowLive] = useState(false);
-  const [showBarcode, setShowBarcode] = useState(false);
+  // Quick-read readers behave as an accordion: only one reader can be open at a time.
+  const [openQuickReader, setOpenQuickReader] = useState<'hand' | 'label' | 'live' | 'barcode' | null>(null);
   const [copiedText, setCopiedText] = useState(false);
 
   // Camera acquisition helper with prompt detection, proper timer cleanup, and prevention of retry cascades
@@ -974,7 +969,6 @@ export default function VisionCompanionView({
   );
   const [spatialQueryInput, setSpatialQueryInput] = useState('');
   const [spatialQueryResult, setSpatialQueryResult] = useState<string | null>(null);
-  const [showDocStudio, setShowDocStudio] = useState(false);
   const [mediaConsentAction, setMediaConsentAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
@@ -1060,20 +1054,17 @@ export default function VisionCompanionView({
 
   const memories = profile?.visionMemories || [];
 
+  // Saved-memory search covers every saved item directly; category filter chips were removed
+  // per Esraa's request (49718106) so one search box searches the whole memory.
   const filteredMemories = useMemo(() => {
     return memories.filter((m) => {
-      const matchesCat =
-        selectedMemoryCategory === 'all' ||
-        (selectedMemoryCategory === 'person' && m.memoryType === 'person') ||
-        (selectedMemoryCategory === 'object' && (m.memoryType === 'object' || !m.memoryType)) ||
-        (selectedMemoryCategory === 'document' && m.memoryType === 'document');
       const matchesSearch =
         !memorySearchQuery.trim() ||
         m.label.toLowerCase().includes(memorySearchQuery.toLowerCase()) ||
         m.description.toLowerCase().includes(memorySearchQuery.toLowerCase());
-      return matchesCat && matchesSearch;
+      return matchesSearch;
     });
-  }, [memories, selectedMemoryCategory, memorySearchQuery]);
+  }, [memories, memorySearchQuery]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -2356,11 +2347,14 @@ Examine what is visible in front of the camera right now with utmost precision:
           <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
           <div className="grid grid-cols-2 gap-3">
             {([
-              { key: 'hand', open: showHandwriting, toggle: () => setShowHandwriting((v) => !v), Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
-              { key: 'label', open: showLabel, toggle: () => setShowLabel((v) => !v), Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
-              { key: 'live', open: showLive, toggle: () => setShowLive((v) => !v), Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
-              { key: 'barcode', open: showBarcode, toggle: () => setShowBarcode((v) => !v), Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
-            ] as const).map(({ key, open, toggle, Icon, label, close }) => (
+              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
+              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
+              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
+              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
+            ] as const).map(({ key, Icon, label, close }) => {
+              const open = openQuickReader === key;
+              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
+              return (
               <button
                 key={key}
                 type="button"
@@ -2376,17 +2370,18 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </span>
                 <span className="text-xs font-bold leading-snug">{open ? close : label}</span>
               </button>
-            ))}
+              );
+            })}
           </div>
-          {showHandwriting && <HandwritingReader isAr={companionLang === 'ar'} />}
-          {showLabel && <LabelReader isAr={companionLang === 'ar'} />}
-          {showLive && (
+          {openQuickReader === 'hand' && <HandwritingReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'label' && <LabelReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'live' && (
             <LiveTextCamera
               isAr={companionLang === 'ar'}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          {showBarcode && <BarcodeReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'barcode' && <BarcodeReader isAr={companionLang === 'ar'} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
@@ -3793,44 +3788,14 @@ Examine what is visible in front of the camera right now with utmost precision:
                 <span>{t('Spatial Map', 'المسار المكاني')}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowDocStudio(true)}
-                data-testid="open-doc-studio-btn"
-                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#1769AA]" />
-                <span>{t('Doc Studio', 'استوديو المستندات')}</span>
-              </button>
+              {/* Doc Studio entry removed per Esraa 49719265: its unique features (live lecture
+                  recording, Word export, summary translation) moved to the Audio & Documents
+                  lectures tab; the rest duplicated that page. */}
             </div>
           </div>
 
-          {/* Search & Category Filter Controls */}
+          {/* Search across all saved memories (category filter chips removed per Esraa 49718106) */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 p-1 bg-[#0A2342] rounded-xl border border-[#07558A]/60 text-xs font-bold">
-              {(
-                [
-                  { id: 'all', labelEn: 'All', labelAr: 'الكل' },
-                  { id: 'person', labelEn: 'People', labelAr: 'أشخاص' },
-                  { id: 'object', labelEn: 'Objects', labelAr: 'أشياء' },
-                  { id: 'document', labelEn: 'Docs', labelAr: 'وثائق' },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedMemoryCategory(cat.id)}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    selectedMemoryCategory === cat.id
-                      ? 'bg-[#1769AA] text-[#0A2342]'
-                      : 'text-[#B9CDE3] hover:text-white'
-                  }`}
-                >
-                  {companionLang === 'ar' ? cat.labelAr : L(cat.labelEn)}
-                </button>
-              ))}
-            </div>
-
             <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
               <Search className="w-3.5 h-3.5 text-[#1769AA] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -4082,8 +4047,11 @@ Examine what is visible in front of the camera right now with utmost precision:
                         className="p-2 rounded-lg bg-[#0A2342] border border-[#07558A]/60 flex items-center justify-between text-xs"
                       >
                         <span className="text-[#F5F8FF] font-medium">{rec.objectName}</span>
-                        <span className="text-xs text-[#B9CDE3]/60">
+                        <span className="text-xs text-[#B9CDE3]/60 text-end">
                           {rec.relativePosition?.distance ? `${rec.relativePosition.distance}` : (rec.room || 'Detected')}
+                          <span className="block text-[10px] text-[#B9CDE3]/45">
+                            {t('Last seen:', 'آخر رصد:')} {formatTimeElapsed(rec.lastSeenTimestamp, companionLang === 'ar' ? 'ar' : companionLang === 'fr' ? 'fr' : 'en')}
+                          </span>
                         </span>
                       </div>
                     ))
@@ -4174,14 +4142,6 @@ Examine what is visible in front of the camera right now with utmost precision:
         </div>
       )}
 
-      {/* Document & Lecture Studio Modal */}
-      <DocumentStudioModal
-        isOpen={showDocStudio}
-        onClose={() => setShowDocStudio(false)}
-        profile={profile}
-        companionLang={companionLang}
-        onAnnounce={(msg) => setAnnounce(msg)}
-      />
 
       {/* One-time informed consent before first camera/mic use (spoken + written) */}
       {mediaConsentAction && (

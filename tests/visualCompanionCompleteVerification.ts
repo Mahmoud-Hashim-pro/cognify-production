@@ -151,9 +151,8 @@ assert(
   'One-click copy to clipboard with auditory live region confirmation'
 );
 assert(
-  visionContent.includes('DocumentStudioModal') &&
-  visionContent.includes('setShowDocStudio'),
-  'Deep integration with Document & Lecture Studio for multi-page scanning'
+  visionContent.includes('GuidedPageReader'),
+  'Deep integration with the guided page scanner for multi-page scanning (Document Studio removed, Esraa 49719265)'
 );
 
 // ── 6. EVERYDAY WORKFLOWS & ITEM FINDER ──
@@ -187,8 +186,8 @@ assert(
 assert(
   visionContent.includes('filteredMemories') &&
   visionContent.includes('deleteMemory') &&
-  visionContent.includes('selectedMemoryCategory'),
-  'Saved Memories hub allows filtering by person, object, and document with speech playback'
+  visionContent.includes('memorySearchQuery'),
+  'Saved Memories hub searches across all saved items directly (category chips removed, Esraa 49718106)'
 );
 
 // ── 8. ACCESSIBILITY & KEYBOARD SHORTCUTS ──

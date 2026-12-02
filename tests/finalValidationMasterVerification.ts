@@ -183,9 +183,9 @@ test(11, 'Core Feature Workflows: Validated end-to-end integration across all fe
   assert.ok(visionCode.includes('describeScene'), 'Visual assistant must support on-demand scene description');
   assert.ok(visionCode.includes('Upload photo') || visionCode.includes('رفع صورة من جهازك'), 'Must provide photo upload fallback');
 
-  const docCode = fs.readFileSync(path.join(rootDir, 'src/components/DocumentStudioModal.tsx'), 'utf-8');
-  assert.ok(docCode.includes('handleSeekAudio'), 'Audio transcription must support seeking by timestamp');
-  assert.ok(docCode.includes('exportToWordDocument') || docCode.includes('exportTranscriptToDocx'), 'Must export formatted Word documents');
+  const docCode = fs.readFileSync(path.join(rootDir, 'src/components/AudioDocumentIntelligenceView.tsx'), 'utf-8');
+  assert.ok(docCode.includes('getSegmentPlaybackRange') || docCode.includes('playSegment'), 'Audio transcription must support seeking by timestamp');
+  assert.ok(docCode.includes('handleExportLectureDocx') || docCode.includes('downloadNativeDocx'), 'Must export formatted Word documents');
 
   const bookCode = fs.readFileSync(path.join(rootDir, 'src/components/AccessibleBookStudioView.tsx'), 'utf-8');
   assert.ok(bookCode.includes('handleImportFromFileReader'), 'Book Studio must support 1-click import from File Reader');
