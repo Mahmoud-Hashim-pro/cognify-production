@@ -141,7 +141,10 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct disability tab shorthands (e.g. #vision, #deaf, #hub, #progress, #book_studio, #toolkit)
-  if (clean === 'toolkit' || clean === 'assistant' || clean === 'scanner' || clean === 'stickers') return { view: 'toolkit' };
+  if (clean === 'toolkit' || clean === 'assistant') return { view: 'toolkit' };
+  // صفحة الأدوات أُزيلت من الواجهة: روابط السكانر والملصقات القديمة تفتح أدوات الرؤية الحقيقية مباشرة
+  if (clean === 'scanner') return { view: 'disability', tab: 'vision', params: { tool: 'read' } };
+  if (clean === 'stickers') return { view: 'disability', tab: 'vision', params: { tool: 'product' } };
   if (clean === 'studio' || clean === 'book_studio' || clean === 'book-studio' || clean === 'books') return { view: 'book_studio' };
   if (clean === 'vision') return { view: 'disability', tab: 'vision' };
   // The deaf/hearing suite was removed; old links land on the hub.
