@@ -59,7 +59,7 @@ export function runFrameGuidanceVerification(): { passed: number; failed: number
   assert(cue(simulatedFrame({ angle: 3, pw: 200, ph: 140 })) === 'ok', 'a small tilt is not nagged about');
   assert(cue(simulatedFrame({ table: 10, page: 40 })) === 'dark', 'a dark frame says the light is low');
   assert(cue(simulatedFrame({ table: 210, page: 225, text: false })) === 'no_page', 'a light page on a light table says it cannot see the edges (no false claim)');
-  assert(cue(simulatedFrame({ blur: 3 })) === 'blur', 'a blurry page says the picture looks blurry');
+  assert(cue(simulatedFrame({ blur: 4 })) === 'blur', 'a blurry page says the picture looks blurry');
   assert(cue(simulatedFrame(), simulatedFrame({ cx: 120, cy: 90, angle: 20 })) === 'steady', 'big change between frames says hold steady');
   assert(chooseCue(null) === 'unavailable', 'no analysis says so honestly');
   assert(cue(simulatedFrame({ noise: 30 })) !== 'unavailable', 'noise does not break the analysis');

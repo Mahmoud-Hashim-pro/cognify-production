@@ -148,7 +148,7 @@ export function analyzeFrame(luma: Uint8ClampedArray, w: number, h: number, prev
   let brightCount = 0;
   for (let i = 0; i < luma.length; i++) { if (luma[i] > o.t) { mask[i] = 1; brightCount++; } }
   const brightFrac = brightCount / luma.length;
-  const separated = o.eta > 0.5 && o.brightMean - o.darkMean > 40 && brightFrac > 0.04 && brightFrac < 0.985;
+  const separated = o.eta > 0.4 && o.brightMean - o.darkMean > 30 && brightFrac > 0.04 && brightFrac < 0.985;
   if (separated) {
     const colCount = new Array(w).fill(0);
     const rowCount = new Array(h).fill(0);
@@ -211,13 +211,15 @@ export const THRESHOLDS = {
   // cleared only below `motionExit`.
   motion: 18,
   motionExit: 12,
-  glare: 0.22,
-  closer: 0.35,
+  glare: 0.3,
+  closer: 0.22,
   tooClose: 0.97,
-  tiltDeg: 6,
-  // Tuned on simulated frames only; must be checked on a real phone.
-  blur: 40,
+  tiltDeg: 10,
+  blur: 20,
 };
+// Guidance strictness was relaxed after real-phone feedback: the ok state must
+// be reachable with a normally held phone, or auto-capture never fires and the
+// cues nag. The steady/dark readings stay strict; framing tolerances are humane.
 
 /** The one most useful cue for this frame, in priority order. */
 export function chooseCue(r: FrameReport | null, moving?: boolean): CueId {
@@ -225,7 +227,9 @@ export function chooseCue(r: FrameReport | null, moving?: boolean): CueId {
   if ((r.pageLuma ?? r.meanLuma) < THRESHOLDS.dark) return 'dark';
   const isMoving = moving ?? (r.motion !== null && r.motion > THRESHOLDS.motion);
   if (isMoving) return 'steady';
-  if (r.saturatedFrac > THRESHOLDS.glare && r.page.found) return 'glare';
+  // Glare means bright spots on an otherwise dimmer page. A page that is
+  // uniformly paper-white is well lit, not glaring - do not nag about it.
+  if (r.saturatedFrac > THRESHOLDS.glare && r.page.found && (r.pageLuma ?? r.meanLuma) < 200) return 'glare';
   if (!r.page.found) return 'no_page';
   const t = r.page.touches;
   const touchCount = Number(t.left) + Number(t.right) + Number(t.top) + Number(t.bottom);

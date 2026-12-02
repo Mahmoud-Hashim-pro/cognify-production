@@ -143,3 +143,48 @@ export async function ocrImageDataUrl(
 export function bookResumeKey(file: File): string {
   return `rafiqi_ocr_${file.name}_${file.size}`;
 }
+
+// ── Camera page reading (guided camera in the Visual Assistant) ─────────────
+// One warm worker for the whole session: starting the engine costs seconds on a
+// phone, and paying that per photo made camera reading feel broken.
+let cameraWorker: TesseractWorker | null = null;
+
+export type CameraPageRead =
+  | { ok: true; text: string; lowConfidence: boolean }
+  | { ok: false; reason: 'empty' | 'timeout' | 'failed' };
+
+/**
+ * Reads one photographed page fully on the device. Never hangs past timeoutMs:
+ * a worker whose read never settles is discarded so the next photo starts
+ * fresh. Empty results are reported honestly, never as success.
+ */
+export async function readCameraPage(file: File, timeoutMs = 90000): Promise<CameraPageRead> {
+  const timeoutError = new Error('camera-ocr-timeout');
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  const withTimeout = <T,>(p: Promise<T>): Promise<T> =>
+    new Promise<T>((resolve, reject) => {
+      timeoutId = setTimeout(() => reject(timeoutError), timeoutMs);
+      p.then(
+        (v) => { if (timeoutId) clearTimeout(timeoutId); resolve(v); },
+        (e) => { if (timeoutId) clearTimeout(timeoutId); reject(e); }
+      );
+    });
+  try {
+    const { downscaleImageFile } = await import('./visionRead');
+    const dataUrl = await downscaleImageFile(file, 1800, 0.92);
+    if (!cameraWorker) cameraWorker = await withTimeout(createOcrWorker());
+    const result = await withTimeout(ocrImageDataUrl(cameraWorker, dataUrl));
+    const text = (result.text || '').trim();
+    if (!text) return { ok: false, reason: 'empty' };
+    return { ok: true, text, lowConfidence: result.lowConfidence };
+  } catch (err) {
+    if (err === timeoutError) {
+      try { await cameraWorker?.terminate(); } catch { /* ignore */ }
+      cameraWorker = null;
+      return { ok: false, reason: 'timeout' };
+    }
+    return { ok: false, reason: 'failed' };
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
+}

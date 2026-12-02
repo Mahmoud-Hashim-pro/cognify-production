@@ -56,7 +56,6 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
-import LiveScanGuide from './LiveScanGuide';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -300,10 +299,6 @@ export default function AudioDocumentIntelligenceView({
   // Each photo becomes a page in the reader. OCR runs on the device with the
   // same bundled Tesseract data, so a whole book can be photographed page by
   // page with no network and no cost.
-  const cameraInputRef = useRef<HTMLInputElement | null>(null);
-  const [cameraPagesBusy, setCameraPagesBusy] = useState(false);
-  const [cameraPagesNote, setCameraPagesNote] = useState<string>('');
-  const [showLiveGuide, setShowLiveGuide] = useState<boolean>(false);
   // ── Read a web link aloud (free: our own endpoint fetches the page) ──
   const [linkInput, setLinkInput] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
@@ -352,91 +347,6 @@ export default function AudioDocumentIntelligenceView({
   };
 
 
-  const processPhotoFile = async (file: File) => {
-    setCameraPagesBusy(true);
-    const adding = isAr ? 'بنقرا الصفحة اللي صورتها على الجهاز...' : L('Reading the page you photographed on this device...');
-    setCameraPagesNote(adding);
-    announce(adding);
-    speak(adding, isAr ? 'Arabic' : 'English');
-    let worker: any = null;
-    // A hung OCR step (worker that never loads, recognition that never settles)
-    // must not leave the spinner forever: cap the whole read and fail honestly.
-    const OCR_TIMEOUT_MS = 90000;
-    const timeoutError = new Error('camera-ocr-timeout');
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-    const withTimeout = <T,>(p: Promise<T>): Promise<T> =>
-      new Promise<T>((resolve, reject) => {
-        timeoutId = setTimeout(() => reject(timeoutError), OCR_TIMEOUT_MS);
-        p.then(
-          (v) => { if (timeoutId) clearTimeout(timeoutId); resolve(v); },
-          (e) => { if (timeoutId) clearTimeout(timeoutId); reject(e); }
-        );
-      });
-    try {
-      const { downscaleImageFile } = await import('../lib/visionRead');
-      const dataUrl = await downscaleImageFile(file, 1800, 0.92);
-      const ocrModule = await import('../lib/onDeviceOcr');
-      worker = await ocrModule.createOcrWorker();
-      const result = await withTimeout(ocrModule.ocrImageDataUrl(worker, dataUrl));
-      const cleanText = (result.text || '').trim();
-      if (!cleanText) {
-        // Empty OCR must never look like success: no page is added and the user
-        // is told, out loud, that nothing readable was found.
-        const msg = isAr
-          ? 'الصفحة اتصوّرت بس مقدرناش نلاقي فيها كلام واضح. جرّبي إضاءة أحسن أو ثبّتي الموبايل أكتر.'
-          : L('The photo was taken but I could not find clear text on it. Try better light or hold the phone steadier.');
-        setCameraPagesNote(msg);
-        announce(msg);
-        speak(msg, isAr ? 'Arabic' : 'English');
-        return;
-      }
-      const pageNum = docPages.length + 1;
-      const pageText = result.lowConfidence
-        ? `${isAr ? '[ثقة منخفضة: قد يكون فيه أخطاء في القراءة]' : '[Low confidence: this page may contain reading errors]'}\n${result.text}`
-        : result.text;
-      const nextPages = [...docPages, { pageNum, text: pageText, isScanned: false }];
-      setDocPages(nextPages);
-      setDocText(nextPages.map((p) => p.text).join('\n\n'));
-      setIsDocScanned(false);
-      if (!docTitle) {
-        // Photographed pages become their own document; give it an honest name.
-        setDocTitle(isAr ? 'صفحات مصوّرة' : L('Photographed pages'));
-        setDocType('pdf');
-      }
-      // Blind-first: a photographed page is read aloud right away. Listening is
-      // how the user verifies the scan; silence after capture reads as broken.
-      const msg = isAr
-        ? `تمت إضافة صفحة ${pageNum}. بقراها دلوقتي. لو فيه صفحة تانية، صوّريها عادي.`
-        : L(`Page ${pageNum} added. Reading it now. If there is another page, photograph it as usual.`);
-      setCameraPagesNote(msg);
-      announce(msg);
-      setCurrentPage(pageNum);
-      readPageAloud(pageNum, nextPages);
-    } catch (err) {
-      const timedOut = err === timeoutError;
-      const msg = timedOut
-        ? (isAr
-          ? 'القراءة خدت وقت طويل أوي ووقفت. جرّبي صورة أوضح أو إضاءة أحسن.'
-          : L('Reading took too long and stopped. Try a clearer photo or better light.'))
-        : (isAr
-          ? 'مقدرناش نقرا الصفحة دي على الجهاز. جرّبي صورة أوضح أو إضاءة أحسن.'
-          : L('Could not read this page on the device. Try a clearer photo or better light.'));
-      setCameraPagesNote(msg);
-      announce(msg);
-      speak(msg, isAr ? 'Arabic' : 'English');
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
-      try { await worker?.terminate(); } catch { /* ignore */ }
-      setCameraPagesBusy(false);
-    }
-  };
-
-  const handleCameraPage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    await processPhotoFile(file);
-  };
 
   const runLocalOcr = async () => {
     if (!docFile || localOcrStatus === 'running') return;
@@ -2200,59 +2110,10 @@ export default function AudioDocumentIntelligenceView({
                     )}
                   </div>
 
-                  {/* 2. Camera */}
-                  <div className="rounded-2xl border-2 border-slate-300 dark:border-[#24476F] shadow-sm p-4 space-y-3">
-                    <div className="space-y-1">
-                      <h4 className="text-sm font-bold text-white">{isAr ? 'تصوير صفحات بالكاميرا' : L('Photograph pages')}</h4>
-                      <p className="text-xs leading-relaxed text-[#94A3B8]">
-                        {isAr ? 'كل صورة بتبقى صفحة، وبتتقرا على الجهاز بدون نت.' : L('Each photo becomes a page, read on the device with no network.')}
-                      </p>
-                    </div>
-                    <input
-                      ref={cameraInputRef}
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      onChange={handleCameraPage}
-                      className="hidden"
-                      id="camera-page-input"
-                      aria-label={isAr ? 'صوّر صفحة' : L('Photograph a page')}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => cameraInputRef.current?.click()}
-                      disabled={cameraPagesBusy}
-                      data-testid="camera-page-add"
-                      className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
-                    >
-                      <Camera className="w-4 h-4" />
-                      <span>{cameraPagesBusy ? (isAr ? 'بنقرا الصفحة...' : L('Reading the page...')) : (isAr ? 'صوّر صفحة وأضفها' : L('Photograph a page and add it'))}</span>
-                    </button>
-                    {cameraPagesNote && (
-                      <p className="text-xs font-bold leading-relaxed" data-testid="camera-pages-note">{cameraPagesNote}</p>
-                    )}
-                    {!showLiveGuide && (
-                      <button
-                        type="button"
-                        onClick={() => setShowLiveGuide(true)}
-                        disabled={cameraPagesBusy}
-                        data-testid="camera-guided-open"
-                        aria-label={isAr ? 'كاميرا بتوجيه صوتي' : L('Voice-guided camera')}
-                        className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 disabled:opacity-60"
-                      >
-                        <Camera className="w-4 h-4" />
-                        <span>{isAr ? 'كاميرا بتوجيه صوتي' : L('Voice-guided camera')}</span>
-                      </button>
-                    )}
-                    {showLiveGuide && (
-                      <LiveScanGuide
-                        isAr={isAr}
-                        busy={cameraPagesBusy || isReadingDocAloud}
-                        onCapture={(f) => void processPhotoFile(f)}
-                        onClose={() => setShowLiveGuide(false)}
-                      />
-                    )}
-                  </div>
+                  {/* Camera page scanning lived here; it moved to the Visual
+                      Assistant (Dec 2026, Esraa's decision: too slow and too
+                      strict in the reader). The flow there: guided framing,
+                      auto-capture, on-device OCR, read aloud, saved as a book. */}
 
                   {/* 3. Web link */}
                   <div className="rounded-2xl border-2 border-slate-300 dark:border-[#24476F] shadow-sm p-4 space-y-3">

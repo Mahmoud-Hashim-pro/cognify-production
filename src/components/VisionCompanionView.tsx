@@ -371,6 +371,7 @@ export { exportToWordDocument, DOC_HISTORY_KEY } from './DocumentStudioModal';
 export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
 import DocumentStudioModal from './DocumentStudioModal';
 import HandwritingReader from './HandwritingReader';
+import GuidedPageReader from './GuidedPageReader';
 import LabelReader from './LabelReader';
 import LiveTextCamera from './LiveTextCamera';
 import BarcodeReader from './BarcodeReader';
@@ -509,6 +510,7 @@ export default function VisionCompanionView({
   const [currentDocumentResult, setCurrentDocumentResult] = useState<StructuredDocumentResult | null>(null);
 
   // Supported languages: Arabic, English, French (Declared early for child callbacks)
+  const [pageReaderOpen, setPageReaderOpen] = useState(false);
   const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(() => {
     if (typeof window !== 'undefined') {
       const saved = window.localStorage.getItem(COMPANION_LANG_STORAGE_KEY);
@@ -3084,6 +3086,18 @@ Examine what is visible in front of the camera right now with utmost precision:
                 <span>{t('Read Text', 'قراءة النص')}</span>
               </button>
 
+              {/* Guided page scanner: voice-guided framing, auto-capture, on-device OCR, read aloud, saved as a book */}
+              <button
+                type="button"
+                onClick={() => { stopCamera(); setPageReaderOpen(true); }}
+                aria-label={t('Guided page scanner: photograph book pages and hear them read', 'تصوير صفحات كتاب بتوجيه صوتي وقراءتها')}
+                data-testid="guided-reader-open"
+                className="px-5 py-3 min-h-[46px] rounded-full bg-[#092747] border border-[#07558A] hover:border-[#1769AA] hover:bg-[#082344] text-[#F5F8FF] font-bold text-xs sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              >
+                <FileText className="w-4 h-4 text-[#1769AA]" />
+                <span>{t('Guided Page Scanner', 'تصوير صفحات بتوجيه صوتي')}</span>
+              </button>
+
               {/* Secondary Action: Test Audio / Demo Sample */}
               <button
                 type="button"
@@ -3097,6 +3111,10 @@ Examine what is visible in front of the camera right now with utmost precision:
             </section>
           );
         })()}
+
+        {pageReaderOpen && (
+          <GuidedPageReader lang={companionLang} onClose={() => setPageReaderOpen(false)} />
+        )}
 
         {/* ── 4. LATEST RESULT SECTION ("آخر نتيجة") ── */}
         <section
