@@ -178,7 +178,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
       {/* Language Selection */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {[
-          { id: 'Arabic', label: 'العربية (Arabic)', badge: 'موصى به' },
+          { id: 'Arabic', label: 'العربية', badge: 'موصى به' },
           { id: 'English', label: 'English', badge: 'Full Support' },
           { id: 'French', label: 'Français', badge: 'Support complet' },
         ].map((langOpt) => (
@@ -214,7 +214,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
                   : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-600 dark:text-slate-400'
               }`}
             >
-              <span>اللهجة المصرية (Egyptian Arabic)</span>
+              <span>اللهجة المصرية</span>
               <span className="text-xs font-normal text-slate-500 dark:text-[#94A3B8]">شروحات وأوصاف مبسطة ودارجة</span>
             </button>
             <button
@@ -226,7 +226,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
                   : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-600 dark:text-slate-400'
               }`}
             >
-              <span>الفصحى المعاصرة (Modern Standard)</span>
+              <span>الفصحى المعاصرة</span>
               <span className="text-xs font-normal text-slate-500 dark:text-[#94A3B8]">لغة رسمية وأكاديمية دقيقة</span>
             </button>
           </div>
@@ -860,7 +860,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
 
       {/* Footer Branding Note */}
       <div className="text-xs text-slate-400 dark:text-[#94A3B8] font-mono tracking-widest uppercase pb-4">
-        Rafiqi · Universal Accessibility
+        {language === 'Arabic' ? 'رفيقى · إتاحة للجميع' : 'Rafiqi · Universal Accessibility'}
       </div>
     </div>
   );
