@@ -8,7 +8,7 @@ import {
   Reminder, addReminder, deleteReminder, describeReminder, ensureNotificationPermission,
   loadReminders, msUntilNextFire,
 } from '../lib/reminders';
-import { loadContacts, makePhoneCall, sendWhatsAppMessage, EmergencyContact } from '../lib/contacts';
+import { loadContacts, makePhoneCall, sendWhatsAppMessage, isValidContactPhone, EmergencyContact } from '../lib/contacts';
 import { answerQuickQuestion } from '../lib/locationAwareness';
 
 export interface DailyAidsViewProps {
@@ -203,6 +203,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
           </p>
           )}
           {contacts.map((c) => (
+            isValidContactPhone(c.phone) ? (
             <div key={c.id} className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -221,6 +222,14 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
                 {isArabic ? 'واتساب' : L('WhatsApp')}
               </button>
             </div>
+            ) : (
+            <div key={c.id} className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 p-4 text-center space-y-1">
+              <p className="text-lg font-bold text-slate-800 dark:text-slate-200">{isArabic ? (c.nameAr || c.nameEn) : (c.nameEn || c.nameAr)}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {isArabic ? 'الرقم مش متسجل — ضيفه من الإعدادات' : L('Number not set - add it from settings')}
+              </p>
+            </div>
+            )
           ))}
         </section>
 

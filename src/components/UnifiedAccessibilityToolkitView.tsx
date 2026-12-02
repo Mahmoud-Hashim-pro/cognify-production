@@ -514,15 +514,15 @@ export default function UnifiedAccessibilityToolkitView({
           e.preventDefault();
           tabs[n]?.focus();
         }}
-        className={`px-3 py-3 border-b grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0 ${
+        className={`px-3 py-3 border-b grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 ${
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-50 border-stone-200'
         }`}
       >
         {[
-          { id: 'see_understand' as const, labelAr: 'شاهد وافهم (ملصقات ومشاهد)', labelEn: 'See & Understand (Stickers & Scene)', Icon: Eye },
-          { id: 'read_scan' as const, labelAr: 'اقرأ وامسح (سكانر و PDF)', labelEn: 'Read & Scan (Scanner & PDF)', Icon: ScanLine },
-          { id: 'listen_transcribe' as const, labelAr: 'استمع وفرّغ (المحاضرات)', labelEn: 'Listen & Transcribe', Icon: Headphones },
-          { id: 'environment' as const, labelAr: 'مساعد البيئة (إضاءة وضوضاء)', labelEn: 'Environment Assistant (Light & Noise)', Icon: Leaf },
+          { id: 'see_understand' as const, labelAr: 'شاهد وافهم', labelEn: 'See & Understand', Icon: Eye },
+          { id: 'read_scan' as const, labelAr: 'اقرأ وامسح', labelEn: 'Read & Scan', Icon: ScanLine },
+          { id: 'listen_transcribe' as const, labelAr: 'استمع وفرّغ', labelEn: 'Listen & Transcribe', Icon: Headphones },
+          { id: 'environment' as const, labelAr: 'مساعد البيئة', labelEn: 'Environment Assistant', Icon: Leaf },
           { id: 'cognitive_gym' as const, labelAr: 'صالة التفكير والتركيز', labelEn: 'Thinking & Focus Gym', Icon: Brain },
           { id: 'saved_activity' as const, labelAr: 'السجل والنتائج المحفوظة', labelEn: 'Saved Results & Activity', Icon: Clock },
         ].map((cat) => {
@@ -537,7 +537,7 @@ export default function UnifiedAccessibilityToolkitView({
                 setActiveCategory(cat.id);
                 announceToScreenReader(localize(profile.language, cat.labelEn, cat.labelAr));
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center text-center gap-1.5 min-w-0 leading-snug sm:shrink-0 min-h-[48px] sm:basis-auto sm:flex-none ${
+              className={`px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center text-center gap-1.5 min-w-0 w-full leading-snug min-h-[56px] ${
                 isSelected
                   ? 'bg-teal-700 text-white shadow-sm font-black'
                   : isDarkMode
