@@ -1636,7 +1636,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               <h1 className="font-bold text-sm sm:text-base text-[#F8FAFC] leading-none truncate">
                 {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
               </h1>
-              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
+              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#0D4778] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
                 Rafiqi
               </span>
             </div>

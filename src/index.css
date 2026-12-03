@@ -1211,6 +1211,13 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .text-\[\#F8FAFC\],
 :root:not(.dark) .tool-auto .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
 :root:not(.dark) .tool-auto .text-\[\#CBD5E1\] { color: #334155 !important; }
+
+/* Privacy/security center in light mode (root surface + cards were staying dark with unreadable text) */
+:root:not(.dark) .tool-auto.bg-\[\#0B0F14\] { background-color: #F5F9FD !important; color: #0F172A !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0B0F14\] { background-color: #F1F5F9 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
+:root:not(.dark) .tool-auto .border-\[\#33404E\] { border-color: #CBD5E1 !important; }
+:root:not(.dark) .tool-auto .text-\[\#93FFD8\] { color: #047857 !important; }
 :root:not(.dark) .tool-auto .text-\[\#94A3B8\],
 :root:not(.dark) .tool-auto .text-\[\#64748B\] { color: #475569 !important; }
 :root:not(.dark) .tool-auto .text-\[\#4B9FE1\] { color: #1769AA !important; }

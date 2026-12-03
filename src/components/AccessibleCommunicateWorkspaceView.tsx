@@ -592,7 +592,7 @@ ${incomingMessageText}`;
                     <button
                       type="button"
                       onClick={handleDisconnectAssistance}
-                      className="min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <PhoneOff className="w-4 h-4" />
                       <span>{localize(profile.language, 'End & Stop Stream Now', 'إنهاء الاتصال وقطع البث فوراً')}</span>
@@ -1072,7 +1072,7 @@ ${incomingMessageText}`;
                       type="button"
                       disabled={!incomingMessageText.trim() || replyStatus === 'working'}
                       onClick={() => handleDraftReply(t)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                      className={`flex-1 min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer disabled:opacity-50 ${
                         replyTone === t && replyText
                           ? 'bg-[#1769AA] text-white shadow-sm'
                           : 'bg-[#112C4F] text-[#94A3B8] border border-[#24476F]'

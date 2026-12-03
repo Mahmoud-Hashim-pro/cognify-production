@@ -1114,7 +1114,7 @@ export default function StudentSettingsView({
                         toast.error(localize(profile.language, 'Failed to log out safely', 'فشل تسجيل الخروج، يرجى المحاولة مرة أخرى'));
                       }
                     }}
-                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300 hover:text-white transition-all cursor-pointer active:scale-95 flex items-center gap-2"
+                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-white transition-all cursor-pointer active:scale-95 flex items-center gap-2"
                   >
                     <LogOut className="w-3.5 h-3.5 rtl:rotate-180" />
                     <span>{localize(profile.language, 'Log Out', 'تسجيل الخروج')}</span>
@@ -1443,7 +1443,7 @@ export default function StudentSettingsView({
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'موجز وسريع' : L('Concise')}</span>
-                      <span className="text-xs opacity-80 mt-1 block">
+                      <span className="text-xs opacity-90 mt-1 block">
                         {isAr ? 'يركز على العناصر الأساسية والعوائق فوراً' : L('Focuses on critical items and obstacles fast')}
                       </span>
                     </button>
@@ -1458,7 +1458,7 @@ export default function StudentSettingsView({
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'مفصل شامل' : L('Detailed')}</span>
-                      <span className="text-xs opacity-80 mt-1 block">
+                      <span className="text-xs opacity-90 mt-1 block">
                         {isAr ? 'يصف الألوان، الإضاءة، العلاقات المكانية والأبعاد' : L('Includes colors, lighting, spatial relations, bounds')}
                       </span>
                     </button>
@@ -1683,7 +1683,7 @@ export default function StudentSettingsView({
                   <button
                     type="button"
                     onClick={() => setShowClearHistoryConfirm(true)}
-                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300 hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{localize(profile.language, 'Clear All History', 'مسح كامل السجل')}</span>
@@ -1827,7 +1827,7 @@ export default function StudentSettingsView({
                   <button
                     type="button"
                     onClick={() => setShowClearMemoryConfirm(true)}
-                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300 hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+                    className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{localize(profile.language, 'Erase All Memory', 'مسح الذاكرة بالكامل')}</span>
@@ -1919,7 +1919,7 @@ export default function StudentSettingsView({
                   </div>
 
                   {memoryValidationError && (
-                    <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center gap-2 text-xs text-rose-300">
+                    <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>{memoryValidationError}</span>
                     </div>
@@ -2127,13 +2127,13 @@ export default function StudentSettingsView({
           )}
 
           {saveStatus === 'error' && (
-            <div className="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/30 flex items-center gap-3">
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-500/30 flex items-center gap-3">
               <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
               <div>
-                <h4 className="text-xs font-bold text-rose-300">
+                <h4 className="text-xs font-bold text-rose-800 dark:text-rose-300">
                   {localize(profile.language, 'Could not save settings. Please try again.', 'تعذّر حفظ الإعدادات. حاول مرة أخرى.')}
                 </h4>
-                <p className="text-xs text-rose-400/80 mt-0.5">
+                <p className="text-xs text-rose-800 dark:text-rose-400/80 mt-0.5">
                   {localize(profile.language, 'Check your connection or storage permissions.', 'تحقق من اتصال الشبكة وصلاحيات التخزين.')}
                 </p>
               </div>

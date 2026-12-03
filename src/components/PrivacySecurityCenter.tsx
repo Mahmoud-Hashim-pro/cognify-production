@@ -247,7 +247,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="w-full min-h-screen bg-[#0B0F14] text-slate-100 p-4 sm:p-8 font-sans relative">
+    <div className="tool-auto w-full min-h-screen bg-[#0B0F14] text-slate-100 p-4 sm:p-8 font-sans relative">
       {/* Background glow ambiance */}
       <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />

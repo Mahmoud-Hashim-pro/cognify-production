@@ -434,7 +434,7 @@ export default function AccessibleMobilityWorkspaceView({
             type="button"
             onClick={onNavigateBack}
             aria-label={localize(profile.language, 'Back to Move & Explore Section', 'الرجوع لقسم الحركة والاستكشاف')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+            className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
           >
             <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
           </button>
@@ -443,7 +443,7 @@ export default function AccessibleMobilityWorkspaceView({
               type="button"
               onClick={onMenuClick}
               aria-label={localize(profile.language, 'Open Main Menu', 'فتح القائمة الرئيسية')}
-              className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="hidden min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -600,7 +600,7 @@ export default function AccessibleMobilityWorkspaceView({
             aria-label={localize(profile.language, 'Places from OpenStreetMap', 'أماكن من OpenStreetMap')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-4">
               <div>
                 <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                   <Building className="w-5 h-5 text-[#1769AA]" />
@@ -628,7 +628,7 @@ export default function AccessibleMobilityWorkspaceView({
                   onClick={handleFindNearbyPlaces}
                   disabled={placesStatus === 'loading'}
                   data-testid="places-near-me"
-                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   <MapPin className="w-4 h-4" />
                   <span>{localize(profile.language, 'Places near me', 'أماكن قريبة مني')}</span>
@@ -646,13 +646,13 @@ export default function AccessibleMobilityWorkspaceView({
                     }}
                     placeholder={localize(profile.language, 'Search a place by name...', 'ابحث باسم مكان...')}
                     aria-label={localize(profile.language, 'Search a place by name', 'ابحث باسم مكان')}
-                    className="flex-1 min-w-0 min-h-[48px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-xs text-[#F8FAFC]"
+                    className="flex-1 min-w-0 min-h-[48px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
                   />
                   <button
                     type="button"
                     onClick={() => void handleSearchPlaces()}
                     disabled={placesStatus === 'loading'}
-                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-xs font-bold cursor-pointer disabled:opacity-60"
+                    className="min-h-[48px] min-w-[88px] px-4 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center cursor-pointer disabled:opacity-60"
                   >
                     {localize(profile.language, 'Search', 'بحث')}
                   </button>
@@ -679,13 +679,13 @@ export default function AccessibleMobilityWorkspaceView({
                                 : place.wheelchair)
                         : localize(profile.language, 'not recorded', 'غير مسجلة')}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
                       {place.osmUrl && (
                         <a
                           href={place.osmUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[48px] px-3 py-1.5 rounded-xl bg-[#17355C] text-[#4B9FE1] border border-[#24476F] text-xs font-bold flex items-center gap-1.5"
+                          className="min-h-[48px] px-4 py-2 rounded-xl bg-[#17355C] text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 text-center"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>{localize(profile.language, 'Open in OpenStreetMap', 'افتح على OpenStreetMap')}</span>
@@ -696,7 +696,7 @@ export default function AccessibleMobilityWorkspaceView({
                           href={buildNavigationProviderUrl({ lat: place.lat, lng: place.lon, title: place.name }, selectedNavigationApp)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[48px] px-3 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold flex items-center gap-1.5"
+                          className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] text-white text-sm font-bold flex items-center justify-center gap-2 text-center"
                         >
                           <Navigation className="w-3.5 h-3.5" />
                           <span>{localize(profile.language, 'Navigate', 'توجيه')}</span>
@@ -718,7 +718,7 @@ export default function AccessibleMobilityWorkspaceView({
             aria-label={localize(profile.language, 'Navigation and GPS Integration', 'الملاحة وتكامل الخرائط')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -738,7 +738,7 @@ export default function AccessibleMobilityWorkspaceView({
                   type="button"
                   onClick={handleRequestLocation}
                   disabled={isLocatingGps}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
                 >
                   <MapPin className="w-4 h-4" />
                   <span>
@@ -751,7 +751,7 @@ export default function AccessibleMobilityWorkspaceView({
 
               {/* GPS Telemetry Result */}
               {userCoords && gpsAccuracyMeters !== null && (
-                <div className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-emerald-400">
                       {localize(profile.language, 'GPS Telemetry Active', 'إشارة الموقع نشطة')}
@@ -802,7 +802,7 @@ export default function AccessibleMobilityWorkspaceView({
               )}
 
               {/* Provider Selection & Launch */}
-              <div className="p-5 rounded-xl bg-[#0A2342] border border-[#24476F] space-y-4">
+              <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
                 <h3 className="text-xs font-bold text-[#F8FAFC]">
                   {localize(profile.language, 'Select Preferred Navigation Provider:', 'اختر تطبيق الملاحة المفضل:')}
                 </h3>
@@ -818,7 +818,7 @@ export default function AccessibleMobilityWorkspaceView({
                       key={p.id}
                       type="button"
                       onClick={() => setSelectedNavigationApp(p.id as any)}
-                      className={`min-h-[48px] p-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      className={`min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                         selectedNavigationApp === p.id
                           ? 'bg-[#1769AA] text-white border-[#1769AA]'
                           : 'bg-[#112C4F] text-[#94A3B8] border-[#24476F] hover:text-white'
@@ -888,7 +888,7 @@ export default function AccessibleMobilityWorkspaceView({
                 <button
                   type="button"
                   onClick={() => setShowSafetyModal(false)}
-                  className="min-h-[48px] px-6 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer shadow-md"
+                  className="min-h-[48px] px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm cursor-pointer shadow-md"
                 >
                   {localize(profile.language, 'I Understand & Agree', 'فهمت وأوافق على التعليمات')}
                 </button>
