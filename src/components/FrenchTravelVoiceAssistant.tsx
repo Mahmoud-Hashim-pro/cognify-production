@@ -569,8 +569,8 @@ Return STRICT JSON:
       </div>
 
       {/* Header */}
-      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex items-center justify-between shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
-        <div className="flex items-center gap-3">
+      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
+        <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
           {onNavigateBack && (
             <button
               type="button"
@@ -597,11 +597,11 @@ Return STRICT JSON:
           <div className="flex items-center gap-3">
             <span className="text-2xl shadow-sm rounded-xl">🇫🇷</span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-base font-black tracking-tight text-white">
                   {localize(profile.language, 'France Travel & Voice Companion', 'مساعد السفر والصوت لفرنسا')}
                 </h1>
-                <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
+                <span className="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
                   fr-FR HD
                 </span>
               </div>
@@ -613,7 +613,7 @@ Return STRICT JSON:
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-1 w-full sm:w-auto bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('interpreter')}
             className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${

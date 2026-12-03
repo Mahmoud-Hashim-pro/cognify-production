@@ -53,7 +53,7 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
 
   return (
     <div
-      className="fixed inset-0 z-[120000] flex items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-[#120000] flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="media-consent-title"
