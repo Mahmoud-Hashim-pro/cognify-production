@@ -1357,6 +1357,11 @@ html.high-contrast button:focus-visible {
 .tool-light button.bg-\[\#112C4F\].text-white,
 :root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }
 
+/* Light theme: productivity-style fields (text-[#F8FAFC] on a navy fill) kept a pale border and looked like loose text. */
+:root:not(.dark) .tool-auto input.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto select.text-\[\#F8FAFC\],
+:root:not(.dark) .tool-light input.text-\[\#F8FAFC\], :root:not(.dark) .tool-light textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-light select.text-\[\#F8FAFC\] {
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+}
 /* Light theme: text boxes with white text and a dark border were flat and invisible. */
 .tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
 :root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {

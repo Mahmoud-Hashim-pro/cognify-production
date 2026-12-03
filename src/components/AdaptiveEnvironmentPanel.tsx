@@ -131,7 +131,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
     ? 'bg-[#121B1E] border-stone-800'
     : 'bg-white border-stone-200';
   const textCls = isDarkMode ? 'text-stone-100' : 'text-stone-900';
-  const subCls = isDarkMode ? 'text-stone-400' : 'text-stone-500';
+  const subCls = isDarkMode ? 'text-stone-400' : 'text-slate-700';
 
   const statusLabel = (state: CheckState) => {
     if (state === 'checking') return isArabic ? 'جاري الفحص...' : L('Checking...');

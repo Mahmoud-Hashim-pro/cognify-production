@@ -864,11 +864,11 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           {adminView === 'directory' && (
             <div className="space-y-6 animate-in fade-in duration-200">
               {usersError && (
-                <div role="alert" className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-200 flex items-start gap-3 backdrop-blur-xl">
-                  <AlertCircle className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+                <div role="alert" className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-400/70 text-sky-900 dark:text-sky-200 flex items-start gap-3 backdrop-blur-xl">
+                  <AlertCircle className="w-5 h-5 text-sky-700 dark:text-sky-400 shrink-0 mt-0.5" />
                   <div className="flex-1 text-sm">
                     <p className="font-bold mb-0.5">{t('Directory Data Notice', 'تنبيه بيانات الدليل')}</p>
-                    <p className="text-xs text-sky-300/90 leading-relaxed">{usersError}</p>
+                    <p className="text-xs text-sky-800 dark:text-sky-300/90 leading-relaxed">{usersError}</p>
                   </div>
                 </div>
               )}

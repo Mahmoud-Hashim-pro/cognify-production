@@ -40,7 +40,7 @@ const TEXT_EN =
  * Links to the full privacy policy and terms pages.
  */
 const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent, onDecline }) => {
-  const isAr = isArabicLocale(language);
+  const isAr = isArabicLocale(language) || language === 'ar' || (typeof language === 'string' && language.toLowerCase().startsWith('ar-'));
   const spokenRef = useRef(false);
 
   useEffect(() => {

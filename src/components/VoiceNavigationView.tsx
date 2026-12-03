@@ -307,17 +307,17 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
     : null;
 
   return (
-    <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className="flex-1 w-full h-full overflow-y-auto bg-[#F5F9FD] dark:bg-slate-950 text-slate-900 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-4 py-4 pb-24 flex flex-col gap-4">
         <header className="space-y-1">
           <h1 className="text-3xl font-black">{isArabic ? 'التنقل بالصوت' : L('Voice navigation')}</h1>
-          <p className="text-base text-sky-300 font-semibold" role="note">
+          <p className="text-base text-sky-800 dark:text-sky-300 font-semibold" role="note">
             {isArabic ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
           </p>
         </header>
 
         {geoError && (
-          <p role="alert" className="rounded-2xl bg-red-900/60 border border-red-500 p-4 text-lg font-bold">
+          <p role="alert" className="rounded-2xl bg-red-50 dark:bg-red-900/60 border border-red-500 text-red-900 dark:text-white p-4 text-lg font-bold">
             {isArabic
               ? 'الموقع الجغرافي مش متاح. فعّل الموقع للمتصفح علشان التنقل يشتغل.'
               : L('Location is unavailable. Enable location for this browser so navigation can work.')}
@@ -331,7 +331,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
             onClick={dictateDestination}
             disabled={busy}
             className={`w-full min-h-[110px] rounded-3xl text-2xl font-black flex items-center justify-center gap-4 shadow-xl active:scale-[0.98] ${
-              listeningDest ? 'bg-red-600 animate-pulse' : 'bg-teal-600 hover:bg-teal-500'
+              listeningDest ? 'bg-red-600 animate-pulse text-white' : 'bg-teal-700 hover:bg-teal-600 text-white'
             }`}
             aria-label={isArabic ? 'قول وجهتك بالصوت' : L('Say your destination')}
           >
@@ -355,12 +355,12 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
               value={destinationText}
               onChange={(e) => setDestinationText(e.target.value)}
               placeholder={isArabic ? 'أو اكتب الوجهة هنا' : L('Or type the destination here')}
-              className="flex-1 min-h-[64px] rounded-2xl bg-slate-800 border-2 border-slate-600 px-4 text-xl"
+              className="flex-1 min-h-[64px] rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-400 dark:border-slate-600 text-slate-900 dark:text-white px-4 text-xl"
             />
             <button
               type="submit"
               disabled={busy || !destinationText.trim()}
-              className="min-h-[64px] px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-xl font-black disabled:opacity-40"
+              className="min-h-[64px] px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xl font-black disabled:opacity-40"
             >
               <Navigation className="w-7 h-7" aria-hidden="true" />
               <span className="sr-only">{isArabic ? 'ابدأ التنقل' : L('Start navigation')}</span>
@@ -369,14 +369,14 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
         </div>
 
         {statusLine && (
-          <p className="text-lg text-slate-300" aria-live="polite">
+          <p className="text-lg text-slate-700 dark:text-slate-300" aria-live="polite">
             {statusLine}
           </p>
         )}
 
         {/* Active route */}
         {route && (
-          <section aria-label={isArabic ? 'الطريق الحالي' : L('Current route')} className="rounded-3xl bg-slate-900 border-2 border-teal-700 p-5 space-y-3">
+          <section aria-label={isArabic ? 'الطريق الحالي' : L('Current route')} className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-teal-700 p-5 space-y-3">
             <p className="text-xl font-bold">
               {isArabic
                 ? `المشوار: ${route.distanceMeters >= 1000 ? (route.distanceMeters / 1000).toFixed(1) + ' كيلو' : Math.round(route.distanceMeters) + ' متر'} — حوالي ${Math.max(1, Math.round(route.durationSeconds / 60))} دقيقة`
@@ -384,7 +384,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
             </p>
             <ol className="space-y-2">
               {route.steps.slice(currentStepIndex, currentStepIndex + 3).map((s, i) => (
-                <li key={`${currentStepIndex}-${i}`} className={`text-xl ${i === 0 ? 'font-black text-teal-300' : 'text-slate-300'}`}>
+                <li key={`${currentStepIndex}-${i}`} className={`text-xl ${i === 0 ? 'font-black text-teal-800 dark:text-teal-300' : 'text-slate-700 dark:text-slate-300'}`}>
                   {localizeManeuver(s.instruction, s.name, i === 0 ? s.distanceMeters : 0, isArabic)}
                 </li>
               ))}
@@ -396,7 +396,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
                 cancelSpeech();
                 say(isArabic ? 'اتلغى التنقل' : L('Navigation cancelled'));
               }}
-              className="w-full min-h-[64px] rounded-2xl bg-slate-700 hover:bg-slate-600 text-xl font-bold"
+              className="w-full min-h-[64px] rounded-2xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xl font-bold"
             >
               {isArabic ? 'إنهاء التنقل' : L('End navigation')}
             </button>
@@ -414,7 +414,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
               key={b.q}
               type="button"
               onClick={() => ask(b.q)}
-              className="min-h-[80px] rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg font-bold flex flex-col items-center justify-center gap-1"
+              className="min-h-[80px] rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-lg font-bold flex flex-col items-center justify-center gap-1"
             >
               <LocateFixed className="w-6 h-6" aria-hidden="true" />
               {isArabic ? b.ar : b.en}
@@ -423,17 +423,17 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
         </div>
 
         {/* Obstacle assist */}
-        <section className="rounded-3xl bg-slate-900 border-2 border-sky-700 p-5 space-y-3">
+        <section className="rounded-3xl bg-white dark:bg-slate-900 border-2 border-sky-700 p-5 space-y-3">
           <h2 className="text-2xl font-black flex items-center gap-2">
             <Camera className="w-7 h-7" aria-hidden="true" />
             {isArabic ? 'تحذير العقبات أثناء المشي' : L('Walking obstacle warning')}
           </h2>
-          <p className="text-base text-sky-300 font-semibold">
+          <p className="text-base text-sky-800 dark:text-sky-300 font-semibold">
             {isArabic
               ? 'ده مساعد بس — مش بديل للعصا البيضاء أو الكلب المرشد. ميعرفش يشوف كل حاجة.'
               : L('This is an aid only — not a replacement for a white cane or guide dog. It cannot see everything.')}
           </p>
-          <video ref={videoRef} className="w-full rounded-2xl bg-black aspect-video" muted playsInline aria-hidden="true" />
+          <video ref={videoRef} className="w-full rounded-2xl bg-slate-200 dark:bg-black aspect-video" muted playsInline aria-hidden="true" />
           {obstacleActive ? (
             <button
               type="button"
@@ -441,7 +441,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
                 stopObstacleAssist();
                 say(isArabic ? 'اتوقفت مراقبة العقبات' : L('Obstacle assist stopped'));
               }}
-              className="w-full min-h-[90px] rounded-3xl bg-red-700 hover:bg-red-600 text-2xl font-black flex items-center justify-center gap-3 active:scale-[0.98]"
+              className="w-full min-h-[90px] rounded-3xl bg-red-700 hover:bg-red-600 text-white text-2xl font-black flex items-center justify-center gap-3 active:scale-[0.98]"
             >
               <Square className="w-8 h-8" aria-hidden="true" />
               {isArabic ? 'إيقاف التحذير' : L('Stop warnings')}
@@ -450,7 +450,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
             <button
               type="button"
               onClick={() => void startObstacleAssist()}
-              className="w-full min-h-[90px] rounded-3xl bg-sky-600 hover:bg-sky-500 text-2xl font-black active:scale-[0.98]"
+              className="w-full min-h-[90px] rounded-3xl bg-sky-600 hover:bg-sky-500 text-white text-2xl font-black active:scale-[0.98]"
             >
               {isArabic ? 'تشغيل تحذير العقبات' : L('Start obstacle warning')}
             </button>
@@ -463,7 +463,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
             href={mapsFallbackUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-2 min-h-[64px] rounded-2xl bg-slate-800 border border-slate-600 text-lg font-bold text-slate-200"
+            className="flex items-center justify-center gap-2 min-h-[64px] rounded-2xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-lg font-bold text-slate-800 dark:text-slate-200"
           >
             <ExternalLink className="w-5 h-5" aria-hidden="true" />
             {isArabic ? 'افتح في خرائط جوجل (احتياطي)' : L('Open in Google Maps (fallback)')}
@@ -473,7 +473,7 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
         <button
           type="button"
           onClick={onNavigateBack}
-          className="w-full min-h-[64px] rounded-2xl bg-slate-700 hover:bg-slate-600 text-xl font-bold"
+          className="w-full min-h-[64px] rounded-2xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xl font-bold"
         >
           {isArabic ? 'رجوع' : L('Back')}
         </button>

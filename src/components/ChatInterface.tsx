@@ -2250,7 +2250,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           name="chat-composer"
                           rows={1}
                           aria-label={getTranslation(profile.language, 'typeMessage')}
-                          placeholder={isListening ? (localize(profile.language, "Listening...", 'جاري الاستماع...')) : (localize(profile.language, "Ask Rafiqi or type a message...", "اسأل رفيقي أو اكتب رسالتك..."))}
+                          placeholder={isListening ? (localize(profile.language, "Listening...", 'جاري الاستماع...')) : (localize(profile.language, "Type a message...", "اكتب رسالتك..."))}
                           value={input + (interimTranscript ? (input ? " " : "") + interimTranscript : "")}
                           onChange={(e) => setInput(e.target.value)}
                           onInput={(e) => {
@@ -2265,7 +2265,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="p-4 flex-1 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] resize-none min-h-[36px] max-h-32 text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="p-4 flex-1 min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] resize-none min-h-[36px] max-h-32 text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}
@@ -2339,7 +2339,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                       </div>
 
                       {/* Lower Section: Compact Tools Bar Underneath the Input */}
-                      <div className="flex items-center justify-between gap-2 pt-2 px-1 border-t border-[rgba(72,139,190,0.15)] mt-1.5 flex-wrap">
+                      <div className="flex items-center justify-between gap-2 pt-2 px-[68px] sm:px-1 border-t border-[rgba(72,139,190,0.15)] mt-1.5 flex-wrap">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {/* Step-by-Step / Pedagogy Mode Pill */}
                           <div className="relative">
