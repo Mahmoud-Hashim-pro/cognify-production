@@ -28,12 +28,12 @@ interface ChatWorkspacePanelProps {
 
 const DEFAULT_SUBJECTS_BY_FIELD: Record<string, StudySubject[]> = {
   Engineering: [
-    { id: 'sub-1', name: 'Neural Networks & Deep Learning', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
+    { id: 'sub-1', name: 'Neural Networks & Deep Learning', icon: 'brain', progress: 0, color: 'from-[#1769AA] to-[#4B9FE1]' },
     { id: 'sub-2', name: 'Linear Algebra & Matrices', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
     { id: 'sub-3', name: 'Operating Systems & Concurrency', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
   ],
   Medicine: [
-    { id: 'sub-1', name: 'Clinical Neuroanatomy', icon: 'brain', progress: 0, color: 'from-sky-400 via-[0A96A5] to-rose-600' },
+    { id: 'sub-1', name: 'Clinical Neuroanatomy', icon: 'brain', progress: 0, color: 'from-[#1769AA] to-[#4B9FE1]' },
     { id: 'sub-2', name: 'Cardiovascular Physiology', icon: 'sparkles', progress: 0, color: 'from-rose-500 to-sky-500' },
     { id: 'sub-3', name: 'Pharmacokinetics & Dosage', icon: 'book', progress: 0, color: 'from-emerald-500 to-rose-600' },
   ],
@@ -43,7 +43,7 @@ const DEFAULT_SUBJECTS_BY_FIELD: Record<string, StudySubject[]> = {
     { id: 'sub-3', name: 'Microeconomic Principles', icon: 'book', progress: 0, color: 'from-blue-500 to-indigo-600' },
   ],
   General: [
-    { id: 'sub-1', name: 'Neural Networks & AI Basics', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
+    { id: 'sub-1', name: 'Neural Networks & AI Basics', icon: 'brain', progress: 0, color: 'from-[#1769AA] to-[#4B9FE1]' },
     { id: 'sub-2', name: 'Linear Algebra & Calculus', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
     { id: 'sub-3', name: 'Algorithms & Problem Solving', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
   ],
@@ -118,7 +118,7 @@ export default function ChatWorkspacePanel({
       name: newSubjectName.trim(),
       icon: 'sparkles',
       progress: 0,
-      color: 'from-sky-400 via-[0A96A5] to-rose-600',
+      color: 'from-[#1769AA] to-[#4B9FE1]',
     };
     const updated = [...subjects, newSub];
     setSubjects(updated);
@@ -239,7 +239,7 @@ export default function ChatWorkspacePanel({
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-gradient-to-r from-sky-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
+                className="px-3 py-1 bg-[#1769AA] text-white font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>

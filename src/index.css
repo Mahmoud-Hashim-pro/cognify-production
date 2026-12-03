@@ -1543,3 +1543,16 @@ html.dark {
   --color-rafiqi-surface-elevated: #1F2933;
   --color-rafiqi-border-dark: #33404E;
 }
+
+/* Uniform comfortable control size app-wide (48px minimum for buttons and inputs).
+   The Visual Assistant page (.vision-ref) is the reference and is left untouched. */
+button:not([data-compact]):not(.vision-ref *),
+[role="button"]:not([data-compact]):not(.vision-ref *) {
+  min-height: 48px;
+  min-width: 48px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not(.vision-ref *),
+select:not(.vision-ref *),
+textarea:not(.vision-ref *) {
+  min-height: 48px;
+}

@@ -347,7 +347,7 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onUpdatePoints(user, 50)}
                         disabled={busyUid === user.uid}
-                        className="px-3.5 py-1.5 bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 text-xs font-bold rounded-xl hover:bg-[#4B9FE1] transition-colors disabled:opacity-50"
+                        className="px-3.5 py-1.5 bg-[#1769AA] text-white text-xs font-bold rounded-xl hover:bg-[#4B9FE1] transition-colors disabled:opacity-50"
                       >
                         {t('+50 Points', '+50 نقطة')}
                       </button>

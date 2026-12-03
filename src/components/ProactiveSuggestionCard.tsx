@@ -121,12 +121,12 @@ export default function ProactiveSuggestionCard({
     badgeText: isAr ? 'مراجعة تثبيت' : L('Retention Review'),
     icon: RotateCcw,
     iconColor: 'text-sky-400',
-    actionBtn: 'from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 shadow-sky-500/20',
+    actionBtn: 'from-[#1769AA] to-[#1769AA] hover:from-[#0D4778] hover:to-[#0D4778] text-white shadow-sky-500/20',
   };
 
   if (typeKey === 'repeated_struggle' || typeKey === 'cognitive_strain' || typeKey === 'prerequisite_link') {
     themeStyles = {
-      cardBg: 'from-rose-500/10 via-[#0E0610]/95 to-purple-950/20',
+      cardBg: 'from-rose-500/10 via-[#0E0610]/95 to-rose-950/20',
       border: 'border-rose-500/30 hover:border-rose-500/50',
       glow: 'bg-rose-500/10',
       badgeBg: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
@@ -137,25 +137,25 @@ export default function ProactiveSuggestionCard({
     };
   } else if (typeKey === 'growth_challenge' || typeKey === 'breakthrough') {
     themeStyles = {
-      cardBg: 'from-emerald-500/10 via-[#0E0610]/95 to-rose-600/20',
+      cardBg: 'from-emerald-500/10 via-[#0E0610]/95 to-emerald-950/20',
       border: 'border-emerald-500/30 hover:border-emerald-500/50',
       glow: 'bg-emerald-500/10',
       badgeBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
       badgeText: isAr ? 'تحدٍ معرفي متقدم' : L('Growth Challenge'),
       icon: Sparkles,
       iconColor: 'text-emerald-400',
-      actionBtn: 'from-emerald-500 to-rose-600 hover:from-emerald-400 hover:to-rose-600 text-slate-950 shadow-emerald-500/20',
+      actionBtn: 'from-emerald-600 to-emerald-600 hover:from-emerald-700 hover:to-emerald-700 text-white shadow-emerald-500/20',
     };
   } else if (typeKey === 'strategy_optimization') {
     themeStyles = {
-      cardBg: 'from-sky-400/10 via-[#0E0610]/95 to-indigo-950/20',
+      cardBg: 'from-sky-400/10 via-[#0E0610]/95 to-sky-950/20',
       border: 'border-[#38BDF8]/30 hover:border-[#38BDF8]/50',
       glow: 'bg-[#4A1224]/30',
       badgeBg: 'bg-[#4A1224]/40 border-[#38BDF8]/30 text-[#38BDF8]',
       badgeText: isAr ? 'استراتيجية عالية الفاعلية' : L('Optimal Strategy'),
       icon: Zap,
       iconColor: 'text-[#38BDF8]',
-      actionBtn: 'from-sky-400 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-[#38BDF8]/20',
+      actionBtn: 'from-[#1769AA] to-[#1769AA] hover:from-[#0D4778] hover:to-[#0D4778] text-white shadow-[#38BDF8]/20',
     };
   }
 

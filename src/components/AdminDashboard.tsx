@@ -703,7 +703,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
         <div className="basis-full md:basis-0 flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-3 rounded-2xl shrink-0 bg-gradient-to-tr from-emerald-500/20 via-indigo-500/20 to-rose-600/20 border border-white/10 shadow-inner">
+            <div className="p-3 rounded-2xl shrink-0 bg-[#1769AA]/15 border border-white/10 shadow-inner">
               {adminView === 'database' ? (
                 <Database className="w-6 h-6 text-emerald-400" />
               ) : adminView === 'security' ? (
@@ -752,7 +752,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               <button
                 onClick={() => setAdminView('directory')}
                 className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'directory' ? 'bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                  adminView === 'directory' ? 'bg-[#1769AA] text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" /> {t('Directory', 'الدليل')}
@@ -1131,7 +1131,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     <span className="truncate">{u.name || u.email?.split('@')[0] || t('Unnamed User', 'مستخدم بلا اسم')}</span>
                                     {presence.status === 'online' && (
                                       <span className="px-1.5 py-0.2 rounded text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                                        Live
+                                        {t('Live', 'متصل')}
                                       </span>
                                     )}
                                     <Sliders className="w-3.5 h-3.5 text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
@@ -1419,7 +1419,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 </a>
                 <button
                   onClick={() => copyToClipboard(photoLightboxUrl, t('Photo URL copied', 'تم نسخ رابط الصورة'))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-sky-400 via-[#1769AA] to-rose-600 hover:bg-[#1769AA] text-slate-950 rounded-xl text-xs font-black transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1769AA] hover:bg-[#1769AA] text-white rounded-xl text-xs font-black transition-colors"
                 >
                   <Copy className="w-3 h-3" /> {t('Copy URL', 'نسخ الرابط')}
                 </button>
