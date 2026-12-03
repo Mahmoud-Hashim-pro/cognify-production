@@ -385,9 +385,12 @@ export interface GymChallenge {
   type: 'logic' | 'memory' | 'speed';
   pointsReward: number;
   question: string;
+  questionAr: string;
   options: string[];
+  optionsAr: string[];
   correctIndex: number;
   explanation: string;
+  explanationAr: string;
 }
 
 export function getDailyGymWorkout(dateString?: string): GymChallenge {
@@ -403,9 +406,12 @@ export function getDailyGymWorkout(dateString?: string): GymChallenge {
       type: 'logic',
       pointsReward: 25,
       question: 'Which sequence completes the progression: 2, 5, 10, 17, 26, ?',
+      questionAr: 'أي رقم يكمل المتتالية: 2، 5، 10، 17، 26، ؟',
       options: ['35', '38', '37', '40'],
+      optionsAr: ['35', '38', '37', '40'],
       correctIndex: 2, // 37 (+3, +5, +7, +9, +11)
       explanation: 'The differences between terms are consecutive odd numbers: +3, +5, +7, +9, +11. 26 + 11 = 37.',
+      explanationAr: 'الفروق بين الأرقام أعداد فردية متتالية: +3، +5، +7، +9، +11. إذن 26 + 11 = 37.',
     };
   } else if (challengeType === 1) {
     return {
@@ -415,9 +421,12 @@ export function getDailyGymWorkout(dateString?: string): GymChallenge {
       type: 'memory',
       pointsReward: 25,
       question: 'Recall the sequence [Δ, Ω, Ψ, Σ]. If inverted and the 2nd element is replaced with Φ, what is the sequence?',
+      questionAr: 'احفظ الترتيب [Δ, Ω, Ψ, Σ]. لو عكسنا الترتيب واستبدلنا العنصر الثاني بالرمز Φ، فما الترتيب الجديد؟',
       options: ['[Σ, Φ, Ω, Δ]', '[Σ, Ψ, Ω, Δ]', '[Δ, Φ, Ψ, Σ]', '[Σ, Φ, Ψ, Δ]'],
+      optionsAr: ['[Σ, Φ, Ω, Δ]', '[Σ, Ψ, Ω, Δ]', '[Δ, Φ, Ψ, Σ]', '[Σ, Φ, Ψ, Δ]'],
       correctIndex: 0, // [Σ, Φ, Ω, Δ]
       explanation: 'Inverted: [Σ, Ψ, Ω, Δ]. Replacing 2nd item (Ψ) with Φ yields [Σ, Φ, Ω, Δ].',
+      explanationAr: 'بعد عكس الترتيب: [Σ, Ψ, Ω, Δ]. وباستبدال العنصر الثاني (Ψ) بالرمز Φ يصبح الترتيب [Σ, Φ, Ω, Δ].',
     };
   } else {
     return {
@@ -427,9 +436,12 @@ export function getDailyGymWorkout(dateString?: string): GymChallenge {
       type: 'speed',
       pointsReward: 25,
       question: 'Which character in the string "MMMMMMMWMMMM" is different, and at what index (1-based)?',
+      questionAr: 'أي حرف مختلف في السلسلة "MMMMMMMWMMMM"، وفي أي موضع (بالعد من 1)؟',
       options: ['Index 7 (W)', 'Index 6 (W)', 'All are identical', 'Index 8 (W)'],
+      optionsAr: ['الموضع 7 (W)', 'الموضع 6 (W)', 'كلها متطابقة', 'الموضع 8 (W)'],
       correctIndex: 3, // Index 8
       explanation: 'The character "W" appears at position 8 in "MMMMMMMWMMMM" (7 Ms, then W, then 4 Ms).',
+      explanationAr: 'الحرف "W" يظهر في الموضع 8: سبعة حروف M ثم W ثم أربعة حروف M.',
     };
   }
 }

@@ -10,6 +10,7 @@ import {
   doc,
   setDoc,
   getDocs,
+  deleteDoc,
   query,
   orderBy,
   limit as firestoreLimit,
@@ -166,7 +167,7 @@ class PersistentLearningEventStore {
   private appendLocalCache(event: LearningEvent): void {
     if (typeof window === 'undefined') return;
     try {
-      const key = `cognify_events_${event.uid}`;
+      const key = `rafiqi_events_${event.uid}`;
       const raw = localStorage.getItem(key);
       const list: LearningEvent[] = raw ? JSON.parse(raw) : [];
       list.push(event);
@@ -181,7 +182,7 @@ class PersistentLearningEventStore {
   public getLocalEvents(uid: string): LearningEvent[] {
     if (typeof window === 'undefined') return [];
     try {
-      const key = `cognify_events_${uid}`;
+      const key = `rafiqi_events_${uid}`;
       const raw = localStorage.getItem(key);
       return raw ? JSON.parse(raw) : [];
     } catch {
@@ -192,7 +193,7 @@ class PersistentLearningEventStore {
   public clearLocalEvents(uid: string): void {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.removeItem(`cognify_events_${uid}`);
+      localStorage.removeItem(`rafiqi_events_${uid}`);
     } catch {}
   }
 }
@@ -246,6 +247,33 @@ export const eventBus = new LearningEventBus();
  * Retrieves the historical stream of learning events for a student.
  * Reads from local cache first, augmented with remote Firestore events.
  */
+/**
+ * Deletes this account's own recorded activity (the rows shown in النشاط الأخير).
+ * Only users/{uid}/learningEvents is touched, plus the local copy of those events
+ * on this device. Nothing else in the account is read or changed.
+ */
+export async function clearLearningEventHistory(uid: string): Promise<{ deleted: number }> {
+  if (!uid) return { deleted: 0 };
+
+  if (isGuestUser(uid)) {
+    // Nothing stored remotely for a guest: the device copy is all there is.
+    eventStore.clearLocalEvents(uid);
+    return { deleted: 0 };
+  }
+
+  // Remote first. If this fails the local copy is left alone, so the table keeps
+  // showing exactly what is still stored instead of pretending it is gone.
+  const eventsCol = collection(db, 'users', uid, 'learningEvents');
+  const snap = await getDocs(eventsCol);
+  let deleted = 0;
+  for (const docSnap of snap.docs) {
+    await deleteDoc(docSnap.ref);
+    deleted += 1;
+  }
+  eventStore.clearLocalEvents(uid);
+  return { deleted };
+}
+
 export async function getLearningEventHistory(uid: string, limitCount = 50): Promise<LearningEvent[]> {
   const localEvents = eventStore.getLocalEvents(uid);
 

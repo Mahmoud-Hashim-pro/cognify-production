@@ -80,15 +80,13 @@ export async function runPhase11CommunicateTests() {
   assert(flagshipFeat?.isPrimaryAction === true, 'feat_accessible_communication_workspace is marked as primary action');
 
   // Check Sub-features for Phase 11
+  // Esraa, Dec 2026: handwriting and voice-message cards removed as duplicate doors
+  // (handwriting stays in vision quick reads; transcription stays in Audio & Documents).
   const subFeatureIds = [
-    'feat_human_assistance',
-    'feat_live_video_assist',
-    'feat_handwriting_reader',
-    'feat_form_communication_assistant',
-    'feat_voice_message_transcription',
     'feat_social_message_describer',
-    'feat_payment_currency_guidance',
   ];
+  assert(!commSection?.features.find((f) => f.id === 'feat_handwriting_reader'), 'handwriting card removed from Communicate section');
+  assert(!commSection?.features.find((f) => f.id === 'feat_voice_message_transcription'), 'voice-message card removed from Communicate section');
   for (const id of subFeatureIds) {
     const feat = commSection?.features.find((f) => f.id === id);
     assert(!!feat, `Communicate feature "${id}" is registered`);
@@ -96,13 +94,11 @@ export async function runPhase11CommunicateTests() {
     assert(!!feat?.targetTab, `Feature "${id}" targets sub-tool tab "${feat?.targetTab}"`);
   }
 
-  // Check Preserved Deaf & Hard-of-Hearing Features
-  const hearExpressFeat = commSection?.features.find((f) => f.id === 'feat_hear_express');
-  assert(!!hearExpressFeat, 'Preserved legacy feat_hear_express in Section 5');
-  const aacFeat = commSection?.features.find((f) => f.id === 'feat_aac_boards');
-  assert(!!aacFeat, 'Preserved legacy feat_aac_boards in Section 5');
-  const captionsFeat = commSection?.features.find((f) => f.id === 'feat_live_captions');
-  assert(!!captionsFeat, 'Preserved legacy feat_live_captions in Section 5');
+  // The deaf/mute features were removed at the user's request.
+  const deafIds = ['feat_hear_express', 'feat_aac_boards', 'feat_live_captions', 'feat_two_way_bridge', 'feat_egyptian_sign_avatar'];
+  deafIds.forEach((id) => {
+    assert(!commSection?.features.some((f) => f.id === id), `Deaf/mute feature "${id}" is no longer registered`);
+  });
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 2. LEGITIMATE HUMAN ASSISTANCE & LIVE VIDEO (CONSENT & KILL SWITCH)
@@ -342,8 +338,8 @@ export async function runPhase11CommunicateTests() {
   assert(!viewContent.includes('#00AEB8'), 'src/components/AccessibleCommunicateWorkspaceView.tsx contains ZERO legacy cyan #00AEB8');
   assert(viewContent.includes('#1769AA'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #1769AA primary brand');
   assert(viewContent.includes('#0D4778'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #0D4778 navy dark');
-  assert(viewContent.includes('#131E2E'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #131E2E surface');
-  assert(viewContent.includes('#061A33'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #061A33 deep background');
+  assert(viewContent.includes('#112C4F'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #112C4F surface');
+  assert(viewContent.includes('#0A2342'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #0A2342 deep background');
   assert(viewContent.includes('role="region"'), 'AccessibleCommunicateWorkspaceView provides semantic ARIA regions');
   assert(viewContent.includes('aria-live'), 'AccessibleCommunicateWorkspaceView provides aria-live announcements');
 

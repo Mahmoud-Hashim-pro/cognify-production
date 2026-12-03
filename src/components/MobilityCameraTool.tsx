@@ -1,0 +1,169 @@
+import React, { useState } from 'react';
+import { Camera, RefreshCw, Volume2 } from 'lucide-react';
+import { L } from '../lib/translations';
+import { speak, stopSpeaking } from '../lib/tts';
+import FollowUpAsk from './FollowUpAsk';
+import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
+
+export type MobilityCameraKind = 'place' | 'sign' | 'entrance' | 'transit';
+
+const COPY: Record<MobilityCameraKind, { en: string; ar: string; btnEn: string; btnAr: string; promptEn: string; promptAr: string }> = {
+  place: {
+    en: 'Place & Landmarks',
+    ar: 'وصف المكان والمعالم',
+    btnEn: 'Take or choose a photo of the place',
+    btnAr: 'صوّر أو اختار صورة للمكان',
+    promptEn:
+      'You are describing a photo for a blind person who is walking. Describe the place and the landmarks you can see: what is ahead, left and right (use simple directions), doors, stairs, counters, signs, and anything in the way. Do not say whether it is safe to walk or cross. Say plainly what you cannot see or are unsure about. Keep it short and plain.',
+    promptAr:
+      'بتوصف صورة لشخص كفيف ماشي. صف المكان والمعالم اللي ظاهرة: إيه قدام ويمين وشمال (بكلمات بسيطة)، أبواب، سلالم، كاونترات، لافتات، وأي حاجة في الطريق. ماتقولش إن الطريق آمن أو إن العبور آمن. قل بوضوح اللي مش ظاهر أو مش متأكد منه. خليها قصيرة وبسيطة بالعربية المصرية.',
+  },
+  sign: {
+    en: 'Sign Reader',
+    ar: 'قارئ اللافتات',
+    btnEn: 'Take or choose a photo of the sign',
+    btnAr: 'صوّر أو اختار صورة اللافتة',
+    promptEn:
+      'Read the sign in this photo for a blind person. First give "Written on the sign:" with the text exactly as written. Then, on a separate line, "What it may mean:" with any direction (arrow, floor, room, exit) you can see. Put uncertain words in [brackets?]. If there is no readable sign, say so. Do not invent text.',
+    promptAr:
+      'اقرأ اللافتة في الصورة لشخص كفيف. اكتب أولا "المكتوب على اللافتة:" بالنص كما هو بالضبط. وبعدين في سطر منفصل "ممكن يعني:" بأي اتجاه (سهم، دور، غرفة، مخرج) ظاهر. الكلمات غير المؤكدة بين أقواس [كلمة؟]. لو مفيش لافتة مقروءة قل كده. ماتخترعش نص.',
+  },
+  entrance: {
+    en: 'Entrances & Doors',
+    ar: 'المداخل والأبواب',
+    btnEn: 'Take or choose a photo of the door or entrance',
+    btnAr: 'صوّر أو اختار صورة الباب أو المدخل',
+    promptEn:
+      'Describe the door or entrance in this photo for a blind person: type of door (glass, revolving, sliding, double), where the handle or button is, whether it looks like push or pull, steps or ramp, and any sign on it. Say plainly what you cannot see. Do not say it is safe to walk through.',
+    promptAr:
+      'صف الباب أو المدخل في الصورة لشخص كفيف: نوع الباب (زجاج، دوار، منزلق، ضلفتين)، فين المقبض أو الزرار، شكله زق ولا سحب، فيه درج أو مطلع، وأي كتابة عليه. قل بوضوح اللي مش ظاهر. ماتقولش إن العبور آمن.',
+  },
+  transit: {
+    en: 'Transit Assistant',
+    ar: 'مساعد المواصلات',
+    btnEn: 'Take or choose a photo of the bus, sign or station board',
+    btnAr: 'صوّر أو اختار صورة الأتوبيس أو اللافتة أو لوحة المحطة',
+    promptEn:
+      'Read the transport information in this photo for a blind person: route number, destination, vehicle type, station name, times, and any other text, exactly as written. Put uncertain parts in [brackets?]. Do not say it is the right vehicle for the user. If nothing is readable, say so.',
+    promptAr:
+      'اقرأ معلومات المواصلات في الصورة لشخص كفيف: رقم الخط، الوجهة، نوع المركبة، اسم المحطة، المواعيد، وأي كلام تاني زي ما هو مكتوب. الأجزاء غير المؤكدة بين أقواس [كلمة؟]. ماتقولش إنه المركب الصح للمستخدم. لو مفيش حاجة مقروءة قل كده.',
+  },
+};
+
+/**
+ * One photo-based tool for the Mobility camera set. Starts empty. The photo is
+ * downscaled and sent to the shared vision function. No canned results.
+ */
+export default function MobilityCameraTool({
+  isAr,
+  kind,
+  onResult,
+}: {
+  isAr: boolean;
+  kind: MobilityCameraKind;
+  onResult?: (text: string | null) => void;
+}) {
+  const c = COPY[kind];
+  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+  const inputId = `mobility-photo-${kind}`;
+  const [preview, setPreview] = useState<string | null>(null);
+  const [text, setText] = useState<string | null>(null);
+  const [status, setStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+  const [error, setError] = useState<string | null>(null);
+
+  const speakText = (t: string) => {
+    if (!t) return;
+    stopSpeaking();
+    speak(t, isAr ? 'ar-SA' : 'en-US');
+  };
+
+  const onPick = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError(isAr ? 'اختار صورة (jpg أو png).' : L('Choose an image (jpg or png).'));
+      return;
+    }
+    setError(null);
+    setText(null);
+    onResult?.(null);
+    setStatus('working');
+    try {
+      const dataUrl = await downscaleImageFile(file);
+      setPreview(dataUrl);
+      const res = await readImageWithPrompt(dataUrl, isAr ? c.promptAr : c.promptEn);
+      if (res.ok && res.text) {
+        setText(res.text);
+        onResult?.(res.text);
+        setStatus('done');
+      } else {
+        setStatus('error');
+        setError(
+          res.reason === 'too-large'
+            ? (isAr ? 'الصورة كبيرة قوي. جرّب صورة أصغر.' : L('The image is too large. Try a smaller one.'))
+            : (isAr ? 'القراءة ماحصلتش. الخدمة ماردتش، ومفيش نتيجة متألفة معروضة. جرّب تاني.' : L('Reading did not happen. The service did not answer, and no invented result is shown. Try again.'))
+        );
+      }
+    } catch {
+      setStatus('error');
+      setError(isAr ? 'مقدرتش أفتح الصورة دي.' : L('Could not open that image.'));
+    }
+  };
+
+  return (
+    <section
+      aria-label={loc(c.en, c.ar)}
+      className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-5 shadow-lg space-y-3 text-start"
+    >
+      <h2 className="text-base font-bold text-[#F8FAFC]">{loc(c.en, c.ar)}</h2>
+      <p className="text-xs text-[#A9C4DD]">
+        {loc(
+          'The photo is sent to an AI service to be read. It is not saved by Rafiqi.',
+          'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.'
+        )}
+      </p>
+      <p className="text-xs text-sky-300">
+        {loc(
+          'This is a help, not a guide. It can be wrong. Never use it to decide whether it is safe to walk, cross a road or board a vehicle.',
+          'دي مساعدة مش مرشد. ممكن تغلط. ماتستخدمهاش عشان تقرر إن المشي أو عبور الطريق أو ركوب مركبة آمن.'
+        )}
+      </p>
+      <label
+        htmlFor={inputId}
+        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+      >
+        <Camera className="w-4 h-4" />
+        <span>{loc(c.btnEn, c.btnAr)}</span>
+      </label>
+      <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
+      {preview && (
+        <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
+      )}
+      {status === 'working' && (
+        <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
+          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+          <span>{loc('Reading the photo...', 'جاري قراءة الصورة...')}</span>
+        </p>
+      )}
+      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+      {status === 'idle' && !text && (
+        <p className="text-xs text-[#94A3B8]">{loc('Nothing read yet. Choose a photo to start.', 'لسه ماقريناش حاجة. اختار صورة عشان نبدأ.')}</p>
+      )}
+      {text && (
+        <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-3">
+          <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
+          <button
+            type="button"
+            onClick={() => speakText(text)}
+            className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
+          >
+            <Volume2 className="w-4 h-4" />
+            <span>{loc('Listen', 'استمع')}</span>
+          </button>
+          <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
+        </div>
+      )}
+    </section>
+  );
+}

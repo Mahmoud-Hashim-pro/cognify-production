@@ -7,7 +7,6 @@ import {
   Type,
   Sliders,
   Eye,
-  Ear,
   Globe,
 } from 'lucide-react';
 import { UserProfile, AccessibilityPassport, AccessibilityMode } from '../types';
@@ -155,17 +154,16 @@ export default function AccessibilityPassportModal({
     setIsSaving(true);
     let cat = passport.primaryCategory as string;
     let resolvedMode: AccessibilityMode = profile.accessibilityMode;
-    if (cat === 'Deaf') resolvedMode = 'Vocal-Deaf';
-    else if (cat === 'Visual') resolvedMode = 'Visual';
+    if (cat === 'Visual') resolvedMode = 'Visual';
     else if (cat === 'None') resolvedMode = 'None';
     else if (passport.primaryMode && passport.primaryMode !== 'None') resolvedMode = passport.primaryMode;
 
     try {
-      const mappedTab = resolvedMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
-      localStorage.setItem('cognify_default_disability_tab', mappedTab);
-      localStorage.setItem('cognify_font_scale', passport.fontSizeScale || 'normal');
-      localStorage.setItem('cognify_high_contrast', String(passport.highContrast || false));
-      localStorage.setItem('cognify_reduce_motion', String(passport.reduceMotion || false));
+      const mappedTab = 'vision';
+      localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
+      localStorage.setItem('rafiqi_font_scale', passport.fontSizeScale || 'normal');
+      localStorage.setItem('rafiqi_high_contrast', String(passport.highContrast || false));
+      localStorage.setItem('rafiqi_reduce_motion', String(passport.reduceMotion || false));
     } catch {}
 
     const updatedProfile: UserProfile = {
@@ -219,7 +217,7 @@ export default function AccessibilityPassportModal({
             <div>
               <h2 id="passport-modal-title" className="font-black text-base sm:text-lg flex items-center gap-2">
                 <span>{t('Universal Accessibility Passport', 'جواز السفر الميسر الشامل', 'Passeport Universel d\'Accessibilité')}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-300 font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-300 font-bold">
                   v2.0
                 </span>
               </h2>
@@ -232,7 +230,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={onClose}
             aria-label={t('Close', 'إغلاق', 'Fermer')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#F59E0B] focus:outline-none cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#38BDF8] focus:outline-none cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -245,10 +243,9 @@ export default function AccessibilityPassportModal({
             <span id="passport-focus-label" className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
               {t('1. Primary Accessibility Focus:', '1. النمط الأساسي للاحتياج والوصول:', '1. Profil Principal :')}
             </span>
-            <div role="radiogroup" aria-labelledby="passport-focus-label" className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div role="radiogroup" aria-labelledby="passport-focus-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
                 { id: 'Visual', Icon: Eye, label: t('Vision & Perception', 'الرؤية والإدراك', 'Vision & Perception') },
-                { id: 'Deaf', Icon: Ear, label: t('Hearing & Communication', 'السمع والتواصل', 'Audition & Communication') },
                 { id: 'None', Icon: Globe, label: t('Standard Experience', 'الواجهة القياسية', 'Standard') },
               ].map((item) => (
                 <button
@@ -272,7 +269,7 @@ export default function AccessibilityPassportModal({
 
           {/* Universal System-Wide Accommodations (Font Scaling, High Contrast, Motion Reduction) */}
           <div className="p-4 rounded-3xl bg-[#080409] border border-[#4A1224]/60 space-y-4">
-            <div className="flex items-center gap-2 font-bold text-xs text-amber-400">
+            <div className="flex items-center gap-2 font-bold text-xs text-sky-400">
               <Sliders className="w-4 h-4" aria-hidden="true" />
               <span>{t('Universal Display & Sensory Settings', 'إعدادات العرض والحواس الشاملة للمنظومة')}</span>
             </div>
@@ -303,11 +300,11 @@ export default function AccessibilityPassportModal({
                         const root = document.documentElement;
                         root.classList.remove('font-scale-normal', 'font-scale-medium', 'font-scale-large', 'font-scale-extra-large');
                         root.classList.add(`font-scale-${newScale}`);
-                        try { localStorage.setItem('cognify_font_scale', newScale); } catch {}
+                        try { localStorage.setItem('rafiqi_font_scale', newScale); } catch {}
                       }}
-                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-amber-400 focus:outline-none ${
+                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none ${
                         isCurrent
-                          ? 'bg-amber-500 border-amber-400 text-slate-950 shadow-md font-black'
+                          ? 'bg-sky-500 border-sky-400 text-slate-950 shadow-md font-black'
                           : 'bg-[#150917] border-[#4A1224]/60 text-slate-300 hover:border-[#4A1224]/50'
                       }`}
                     >
@@ -325,7 +322,7 @@ export default function AccessibilityPassportModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-all focus-visible:ring-2 focus-visible:ring-slate-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all focus-visible:ring-2 focus-visible:ring-slate-400 focus:outline-none"
           >
             {t('Cancel', 'إلغاء', 'Annuler')}
           </button>
@@ -333,7 +330,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             <span>{isSaving ? t('Saving...', 'جاري الحفظ...') : t('Save & Activate Passport', 'حفظ وتفعيل الجواز')}</span>

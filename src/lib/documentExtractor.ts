@@ -57,7 +57,12 @@ export interface AudioTranscriptSegment {
 }
 
 // Maximum upload limits
-export const MAX_DOCUMENT_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+// Raised from 25 MB. The reader parses documents in the browser, so this is a
+// memory budget, not a server limit: the whole file is decoded into a string
+// (2 bytes per character) before parsing, so a 50 MB PDF already needs well
+// over 100 MB of JS heap on the device. 50 MB keeps that inside what a phone
+// tab can hold; larger files would freeze or crash the tab on Android.
+export const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const MAX_AUDIO_SIZE_BYTES = 50 * 1024 * 1024;    // 50 MB
 export const RECOMMENDED_CHUNK_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
@@ -451,6 +456,94 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
  * detects scanned pages needing OCR, and handles malformed documents gracefully.
  */
 export async function extractTextFromPdf(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult> {
+  // In the browser, use the real PDF engine (pdf.js). The built-in reader below
+  // only understands the simplest PDFs and reports almost every normal PDF
+  // (Word, Google Docs, Chrome print) as "scanned" because those store text as
+  // font glyph codes. If pdf.js is not available, fall back to the built-in one.
+  if (typeof window !== 'undefined') {
+    const viaEngine = await extractTextWithPdfJs(buffer);
+    if (viaEngine) return viaEngine;
+  }
+  return extractTextFromPdfBasic(buffer);
+}
+
+const PDFJS_MAX_PAGES = 300;
+
+async function extractTextWithPdfJs(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult | null> {
+  try {
+    const pdfjs: any = await import('pdfjs-dist');
+    if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    }
+    // pdf.js takes ownership of the bytes it is given, so hand it a copy.
+    const copy = (buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)).slice();
+    const task = pdfjs.getDocument({ data: copy, isEvalSupported: false });
+    let doc: any;
+    try {
+      doc = await task.promise;
+    } catch (err: any) {
+      if (err?.name === 'PasswordException') {
+        return {
+          valid: false,
+          text: '',
+          pages: [],
+          pageCount: 0,
+          isScanned: false,
+          needsOcr: true,
+          selectableTextRatio: 0,
+          error: 'PDF_ENCRYPTED',
+          errorMessage: 'مستند PDF محمي بكلمة مرور. يرجى إزالة الحماية لتتمكن من قراءته.',
+        };
+      }
+      return null;
+    }
+
+    const pageCount: number = doc.numPages;
+    const limit = Math.min(pageCount, PDFJS_MAX_PAGES);
+    const pagesInfo: { pageNum: number; text: string; isScanned: boolean }[] = [];
+    for (let n = 1; n <= limit; n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      let line = '';
+      const lines: string[] = [];
+      for (const item of content.items as any[]) {
+        if (typeof item.str !== 'string') continue;
+        line += item.str;
+        if (item.hasEOL) {
+          lines.push(line);
+          line = '';
+        } else if (item.str && !/\s$/.test(item.str)) {
+          line += ' ';
+        }
+      }
+      if (line.trim()) lines.push(line);
+      const text = lines.map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+      pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
+    }
+    try {
+      await doc.destroy();
+    } catch {}
+
+    const totalChars = pagesInfo.reduce((acc, p) => acc + p.text.length, 0);
+    const isFullyScanned = totalChars < 50;
+    const structuredText = pagesInfo
+      .map((p) => `[الصفحة ${p.pageNum} / Page ${p.pageNum}]\n${p.text || (p.isScanned ? '(صفحة مصورة ممسوحة ضوئياً تتطلب التعرف الضوئي OCR)' : '')}`)
+      .join('\n\n');
+    return {
+      valid: true,
+      text: structuredText.trim(),
+      pages: pagesInfo,
+      pageCount,
+      isScanned: isFullyScanned,
+      needsOcr: isFullyScanned || pagesInfo.some((p) => p.isScanned),
+      selectableTextRatio: totalChars > 200 ? 1.0 : totalChars > 50 ? 0.5 : 0.0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function extractTextFromPdfBasic(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult> {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
 
   // Validate PDF magic header

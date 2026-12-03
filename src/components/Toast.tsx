@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { L } from '../lib/translations';
 import { X, CheckCircle2, AlertCircle, Info, AlertTriangle, RefreshCw } from "lucide-react";
 
 export interface ToastAction {
@@ -27,7 +28,7 @@ export const toast = {
       case "info": fallbackTitle = "Information"; break;
     }
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
-      const event = new CustomEvent("cognify-toast", {
+      const event = new CustomEvent("rafiqi-toast", {
         detail: {
           id: Math.random().toString(36).substring(2, 9),
           type,
@@ -65,38 +66,65 @@ interface ToastContainerProps {
 }
 
 export function ToastContainer({ rtl = false }: ToastContainerProps) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  // Track each toast's auto-dismiss timer so we can clear it on manual dismiss
-  // and on unmount (they were previously fire-and-forget and leaked).
-  const timers = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  // Exactly one toast is visible at a time. Identical messages arriving while a copy
+  // is visible or queued are dropped (dedupe), and distinct messages wait in a FIFO
+  // queue instead of stacking across the screen (Esraa 49729782: API-error spam).
+  const [visible, setVisible] = useState<ToastItem | null>(null);
+  const [queue, setQueue] = useState<ToastItem[]>([]);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearVisibleTimer = () => {
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+  };
 
   const removeToast = (id: string) => {
-    const t = timers.current.get(id);
-    if (t) { clearTimeout(t); timers.current.delete(id); }
-    setToasts(prev => prev.filter(x => x.id !== id));
+    setVisible(prev => {
+      if (prev && prev.id === id) { clearVisibleTimer(); return null; }
+      return prev;
+    });
+    setQueue(prev => prev.filter(x => x.id !== id));
   };
 
   useEffect(() => {
     const handleAddToast = (event: Event) => {
       const customEvent = event as CustomEvent<ToastItem>;
       const newToast = customEvent.detail;
-      // Cap the visible stack so a burst can't fill the screen.
-      setToasts(prev => [...prev, newToast].slice(-5));
-
-      if (newToast.duration !== 0) {
-        const t = setTimeout(() => removeToast(newToast.id), newToast.duration || 6000);
-        timers.current.set(newToast.id, t);
-      }
+      const sameAs = (x: ToastItem | null) =>
+        !!x && x.type === newToast.type && x.title === newToast.title && x.message === newToast.message;
+      setVisible(prevVisible => {
+        if (sameAs(prevVisible)) return prevVisible; // identical toast already on screen
+        setQueue(prevQueue => {
+          if (prevQueue.some(sameAs)) return prevQueue; // identical toast already waiting
+          return [...prevQueue, newToast].slice(-10);
+        });
+        return prevVisible;
+      });
     };
 
-    window.addEventListener("cognify-toast", handleAddToast);
-    const pending = timers.current;
+    window.addEventListener("rafiqi-toast", handleAddToast);
     return () => {
-      window.removeEventListener("cognify-toast", handleAddToast);
-      pending.forEach(clearTimeout);
-      pending.clear();
+      window.removeEventListener("rafiqi-toast", handleAddToast);
+      clearVisibleTimer();
     };
   }, []);
+
+  // Show the next queued toast whenever nothing is on screen, and run its timer.
+  useEffect(() => {
+    if (visible || queue.length === 0) return;
+    const [next, ...rest] = queue;
+    setQueue(rest);
+    setVisible(next);
+  }, [visible, queue]);
+
+  useEffect(() => {
+    if (!visible) return;
+    if (visible.duration === 0) return;
+    clearVisibleTimer();
+    timerRef.current = setTimeout(() => setVisible(null), visible.duration || 6000);
+    return clearVisibleTimer;
+  }, [visible]);
+
+  const toasts = visible ? [visible] : [];
 
   return (
     <div
@@ -105,15 +133,15 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
       aria-live="polite"
       aria-atomic="false"
       className={`fixed top-4 z-[9999] flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 ${
-        rtl ? "left-0 sm:left-4" : "right-0 sm:right-4"
+        rtl ? "left-0 sm:left-4" : L("right-0 sm:right-4")
       }`}
       style={{ direction: rtl ? "rtl" : "ltr" }}
     >
       <AnimatePresence>
         {toasts.map(item => {
           let Icon = Info;
-          let borderAccent = "border-s-4 border-s-[#E5A93C] border-[#4A1224]/60 shadow-[#4A1224]/40";
-          let iconColor = "text-[#E5A93C]";
+          let borderAccent = "border-s-4 border-s-[#38BDF8] border-[#4A1224]/60 shadow-[#4A1224]/40";
+          let iconColor = "text-[#38BDF8]";
 
           switch (item.type) {
             case "success":
@@ -128,8 +156,8 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               break;
             case "warning":
               Icon = AlertTriangle;
-              borderAccent = "border-s-4 border-s-amber-400 border-white/10 shadow-amber-950/40";
-              iconColor = "text-amber-400";
+              borderAccent = "border-s-4 border-s-sky-400 border-white/10 shadow-sky-950/40";
+              iconColor = "text-sky-400";
               break;
           }
 
@@ -143,7 +171,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, y: -10 }}
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#E5A93C]/10 ring-1 ring-[#E5A93C]/10 ${borderAccent}`}
+              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#38BDF8]/10 ring-1 ring-[#38BDF8]/10 ${borderAccent}`}
             >
               <div className="flex gap-3 w-full">
                 <div className="flex-shrink-0 mt-0.5">
@@ -164,7 +192,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                         item.action?.onClick();
                         removeToast(item.id);
                       }}
-                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-lg border border-border transition"
+                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-xl border border-border transition"
                     >
                       <RefreshCw className="h-3 w-3 animate-pulse" />
                       {item.action.label}
@@ -176,9 +204,9 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                   <button
                     type="button"
                     onClick={() => removeToast(item.id)}
-                    aria-label={rtl ? "إغلاق الإشعار" : "Dismiss notification"}
-                    title={rtl ? "إغلاق الإشعار" : "Dismiss notification"}
-                    className="min-h-[36px] min-w-[36px] p-2 rounded-xl text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                    aria-label={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
+                    title={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
+                    className="min-h-[36px] min-w-[36px] p-2 rounded-xl text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

@@ -313,7 +313,7 @@ export function exportCohortCsv(stats: InstitutionCohortStats): string {
   lines.push(`Mode,Student Count,Percentage`);
   const modes = stats.accessibilityModeBreakdown;
   lines.push(`Vision (Visual Accommodations),${modes.Vision},${Math.round((modes.Vision / total) * 1000) / 10}%`);
-  lines.push(`Deaf (Sign Avatar / Vocal-Deaf),${modes.Deaf},${Math.round((modes.Deaf / total) * 1000) / 10}%`);
+  lines.push(`Legacy non-visual modes,${modes.Deaf},${Math.round((modes.Deaf / total) * 1000) / 10}%`);
   lines.push(`Vocal (Speech & Transcription),${modes.Vocal},${Math.round((modes.Vocal / total) * 1000) / 10}%`);
   lines.push(`None (Standard Interface),${modes.None},${Math.round((modes.None / total) * 1000) / 10}%`);
   if (modes.Other > 0) {

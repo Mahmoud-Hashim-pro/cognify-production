@@ -3,6 +3,7 @@
  * Strictly restricts allowed origins, supports dynamic Vercel / environment origins,
  * and handles preflight OPTIONS requests cleanly.
  */
+import { logSecurityEvent } from './securityLog.js';
 
 /**
  * Checks whether the specified origin is permitted.
@@ -51,9 +52,24 @@ export function isAllowedOrigin(origin?: string): boolean {
   }
 
   const lowerTarget = cleanOrigin.toLowerCase();
-  return allowedOrigins.some(
-    (allowed) => (process.env.NODE_ENV !== 'production' && allowed === '*') || allowed.toLowerCase() === lowerTarget
+  if (
+    allowedOrigins.some(
+      (allowed) => (process.env.NODE_ENV !== 'production' && allowed === '*') || allowed.toLowerCase() === lowerTarget
+    )
+  ) {
+    return true;
+  }
+
+  // 4. Strict project-scoped Vercel pattern: preview/production URLs of THIS
+  // project's deployments always end with the team slug, which other Vercel
+  // users cannot spoof (their deployments carry their own team slug).
+  // Override the project/team via env if the project is renamed or transferred.
+  const project = (process.env.VERCEL_PROJECT_NAME || 'cognify').trim().toLowerCase();
+  const teamSlug = (process.env.VERCEL_TEAM_SLUG || 'mahmoud-hashim-pros-projects').trim().toLowerCase();
+  const projectPattern = new RegExp(
+    `^https://${project}(?:-[a-z0-9-]*)?-${teamSlug}\\.vercel\\.app$`
   );
+  return projectPattern.test(lowerTarget);
 }
 
 /**
@@ -82,6 +98,7 @@ export function applyCorsHeaders(req: any, res: any): boolean {
     );
 
     if (!isAllowedOrigin(origin) && !isSameHostOrigin) {
+      logSecurityEvent('bad_cors_origin', req, `origin=${origin}`);
       if (typeof res.status === 'function') {
         const s = res.status(403);
         if (s && typeof s.json === 'function') {

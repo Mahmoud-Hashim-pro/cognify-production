@@ -78,7 +78,7 @@ export async function runPhase10MobilityTests() {
   assert(flagshipFeat?.targetView === 'mobility', 'feat_mobility_workspace routes to targetView="mobility"');
   assert(flagshipFeat?.isPrimaryAction === true, 'feat_mobility_workspace is marked as primary flagship action');
 
-  // Check 7 Sub-features
+  // Check 6 Sub-features
   const subFeatureIds = [
     'feat_place_description',
     'feat_sign_direction_reader',
@@ -86,7 +86,6 @@ export async function runPhase10MobilityTests() {
     'feat_public_transit_assistant',
     'feat_accessible_places_directory',
     'feat_navigation_gps_integration',
-    'feat_indoor_navigation_boundary',
   ];
   for (const id of subFeatureIds) {
     const feat = moveSection?.features.find((f) => f.id === id);
@@ -96,10 +95,13 @@ export async function runPhase10MobilityTests() {
   }
 
   // Check Preserved Legacy Features
+  // Esraa, Dec 2026: these cards were removed — duplicates of vision tools / stale no-destination entries.
   const legacySpatial = moveSection?.features.find((f) => f.id === 'feat_spatial_locator');
-  assert(!!legacySpatial, 'Legacy feat_spatial_locator is preserved in Section 4');
+  assert(!legacySpatial, 'feat_spatial_locator card removed from Section 4 (duplicate of object finder)');
   const legacyRadar = moveSection?.features.find((f) => f.id === 'feat_ambient_radar');
-  assert(!!legacyRadar, 'Legacy feat_ambient_radar is preserved in Section 4');
+  assert(!legacyRadar, 'feat_ambient_radar card removed from Section 4 (stale, no radar screen)');
+  const legacyHazard = moveSection?.features.find((f) => f.id === 'feat_hazard_pulse');
+  assert(!legacyHazard, 'feat_hazard_pulse card removed from Section 4 (duplicate of scene tool)');
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 2. STRICT MOBILITY SAFETY INVARIANTS & ANTI-GUARANTEE RULES
@@ -368,8 +370,8 @@ export async function runPhase10MobilityTests() {
   assert(!viewContent.includes('#00AEB8'), 'src/components/AccessibleMobilityWorkspaceView.tsx contains ZERO legacy cyan #00AEB8');
   assert(viewContent.includes('#1769AA'), 'AccessibleMobilityWorkspaceView uses Unified Blue #1769AA primary brand');
   assert(viewContent.includes('#0D4778'), 'AccessibleMobilityWorkspaceView uses Unified Blue #0D4778 navy dark');
-  assert(viewContent.includes('#131E2E'), 'AccessibleMobilityWorkspaceView uses Unified Blue #131E2E surface');
-  assert(viewContent.includes('#061A33'), 'AccessibleMobilityWorkspaceView uses Unified Blue #061A33 deep background');
+  assert(viewContent.includes('#112C4F'), 'AccessibleMobilityWorkspaceView uses Unified Blue #112C4F surface');
+  assert(viewContent.includes('#0A2342'), 'AccessibleMobilityWorkspaceView uses Unified Blue #0A2342 deep background');
   assert(viewContent.includes('role="region"'), 'AccessibleMobilityWorkspaceView provides semantic ARIA regions');
   assert(viewContent.includes('aria-live'), 'AccessibleMobilityWorkspaceView provides aria-live announcements');
 

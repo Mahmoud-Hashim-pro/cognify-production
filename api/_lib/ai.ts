@@ -35,8 +35,19 @@ export const GEMINI_KEYS = () => {
     process.env.GOOGLE_API_KEY ||
     process.env.GOOGLE_GEMINI_API_KEY ||
     '';
-  return splitKeys(raw);
+  return Array.from(new Set([...splitKeys(raw), ...numberedGeminiEnvNames().flatMap((n) => splitKeys(process.env[n]))]));
 };
+
+/**
+ * Names of extra env vars that hold Gemini keys, e.g. Gemini_API_Key_3 (any case, optional number).
+ * The four standard names are read separately above. Sorted by number so the order is stable.
+ */
+export function numberedGeminiEnvNames(env: Record<string, string | undefined> = process.env): string[] {
+  const standard = new Set(['GEMINI_API_KEY', 'VITE_GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GEMINI_API_KEY']);
+  return Object.keys(env)
+    .filter((n) => /^gemini_api_key(_?\d+)?$/i.test(n) && !standard.has(n) && Boolean(env[n] && String(env[n]).trim()))
+    .sort((a, b) => (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0) || a.localeCompare(b));
+}
 export const NVIDIA_KEYS = () => splitKeys(process.env.NVIDIA_API_KEY);
 export const GROQ_KEYS = () => splitKeys(process.env.GROQ_API_KEY);
 export const XAI_KEYS = () => splitKeys(process.env.XAI_API_KEY);
@@ -63,7 +74,11 @@ export const orderedFallbackKeys = (category: TaskCategory = 'fast'): string[] =
 
 // Prefer the explicit Flash release: it is consistently quick for normal chat,
 // while "latest" can switch behind the alias and introduce avoidable latency.
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+// Gemini 2.5 Flash is deprecated (2026-12-01): requests are auto-routed to
+// Gemini 3.5 Flash-Lite, which is Google's documented replacement. The old
+// 2.0/1.5 fallbacks were shut down in 2026 (Jun 1 / Sep 29 2025) and only
+// burned latency on a dead endpoint before failing over.
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
 export const GEMINI_MODEL = GEMINI_MODELS[0];
 
 /** Endpoint + model for an OpenAI-compatible key, resolved by its prefix. */
@@ -547,7 +562,7 @@ export function buildPersona(
 - Level: ${profile.level || 'Basic'} | Role: ${profile.role || 'Student'} | Field: ${profile.field || 'General'} | Configured Language: ${profile.language || 'English'}
 ${identityContext}
 ## IDENTITY & DEVELOPER / CREATOR ATTRIBUTION (CRITICAL)
-- You are **Rafiqi (رفيقي)**, an AI-Powered Adaptive Personal Assistant and Educational Platform.
+- You are **Rafiqi (رفيقي)**, an Inclusive Learning and Assistive Technology Platform for People of Determination and Students.
 - **Your Creators and Developers**: You were designed, engineered, and developed by **The Rafiqi Team / Graduation Project Team (فريق تطوير منصة رفيقي)** as an advanced assistive and adaptive learning platform to empower students and people of determination (individuals with visual, hearing, or motor disabilities).
 - **Creator Attribution Rule**: If the user asks "Who made you?", "Who is your developer?", "Who created you?", "من صنعك؟", "من طورك؟", "مين اللي عملك؟", "مين مطورك؟", or asks about your origin, developers, or creators:
   * ALWAYS state clearly, proudly, and directly that you were created and developed by the **Rafiqi Development Team (فريق تطوير منصة رفيقي)** as their graduation project / assistive AI innovation.
@@ -680,6 +695,61 @@ export function buildOpenAIMessages(message: string, system: string, history: Ms
 }
 
 /** POST to Gemini, rotating keys and models on 429/503. Returns the first OK response. */
+/** Why the last Gemini call failed (0 = unknown, -1 = timed out / network, else the HTTP status). Used only to pick a kind message. */
+export const aiFailure = { status: 0, reason: '' };
+
+/** All answer text in a Gemini reply (skips "thought" parts). The answer is not always in parts[0]. */
+export function geminiText(j: any): string {
+  const parts = j?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts.filter((p: any) => p && typeof p.text === 'string' && !p.thought).map((p: any) => p.text).join('');
+}
+
+/** Why Gemini sent no text although the call succeeded (block reason or finish reason). '' when unknown. */
+export function geminiEmptyReason(j: any): string {
+  const r = j?.promptFeedback?.blockReason || j?.candidates?.[0]?.finishReason || (j && !j.candidates ? 'NO_CANDIDATES' : '');
+  return typeof r === 'string' && r !== 'STOP' ? r.slice(0, 40) : '';
+}
+
+/**
+ * Short, honest message for users when no AI provider answered. Names the real cause
+ * (no key, bad key, model not found, limit, timeout, provider error) and says "busy"
+ * only for a real 503 overload. Never includes provider error text or secrets.
+ */
+export function aiBusyMessage(isAr: boolean): string {
+  const st = aiFailure.status;
+  const noKeys = GEMINI_KEYS().length === 0 && FALLBACK_KEYS().length === 0;
+  if (noKeys) {
+    return isAr ? '⚠️ مفيش مفتاح ذكاء اصطناعي متظبط على السيرفر ده (GEMINI_API_KEY ناقص). الفريق لازم يضيفه في إعدادات البيئة.' : '⚠️ No AI key is set on this server (GEMINI_API_KEY is missing). It must be added in the environment settings.';
+  }
+  if (st === 429) {
+    return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي (429). جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now (429). Please try again in a little while 🙏';
+  }
+  if (st === 400) {
+    return isAr ? '⚠️ الذكاء الاصطناعي ما قدرش يقبل الطلب ده (400). ممكن الصورة أو النص كبير أو مش واضح 🙏' : '⚠️ The AI could not accept this request (400). The image or text may be too large or unclear 🙏';
+  }
+  if (st === 401 || st === 403) {
+    return isAr ? `⚠️ مفتاح الذكاء الاصطناعي على السيرفر مرفوض (${st}): غلط أو منتهي أو متقفل. لازم يتغير في إعدادات البيئة.` : `⚠️ The AI key on the server was rejected (${st}): wrong, expired or blocked. It must be replaced in the environment settings.`;
+  }
+  if (st === 404) {
+    return isAr ? '⚠️ موديل الذكاء الاصطناعي مش موجود للمفتاح ده (404). لازم تتحدّث أسماء الموديلات.' : '⚠️ The AI model was not found for this key (404). The model names need updating.';
+  }
+  if (st === -1) {
+    return isAr ? '⚠️ الذكاء الاصطناعي اتأخر في الرد أو الاتصال بيه فشل. جرّب تاني بعد لحظات 🙏' : '⚠️ The AI took too long to answer or the connection to it failed. Please try again in a moment 🙏';
+  }
+  if (st === 503) {
+    return isAr ? '⚠️ الذكاء الاصطناعي مشغول دلوقتي (503). جرّب تاني 🙏' : '⚠️ The AI is busy right now (503). Please try again in a moment 🙏';
+  }
+  if (st >= 500) {
+    return isAr ? `⚠️ مزود الذكاء الاصطناعي رجّع خطأ (${st}). جرّب تاني بعد شوية 🙏` : `⚠️ The AI provider returned an error (${st}). Please try again shortly 🙏`;
+  }
+  if (aiFailure.reason) {
+    const rs = aiFailure.reason;
+    return isAr ? `⚠️ جوجل ردّت بنجاح لكن من غير نص (السبب: ${rs}). لو الصورة أو السؤال حساس جرّب صياغة تانية.` : `⚠️ Google answered but sent no text (reason: ${rs}). If the image or question is sensitive, try rewording.`;
+  }
+  return isAr ? '⚠️ جوجل ردّت بنجاح لكن من غير أي نص ومن غير سبب. جرّب تاني، ولو اتكررت افتح /api/gemini/health?probe=1 على الموقع.' : '⚠️ Google answered successfully but sent no text and no reason. Try again; if it repeats, open /api/gemini/health?probe=1 on the site.';
+}
+
 export async function geminiFetch(
   path: string,
   body: string,
@@ -687,10 +757,12 @@ export async function geminiFetch(
 ): Promise<{ res: Response | null; status: number }> {
   const keys = opts.byokKey ? [opts.byokKey] : GEMINI_KEYS();
   let lastStatus = 0;
+  aiFailure.status = 0;
+  aiFailure.reason = '';
   // Adaptive timeout: 60s for large multimodal/audio payloads, 25s for standard vision/chat
   const reqTimeoutMs = opts.timeoutMs ?? (body.length > 500_000 || opts.category === 'transcription' ? 60000 : 25000);
 
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   const authPath = opts.byokKey ? 'BYOK' : (keys.length > 0 ? 'server key' : 'none');
   console.log(`[Rafiqi AI Diagnostic: Fetch] Expected env present: ${envPresent} (GEMINI_API_KEY: ${Boolean(process.env.GEMINI_API_KEY)}, VITE_GEMINI_API_KEY: ${Boolean(process.env.VITE_GEMINI_API_KEY)}, GOOGLE_API_KEY: ${Boolean(process.env.GOOGLE_API_KEY)}), Auth path selected: ${authPath}`);
 
@@ -718,6 +790,7 @@ export async function geminiFetch(
           });
         } catch (err) {
           lastStatus = 0;
+          aiFailure.status = -1;
           console.log(`[Rafiqi AI Diagnostic: Response] Network error during Gemini fetch: ${err instanceof Error ? err.name : 'UnknownError'}`);
           logTelemetry({ provider: 'gemini', model, category: opts.category as TaskCategory, latencyMs: Date.now() - t0, inputChars: body.length, success: false, error: String(err) });
           break;
@@ -737,10 +810,27 @@ export async function geminiFetch(
           console.log(`[Rafiqi AI Diagnostic: Response] Google HTTP status: ${googleStatus} (OK)`);
         }
         logTelemetry({ provider: 'gemini', model, category: opts.category as TaskCategory, latencyMs: Date.now() - t0, inputChars: body.length, success: r.ok, status: r.status });
-        if (r.ok && (!opts.stream || r.body)) return { res: r, status: r.status };
+        if (r.ok && (!opts.stream || r.body)) {
+          // Record the real token spend (usageMetadata covers text + image +
+          // audio tokens) against the monthly budget ledger. BYOK calls are
+          // excluded: they bill the user's own key, not this deployment.
+          if (!opts.stream && !opts.byokKey) {
+            try {
+              r.clone().json().then((j: any) => {
+                const um = j?.usageMetadata;
+                if (!um) return;
+                const promptTokens = Number(um.promptTokenCount || 0);
+                const completionTokens = Number(um.candidatesTokenCount || 0) + Number(um.thoughtsTokenCount || 0);
+                const costUsd = calculateCallCostUsd(model, promptTokens, completionTokens);
+                void recordOrgUsageDistributed(BUDGET_ORG_ID(), costUsd, { promptTokens, completionTokens }).catch(() => {});
+              }).catch(() => {});
+            } catch { /* telemetry must never break the response */ }
+          }
+          return { res: r, status: r.status };
+        }
         lastStatus = r.status;
         // 400 = bad request payload — another key/model won't help.
-        if (r.status === 400) return { res: null, status: 400 };
+        if (r.status === 400) { aiFailure.status = 400; return { res: null, status: 400 }; }
         // 429/503 = rate limit or temporary provider overload -> exponential backoff with jitter before retry
         if (r.status === 429 || r.status === 503) {
           if (attempt < maxKeyRetries) {
@@ -756,6 +846,7 @@ export async function geminiFetch(
       }
     }
   }
+  if (lastStatus) aiFailure.status = lastStatus;
   return { res: null, status: lastStatus };
 }
 
@@ -826,7 +917,8 @@ export async function generateText(prompt: string, system?: string, opts: { byok
   const { res } = await geminiFetch('generateContent', body, { byokKey: opts.byokKey });
   if (res) {
     const j: any = await res.json().catch(() => null);
-    const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const txt = geminiText(j);
+    if (!txt) aiFailure.reason = geminiEmptyReason(j);
     if (txt) return txt;
   }
   return fallbackChat([
@@ -865,7 +957,8 @@ export async function readBody(req: any): Promise<any> {
 import { verifyRequestAuth } from './authGuard.js';
 import { checkDistributedRateLimit, checkRateLimit } from './rateLimiter.js';
 import { applyCorsHeaders } from './cors.js';
-import { checkAndConsumeQuota, type AssistiveQuotaCategory } from './usageQuotaEngine.js';
+import { checkAndConsumeQuotaDistributed, type AssistiveQuotaCategory } from './usageQuotaEngine.js';
+import { checkBudgetAllowedDistributed, recordOrgUsageDistributed, calculateCallCostUsd, BUDGET_ORG_ID } from './costTelemetry.js';
 
 export { type AssistiveQuotaCategory };
 
@@ -904,7 +997,7 @@ export async function guard(
   const hasServerKeys = GEMINI_KEYS().length > 0 || FALLBACK_KEYS().length > 0;
   const hasValidClientByok = Boolean(clientByok && clientByok.length >= 10);
   const authPath = hasValidClientByok ? 'BYOK' : (hasServerKeys ? 'server key' : 'none');
-  const envPresent = Boolean(process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GEMINI_API_KEY);
+  const envPresent = GEMINI_KEYS().length > 0;
   console.log(`[Rafiqi AI Diagnostic: Guard] Expected env present: ${envPresent}, Selected auth path: ${authPath}`);
 
   if (!hasServerKeys && !hasValidClientByok) {
@@ -964,7 +1057,7 @@ export async function guard(
 
   // 5. Assistive Category Quota & Fair-Use Accounting (Generous Differentiated Limits)
   if (assistiveCategory) {
-    const quota = checkAndConsumeQuota(auth.uid, assistiveCategory, cost);
+    const quota = await checkAndConsumeQuotaDistributed(auth.uid, assistiveCategory, cost);
     if (typeof res.setHeader === 'function') {
       res.setHeader('X-RateLimit-Category', assistiveCategory);
       res.setHeader('X-RateLimit-Remaining-Category', String(quota.dailyRemaining));
@@ -982,6 +1075,25 @@ export async function guard(
         resetInSeconds: quota.resetInSeconds,
         resetTimeUtc: quota.resetTimeUtc,
         explanation: quota.explanation,
+      });
+      return false;
+    }
+  }
+
+  // 6. Monthly cost budget circuit breaker (server-key calls only; BYOK users
+  // spend their own Gemini quota, never the shared deployment budget)
+  if (!req.byokKey) {
+    const budget = await checkBudgetAllowedDistributed();
+    if (!budget.allowed) {
+      if (typeof res.setHeader === 'function') {
+        res.setHeader('X-Budget-Cap-Usd', String(budget.monthlyCapUsd));
+        res.setHeader('X-Budget-Spend-Usd', String(budget.currentSpendUsd));
+      }
+      res.status(429).json({
+        error: 'Monthly AI budget for this deployment has been reached. Please try again next month or use your own API key (BYOK).',
+        code: 'BUDGET_EXCEEDED',
+        monthlyCapUsd: budget.monthlyCapUsd,
+        currentSpendUsd: budget.currentSpendUsd,
       });
       return false;
     }

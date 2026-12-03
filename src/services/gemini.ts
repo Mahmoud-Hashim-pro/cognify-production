@@ -5,6 +5,7 @@ import { secureLoadKeySync } from "../lib/cryptoShield";
 import { isArabicLocale } from "../lib/translations";
 import { formatStudentStateBlock } from "../lib/studentStateScaffolding";
 import { ensureImageInResponse } from "../lib/imageSynthesis";
+import { isDeviceOffline, notifyOffline } from '../lib/offlineNotice';
 
 // SECURITY: provider keys are NEVER read in the browser any more.
 //
@@ -42,14 +43,14 @@ export function getGeminiKeys(): string[] {
   // honour encrypted user-pasted BYOK key first, or VITE_GEMINI_API_KEY configured in environment.
   const localKey = secureLoadKeySync('gemini');
   if (localKey) return splitKeys(localKey);
-  const envKey = (typeof import.meta !== 'undefined' && ((import.meta as any).env?.VITE_GEMINI_API_KEY || (import.meta as any).env?.GEMINI_API_KEY)) || '';
+  const envKey = (typeof import.meta !== 'undefined' && ('')) || '';
   return splitKeys(envKey);
 }
 
 export function getGroqKeys(): string[] {
   const localKey = secureLoadKeySync('groq');
   if (localKey) return splitKeys(localKey);
-  const envKey = (typeof import.meta !== 'undefined' && ((import.meta as any).env?.VITE_GROQ_API_KEY || (import.meta as any).env?.GROQ_API_KEY)) || '';
+  const envKey = (typeof import.meta !== 'undefined' && ('')) || '';
   return splitKeys(envKey);
 }
 
@@ -124,8 +125,9 @@ let backendUp: boolean | null = null;
 let serverAiConfigured: boolean | null = null;
 
 // Known-good Gemini model IDs, tried in order — the first that responds wins.
-// (There is NO "gemini-3.5-flash"; using a non-existent model 404s silently.)
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+// gemini-2.5-flash is deprecated (2026-12-01) and auto-routes to Gemini 3.5
+// Flash-Lite; gemini-2.0-flash and gemini-1.5-flash were shut down in 2026.
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 /** Primary Gemini model (used by non-streaming one-shot helpers). */
 const GEMINI_MODEL = GEMINI_MODELS[0];
 
@@ -251,7 +253,7 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
 - Level: ${profile.level} | Role: ${profile.role} | Field: ${profile.field}
 ${identityContext}
 ## IDENTITY & DEVELOPER / CREATOR ATTRIBUTION (CRITICAL)
-- You are **Rafiqi (رفيقي)**, an AI-Powered Adaptive Personal Assistant and Educational Platform.
+- You are **Rafiqi (رفيقي)**, an Inclusive Learning and Assistive Technology Platform for People of Determination and Students.
 - **Creators / Developers**: You were designed, engineered, and developed by **The Rafiqi Development Team (فريق تطوير منصة رفيقي)** as an assistive educational graduation project to empower students and people of determination.
 - **Attribution Rule**: If asked "Who made you?", "Who is your developer?", "Who created you?", "من صنعك؟", "من طورك؟", "مين اللي عملك؟", or about your origin, state clearly and proudly that you were created and developed by the **Rafiqi Development Team (فريق تطوير منصة رفيقي)**. You leverage foundational AI models (like Google Gemini) as an underlying engine, but your platform architecture, adaptive pedagogies, and assistive tools were engineered by the Rafiqi Team. NEVER say you were made by Google engineers.
 
@@ -309,7 +311,7 @@ async function* generateGroqStream(
   }
 
   if (!res || !res.body) {
-    yield { text: "⚠️ AI is busy right now. Please try again in a moment.", done: true, error: true };
+    yield { text: "⚠️ No AI key is available in the browser and the server did not answer. Please try again.", done: true, error: true };
     return;
   }
 
@@ -594,6 +596,11 @@ export async function generateLogicResponse(
 ): Promise<string> {
   const isAr = isArabicLocale(profile.language);
 
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return isAr ? 'محتاج إنترنت عشان أرد. وصّل النت وجرّب تاني.' : 'I need an internet connection to answer. Connect and try again.';
+  }
+
   // Direct (no-backend) path: Gemini → Groq. Used when there's no backend, and
   // as the fallback when a backend request fails.
   const direct = async (): Promise<string> => {
@@ -740,7 +747,7 @@ ${confirmed}
 You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Your only goal: the most correct, useful answer possible, calibrated to THIS user.
 
 ## IDENTITY & DEVELOPER / CREATOR ATTRIBUTION (CRITICAL)
-- You are **Rafiqi (رفيقي)**, an AI-Powered Adaptive Personal Assistant and Educational Platform.
+- You are **Rafiqi (رفيقي)**, an Inclusive Learning and Assistive Technology Platform for People of Determination and Students.
 - **Your Creators and Developers**: You were designed, engineered, and developed by **The Rafiqi Team / Graduation Project Team (فريق تطوير منصة رفيقي)** as an advanced assistive and adaptive learning graduation project to empower students and people of determination.
 - **Creator Attribution Rule**: If asked "Who made you?", "Who is your developer?", "Who created you?", "من صنعك؟", "من طورك؟", "مين اللي عملك؟", "مين مطورك؟", or about your developers:
   * ALWAYS state clearly, proudly, and directly that you were developed by the **Rafiqi Development Team (فريق تطوير منصة رفيقي)**.
@@ -833,6 +840,18 @@ ${otherThreadsSummary}
     }
     const rawData = typeof file.data === 'string' ? file.data.replace(/^data:[^;]+;base64,/, '') : file.data;
     if (rawData) {
+      // Vercel serverless rejects bodies above ~4.5MB with a bare platform 413,
+      // so stop oversized media here with a message the user actually sees
+      // instead of letting the request die at the platform.
+      const approxBytes = Math.round((rawData.length * 3) / 4);
+      if (approxBytes > 3 * 1024 * 1024) {
+        const isAudio = (mime || '').startsWith('audio/');
+        throw new Error(
+          isAudio
+            ? 'التسجيل طويل، جرّب مقطع أقصر (أقل من ٣ ميجا تقريبًا).'
+            : 'الملف كبير، جرّب ملف أصغر (أقل من ٣ ميجا تقريبًا).'
+        );
+      }
       currentParts.push({
         inlineData: {
           mimeType: mime || 'application/pdf',
@@ -846,10 +865,10 @@ ${otherThreadsSummary}
   const body = JSON.stringify({
     contents,
     systemInstruction: { parts: [{ text: systemInstruction }] },
-    generationConfig: {
-      temperature: 0.7,
-      topP: 0.95
-    }
+    generationConfig: attachments.length > 0
+      // Vision/OCR reads numbers and text: low temperature avoids invented values.
+      ? { temperature: 0.2, topP: 0.8 }
+      : { temperature: 0.7, topP: 0.95 }
   });
 
   // Try each known-good model until one responds. A wrong model 404s, so this
@@ -979,6 +998,10 @@ export async function* generateAdaptiveResponseStream(
   signal?: AbortSignal,
   studentState?: any
 ) {
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return;
+  }
   // If we know backend is down or server keys are missing, go straight to direct BYOK client path
   if (backendUp === false || serverAiConfigured === false) {
     const apiKey = geminiPrimaryKey();
@@ -1208,18 +1231,23 @@ export async function generateAdaptiveResponse(
 ) {
   const isAr = isArabicLocale(profile.language);
 
+  if (isDeviceOffline()) {
+    notifyOffline('الرد بالذكاء الاصطناعي', 'AI reply');
+    return isAr ? 'محتاج إنترنت عشان أرد. وصّل النت وجرّب تاني.' : 'I need an internet connection to answer. Connect and try again.';
+  }
+
   // Direct (no-backend) path: stream from Gemini/Groq and collect the full text.
-  const direct = async (): Promise<string> => {
+  const direct = async (why = ''): Promise<string> => {
     let text = "";
     for await (const chunk of generateAdaptiveResponseStream(message, profile, history, attachments, signal, studentState)) {
       if (chunk.text) text = chunk.text;
     }
     return text || (isAr
-      ? "⚠️ الذكاء مشغول دلوقتي. جرّب تاني 🙏"
-      : "⚠️ The AI is busy right now. Please try again in a moment 🙏");
+      ? `⚠️ ما جاليش رد من الذكاء الاصطناعي${why ? ` (${why})` : ''}. جرّب تاني 🙏`
+      : `⚠️ No answer came back from the AI${why ? ` (${why})` : ''}. Please try again 🙏`);
   };
 
-  if (backendUp === false) return direct();
+  if (backendUp === false) return direct('السيرفر مش متاح / server unavailable');
 
   try {
     let headers = await getAuthHeaders();
@@ -1255,7 +1283,22 @@ export async function generateAdaptiveResponse(
     const isHtml = res.headers.get('Content-Type')?.includes('text/html');
     if (!res.ok || isHtml) {
       if (isHtml || res.status === 404) backendUp = false;
-      return direct();
+      // The server already knows why it failed (provider overloaded, usage limit, setup problem).
+      // Say that, kindly, instead of falling to a browser-side path that has no keys and only says "busy".
+      if (!isHtml && (res.status === 503 || res.status === 429)) {
+        let code = '';
+        try { code = (await res.clone().json())?.code || ''; } catch {}
+        if (res.status === 429) {
+          return isAr ? '⚠️ وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب تاني بعد شوية 🙏' : '⚠️ The AI has reached its usage limit for now. Please try again in a little while 🙏';
+        }
+        if (code === 'PROVIDER_OVERLOADED') {
+          return isAr ? '⚠️ مزود الذكاء الاصطناعي عليه ضغط كبير دلوقتي. جرّب تاني بعد دقيقة 🙏' : '⚠️ The AI provider is under heavy load right now. Please try again in a minute 🙏';
+        }
+        if (code === 'SERVER_CONFIG_MISSING') {
+          return isAr ? '⚠️ فيه مشكلة في إعدادات الذكاء الاصطناعي عندنا. الفريق هيصلحها، جرّب بعد شوية 🙏' : '⚠️ There is a problem with our AI setup. The team will fix it, please try again later 🙏';
+        }
+      }
+      return direct(isHtml ? 'السيرفر رجّع صفحة بدل رد / server returned a page, not an answer' : `HTTP ${res.status}`);
     }
     const data = await res.json();
     return data.result;
@@ -1263,6 +1306,6 @@ export async function generateAdaptiveResponse(
     if (err?.name === 'AbortError') {
       throw err;
     }
-    return direct();
+    return direct('تعذّر الاتصال بالسيرفر / could not reach the server');
   }
 }

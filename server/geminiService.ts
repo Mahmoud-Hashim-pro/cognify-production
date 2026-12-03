@@ -18,7 +18,7 @@ const cleanBase64 = (d: string) => typeof d === 'string' ? d.replace(/^data:[^;]
 export const geminiService = {
   /**
    * Translates visual sign language from a base64 webcam frame.
-   * Model: gemini-2.5-flash
+   * Model: gemini-3.5-flash-lite
    */
   async translateSign(imageData: string, language: string = "English", level: string = "Basic") {
     try {
@@ -42,7 +42,7 @@ export const geminiService = {
       Return ONLY the letter, translated word, or [NO_SIGN]. Do NOT include any markdown formatting, conversational text, or punctuation.`;
 
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: {
           parts: [
             { text: prompt },
@@ -81,7 +81,7 @@ export const geminiService = {
 
     try {
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ text: prompt }]
       });
       return response.text?.trim() || text;
@@ -106,7 +106,7 @@ export const geminiService = {
     try {
       const cleanAudio = cleanBase64(audioData);
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: {
           parts: [
             { text: prompt },
@@ -164,7 +164,7 @@ export const geminiService = {
 
     try {
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ text: prompt }]
       });
       return JSON.parse(response.text?.trim() || "[]");
@@ -206,7 +206,7 @@ export const geminiService = {
 
     try {
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ text: prompt }]
       });
       return response.text?.trim() || text;
@@ -230,7 +230,7 @@ export const geminiService = {
 
     try {
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ text: prompt }]
       });
       return response.text?.trim() || "";
@@ -260,7 +260,7 @@ export const geminiService = {
 
     try {
       const response = await getAi().models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         contents: [{ text: prompt }],
         config: {
           responseMimeType: "application/json"

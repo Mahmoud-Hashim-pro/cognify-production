@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { L } from '../lib/translations';
 import {
   Compass,
   MapPin,
@@ -79,29 +80,29 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
           </span>
           <div>
             <h3 className="text-base font-bold text-white">
-              {isAr ? 'الذاكرة المكانية الذكية 2.0 (Spatial Memory)' : 'Spatial Memory 2.0 & Object Trajectory'}
+              {isAr ? 'الذاكرة المكانية الذكية 2.0 (Spatial Memory)' : L('Spatial Memory 2.0 & Object Trajectory')}
             </h3>
             <p className="text-xs text-slate-400">
               {isAr
                 ? 'تتبع الكائنات الفيزيائية متعددة الهويات مع مسار الحركة الزمني وحلقة تصحيح المستخدم.'
-                : 'Multi-instance physical object tracking with movement timeline and user correction loop.'}
+                : L('Multi-instance physical object tracking with movement timeline and user correction loop.')}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono">
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
           <ShieldCheck className="w-3 h-3" />
-          <span>{isAr ? 'عزل تام للمستخدم' : 'Isolated User State'}</span>
+          <span>{isAr ? 'عزل تام للمستخدم' : L('Isolated User State')}</span>
         </div>
       </div>
 
       {/* Disambiguation Section if ambiguous */}
       {disambiguation?.isAmbiguous && disambiguation.candidateMatches.length > 1 && (
-        <div className="p-4 rounded-2xl bg-[#14182b] border border-[#E5A93C]/30 space-y-3">
-          <div className="flex items-start gap-2 text-[#E5A93C]">
-            <HelpCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#E5A93C]" />
+        <div className="p-4 rounded-2xl bg-[#14182b] border border-[#38BDF8]/30 space-y-3">
+          <div className="flex items-start gap-2 text-[#38BDF8]">
+            <HelpCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#38BDF8]" />
             <p className="text-xs font-semibold leading-relaxed">
-              {isAr ? disambiguation.clarificationPromptAr : disambiguation.clarificationPromptEn}
+              {isAr ? disambiguation.clarificationPromptAr : L(disambiguation.clarificationPromptEn)}
             </p>
           </div>
 
@@ -114,14 +115,14 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   onClick={() => handleSelect(cand)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
                     isChosen
-                      ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-slate-950 border-[#E5A93C] shadow-md shadow-[#E5A93C]/20'
+                      ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 border-[#38BDF8] shadow-md shadow-[#38BDF8]/20'
                       : 'bg-[#181d36] text-slate-300 border-[#4A1224]/50 hover:border-slate-500'
                   }`}
                 >
                   <MapPin className="w-3 h-3" />
-                  <span>{isAr ? cand.labelAr : cand.labelEn}</span>
-                  <span className="text-[10px] opacity-75">
-                    ({isAr ? cand.roomAr : cand.roomEn})
+                  <span>{isAr ? cand.labelAr : L(cand.labelEn)}</span>
+                  <span className="text-xs opacity-75">
+                    ({isAr ? cand.roomAr : L(cand.roomEn)})
                   </span>
                 </button>
               );
@@ -137,25 +138,25 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-black text-white">
-                  {isAr ? currentObj.labelAr : currentObj.labelEn}
+                  {isAr ? currentObj.labelAr : L(currentObj.labelEn)}
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-800 text-slate-300 border border-[#4A1224]/50">
-                  {Math.round(currentObj.confidence * 100)}% {isAr ? 'دقة' : 'confidence'}
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-[#4A1224]/50">
+                  {Math.round(currentObj.confidence * 100)}% {isAr ? 'دقة' : L('confidence')}
                 </span>
                 {currentObj.correctionsCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#4A1224]/40 text-[#E5A93C] border border-[#4A1224]/60">
+                  <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-[#4A1224]/40 text-[#38BDF8] border border-[#4A1224]/60">
                     {isAr ? `مصحح ${currentObj.correctionsCount}x` : `Corrected ${currentObj.correctionsCount}x`}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                {isAr ? 'الموقع الحالي:' : 'Current Location:'}{' '}
-                <span className="text-[#E5A93C] font-semibold">
-                  {isAr ? currentObj.surfaceAr : currentObj.surfaceEn}
+                {isAr ? 'الموقع الحالي:' : L('Current Location:')}{' '}
+                <span className="text-[#38BDF8] font-semibold">
+                  {isAr ? currentObj.surfaceAr : L(currentObj.surfaceEn)}
                 </span>{' '}
                 {isAr ? 'في' : 'in'}{' '}
                 <span className="text-emerald-300 font-semibold">
-                  {isAr ? currentObj.roomAr : currentObj.roomEn}
+                  {isAr ? currentObj.roomAr : L(currentObj.roomEn)}
                 </span>
               </p>
             </div>
@@ -165,7 +166,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all border border-[#4A1224]/50"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>{isAr ? 'تصحيح يدوي' : 'Correct Location'}</span>
+              <span>{isAr ? 'تصحيح يدوي' : L('Correct Location')}</span>
             </button>
           </div>
 
@@ -173,37 +174,37 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
           {isEditing && (
             <div className="p-4 rounded-xl bg-[#161a30] border border-[#4A1224]/50 space-y-3 animate-in fade-in">
               <div className="text-xs font-bold text-slate-200">
-                {isAr ? 'أين يوجد هذا الشيء بالضبط؟' : 'Where is this item actually located?'}
+                {isAr ? 'أين يوجد هذا الشيء بالضبط؟' : L('Where is this item actually located?')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
                   type="text"
-                  placeholder={isAr ? 'الغرفة (مثال: غرفة المعيشة)' : 'Room (e.g. Living Room)'}
+                  placeholder={isAr ? 'الغرفة (مثال: غرفة المعيشة)' : L('Room (e.g. Living Room)')}
                   value={correctedRoom}
                   onChange={(e) => setCorrectedRoom(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus:border-[#E5A93C]"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
                 <input
                   type="text"
-                  placeholder={isAr ? 'السطح (مثال: ترابيزة القهوة)' : 'Surface (e.g. Coffee Table)'}
+                  placeholder={isAr ? 'السطح (مثال: ترابيزة القهوة)' : L('Surface (e.g. Coffee Table)')}
                   value={correctedSurface}
                   onChange={(e) => setCorrectedSurface(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus:border-[#E5A93C]"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   onClick={() => setIsEditing(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200"
+                  className="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-slate-200"
                 >
-                  {isAr ? 'إلغاء' : 'Cancel'}
+                  {isAr ? 'إلغاء' : L('Cancel')}
                 </button>
                 <button
                   onClick={handleSaveCorrection}
                   disabled={!correctedRoom.trim() || !correctedSurface.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-slate-950 hover:bg-[#E5A93C] disabled:opacity-50 transition-all"
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
                 >
-                  {isAr ? 'حفظ التصحيح' : 'Save Correction'}
+                  {isAr ? 'حفظ التصحيح' : L('Save Correction')}
                 </button>
               </div>
             </div>
@@ -213,8 +214,8 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
           {currentObj.movementHistory && currentObj.movementHistory.length > 0 && (
             <div className="pt-3 border-t border-[#4A1224]/60">
               <div className="flex items-center gap-2 mb-3 text-xs font-bold text-slate-300">
-                <History className="w-3.5 h-3.5 text-[#E5A93C]" />
-                <span>{isAr ? 'سجل مسار الحركة الزمني (Movement History)' : 'Chronological Movement Timeline'}</span>
+                <History className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <span>{isAr ? 'سجل مسار الحركة الزمني (Movement History)' : L('Chronological Movement Timeline')}</span>
               </div>
 
               <div className="relative pl-5 space-y-3 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-800">
@@ -225,18 +226,18 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                       <span
                         className={`absolute -left-5 top-1 w-2.5 h-2.5 rounded-full border-2 ${
                           isLatest
-                            ? 'bg-[#E5A93C] border-[#E5A93C]/40 shadow-sm shadow-[#E5A93C]/20'
+                            ? 'bg-[#38BDF8] border-[#38BDF8]/40 shadow-sm shadow-[#38BDF8]/20'
                             : 'bg-slate-700 border-slate-900'
                         }`}
                       />
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-white">
-                          {isAr ? obs.surfaceAr : obs.surfaceEn}
+                          {isAr ? obs.surfaceAr : L(obs.surfaceEn)}
                         </span>
                         <span className="text-slate-400">
                           {isAr ? `في ${obs.roomAr}` : `in ${obs.roomEn}`}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-500">
+                        <span className="text-xs font-mono text-slate-500">
                           {new Date(obs.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
@@ -249,7 +250,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
         </div>
       ) : (
         <div className="py-8 text-center text-xs text-slate-500">
-          {isAr ? 'لا توجد كائنات مكانية مسجلة حالياً.' : 'No spatial objects recorded yet.'}
+          {isAr ? 'لا توجد كائنات مكانية مسجلة حالياً.' : L('No spatial objects recorded yet.')}
         </div>
       )}
     </div>

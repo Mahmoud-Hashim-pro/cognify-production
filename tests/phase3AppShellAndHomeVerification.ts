@@ -90,7 +90,8 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   // Utilities placed separately
   assert(sidebarCode.includes('Home') && sidebarCode.includes('الرئيسية'), 'Sidebar must include Home utility link');
   assert(sidebarCode.includes('Eye') && (sidebarCode.includes('Visual Assistant') || sidebarCode.includes('المساعد البصري')), 'Sidebar must include Visual Assistant shortcut');
-  assert(sidebarCode.includes('My Progress') || sidebarCode.includes('تقدمي الدراسي'), 'Sidebar must include My Progress utility');
+  // Owner decision: the separate My Progress entry was removed; progress lives inside the profile page.
+  assert(!sidebarCode.includes("handleSelectTab('progress')"), 'Sidebar must not carry a duplicate My Progress entry (profile card is the single route)');
   assert(sidebarCode.includes('Settings') || sidebarCode.includes('الإعدادات'), 'Sidebar must include Settings utility');
   assert(sidebarCode.includes('Users & Database') || sidebarCode.includes('إدارة المستخدمين وقاعدة البيانات'), 'Sidebar must include Users & Database utility');
 
@@ -132,12 +133,18 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(homeDashboardCode.includes('Good afternoon') || homeDashboardCode.includes('Good evening') || homeDashboardCode.includes('مساء الخير'), 'HomeDashboard must include afternoon/evening greeting');
   assert(homeDashboardCode.includes('profile.name'), 'HomeDashboard greets user by name');
 
-  // Dominant Primary Action
-  assert(homeDashboardCode.includes('Launch Visual Assistant') || homeDashboardCode.includes('تشغيل المساعد البصري'), 'HomeDashboard dominant primary action must be Launch Visual Assistant');
+  // Dominant Primary Action: the official sections list is the one way in.
+  // The old "Quick Access" row was removed because it repeated Section 1 and the
+  // Passport that the user menu and Section 6 already offer.
+  assert(!homeDashboardCode.includes('QUICK ACTIONS'), 'HomeDashboard must not duplicate the sections with a Quick Access shortcut row');
+  assert(homeDashboardCode.includes('The Six Official Product Sections') || homeDashboardCode.includes('أقسام رفيقي الستة الرسمية'),
+    'HomeDashboard primary action is the official six sections list');
 
-  // Secondary Quick Actions
-  assert(homeDashboardCode.includes('Live Captions') || homeDashboardCode.includes('التفريغ الصوتي المباشر'), 'HomeDashboard secondary actions must include Live Captions');
-  assert(homeDashboardCode.includes('Accessibility Passport') || homeDashboardCode.includes('جواز التسهيلات الموحد'), 'HomeDashboard secondary actions must include Passport');
+  // No duplicate shortcuts: the removed hearing suite stays out, and the Passport
+  // has a single entry point (user menu + Section 6), not a second dashboard button.
+  assert(!homeDashboardCode.includes("onSelectTab('deaf')"), 'HomeDashboard has no link to the removed captions/hearing suite');
+  assert(!homeDashboardCode.includes('Accessibility Passport') && !homeDashboardCode.includes('جواز التسهيلات الموحد'),
+    'HomeDashboard must not duplicate the Passport shortcut');
 
   // Exactly Six Section Cards
   assert(homeDashboardCode.includes('PRODUCT_SECTIONS.map'), 'HomeDashboard must render all 6 official product section cards');
@@ -157,8 +164,8 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   // Preference-Driven Recommendations
   assert(homeDashboardCode.includes('recommendedTools') && homeDashboardCode.includes('profile.accessibilityMode'),
     'HomeDashboard must personalize recommendations according to accessibility mode');
-  assert(homeDashboardCode.includes('Visual') && homeDashboardCode.includes('Vocal-Deaf'),
-    'HomeDashboard supports Visual and Vocal-Deaf personalized tools');
+  assert(homeDashboardCode.includes('Visual') && !homeDashboardCode.includes('Vocal-Deaf'),
+    'HomeDashboard supports Visual personalized tools only (hearing suite removed)');
 
   // Quick Access Shortcuts to Settings and Support
   assert(homeDashboardCode.includes('Support') || homeDashboardCode.includes('الدعم والمساعدة'), 'HomeDashboard must provide quick access to Support');

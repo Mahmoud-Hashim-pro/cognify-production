@@ -6,6 +6,7 @@
  * powers the "read selected region aloud" feature.
  */
 
+import { isFrenchActive } from "./translations.js";
 import { extractTtsSignals } from '../accessibility/accessibilitySignals.js';
 
 export type TtsSignalListener = (signal: any) => void;
@@ -74,7 +75,6 @@ export function cleanForSpeech(text: string): string {
     .replace(/[*+#_`~\[\]()<>]/g, "")
     // Strip stray system placeholder tokens in speech
     .replace(/\bOther\b/gi, "")
-    .replace(/\besraahosni\w*\b/gi, "")
     .replace(/\bN\/A\b/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -100,6 +100,25 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => {
     cachedVoices = window.speechSynthesis.getVoices();
   };
+}
+
+/** Chrome on Android has its own speech-synthesis quirks (see speak()). */
+function isAndroid(): boolean {
+  return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent || "");
+}
+
+/**
+ * Apply the chosen voice to an utterance.
+ *
+ * Android Chrome can silently refuse an utterance whose `voice` object came
+ * from a stale engine list (the voice list survives engine restarts), so there
+ * we hand the engine only the language tag and let it pick the voice itself.
+ */
+function applyVoice(utterance: SpeechSynthesisUtterance, voice?: SpeechSynthesisVoice): void {
+  if (!voice) return;
+  // Android reports tags like ar_XA; the engine wants ar-XA.
+  utterance.lang = (voice.lang || '').replace(/_/g, '-');
+  if (!isAndroid()) utterance.voice = voice;
 }
 
 function pickVoice(targetLang: string): SpeechSynthesisVoice | undefined {
@@ -129,31 +148,111 @@ function pickVoice(targetLang: string): SpeechSynthesisVoice | undefined {
   return best;
 }
 
-/** Fallback to native Google/Web audio stream if the client OS lacks an Arabic TTS voice. */
-export function playArabicAudioFallback(text: string, cb?: SpeakCallbacks): boolean {
+/**
+ * Split text into pieces the remote TTS endpoint accepts (it returns nothing
+ * useful past ~200 characters) without cutting words in half.
+ */
+const REMOTE_TTS_MAX_CHARS = 180;
+function splitForRemoteTts(text: string): string[] {
+  let rest = cleanForSpeech(text);
+  const parts: string[] = [];
+  while (rest.length > REMOTE_TTS_MAX_CHARS) {
+    const window = rest.slice(0, REMOTE_TTS_MAX_CHARS);
+    let cut = Math.max(
+      window.lastIndexOf(". "), window.lastIndexOf("\u061F "), window.lastIndexOf("? "),
+      window.lastIndexOf("! "), window.lastIndexOf("\u060C "), window.lastIndexOf(", "),
+    );
+    if (cut < REMOTE_TTS_MAX_CHARS * 0.4) cut = window.lastIndexOf(" ");
+    if (cut <= 0) cut = REMOTE_TTS_MAX_CHARS - 1;
+    parts.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if (rest) parts.push(rest);
+  // Hard cap: a huge reply must not fire dozens of network requests.
+  return parts.filter(Boolean).slice(0, 12);
+}
+
+/**
+ * Last-resort playback through a remote TTS stream, used when the device has no
+ * voice for the language or the local engine produces no sound at all (the
+ * usual cause of a "play" button that does nothing on Android).
+ */
+export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCallbacks): boolean {
   if (typeof window === "undefined" || !text.trim()) return false;
   try {
-    const clean = cleanForSpeech(text).slice(0, 180);
-    if (!clean) return false;
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(clean)}&tl=ar&client=tw-ob`;
-    const audio = new Audio(url);
-    cb?.onStart?.();
-    audio.onended = () => cb?.onEnd?.();
-    audio.onerror = () => cb?.onError?.('audio-fallback-fail');
-    audio.play().catch(() => cb?.onError?.('audio-play-blocked'));
+    const chunks = splitForRemoteTts(text);
+    if (!chunks.length) return false;
+    const tl = lang.toLowerCase().startsWith("ar") ? "ar" : lang.toLowerCase().startsWith("fr") ? "fr" : "en";
+    let index = 0;
+    let started = false;
+    const playNext = () => {
+      if (index >= chunks.length) {
+        cb?.onEnd?.();
+        return;
+      }
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunks[index])}&tl=${tl}&client=tw-ob`;
+      index += 1;
+      const audio = new Audio(url);
+      audio.onended = playNext;
+      audio.onerror = () => cb?.onError?.("audio-fallback-fail");
+      audio.play().then(() => {
+        if (!started) {
+          started = true;
+          cb?.onStart?.();
+        }
+      }).catch(() => cb?.onError?.("audio-play-blocked"));
+    };
+    playNext();
     return true;
   } catch {
     return false;
   }
 }
 
+/** Fallback to native Google/Web audio stream if the client OS lacks an Arabic TTS voice. */
+export function playArabicAudioFallback(text: string, cb?: SpeakCallbacks): boolean {
+  return playRemoteAudioFallback(text, "ar", cb);
+}
+
+/** Gentle prep for Arabic speech: real pauses at line breaks, a breath inside very long run-on sentences, no tatweel. */
+export function prepareArabicForSpeech(text: string): string {
+  let t = text.replace(/\u0640/g, "").replace(/[ \t]*\n+[ \t]*/g, "\u060C ");
+  t = t.replace(/([^.!?\u061F\u060C,;:]{110,}?)\s(?=\S)/g, (m) => (/[.!?\u061F\u060C,;:]$/.test(m.trim()) ? m : m.trimEnd() + "\u060C "));
+  return t.replace(/\s{2,}/g, " ").trim();
+}
+
 /** Build a configured utterance with the best voice for the given language. */
+/**
+ * The voice settings she picks in التخصيص والإعدادات (speed, pitch, installed voice).
+ * They are stored here so every screen that reads aloud uses the same voice, not
+ * just the preview button in the settings page.
+ */
+export interface VoicePreferences {
+  rate?: number;
+  pitch?: number;
+  voiceName?: string;
+}
+
+let voicePreferences: VoicePreferences = {};
+
+export function setVoicePreferences(prefs: VoicePreferences): void {
+  voicePreferences = { ...voicePreferences, ...prefs };
+}
+
+export function getVoicePreferences(): VoicePreferences {
+  return voicePreferences;
+}
+
 export function buildUtterance(
   text: string,
   language?: string,
 ): SpeechSynthesisUtterance {
   const clean = cleanForSpeech(text);
   const utterance = new SpeechSynthesisUtterance(clean);
+  // When the app UI is French, "English" means the UI language: speak it in French.
+  if (isFrenchActive() && (!language || language === "English" || language === "en" || language === "en-US")) {
+    language = "French";
+  }
   
   const isExplicitEnglish = language === "English" || language === "en" || language === "en-US";
   const isExplicitFrench = language === "French" || language === "fr" || language === "fr-FR";
@@ -169,8 +268,7 @@ export function buildUtterance(
     utterance.lang = defaultLang;
     const voice = pickVoice("fr-FR") || pickVoice("fr") || pickVoice("fr-CA") || pickVoice("fr-BE");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
       utterance.lang = "fr-FR";
     }
@@ -181,8 +279,7 @@ export function buildUtterance(
     utterance.lang = defaultLang;
     const voice = pickVoice("en-US") || pickVoice("en-GB") || pickVoice("en");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
       utterance.lang = "en-US";
     }
@@ -196,21 +293,45 @@ export function buildUtterance(
       clean.includes("تمام") ||
       clean.includes("ازيك") ||
       clean.includes("عامل ايه");
-    const defaultLang = isEgyptian ? "ar-EG" : "ar-SA";
+    // Egyptian voice first for all Arabic: it sounds closer to everyday speech than the Saudi one.
+    const defaultLang = "ar-EG";
+    void isEgyptian;
+    utterance.text = prepareArabicForSpeech(clean);
     utterance.lang = defaultLang;
     const voice = pickVoice(defaultLang) || pickVoice("ar-SA") || pickVoice("ar-EG") || pickVoice("ar");
     if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+      applyVoice(utterance, voice);
     } else {
-      utterance.lang = "ar-EG";
+      // Google speech on Android only knows plain "ar" (or ar-XA); ar-EG with no matching voice ends in silence.
+      utterance.lang = isAndroid() ? "ar" : "ar-EG";
     }
-    utterance.rate = 0.92;
+    utterance.rate = 0.97;
     utterance.pitch = 1.0;
+  }
+
+  // Her saved preferences win over the per-language defaults above.
+  if (typeof voicePreferences.voiceName === 'string' && voicePreferences.voiceName && voicePreferences.voiceName !== 'default') {
+    const liveVoices = (typeof window !== 'undefined' && 'speechSynthesis' in window)
+      ? window.speechSynthesis.getVoices()
+      : [];
+    const allVoices = liveVoices && liveVoices.length > 0 ? liveVoices : cachedVoices;
+    const chosen = allVoices.find((v) => v.name === voicePreferences.voiceName);
+    if (chosen) applyVoice(utterance, chosen);
+  }
+  if (typeof voicePreferences.rate === 'number' && isFinite(voicePreferences.rate)) {
+    utterance.rate = voicePreferences.rate;
+  }
+  if (typeof voicePreferences.pitch === 'number' && isFinite(voicePreferences.pitch)) {
+    utterance.pitch = voicePreferences.pitch;
   }
 
   return utterance;
 }
+
+/** Whether the current voice has sent real word-position events. Learned only from real events. */
+export type WordTrackingStatus = { voice: string; seen: boolean } | null;
+let wordTrackingStatus: WordTrackingStatus = null;
+export function getWordTrackingStatus(): WordTrackingStatus { return wordTrackingStatus; }
 
 export interface SpeakCallbacks {
   onStart?: () => void;
@@ -218,6 +339,9 @@ export interface SpeakCallbacks {
   /** err carries a short machine-readable reason when known: 'unsupported' |
    *  'empty' | 'synth-error' | 'silent-fail' (speak() never actually started). */
   onError?: (err?: string) => void;
+  /** Fires only when the voice reports word positions (many device voices do not).
+   *  charIndex/charLength point into spokenText, the exact text handed to the voice. */
+  onBoundary?: (info: { charIndex: number; charLength?: number; spokenText: string; voiceName?: string }) => void;
   rate?: number;
   pitch?: number;
   volume?: number;
@@ -373,7 +497,17 @@ export function replayLastSpeech(opts?: PrioritySpeakOptions): boolean {
   return res.spoken;
 }
 
-export function speak(
+/** Tells any listening screen that the device voice did not produce sound, so it can show a visible message. */
+export const TTS_FAILURE_EVENT = "rafiqi:tts-failure";
+function reportTtsFailure(reason: string): void {
+  try {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent(TTS_FAILURE_EVENT, { detail: { reason } }));
+    }
+  } catch { /* ignore */ }
+}
+
+function speakPiece(
   text: string,
   language?: string,
   cb?: SpeakCallbacks,
@@ -386,17 +520,11 @@ export function speak(
     language === "ar-EG";
   const hasArabicChars = /[؀-ۿ]/.test(text);
 
-  if (isExplicitArabic || hasArabicChars) {
-    const arabicVoice = pickVoice("ar-EG") || pickVoice("ar-SA") || pickVoice("ar");
-    if (!arabicVoice) {
-      // Browser/OS lacks native Arabic TTS engine -> play high-fidelity Arabic audio directly
-      const audioFallbackStarted = playArabicAudioFallback(text, cb);
-      if (audioFallbackStarted) return;
-    }
-  }
+  // Device voice only: Arabic is requested from the phone's engine by language tag, with no online fallback.
+  void isExplicitArabic; void hasArabicChars;
 
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    setTimeout(() => cb?.onError?.("unsupported"), 100);
+    setTimeout(() => { reportTtsFailure("unsupported"); cb?.onError?.("unsupported"); }, 100);
     return;
   }
   const utterance = buildUtterance(text, language);
@@ -430,6 +558,18 @@ export function speak(
     cb?.onStart?.();
   };
 
+  {
+    wordTrackingStatus = { voice: utterance.voice?.name || utterance.lang || "default", seen: false };
+    utterance.onboundary = (e: SpeechSynthesisEvent) => {
+      if (e.name && e.name !== "word") return;
+      if (wordTrackingStatus && !wordTrackingStatus.seen) wordTrackingStatus = { ...wordTrackingStatus, seen: true };
+      if (!cb?.onBoundary) return;
+      try {
+        cb.onBoundary({ charIndex: e.charIndex, charLength: (e as any).charLength, spokenText: utterance.text, voiceName: utterance.voice?.name });
+      } catch { /* highlight must never break speech */ }
+    };
+  }
+
   utterance.onend = () => {
     finished = true;
     cleanup();
@@ -447,28 +587,125 @@ export function speak(
       signals.forEach(s => ttsSignalListeners.forEach(l => l(s)));
       return;
     }
+    reportTtsFailure("synth-error");
     cb?.onError?.("synth-error");
   };
 
-  window.speechSynthesis.cancel();
-  // Small delay works around a Chrome bug where speak() right after cancel() is dropped.
-  setTimeout(() => {
-    window.speechSynthesis.speak(utterance);
+  const synth = window.speechSynthesis;
+
+  // Android Chrome sometimes keeps the engine flagged as paused after a tab
+  // switch or a cancel, and then queues every utterance without playing it.
+  try {
+    if (synth.paused) synth.resume();
+  } catch { /* ignore */ }
+
+  const queue = () => {
+    try {
+      synth.speak(utterance);
+    } catch {
+      cleanup();
+      reportTtsFailure("synth-error");
+      cb?.onError?.("synth-error");
+      return;
+    }
     // Some browsers/webviews drop speak() entirely (no event fires at all) when
-    // it's blocked — most commonly the very first call outside a user gesture,
-    // or no voice is installed for the requested language. Detect that silent
-    // failure instead of pretending the phrase was spoken.
+    // it's blocked, when no voice is installed for the requested language, or
+    // when the engine never comes up. Android's TTS engine can take over a
+    // second to start cold, so give it longer there before calling it silent.
     setTimeout(() => {
-      if (!started && !finished && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-        cleanup();
-        cb?.onError?.("silent-fail");
+      if (started || finished) return;
+      if (synth.speaking || synth.pending) return;
+      cleanup();
+      // Nothing came out locally. Speech is device-only (no online voice, nothing
+      // leaves the phone), so say so visibly instead of staying silent.
+      try { synth.cancel(); } catch { /* ignore */ }
+      reportTtsFailure("silent-fail");
+      cb?.onError?.("silent-fail");
+    }, isAndroid() ? 3500 : 600);
+  };
+
+  if (synth.speaking || synth.pending) {
+    // Chromium drops a speak() queued in the same task as cancel(); on Android
+    // that race is wider, so leave the engine a longer beat before re-queueing.
+    synth.cancel();
+    setTimeout(queue, isAndroid() ? 180 : 60);
+  } else {
+    // Nothing is playing: queue straight from the caller's click. Deferring
+    // this behind a timer is what made the first press do nothing on Android.
+    queue();
+  }
+}
+
+/** Split text into short sentence-sized pieces (about 200 characters) for reliable speech on phones. */
+export function splitTextForSpeech(text: string, max = 200): string[] {
+  const sentences = text.replace(/\s+/g, ' ').trim().match(/[^.!?\u061F\u060C\n]+[.!?\u061F\u060C]?\s*/g) || [];
+  const out: string[] = [];
+  let cur = '';
+  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  for (const sen of sentences) {
+    if (sen.length > max) {
+      push();
+      const words = sen.split(' ');
+      for (const w of words) {
+        if ((cur + ' ' + w).length > max) push();
+        cur = cur ? cur + ' ' + w : w;
       }
-    }, 500);
-  }, 60);
+      push();
+    } else if ((cur + sen).length > max) {
+      push();
+      cur = sen;
+    } else {
+      cur += sen;
+    }
+  }
+  push();
+  return out;
+}
+
+let speakRunId = 0;
+
+/**
+ * Speak text aloud with the phone's own voice. Every screen uses this one path, so voice choice,
+ * rate and behavior are the same everywhere. Long text is read in short pieces (Android drops or
+ * cuts one long utterance), and each piece picks Arabic or English from its own letters so mixed
+ * pages sound right. French is left as asked.
+ */
+export function speak(
+  text: string,
+  language?: string,
+  cb?: SpeakCallbacks,
+): void {
+  const clean = cleanForSpeech(text || "");
+  const pieces = clean.length > 220 ? splitTextForSpeech(clean) : [];
+  if (pieces.length <= 1) {
+    speakRunId += 1;
+    speakPiece(text, language, cb);
+    return;
+  }
+  const runId = ++speakRunId;
+  const isArOrEn = language === undefined || ["Arabic", "Egyptian Ammiya", "ar", "ar-SA", "ar-EG", "English", "en", "en-US"].includes(language);
+  let started = false;
+  const next = (i: number) => {
+    if (runId !== speakRunId) return;
+    if (i >= pieces.length) { cb?.onEnd?.(); return; }
+    const piece = pieces[i];
+    const pieceLang = isArOrEn
+      ? (/[\u0600-\u06FF]/.test(piece) ? "Arabic" : (/[A-Za-z]/.test(piece) ? "English" : language))
+      : language;
+    speakPiece(piece, pieceLang, {
+      rate: cb?.rate, pitch: cb?.pitch, volume: cb?.volume,
+      onStart: () => { if (!started) { started = true; cb?.onStart?.(); } },
+      onBoundary: cb?.onBoundary,
+      onEnd: () => next(i + 1),
+      onError: (err) => { if (runId === speakRunId) { speakRunId += 1; cb?.onError?.(err); } },
+    });
+  };
+  next(0);
 }
 
 /** Stop any ongoing speech. */
 export function cancelSpeech(): void {
+  speakRunId += 1;
   isSimulatedSpeaking = false;
   activeAudioPriority = AudioPriority.BACKGROUND_STATUS;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -512,6 +749,12 @@ export function isSpeechPaused(): boolean {
 export function unlockSpeechSynthesis(): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
+    // Warms the engine and its voice list on every platform.
+    window.speechSynthesis.getVoices();
+    // Chrome on Android can leave a zero-length utterance stuck in the queue,
+    // which mutes every speak() that follows. The gesture unlock it emulates
+    // only matters on iOS/Safari, so don't queue it on Android at all.
+    if (isAndroid()) return;
     const unlock = new SpeechSynthesisUtterance("");
     unlock.volume = 0;
     window.speechSynthesis.speak(unlock);
@@ -523,4 +766,26 @@ export function unlockSpeechSynthesis(): void {
 export function isSpeaking(): boolean {
   if (isSimulatedSpeaking) return true;
   return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
+}
+
+/** Resolve once the browser has loaded its voice list (or after timeoutMs). Phones often return an empty list at first call. */
+export function whenVoicesReady(timeoutMs = 1500): Promise<void> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return Promise.resolve();
+  const synth = window.speechSynthesis;
+  if (synth.getVoices().length > 0 || cachedVoices.length > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (done) return; done = true; cachedVoices = synth.getVoices(); resolve(); };
+    const prev = synth.onvoiceschanged;
+    synth.onvoiceschanged = (e: any) => { cachedVoices = synth.getVoices(); try { (prev as any)?.call(synth, e); } catch { /* ignore */ } finish(); };
+    setTimeout(finish, timeoutMs);
+  });
+}
+
+/** Describe what the device offers for a language, for a visible "test voice" report. */
+export function describeVoicesFor(prefix: string): string {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return "no speech support";
+  const all = window.speechSynthesis.getVoices();
+  const match = all.filter((v) => (v.lang || "").toLowerCase().replace(/_/g, "-").startsWith(prefix));
+  return `${all.length} voices, ${match.length} for ${prefix}` + (match[0] ? ` (${match[0].name} ${match[0].lang})` : "");
 }

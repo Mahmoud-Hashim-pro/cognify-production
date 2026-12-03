@@ -5,6 +5,7 @@
  * Rafiqi Inclusive Platform — Central Navigation, Routing & History Orchestrator
  * (Phase 5: Seamless Navigation, Android/Browser Back Sync, Session Restoration)
  */
+import { L } from './translations';
 
 import { AppView, isAccessibilityUser, homeViewFor } from './access';
 import { UserProfile } from '../types';
@@ -22,7 +23,6 @@ export type DisabilityTab =
   | 'radar'
   | 'caregiver'
   | 'deaf'
-  | 'orchestrator'
   | 'progress'
   | 'admin';
 
@@ -34,30 +34,30 @@ export interface RouteState {
 }
 
 export const VALID_VIEWS: readonly AppView[] = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'hear_express', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
-  'goals', 'gpa', 'analytics', 'planner', 'memory', 'gym', 'iq',
-  'institution', 'france', 'privacy', 'intelligence', 'teacher', 'parent',
-  'evaluation', 'ai_quality', 'resilience', 'tenancy', 'developer_api', 'retention',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security', // Removed (Esraa, Dec 2026): toolkit page deleted; old #toolkit links fall back home
+ 'privacy', 'intelligence', 'blind_home', // 'gym' removed (Esraa, Dec 2026): الصالة المعرفية deleted; old #gym links fall back home
+  'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
+  'privacy_policy', 'terms',
 ] as const;
 
 export const VALID_DISABILITY_TABS: readonly DisabilityTab[] = [
-  'hub', 'chat', 'vision', 'deaf', 'caregiver', 'orchestrator', 'org', 'settings', 'video', 'studio', 'bridge', 'radar', 'progress', 'admin'
+  'hub', 'chat', 'vision', 'deaf', 'caregiver', 'org', 'settings', 'video', 'studio', 'bridge', 'radar', 'progress', 'admin'
 ] as const;
 
 export const STORAGE_KEYS = {
-  RETURN_DESTINATION: 'cognify_return_destination',
-  SESSION_EXPIRED: 'cognify_session_expired',
-  DEFAULT_TAB: 'cognify_default_disability_tab',
-  CHAT_DRAFT: 'cognify_chat_draft_input',
-  VISION_OBSERVATION: 'cognify_vision_last_observation',
-  DOC_STUDIO_DRAFT: 'cognify_doc_studio_active',
+  RETURN_DESTINATION: 'rafiqi_return_destination',
+  SESSION_EXPIRED: 'rafiqi_session_expired',
+  DEFAULT_TAB: 'rafiqi_default_disability_tab',
+  CHAT_DRAFT: 'rafiqi_chat_draft_input',
+  VISION_OBSERVATION: 'rafiqi_vision_last_observation',
+  DOC_STUDIO_DRAFT: 'rafiqi_doc_studio_active',
 } as const;
 
 /**
  * Parses an arbitrary hash or URL path into a canonical RouteState.
  * Supports deep links such as:
  * - #disability/vision, #disability/hub, #disability/deaf, #disability/chat
- * - Friendly shorthands: #vision, #deaf, #hub, #caregiver, #orchestrator
+ * - Friendly shorthands: #vision, #hub, #caregiver
  * - Aliases: #privacy -> privacy_security, #intelligence -> profile
  */
 export function parseRoute(hashString: string): RouteState {
@@ -73,8 +73,14 @@ export function parseRoute(hashString: string): RouteState {
 
   // Handle direct aliases
   if (clean === 'privacy') return { view: 'privacy_security' };
+  if (clean === 'privacy-policy' || clean === 'privacy_policy' || clean === 'policy') return { view: 'privacy_policy' };
+  if (clean === 'terms' || clean === 'terms-of-service' || clean === 'terms_of_service') return { view: 'terms' };
   if (clean === 'intelligence') return { view: 'profile' };
   if (clean === 'admin' || clean === 'users' || clean === 'database') return { view: 'admin' };
+  if (clean === 'audio_document_intelligence' || clean.startsWith('audio_document_intelligence/')) {
+    const subTool = clean.split('/')[1] as any;
+    return { view: 'audio_document_intelligence', tab: subTool, params: subTool ? { tool: subTool } : undefined };
+  }
   if (clean === 'productivity' || clean.startsWith('productivity/')) {
     const subTool = clean.split('/')[1] as any;
     return { view: 'productivity', tab: subTool, params: subTool ? { tool: subTool } : undefined };
@@ -112,7 +118,7 @@ export function parseRoute(hashString: string): RouteState {
   if (['move_explore', 'move-explore', 'move_and_explore', 'moveexplore'].includes(secClean)) {
     return { view: 'disability', tab: 'hub', section: 'move_explore', params: { section: 'move_explore' } };
   }
-  if (['communicate', 'communicate_express', 'hear_express_section'].includes(secClean)) {
+  if (['communicate', 'communicate_express'].includes(secClean)) {
     return { view: 'disability', tab: 'hub', section: 'communicate', params: { section: 'communicate' } };
   }
   if (['personalize', 'personalize_passport', 'passport_section', 'personalize_settings', 'passport'].includes(secClean)) {
@@ -140,14 +146,15 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct disability tab shorthands (e.g. #vision, #deaf, #hub, #progress, #book_studio, #toolkit)
-  if (clean === 'hear_express' || clean === 'hear' || clean === 'express' || clean === 'aac' || clean === 'captions') return { view: 'hear_express' };
-  if (clean === 'toolkit' || clean === 'assistant' || clean === 'scanner' || clean === 'stickers') return { view: 'toolkit' };
+  // صفحة الأدوات أُزيلت من الواجهة: روابط السكانر والملصقات القديمة تفتح أدوات الرؤية الحقيقية مباشرة
+  if (clean === 'scanner') return { view: 'disability', tab: 'vision', params: { tool: 'read' } };
+  if (clean === 'stickers') return { view: 'disability', tab: 'vision', params: { tool: 'product' } };
   if (clean === 'studio' || clean === 'book_studio' || clean === 'book-studio' || clean === 'books') return { view: 'book_studio' };
   if (clean === 'vision') return { view: 'disability', tab: 'vision' };
-  if (clean === 'deaf' || clean === 'hearing') return { view: 'disability', tab: 'deaf' };
+  // The deaf/hearing suite was removed; old links land on the hub.
+  if (clean === 'deaf' || clean === 'hearing') return { view: 'disability', tab: 'hub' };
   if (clean === 'hub') return { view: 'disability', tab: 'hub' };
   if (clean === 'caregiver') return { view: 'disability', tab: 'caregiver' };
-  if (clean === 'orchestrator') return { view: 'disability', tab: 'orchestrator' };
   if (clean === 'progress' || clean === 'my_progress' || clean === 'my-progress') return { view: 'profile', tab: 'progress' };
 
   // Split view and sub-tab if formatted as view/tab (e.g. disability/vision)
@@ -161,6 +168,10 @@ export function parseRoute(hashString: string): RouteState {
 
   if (primaryView === 'disability') {
     const rawTab = segments[1] as DisabilityTab | undefined;
+    if (rawTab && (rawTab === 'deaf' || rawTab === 'bridge' || rawTab === 'radar')) {
+      // The deaf/hearing suite was removed; old links land on the hub.
+      return { view: 'disability', tab: 'hub' };
+    }
     if (rawTab && (VALID_DISABILITY_TABS as readonly string[]).includes(rawTab)) {
       if (rawTab === 'vision' && segments[2]) {
         return { view: 'disability', tab: 'vision', params: { tool: segments[2] } };
@@ -171,7 +182,7 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   if (primaryView === 'video') {
-    return { view: 'video', tab: 'deaf' };
+    return { view: 'disability', tab: 'hub' };
   }
 
   if ((VALID_VIEWS as readonly string[]).includes(primaryView)) {
@@ -207,6 +218,9 @@ export function buildHash(route: RouteState): string {
   }
   if (route.view === 'settings') {
     return route.tab ? `#settings/${route.tab}` : '#settings';
+  }
+  if (route.view === 'productivity' || route.view === 'audio_document_intelligence') {
+    return route.tab ? `#${route.view}/${route.tab}` : `#${route.view}`;
   }
   return `#${route.view}`;
 }
@@ -334,52 +348,52 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
   if (route.view === 'disability') {
     switch (route.tab) {
       case 'vision':
-        return isAr ? 'الرفيق البصري' : 'Visual Companion';
+        return isAr ? 'الرفيق البصري' : L('Visual Companion');
       case 'deaf':
       case 'bridge':
       case 'radar':
-        return isAr ? 'استوديو لغة الإشارة والسمع 3D' : '3D Sign & Hearing Studio';
+        return isAr ? 'مركز التواصل' : L('Communication Hub');
       case 'caregiver':
-        return isAr ? 'بوابة المعلم والأسرة' : 'Caregiver & Educator Hub';
-      case 'orchestrator':
-        return isAr ? 'منسق الإعاقات المتعددة' : 'Cross-Disability Orchestrator';
+        return isAr ? 'بوابة المعلم والأسرة' : L('Caregiver & Educator Hub');
       case 'chat':
-        return isAr ? 'المعلم الذكي المهيأ' : 'Accessible AI Tutor';
+        return isAr ? 'المعلم الذكي المهيأ' : L('Accessible AI Tutor');
       case 'hub':
       default:
-        return isAr ? 'لوحة الميزات الرئيسية' : 'Dashboard Hub';
+        return isAr ? 'لوحة الميزات الرئيسية' : L('Dashboard Hub');
     }
   }
 
   switch (route.view) {
     case 'communication':
     case 'communicate':
-      return isAr ? 'مساعد التواصل الشامل' : 'Communicate — Accessible Communication Assistant';
+      return isAr ? 'مساعد التواصل الشامل' : L('Communicate — Accessible Communication Assistant');
     case 'mobility':
-      return isAr ? 'مساعد الحركة واستكشاف الأماكن' : 'Mobility & Place Assistant';
+      return isAr ? 'مساعد الحركة واستكشاف الأماكن' : L('Mobility & Place Assistant');
     case 'productivity':
-      return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : 'Productivity Workspace & Assistant';
+      return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : L('Productivity Workspace & Assistant');
     case 'book_studio':
-      return isAr ? 'استوديو الكتب والمستندات' : 'Accessible Book Studio';
-    case 'toolkit':
-      return isAr ? 'منظومة أدوات الوصول' : 'Accessibility Toolkit';
+      return isAr ? 'استوديو الكتب والمستندات' : L('Accessible Book Studio');
     case 'chat':
-      return isAr ? 'المعلم الذكي المهيأ' : 'Accessible AI Tutor';
+      return isAr ? 'المعلم الذكي المهيأ' : L('Accessible AI Tutor');
     case 'profile':
-      return isAr ? 'جواز الإتاحة والملف الشخصي' : 'Accommodation Passport';
+      return isAr ? 'جواز الإتاحة والملف الشخصي' : L('Accommodation Passport');
     case 'settings':
-      return isAr ? 'إعدادات النظام واللغة' : 'System Settings';
+      return isAr ? 'إعدادات النظام واللغة' : L('System Settings');
     case 'privacy_security':
     case 'privacy':
-      return isAr ? 'الخصوصية وأمان البيانات' : 'Privacy & Security';
+      return isAr ? 'الخصوصية وأمان البيانات' : L('Privacy & Security');
+    case 'privacy_policy':
+      return isAr ? 'سياسة الخصوصية' : L('Privacy Policy');
+    case 'terms':
+      return isAr ? 'شروط الاستخدام' : L('Terms of Use');
     case 'support':
-      return isAr ? 'الدعم والمساعدة' : 'Accessible Support';
+      return isAr ? 'الدعم والمساعدة' : L('Accessible Support');
     case 'admin':
-      return isAr ? 'لوحة الإدارة' : 'Admin Portal';
+      return isAr ? 'لوحة الإدارة' : L('Admin Portal');
     case 'video':
-      return isAr ? 'استوديو لغة الإشارة 3D' : '3D Sign Video Studio';
+      return isAr ? 'استوديو لغة الإشارة 3D' : L('3D Sign Video Studio');
     default:
-      return isAr ? 'لوحة الميزات الرئيسية' : 'Dashboard Hub';
+      return isAr ? 'لوحة الميزات الرئيسية' : L('Dashboard Hub');
   }
 }
 
@@ -401,7 +415,7 @@ export function getRouteAnnouncement(route: RouteState, lang?: string): string {
  */
 export function getRouteBreadcrumbs(route: RouteState, lang?: string): BreadcrumbItem[] {
   const isAr = lang === 'Arabic' || lang === 'Egyptian Ammiya' || lang === 'ar';
-  const hubLabel = isAr ? 'لوحة الميزات' : 'Dashboard Hub';
+  const hubLabel = isAr ? 'لوحة الميزات' : L('Dashboard Hub');
   
   const rootBreadcrumb: BreadcrumbItem = {
     id: 'hub',

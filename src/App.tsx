@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -15,9 +16,10 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { doc, setDoc, onSnapshot, getDocFromServer, deleteField } from "firebase/firestore";
 import { Loader2, Settings, Layers, Menu, Moon, Sun, AlertCircle, RefreshCw, Mail, ArrowLeft, Globe, Check, Key, Shield, Accessibility } from "lucide-react";
 import { toast, ToastContainer } from "./components/Toast";
+import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
-import { isRTL, isArabicLocale, getTranslation, localize } from "./lib/translations";
+import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -38,7 +40,8 @@ import { RouteAnnouncer } from "./components/ui/RouteAnnouncer";
 import { isAdminUser } from "./lib/roles";
 import { subscribeToStudentMemory, clearStudentMemory, getCachedStudentMemory, DEFAULT_STUDENT_MEMORY } from "./lib/memory";
 import { StudentMemory, LanguagePreference } from "./types";
-import { ProductSectionId } from "./lib/sections";
+import { ProductSectionId, PRODUCT_SECTIONS, SectionFeatureItem, getProductSection } from "./lib/sections";
+import SectionToolBar, { featureKey, sectionToolButtons } from "./components/SectionToolBar";
 import { initSecurityTracker } from "./lib/securityTracker";
 import { getVisitorCountryCode } from "./lib/geo";
 import { recordUserLoginSession } from "./lib/loginHistory";
@@ -51,10 +54,10 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
     try {
       return await factory();
     } catch (err: any) {
-      const lastReload = Number(sessionStorage.getItem('cognify_lazy_reload') || '0');
+      const lastReload = Number(sessionStorage.getItem('rafiqi_lazy_reload') || '0');
       const now = Date.now();
       if (now - lastReload > 12000) {
-        sessionStorage.setItem('cognify_lazy_reload', String(now));
+        sessionStorage.setItem('rafiqi_lazy_reload', String(now));
         if (typeof caches !== 'undefined') {
           try {
             const keys = await caches.keys();
@@ -85,22 +88,23 @@ const SupportCenter = lazyWithRetry(() => import("./components/SupportCenter"));
 const ChatInterface = lazyWithRetry(() => import("./components/ChatInterface"));
 const PrivacySecurityCenter = lazyWithRetry(() => import("./components/PrivacySecurityCenter"));
 const AccessibilityOverlay = lazyWithRetry(() => import("./components/AccessibilityOverlay"));
-const LiveCaptions = lazyWithRetry(() => import("./components/LiveCaptions"));
 const AccessibleBookStudioView = lazyWithRetry(() => import("./components/AccessibleBookStudioView"));
-const UnifiedAccessibilityToolkitView = lazyWithRetry(() => import("./components/UnifiedAccessibilityToolkitView"));
 const AudioDocumentIntelligenceView = lazyWithRetry(() => import("./components/AudioDocumentIntelligenceView"));
-const HearAndExpressView = lazyWithRetry(() => import("./components/HearAndExpressView"));
 const AccessibleProductivityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleProductivityWorkspaceView"));
 const AccessibleMobilityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleMobilityWorkspaceView"));
 const AccessibleCommunicateWorkspaceView = lazyWithRetry(() => import("./components/AccessibleCommunicateWorkspaceView"));
+const BlindHomeView = lazyWithRetry(() => import("./components/BlindHomeView"));
+const VoiceNavigationView = lazyWithRetry(() => import("./components/VoiceNavigationView"));
+const DailyAidsView = lazyWithRetry(() => import("./components/DailyAidsView"));
+const KnownPeopleView = lazyWithRetry(() => import("./components/KnownPeopleView"));
+const GlobalVoiceControls = lazyWithRetry(() => import("./components/GlobalVoiceControls"));
+const PrivacyPolicyPage = lazyWithRetry(() => import("./components/LegalPages").then(m => ({ default: m.PrivacyPolicyPage })));
+const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages").then(m => ({ default: m.TermsOfServicePage })));
 
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'hear_express', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
-  'goals', 'gpa', 'analytics', 'planner', 'memory', 'gym', 'iq',
-  'institution', 'france', 'privacy', 'intelligence', 'teacher', 'parent',
-  'evaluation', 'ai_quality', 'resilience', 'tenancy', 'developer_api', 'retention',
-] as const;
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+ 'privacy', 'intelligence', ] as const; // Removed 'gym' (Esraa, Dec 2026): الصالة المعرفية deleted - visual puzzles don't suit blind-first users
 
 export default function App() {
   const [user, loading, authError] = useAuthState(auth);
@@ -154,12 +158,11 @@ export default function App() {
   const [externalMessage, setExternalMessage] = useState("");
   const [currentAIResponse, setCurrentAIResponse] = useState("");
   const [isSTTActive, setIsSTTActive] = useState(false);
-  const [isLiveCaptionsOpen, setIsLiveCaptionsOpen] = useState(false);
   const [disabilityTab, setDisabilityTab] = useState<DisabilityTab>(() => {
     if (initialRouteRef.current.tab) return initialRouteRef.current.tab;
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('cognify_default_disability_tab');
+        const saved = localStorage.getItem('rafiqi_default_disability_tab');
         if (saved && (VALID_DISABILITY_TABS as readonly string[]).includes(saved)) {
           return saved as DisabilityTab;
         }
@@ -226,6 +229,22 @@ export default function App() {
     return initSecurityTracker(() => profileRef.current);
   }, []);
 
+  // Her saved voice settings (speed, pitch, installed voice) apply to every
+  // read-aloud in the app, not only to the preview in the settings page.
+  useEffect(() => {
+    if (!profile) return;
+    const passport = profile.accessibilityPassport;
+    let storedVoice: string | undefined;
+    try {
+      storedVoice = localStorage.getItem('rafiqi_settings_voice') || undefined;
+    } catch {}
+    setVoicePreferences({
+      rate: passport?.audioSpeed,
+      pitch: passport?.audioPitch,
+      voiceName: storedVoice,
+    });
+  }, [profile?.accessibilityPassport?.audioSpeed, profile?.accessibilityPassport?.audioPitch, profile?.uid]);
+
   // Subscribe to Rafiqi Memory snapshot from Firestore (Single Source of Truth)
   useEffect(() => {
     const activeUid = user?.uid;
@@ -288,6 +307,7 @@ export default function App() {
     ? { ...profile, memory: memoryState || undefined }
     : null;
 
+  setActiveUiLanguage(profile?.language);
   const direction = isRTL(profile?.language) ? 'rtl' : 'ltr';
 
   // Keep the document root's dir/lang in sync so screen readers pronounce correctly
@@ -311,9 +331,10 @@ export default function App() {
     applySeoMetadata({
       view: !user ? 'login' : currentView,
       subTab: currentView === 'disability' ? disabilityTab : undefined,
+      section: currentSection ?? undefined,
       language: profile?.language,
     });
-  }, [direction, profile?.language, currentView, disabilityTab, user]);
+  }, [direction, profile?.language, currentView, disabilityTab, currentSection, user]);
 
   // Theme management: Default to system, but respect manual override if present
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -378,6 +399,19 @@ export default function App() {
     }
   }, [isDarkMode]);
 
+  // The header theme selector flips the `dark` class on <html> directly.
+  // Keep the React theme state in step with it, otherwise components that read
+  // isDarkMode stay dark (navy bars, dark search field) while the page is light.
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(root.classList.contains('dark'));
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
   // Universal Accessibility Settings Sync (Font Scale, High Contrast, Reduced Motion)
   useEffect(() => {
     try {
@@ -385,16 +419,16 @@ export default function App() {
       const root = document.documentElement;
 
       // Font size scaling
-      const fontScale = savedPassport?.fontSizeScale || (localStorage.getItem('cognify_font_scale') as any) || 'normal';
+      const fontScale = savedPassport?.fontSizeScale || (localStorage.getItem('rafiqi_font_scale') as any) || 'normal';
       root.classList.remove('font-scale-normal', 'font-scale-medium', 'font-scale-large', 'font-scale-extra-large');
       root.classList.add(`font-scale-${fontScale}`);
 
       // High contrast mode
-      const isHighContrast = Boolean(savedPassport?.highContrast || localStorage.getItem('cognify_high_contrast') === 'true');
+      const isHighContrast = Boolean(savedPassport?.highContrast || localStorage.getItem('rafiqi_high_contrast') === 'true');
       root.classList.toggle('high-contrast', isHighContrast);
 
       // Reduce motion
-      const isReduceMotion = Boolean(savedPassport?.reduceMotion || localStorage.getItem('cognify_reduce_motion') === 'true');
+      const isReduceMotion = Boolean(savedPassport?.reduceMotion || localStorage.getItem('rafiqi_reduce_motion') === 'true');
       root.classList.toggle('reduce-motion', isReduceMotion);
     } catch (e) {
       console.warn('Failed to apply global accessibility attributes:', e);
@@ -454,6 +488,10 @@ export default function App() {
 
     const SECTION_IDS: ProductSectionId[] = ['see_understand', 'read_learn', 'work_create', 'move_explore', 'personalize'];
     if (SECTION_IDS.includes(view as ProductSectionId) || (view === 'communicate' && (tab === 'hub' || section === 'communicate'))) {
+      if (SECTION_IDS.includes(view as ProductSectionId) || view === 'communicate') {
+        handleSelectSection((view === 'communicate' ? 'communicate' : view) as ProductSectionId);
+        return;
+      }
       targetView = 'disability';
       targetTab = 'hub';
       targetSection = view as ProductSectionId;
@@ -508,6 +546,43 @@ export default function App() {
     }
   }, [profile, currentView]);
 
+  // Share target: files shared into Rafiqi from another app (WhatsApp, Files,
+  // camera roll) are stored by the service worker and picked up here once the
+  // user is signed in. Nothing is taken while logged out, so the file waits.
+  const sharedHandledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || sharedHandledRef.current) return;
+    sharedHandledRef.current = true;
+    void (async () => {
+      const files = await takeSharedFiles();
+      if (files.length === 0) return;
+      const file = files[0];
+      const ar = direction === 'rtl';
+      if (isDocumentFile(file)) {
+        setPendingSharedFile(file);
+        toast.info(
+          ar ? `تم استلام الملف "${file.name}". جارٍ فتح قارئ المستندات.` : `Received "${file.name}". Opening the document reader.`,
+          ar ? 'ملف مستلم' : 'File received'
+        );
+        navigateTo('audio_document_intelligence');
+      } else if (isImageFile(file)) {
+        setPendingSharedFile(file);
+        try { sessionStorage.setItem('rafiqi_vision_autostart_tool', 'read'); } catch { /* sessionStorage unavailable */ }
+        toast.info(
+          ar ? `تم استلام الصورة "${file.name}". جارٍ فتح قارئ النصوص.` : `Received image "${file.name}". Opening the text reader.`,
+          ar ? 'صورة مستلمة' : 'Image received'
+        );
+        navigateTo('disability', 'vision');
+      } else {
+        setPendingSharedFile(null);
+        toast.warning(
+          ar ? 'نوع الملف المستلم غير مدعوم. المدعوم: صور، PDF، Word، EPUB، أو نص.' : 'This shared file type is not supported. Supported: images, PDF, Word, EPUB or text.',
+          ar ? 'ملف غير مدعوم' : 'Unsupported file'
+        );
+      }
+    })();
+  }, [profile]);
+
   const lastFocusedTriggerRef = useRef<HTMLElement | null>(null);
 
   const handleOpenMobileMenu = (e?: React.MouseEvent) => {
@@ -522,9 +597,49 @@ export default function App() {
     }, 50);
   };
 
-  const handleSelectSection = (sectionId: ProductSectionId) => {
-    navigateTo('disability', 'hub', sectionId);
+  // A section no longer opens a grid page: it opens its first tool, with every tool of the
+  // section as a button row on top (SectionToolBar).
+  const [toolbarSection, setToolbarSection] = useState<ProductSectionId | null>(null);
+  const openSectionFeature = (sectionId: ProductSectionId, f: SectionFeatureItem) => {
+    setToolbarSection(sectionId);
+    const view = (f.targetView === 'communicate' ? 'communication' : f.targetView) as AppView;
+    navigateTo(view, f.targetTab as DisabilityTab | undefined, null);
   };
+  const handleSelectSection = (sectionId: ProductSectionId) => {
+    const section = getProductSection(sectionId);
+    const first = section ? (section.features.find((f) => f.isPrimaryAction) || section.features[0]) : undefined;
+    if (!first) {
+      navigateTo('disability', 'hub', sectionId);
+      return;
+    }
+    openSectionFeature(sectionId, first);
+  };
+  const isFeatureActive = (f: SectionFeatureItem) => {
+    if (f.targetView === 'disability') return currentView === 'disability' && disabilityTab === f.targetTab;
+    if (f.targetView === 'communicate' || f.targetView === 'communication') {
+      return currentView === 'communicate' || currentView === 'communication';
+    }
+    return currentView === f.targetView;
+  };
+  // One-door rule: the switcher never lists tools the open page already shows.
+  // Every page's own tabs are its targetView's features, so the current view is
+  // always excluded; التخصيص also carries الخصوصية والأمان as its own tab card.
+  const switcherExcludeViews: string[] = (() => {
+    const self = currentView === 'communication' ? ['communication', 'communicate'] : [currentView as string];
+    return currentView === 'settings' ? [...self, 'privacy_security'] : self;
+  })();
+  const barSection: ProductSectionId | null = (() => {
+    // The profile page is reached from the avatar; no feature chip row above it.
+    if (currentView === 'profile') return null;
+    if (currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)) return null;
+    const matches = (id: ProductSectionId) => sectionToolButtons(id).some(isFeatureActive);
+    let id: ProductSectionId | null = null;
+    if (toolbarSection && matches(toolbarSection)) id = toolbarSection;
+    else id = (PRODUCT_SECTIONS.find((sec) => matches(sec.id))?.id as ProductSectionId | undefined) || null;
+    // The Visual Assistant page already has its own tool row.
+    if (id === 'see_understand' && currentView === 'disability' && disabilityTab === 'vision') return null;
+    return id;
+  })();
 
   const handleBack = () => {
     smartNavigateBack(navigateTo, 'disability', 'hub');
@@ -631,7 +746,7 @@ export default function App() {
           data.accessibilityMode = 'None';
           data.disabilityType = '';
           try {
-            localStorage.removeItem('cognify_default_disability_tab');
+            localStorage.removeItem('rafiqi_default_disability_tab');
             localStorage.removeItem('preLoginAccessibilityMode');
             localStorage.removeItem('preLoginDisability');
           } catch {}
@@ -641,8 +756,8 @@ export default function App() {
           data.accessibilityMode = preLoginMode as AccessibilityMode;
           if (preLoginDis) data.disabilityType = preLoginDis;
           try {
-            const mappedTab = preLoginMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
-            localStorage.setItem('cognify_default_disability_tab', mappedTab);
+            const mappedTab = 'vision';
+            localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
           setDoc(doc(db, path), cleanDataForFirestore({ 
             accountPath: 'Special Needs', 
@@ -746,8 +861,8 @@ export default function App() {
           }
 
           try {
-            const mappedTab = accessibilityMode === 'Vocal-Deaf' ? 'deaf' : 'vision';
-            localStorage.setItem('cognify_default_disability_tab', mappedTab);
+            const mappedTab = 'vision';
+            localStorage.setItem('rafiqi_default_disability_tab', mappedTab);
           } catch {}
 
           let visitorCountry: string | undefined;
@@ -760,7 +875,7 @@ export default function App() {
             uid: user.uid,
             email: user.email || "",
             name: user.displayName || user.email?.split('@')[0] || "User",
-            points: 100,
+            points: 0, // no invented starting balance; points come from real answers
             questionHistory: [],
             level: 'Basic',
             role: 'Student',
@@ -798,7 +913,7 @@ export default function App() {
         } else {
           // If the student already completed onboarding on this device (or cached in localStorage),
           // preserve the local profile state instead of clobbering to null and looping back to step 1!
-          const cachedProfileJson = typeof window !== 'undefined' ? localStorage.getItem(`cognify_profile_${user.uid}`) : null;
+          const cachedProfileJson = typeof window !== 'undefined' ? localStorage.getItem(`rafiqi_profile_${user.uid}`) : null;
           if (cachedProfileJson) {
             try {
               const cached = JSON.parse(cachedProfileJson);
@@ -901,7 +1016,7 @@ export default function App() {
     }
 
     const newProfile: UserProfile = {
-      points: 100,
+      points: 0, // no invented starting balance; points come from real answers
       questionHistory: [],
       level: 'Intermediate',
       role: 'Student',
@@ -921,8 +1036,8 @@ export default function App() {
 
     // Cache locally immediately to eliminate any race condition or snapshot reset loop
     try {
-      localStorage.setItem(`cognify_profile_${user.uid}`, JSON.stringify(newProfile));
-      localStorage.setItem(`cognify_onboarded_${user.uid}`, 'true');
+      localStorage.setItem(`rafiqi_profile_${user.uid}`, JSON.stringify(newProfile));
+      localStorage.setItem(`rafiqi_onboarded_${user.uid}`, 'true');
     } catch {}
 
     const cleanedProfile = cleanDataForFirestore(newProfile);
@@ -1056,7 +1171,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <AlertCircle className="w-10 h-10 text-amber-400" />
+          <AlertCircle className="w-10 h-10 text-sky-400" />
           <p className="text-slate-300 text-sm leading-relaxed">
             Couldn't reach your profile. Check your connection and try again — your data is safe.
             <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
@@ -1067,7 +1182,7 @@ export default function App() {
           >
             <RefreshCw className="w-4 h-4" /> Retry · إعادة المحاولة
           </button>
-          <button onClick={() => logout()} className="text-[11px] text-slate-500 underline">
+          <button onClick={() => logout()} className="text-xs text-slate-500 underline">
             Sign out · تسجيل الخروج
           </button>
         </div>
@@ -1082,8 +1197,55 @@ export default function App() {
 
   const renderView = () => {
     const activeProfile = fullProfile || profile;
+    // Public legal pages: reachable by guests too (linked from the consent gate).
+    if (currentView === 'privacy_policy') {
+      return (
+        <Suspense fallback={null}>
+          <PrivacyPolicyPage language={activeProfile?.language} onBack={handleBack} />
+        </Suspense>
+      );
+    }
+    if (currentView === 'terms') {
+      return (
+        <Suspense fallback={null}>
+          <TermsOfServicePage language={activeProfile?.language} onBack={handleBack} />
+        </Suspense>
+      );
+    }
     if (!activeProfile) return null;
     switch (currentView) {
+      case 'blind_home':
+        return (
+          <BlindHomeView
+            profile={activeProfile}
+            isArabic={isArabicLocale(activeProfile.language)}
+            onNavigate={navigateTo}
+          />
+        );
+      case 'voice_navigation':
+        return (
+          <VoiceNavigationView
+            profile={activeProfile}
+            isArabic={isArabicLocale(activeProfile.language)}
+            onNavigateBack={handleBack}
+          />
+        );
+      case 'daily_aids':
+        return (
+          <DailyAidsView
+            profile={activeProfile}
+            isArabic={isArabicLocale(activeProfile.language)}
+            onNavigateBack={handleBack}
+          />
+        );
+      case 'known_people':
+        return (
+          <KnownPeopleView
+            profile={activeProfile}
+            isArabic={isArabicLocale(activeProfile.language)}
+            onNavigateBack={handleBack}
+          />
+        );
       case 'chat':
         return (
           <>
@@ -1146,6 +1308,7 @@ export default function App() {
           }}
           initialSection={currentSection}
           onSectionChange={setCurrentSection}
+          onOpenSectionTool={handleSelectSection}
           setProfile={setProfile}
           isDarkMode={isDarkMode}
           toggleTheme={toggleTheme}
@@ -1159,58 +1322,34 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'toolkit':
-        return (
-          <UnifiedAccessibilityToolkitView
-            profile={activeProfile}
-            onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={handleBack}
-            onOpenBookStudio={(content, title) => {
-              if (content) {
-                try {
-                  sessionStorage.setItem('cognify_book_studio_import', JSON.stringify({ text: content, title }));
-                } catch {}
-              }
-              navigateTo('book_studio');
-            }}
-            isDarkMode={isDarkMode}
-          />
-        );
-      case 'audio_document_intelligence':
+      /* Removed (Esraa, Dec 2026): الصالة المعرفية (case 'gym') deleted entirely -
+         visual matrix puzzles don't suit blind-first users. Old #gym links fall back home. */
+      case 'audio_document_intelligence': {
+        // Deep-link support: #audio_document_intelligence/<tab> (e.g. from feature cards).
+        const tab = (window.location.hash.match(/^#audio_document_intelligence\/([a-z_]+)/) || [])[1];
         return (
           <AudioDocumentIntelligenceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
+            initialTab={tab as any}
           />
         );
-      case 'hear_express':
-        return (
-          <HearAndExpressView
-            profile={activeProfile}
-            onNavigateBack={handleBack}
-            onOpenSignStudio={() => navigateTo('disability', 'deaf')}
-            isDarkMode={isDarkMode}
-          />
-        );
-      case 'productivity':
+      }
+      case 'productivity': {
+        // Deep-link support: #productivity/<tool> (e.g. from feature cards).
+        const tool = (window.location.hash.match(/^#productivity\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleProductivityWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={() => {
-              if (currentSection === 'work_create') {
-                handleSelectSection('work_create');
-              } else {
-                handleBack();
-              }
-            }}
-            initialTool={disabilityTab as any}
+            onNavigateBack={handleBack}
             onOpenBookStudio={(content, title) => {
               if (content) {
                 try {
-                  sessionStorage.setItem('cognify_book_studio_import', JSON.stringify({ text: content, title }));
+                  sessionStorage.setItem('rafiqi_book_studio_import', JSON.stringify({ text: content, title }));
                 } catch {}
               }
               navigateTo('book_studio');
@@ -1218,40 +1357,34 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'mobility':
+      }
+      case 'mobility': {
+        // التبويب المطلوب يأتي من الرابط (#mobility/<tool>) - كانت البطاقات تهبط دائماً على التبويب الأول
+        const mobilityHashTool = window.location.hash.match(/^#mobility\/([a-z_]+)/)?.[1];
         return (
           <AccessibleMobilityWorkspaceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={() => {
-              if (currentSection === 'move_explore') {
-                handleSelectSection('move_explore');
-              } else {
-                handleBack();
-              }
-            }}
-            initialTool={disabilityTab as any}
+            onNavigateBack={handleBack}
+            initialTool={mobilityHashTool as any}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'communication':
-      case 'communicate':
+      case 'communicate': {
+        // Deep-link support: #communication/<tool>.
+        const tool = (window.location.hash.match(/^#communication\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleCommunicateWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={() => {
-              if (currentSection === 'communicate') {
-                handleSelectSection('communicate');
-              } else {
-                handleBack();
-              }
-            }}
-            onOpenHearingSuite={() => navigateTo('hear_express')}
-            initialTool={disabilityTab as any}
+            onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'profile':
         return (
           <DisabilityModeView
@@ -1282,14 +1415,14 @@ export default function App() {
       case 'privacy_security':
       case 'privacy':
         return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#0E1416] text-stone-100' : 'bg-[#FAF8F5] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
+          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
             <header className="flex items-center gap-3 mb-6">
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
                 <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
@@ -1297,7 +1430,7 @@ export default function App() {
               <button 
                 type="button"
                 onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#F59E0B]`}
+                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
                 aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
               >
                 <Menu className="w-6 h-6" />
@@ -1348,6 +1481,7 @@ export default function App() {
             onStreamingUpdate={(text) => setCurrentAIResponse(text)}
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
+            initialSettingsTab={(window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any}
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;
               if (newTab === 'progress') {
@@ -1389,7 +1523,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className={`flex w-full h-[100dvh] ${isDarkMode ? 'bg-[#0B131E] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
+        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
           profile?.accessibilityMode === 'Visual' ? 'text-lg contrast-125' : ''
         }`}
         dir={direction}
@@ -1400,7 +1534,7 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#E5A93C] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#E5A93C]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
@@ -1477,7 +1611,6 @@ export default function App() {
               }}
               isDarkMode={isDarkMode}
               toggleTheme={toggleTheme}
-              openLiveCaptions={() => setIsLiveCaptionsOpen(true)}
               onClose={handleCloseMobileMenu}
               onLogout={handleLogout}
             />
@@ -1491,6 +1624,7 @@ export default function App() {
             currentSection={currentSection}
             activeTab={disabilityTab}
             onMenuClick={handleOpenMobileMenu}
+            onSelectSection={(sec) => navigateTo(sec)}
             onNavigate={(view, tab) => {
               if (view === 'disability') {
                 if (tab) {
@@ -1513,10 +1647,14 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none">
+          {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
+              sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
+              live only as chips on the home hub section cards (HomeDashboard). */}
+
+          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
             <Suspense
               fallback={
-                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0E1416] text-teal-400">
+                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">
                   <Loader2 className="w-8 h-8 text-teal-400 animate-spin" aria-hidden="true" />
                   <span className="sr-only">Loading view...</span>
                 </div>
@@ -1525,6 +1663,19 @@ export default function App() {
               {renderView()}
             </Suspense>
           </main>
+
+          {/* Global blind-first controls: floating hold-to-talk voice button,
+            available on EVERY screen for blind and low-vision users. */}
+        {user && profile?.accessibilityMode === 'Visual' && (
+          <Suspense fallback={null}>
+            <GlobalVoiceControls
+              profile={profile}
+              isArabic={isArabicLocale(profile?.language)}
+              onNavigate={(view, tab) => navigateTo(view, tab)}
+              setProfile={setProfile}
+            />
+          </Suspense>
+        )}
         </div>
 
         {/* The floating accessibility overlay (sign avatar / mic / vision) is ONLY for
@@ -1552,22 +1703,17 @@ export default function App() {
               onToggleListening={() => {
                 if (chatRef.current) {
                   chatRef.current.toggleSTT();
+                } else {
+                  // Voice typing lives in the chat. Say so and open it instead of doing nothing.
+                  const ar = /^(ar|arabic|egyptian)/i.test(String(profile.language || ''));
+                  toast.info(ar ? 'الكتابة بالصوت بتشتغل في المحادثة. هفتحلك المحادثة، اضغط الميكروفون هناك.' : 'Voice typing works in the chat. Opening it now, tap the microphone there.');
+                  navigateTo('chat');
                 }
               }}
             />
           </Suspense>
         )}
 
-        <AnimatePresence>
-          {isLiveCaptionsOpen && (
-            <Suspense fallback={null}>
-              <LiveCaptions
-                language={isArabicLocale(profile?.language) ? 'ar-EG' : 'en-US'}
-                onClose={() => setIsLiveCaptionsOpen(false)} 
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
 
 
       </div>

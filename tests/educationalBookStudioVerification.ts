@@ -114,6 +114,10 @@ WCAG stands for Web Content _____ Guidelines.
   const recognized = recognizeEducationalQuestions(sampleRawQuestions);
   assert(recognized.length >= 8, `Detected ${recognized.length} questions from mixed educational text (expected >= 8)`);
 
+  const headingText = '1. اشرح وظيفة النواة.\n\nChapter 2: Energy\n\n2. Define energy.';
+  const headingQs = recognizeEducationalQuestions(headingText);
+  assert(headingQs.length === 2 && !headingQs[0].prompt.includes('Chapter 2'), 'A chapter heading is not merged into the previous question prompt');
+
   const mcqAr = recognized.find(q => q.type === 'mcq' && q.prompt.includes('البرمجة'));
   assert(!!mcqAr, 'Identified Arabic MCQ question');
   assert(!!mcqAr && Array.isArray(mcqAr.options) && mcqAr.options.length >= 4, 'Extracted 4 MCQ choices for Arabic question');
@@ -280,7 +284,7 @@ WCAG stands for Web Content _____ Guidelines.
   // Test Suite 7: Storage Key & Non-Visual State Persistence
   // =========================================================================
   console.log('\n  [Suite 7: Storage Keys & Navigation Consistency]');
-  assert(BOOK_STUDIO_STORAGE_KEY === 'cognify_book_studio_history_v1', 'Persistent storage key is stable');
+  assert(BOOK_STUDIO_STORAGE_KEY === 'rafiqi_book_studio_history_v1', 'Persistent storage key is stable');
 
   console.log(`\nEducational Book Studio Verification Complete: ${passed} passed, ${failed} failed.`);
   return { passed, failed };

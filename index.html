@@ -6,10 +6,10 @@
     <meta name="google" content="notranslate" />
 
     <!-- Primary SEO Meta Tags -->
-    <title>Rafiqi (رفيقي) — AI-Powered Adaptive Personal &amp; Accessibility Assistant</title>
-    <meta name="title" content="Rafiqi (رفيقي) — AI-Powered Adaptive Personal &amp; Accessibility Assistant" />
-    <meta name="description" content="Rafiqi (رفيقي) is an AI-powered adaptive personal assistant and inclusive learning platform that tailors every interaction to your cognitive level, field of study, and accessibility needs (Visual, Hearing, Sign Language, Motor, and Neurodiversity)." />
-    <meta name="keywords" content="Rafiqi, رفيقي, AI Personal Assistant, Adaptive Learning, Accessibility AI, Assistive Technology, Sign Language Avatar, Visual Companion, Blind Assistant, Deaf Assistant, Inclusive Education" />
+    <title>Rafiqi (رفيقي) — Assistive Companion for Blind Users</title>
+    <meta name="title" content="Rafiqi (رفيقي) — Assistive Companion for Blind Users" />
+    <meta name="description" content="Rafiqi (رفيقي) is an assistive companion for blind and low-vision users: a camera-based AI visual assistant, reading of text, labels and handwriting, mobility and nearby places, and accessible document tools." />
+    <meta name="keywords" content="Rafiqi, رفيقي, Blind Assistant, Visual Companion, Assistive Technology, المكفوفين, ضعاف البصر, Screen Reader Friendly, Accessible Documents" />
     <meta name="author" content="The Rafiqi Development Team" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="application-name" content="Rafiqi" />
@@ -19,18 +19,18 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Rafiqi | رفيقي" />
     <meta property="og:url" content="https://rafiqi-ai.vercel.app/" />
-    <meta property="og:title" content="Rafiqi (رفيقي) — AI-Powered Adaptive Personal &amp; Accessibility Assistant" />
-    <meta property="og:description" content="Empowering learners of all abilities with personalized AI coaching, real-time visual assistance, 3D sign language translation, and universal accessibility." />
-    <meta property="og:image" content="/assets/inclusive-learners-illustration.png" />
+    <meta property="og:title" content="Rafiqi (رفيقي) — Assistive Companion for Blind Users" />
+    <meta property="og:description" content="رفيقي (Rafiqi) — منصة التعلّم الشامل والتقنيات المساندة لذوي الهمم: المساعد البصري الذكي للمكفوفين، مترجم لغة الإشارة ثلاثي الأبعاد للصم، واستوديو المستندات الميسرة." />
+    <meta property="og:image" content="https://rafiqi-ai.vercel.app/assets/inclusive-learners-illustration-og.jpg" />
     <meta property="og:locale" content="ar_EG" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:locale:alternate" content="fr_FR" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Rafiqi (رفيقي) — AI-Powered Adaptive Personal &amp; Accessibility Assistant" />
-    <meta name="twitter:description" content="Empowering learners of all abilities with personalized AI coaching, real-time visual assistance, 3D sign language translation, and universal accessibility." />
-    <meta name="twitter:image" content="/assets/inclusive-learners-illustration.png" />
+    <meta name="twitter:title" content="Rafiqi (رفيقي) — Assistive Companion for Blind Users" />
+    <meta name="twitter:description" content="رفيقي (Rafiqi) — منصة التعلّم الشامل والتقنيات المساندة لذوي الهمم: المساعد البصري الذكي للمكفوفين، مترجم لغة الإشارة ثلاثي الأبعاد للصم، واستوديو المستندات الميسرة." />
+    <meta name="twitter:image" content="https://rafiqi-ai.vercel.app/assets/inclusive-learners-illustration-og.jpg" />
 
     <!-- PWA & Mobile Web App Meta -->
     <meta name="theme-color" content="#0F172A" />
@@ -40,7 +40,21 @@
     <meta name="apple-mobile-web-app-title" content="Rafiqi" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
-    <link rel="apple-touch-icon" href="/assets/icon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+    <!-- Preload only the primary body fonts (Arabic + Latin 400); others swap in -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-400-latin.woff2" crossorigin />
+
+    <!-- LCP hero: preload the WebP before React boots -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/inclusive-learners-illustration-768.webp"
+      imagesrcset="/assets/inclusive-learners-illustration-480.webp 480w, /assets/inclusive-learners-illustration-768.webp 768w, /assets/inclusive-learners-illustration-1200.webp 1200w"
+      imagesizes="(min-width: 1024px) 420px, (min-width: 640px) 380px, 320px"
+      fetchpriority="high"
+    />
 
     <!-- JSON-LD Structured Data (Schema.org EducationalApplication & Accessibility) -->
     <script type="application/ld+json">
@@ -53,7 +67,7 @@
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "All",
         "inLanguage": ["ar", "en", "fr"],
-        "description": "Rafiqi (رفيقي) is an AI-powered adaptive personal assistant and inclusive learning platform tailored to each learner's cognitive level, field, and accessibility needs.",
+        "description": "Rafiqi (رفيقي) is an assistive companion for blind and low-vision users: a camera-based AI visual assistant, reading of text, labels and handwriting, mobility and nearby places, and accessible document tools.",
         "accessibilityControl": [
           "fullKeyboardControl",
           "fullMouseControl",
@@ -61,11 +75,8 @@
           "fullVoiceControl"
         ],
         "accessibilityFeature": [
-          "highContrastDisplay",
           "largePrint",
           "screenReader",
-          "signLanguage",
-          "captions",
           "audioDescription",
           "voiceControl"
         ],
@@ -90,15 +101,25 @@
           }
         } catch (_) {}
 
-        // Register Service Worker for PWA mobile installability
+        // Register Service Worker for PWA mobile installability.
+        // Updates apply automatically: the new worker activates on its own
+        // (skipWaiting in sw.js) and open pages reload once on controllerchange.
+        // Guards: only reload pages that were already controlled (not a first
+        // install), only once per page, and never twice within 10 seconds, so a
+        // broken deploy can never trap anyone in a reload loop.
         if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-          var refreshing = false;
+          var hadController = !!navigator.serviceWorker.controller;
+          var reloading = false;
           navigator.serviceWorker.addEventListener('controllerchange', function() {
-            if (!refreshing) {
-              refreshing = true;
-              window.location.reload();
-            }
+            if (!hadController || reloading) return;
+            var last = 0;
+            try { last = Number(sessionStorage.getItem('sw-last-reload') || '0'); } catch (_) {}
+            if (Date.now() - last < 10000) return;
+            reloading = true;
+            try { sessionStorage.setItem('sw-last-reload', String(Date.now())); } catch (_) {}
+            window.location.reload();
           });
+
           window.addEventListener('load', function() {
             navigator.serviceWorker.register('/sw.js').then(function(reg) {
               reg.update();
@@ -111,7 +132,62 @@
     </script>
   </head>
   <body>
-    <noscript>Rafiqi (رفيقي) — AI-Powered Adaptive Personal &amp; Accessibility Assistant requires JavaScript to run.</noscript>
+    <noscript>Rafiqi (رفيقي) — Assistive Companion for Blind Users requires JavaScript to run.</noscript>
+
+    <!-- Inline splash: paints instantly from raw HTML/CSS (before React boots),
+         removed by main.tsx as soon as the app mounts. Mirrors the React splash
+         (chosen concept "A": ripples from a gold dot revealing the wordmark).
+         Honors reduced motion. -->
+    <div id="rafiqi-inline-splash" aria-hidden="true">
+      <div class="rafiqi-splash-glow"></div>
+      <span class="rafiqi-splash-ring"></span>
+      <span class="rafiqi-splash-ring rafiqi-splash-ring-2"></span>
+      <span class="rafiqi-splash-ring rafiqi-splash-ring-3"></span>
+      <span class="rafiqi-splash-word">Rafiqi</span>
+    </div>
+    <style>
+      #rafiqi-inline-splash {
+        position: fixed; inset: 0; z-index: 99998;
+        display: flex; align-items: center; justify-content: center;
+        background: #0F172A;
+      }
+      .rafiqi-splash-glow {
+        position: absolute; width: 360px; height: 360px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(229,169,60,0.38) 0%, rgba(229,169,60,0.14) 42%, rgba(229,169,60,0) 70%);
+        animation: rafiqi-glow-in 1.4s ease-out both;
+      }
+      .rafiqi-splash-ring {
+        position: absolute; width: 170px; height: 170px; border-radius: 50%;
+        border: 2px solid rgba(75,159,225,0.55); opacity: 0;
+        animation: rafiqi-ripple 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) both;
+      }
+      .rafiqi-splash-ring-2 { animation-delay: 0.45s; }
+      .rafiqi-splash-ring-3 { animation-delay: 0.9s; }
+      .rafiqi-splash-word {
+        position: relative; color: #fff; font-weight: 900; letter-spacing: -0.025em;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: clamp(2.75rem, 9vw, 4rem); line-height: 1;
+        animation: rafiqi-word-in 0.85s ease-out 0.2s both;
+      }
+      @keyframes rafiqi-ripple {
+        0% { transform: scale(0.5); opacity: 0; }
+        18% { opacity: 0.55; }
+        100% { transform: scale(2.6); opacity: 0; }
+      }
+      @keyframes rafiqi-glow-in {
+        0% { opacity: 0; transform: scale(0.75); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes rafiqi-word-in {
+        0% { opacity: 0; transform: scale(0.94); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rafiqi-splash-glow, .rafiqi-splash-word { animation: none; }
+        .rafiqi-splash-ring { animation: none; display: none; }
+      }
+    </style>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

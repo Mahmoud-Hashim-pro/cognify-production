@@ -7,9 +7,11 @@
  * 3. Phase 6 & 7: Ask Your Content (grounded Q&A with page citations, definition extraction, question extraction, quiz generator with MCQ/TF/Short-Answer, study notes)
  * 4. Phase 6 & 7: Advanced Reading (Table reader cell-by-cell navigation, Math equation verbalizer, Dictionary/Translation, Vocabulary assistant, Braille Unicode translation)
  */
+import { L } from './translations';
 
 import { AudioTranscriptSegment } from './documentExtractor';
 import { generateAdaptiveResponse } from '../services/gemini';
+import { askTextTask, type AiTaskResult } from './visionRead';
 import { cleanVisionDescription } from './visionCleaner';
 
 export const CLOUD_PROCESSING_PRIVACY_NOTICE_AR =
@@ -131,7 +133,7 @@ export function detectLectureChapters(
       {
         id: 'chap-1',
         chapterNumber: 1,
-        title: isAr ? 'المحاضرة الكاملة' : 'Full Lecture',
+        title: isAr ? 'المحاضرة الكاملة' : L('Full Lecture'),
         startTime: '00:00',
         endTime: '00:00',
         startSeconds: 0,
@@ -158,8 +160,8 @@ export function detectLectureChapters(
       .join(' ');
 
     const title = cleanFirstWords
-      ? `${isAr ? 'الفصل' : 'Chapter'} ${chapterNum}: ${cleanFirstWords}`
-      : `${isAr ? 'الفصل' : 'Chapter'} ${chapterNum}`;
+      ? `${isAr ? 'الفصل' : L('Chapter')} ${chapterNum}: ${cleanFirstWords}`
+      : `${isAr ? 'الفصل' : L('Chapter')} ${chapterNum}`;
 
     chapters.push({
       id: `chap-${chapterNum}`,
@@ -208,7 +210,7 @@ export function getChapterAnnouncement(chapter: LectureChapter, lang: 'ar' | 'en
  */
 export function markUncertainSpeech(transcript: string, lang: 'ar' | 'en' | 'fr' = 'ar'): string {
   const isAr = lang === 'ar';
-  const tag = isAr ? '[غير مفهوم]' : '[Unintelligible]';
+  const tag = isAr ? '[غير مفهوم]' : L('[Unintelligible]');
 
   const unclearPatterns = [
     /\[غير مسموع\]/gi,
@@ -332,7 +334,7 @@ export async function askLectureQuestion(
       question,
       answer: isAr
         ? 'لم يتم ذكر هذه المعلومة في المحاضرة.'
-        : 'This information was not mentioned in the lecture.',
+        : L('This information was not mentioned in the lecture.'),
       isFoundInLecture: false,
       confidence: 1.0,
     };
@@ -379,12 +381,12 @@ Strict Rules:
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchedSegment && matchRatio >= 0.6) {
       cleanAns = isAr
-        ? `بناءً على ما ورد في المحاضرة [${matchedSegment.timestamp}]: ${matchedSegment.text}`
-        : `According to the lecture [${matchedSegment.timestamp}]: ${matchedSegment.text}`;
+        ? `الذكاء الاصطناعي مش متاح دلوقتي فمقدرتش أجاوب. أقرب جزء في المحاضرة [${matchedSegment.timestamp}]: ${matchedSegment.text}`
+        : `The AI is not available right now, so I could not answer. Closest part of the lecture [${matchedSegment.timestamp}]: ${matchedSegment.text}`;
     } else {
       cleanAns = isAr
-        ? 'لم يتم ذكر هذه المعلومة في المحاضرة.'
-        : 'This information was not mentioned in the lecture.';
+        ? 'الذكاء الاصطناعي مش متاح دلوقتي ومفيش جزء قريب من سؤالك. جرّب تاني.'
+        : L('The AI is not available right now and no nearby part of the lecture matches your question. Please try again.');
     }
   }
   const notFoundPatterns = [
@@ -528,7 +530,7 @@ Respond with strictly valid JSON only:
     keyTerminology: [],
     importantExamples: [],
     actionableStudyPoints: [
-      isAr ? 'مراجعة الملاحظات والتركيز على المفاهيم المذكورة في بداية المحاضرة.' : 'Review key lecture concepts from opening section.',
+      isAr ? 'مراجعة الملاحظات والتركيز على المفاهيم المذكورة في بداية المحاضرة.' : L('Review key lecture concepts from opening section.'),
     ],
     datesAndNumbers: foundNumbersAndDates,
     lecturerQuestions: foundLecturerQuestions,
@@ -724,9 +726,11 @@ export interface DocumentReadingHistoryItem {
   lastOpenedTimestamp: number;
   progressPercentage: number;
   wordCount: number;
+  /** Key of the stored copy of the file (see documentLibrary), when kept. */
+  fileKey?: string;
 }
 
-export const DOCUMENT_READING_HISTORY_KEY = 'cognify_document_reading_history_v1';
+export const DOCUMENT_READING_HISTORY_KEY = 'rafiqi_document_reading_history_v1';
 
 /**
  * Saves document reading progress without storing the document body for privacy.
@@ -741,7 +745,9 @@ export function saveDocumentReadingProgress(
   try {
     const raw = localStorage.getItem(DOCUMENT_READING_HISTORY_KEY);
     let list: DocumentReadingHistoryItem[] = raw ? JSON.parse(raw) : [];
-    list = list.filter((i) => i.id !== item.id);
+    // One entry per document: reopening the same file updates its entry instead
+    // of adding a duplicate row to the history.
+    list = list.filter((i) => i.id !== item.id && !(i.title === item.title && i.fileType === item.fileType));
     const enrichedItem: DocumentReadingHistoryItem = {
       ...item,
       lastOpenedTimestamp: item.lastOpenedTimestamp || Date.now(),
@@ -844,7 +850,7 @@ export async function askDocumentContent(
       question,
       answer: isAr
         ? 'هذه المعلومة غير موجودة في المستند المرفق.'
-        : 'This information cannot be found in the provided document.',
+        : L('This information cannot be found in the provided document.'),
       isFound: false,
     };
   }
@@ -885,12 +891,12 @@ Strict Rules:
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchingPage) {
       cleanAns = isAr
-        ? `بناءً على ما ورد في المستند (صفحة ${matchingPage.pageNum}): ${matchingPage.text}`
-        : `According to the document (Page ${matchingPage.pageNum}): ${matchingPage.text}`;
+        ? `الذكاء الاصطناعي مش متاح دلوقتي فمقدرتش أجاوب. أقرب فقرة في المستند (صفحة ${matchingPage.pageNum}): ${matchingPage.text}`
+        : `The AI is not available right now, so I could not answer. Closest passage in the document (page ${matchingPage.pageNum}): ${matchingPage.text}`;
     } else {
       cleanAns = isAr
-        ? 'هذه المعلومة غير موجودة في المستند المرفق.'
-        : 'This information cannot be found in the provided document.';
+        ? 'الذكاء الاصطناعي مش متاح دلوقتي ومفيش فقرة قريبة من سؤالك. جرّب تاني.'
+        : L('The AI is not available right now and no nearby passage matches your question. Please try again.');
     }
   }
   const notFoundPatterns = [
@@ -908,6 +914,51 @@ Strict Rules:
     citationPage: matchingPage?.pageNum,
     citationSnippet: matchingPage ? matchingPage.text.slice(0, 150) + '...' : undefined,
   };
+}
+
+/**
+ * generateAdaptiveResponse returns friendly notices as plain text when the AI service is busy,
+ * over its limit, not set up, or the user is not signed in. Those are not AI answers, so report
+ * the real reason instead of "no valid questions".
+ */
+export function assertRealAiReply(raw: string, isAr: boolean): void {
+  const text = (raw || '').trim();
+  if (!text) {
+    throw new Error(isAr
+      ? 'خدمة الذكاء الاصطناعي رجّعت رد فاضي. لم يتم إنشاء شيء. جرّب مرة أخرى.'
+      : L('The AI service returned an empty reply. Nothing was created. Please try again.'));
+  }
+  const isSignIn = /Preview Mode|المعاينة التجريبية|aperçu Rafiqi/i.test(text.slice(0, 200));
+  if (isSignIn) {
+    throw new Error(isAr
+      ? 'ميزات الذكاء الاصطناعي محتاجة تسجيل دخول. سجّل دخولك وجرّب تاني. لم يتم إنشاء شيء.'
+      : L('AI features need you to be signed in. Sign in and try again. Nothing was created.'));
+  }
+  if (text.startsWith('⚠️')) {
+    const reason = text.replace(/^⚠️\s*/, '').replace(/\s*🙏\s*$/, '').trim();
+    throw new Error((isAr ? 'خدمة الذكاء الاصطناعي غير متاحة الآن: ' : L('The AI service is not available right now: ')) + reason + (isAr ? ' لم يتم إنشاء شيء.' : L(' Nothing was created.')));
+  }
+}
+
+/** Ask the AI for a JSON task. Failures say why: signed out, limit, busy, not set up, or unreachable. */
+async function runAiJsonTask(prompt: string, isAr: boolean, what: 'quiz' | 'notes' | 'vocab'): Promise<string> {
+  const r: AiTaskResult = await askTextTask(prompt);
+  if (r.ok && r.text) return r.text;
+  const nothing = isAr ? (what === 'quiz' ? ' لم يتم إنشاء أي أسئلة.' : what === 'vocab' ? ' لم يتم حفظ أي شرح.' : ' لم يتم إنشاء مذكرة.') : (what === 'quiz' ? ' No questions were created.' : what === 'vocab' ? ' No definition was saved.' : ' No notes were created.');
+  const msgs: Record<string, [string, string]> = {
+    signin: ['ميزات الذكاء الاصطناعي محتاجة تسجيل دخول. سجّل دخولك وجرّب تاني.', 'AI features need you to be signed in. Sign in and try again.'],
+    limit: ['وصلنا للحد المسموح للذكاء الاصطناعي دلوقتي. جرّب بعد شوية.', 'The AI usage limit has been reached for now. Try again in a little while.'],
+    overloaded: ['خدمة الذكاء الاصطناعي عليها ضغط دلوقتي. جرّب بعد دقيقة.', 'The AI service is busy right now. Try again in a minute.'],
+    config: ['خدمة الذكاء الاصطناعي مش متظبطة على السيرفر (مفتاح الذكاء الاصطناعي ناقص).', 'The AI service is not set up on the server (the AI key is missing).'],
+    error: [`خدمة الذكاء الاصطناعي رجّعت خطأ (${r.status || '؟'}).`, `The AI service returned an error (${r.status || '?'}).`],
+    empty: [
+      `السيرفر وصل لكن الذكاء الاصطناعي ما رجّعش نص (رد مزود الذكاء: ${r.providerStatus || r.providerReason || 'مفيش رد أو انتهت المهلة'}). غالباً مفتاح الذكاء الاصطناعي على السيرفر غلط أو ناقص، أو الحد خلص، أو المهلة انتهت.`,
+      `The server answered, but the AI gave no text (AI provider status: ${r.providerStatus || r.providerReason || 'no reply or timed out'}). Usually the AI key on the server is wrong or missing, the provider limit is used up, or it timed out.`,
+    ],
+    unavailable: [r.status === -1 ? 'الذكاء الاصطناعي اتأخر أكتر من 55 ثانية. جرّب بنص أقصر أو تاني.' : 'مقدرتش أوصل لخدمة الذكاء الاصطناعي من المتصفح (الشبكة أو رد مش مفهوم). اتأكد من الإنترنت وجرّب تاني.', r.status === -1 ? 'The AI took longer than 55 seconds. Try again.' : 'The browser could not get a usable reply from the AI service (network or an unreadable reply). Check your connection and try again.'],
+  };
+  const pair = msgs[r.reason || 'unavailable'] || msgs.unavailable;
+  throw new Error((isAr ? pair[0] : L(pair[1])) + nothing);
 }
 
 export interface GeneratedQuizQuestion {
@@ -1016,73 +1067,57 @@ Respond with strictly valid JSON only:
   ]
 }`;
 
+  const raw = await runAiJsonTask(prompt, isAr, 'quiz');
+  return parseQuizResponse(raw, { difficulty, quizType, isAr });
+}
+
+/**
+ * Turns the AI reply into a quiz. There is no made-up fallback: if the reply is not a
+ * usable quiz, this throws an honest error so the screen can say so.
+ */
+export function parseQuizResponse(
+  raw: string,
+  opts: { difficulty: 'easy' | 'medium' | 'hard'; quizType: 'mcq' | 'true_false' | 'short_answer' | 'all'; isAr: boolean }
+): GeneratedQuiz {
+  const { difficulty, quizType, isAr } = opts;
+  assertRealAiReply(raw, isAr);
+  const failMsg = isAr
+    ? 'الذكاء الاصطناعي رد، لكن الرد مش بصيغة أسئلة صالحة (ممكن يكون اتقطع). لم يتم إنشاء أي أسئلة. جرّب مرة أخرى.'
+    : L('The AI replied, but the reply was not valid quiz questions (it may have been cut off). No questions were created. Please try again.');
+  let parsed: any = null;
   try {
-    const raw = await generateAdaptiveResponse(
-      prompt,
-      { ...options.profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-    const jsonStr = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const jsonStr = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
     const match = jsonStr.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return {
-        title: parsed.title || (isAr ? 'اختبار دراسي تفاعلي' : 'Practice Quiz'),
-        difficulty,
-        questionCount: parsed.questions?.length || 0,
-        questions: parsed.questions || [],
-        isAiGeneratedNotice: isAr
-          ? 'تنبيه: هذه الأسئلة تم إنشاؤها آلياً بواسطة الذكاء الاصطناعي بناءً على محتوى المستند وليست الأسئلة الأصلية لواضع المنهج.'
-          : 'Notice: These questions were automatically generated by AI from the document content and are not the author\'s original exam questions.',
-      };
-    }
-  } catch (e) {
-    console.error('Quiz generation error:', e);
+    parsed = match ? JSON.parse(match[0]) : null;
+  } catch {
+    parsed = null;
   }
-
-  // Grounded fallback quiz generator using source sentences
-  const sentences = sourceText.split(/[.\n]+/).map((s) => s.trim()).filter((s) => s.length > 20);
-  const fallbackQuestions: GeneratedQuizQuestion[] = sentences.slice(0, count).map((sent, idx) => {
-    if (quizType === 'short_answer' || (quizType === 'all' && idx % 3 === 2)) {
-      return {
-        id: `q-${idx + 1}`,
-        type: 'short_answer',
-        question: isAr ? `اشرح باختصار بناءً على ما ورد: "${sent.slice(0, 50)}..."؟` : `Explain briefly based on the text: "${sent.slice(0, 50)}..."?`,
-        correctAnswerText: sent,
-        groundedExplanation: sent,
-      };
+  const rawQuestions: any[] = Array.isArray(parsed?.questions) ? parsed.questions : [];
+  const questions: GeneratedQuizQuestion[] = [];
+  rawQuestions.forEach((q, idx) => {
+    if (!q || typeof q.question !== 'string' || !q.question.trim()) return;
+    const type: GeneratedQuizQuestion['type'] = q.type === 'short_answer' || q.type === 'true_false' ? q.type : 'mcq';
+    if (quizType !== 'all' && type !== quizType) return;
+    const base = { id: typeof q.id === 'string' && q.id ? q.id : `q${idx + 1}`, type, question: q.question.trim(), groundedExplanation: String(q.groundedExplanation || '') };
+    if (type === 'short_answer') {
+      if (typeof q.correctAnswerText !== 'string' || !q.correctAnswerText.trim()) return;
+      questions.push({ ...base, correctAnswerText: q.correctAnswerText.trim() });
+      return;
     }
-
-    if (quizType === 'true_false' || (quizType === 'all' && idx % 2 === 1)) {
-      return {
-        id: `q-${idx + 1}`,
-        type: 'true_false',
-        question: isAr ? `صواب أم خطأ: "${sent.slice(0, 60)}..."` : `True or False: "${sent.slice(0, 60)}..."`,
-        options: [isAr ? 'صواب' : 'True', isAr ? 'خطأ' : 'False'],
-        correctOptionIndex: 0,
-        groundedExplanation: sent,
-      };
-    }
-
-    return {
-      id: `q-${idx + 1}`,
-      type: 'mcq',
-      question: isAr ? `ما هي العبارة الدقيقة وفقاً للمحتوى بخصوص: "${sent.slice(0, 50)}..."؟` : `Which statement is correct regarding: "${sent.slice(0, 50)}..."?`,
-      options: [sent, isAr ? 'خيار غير صحيح' : 'Incorrect statement', isAr ? 'لا ينطبق' : 'Not applicable'],
-      correctOptionIndex: 0,
-      groundedExplanation: sent,
-    };
+    const options = Array.isArray(q.options) ? q.options.map((o: any) => String(o)) : [];
+    const ci = Number(q.correctOptionIndex);
+    if (options.length < 2 || !Number.isInteger(ci) || ci < 0 || ci >= options.length) return;
+    questions.push({ ...base, options, correctOptionIndex: ci });
   });
-
+  if (questions.length === 0) throw new Error(failMsg);
   return {
-    title: isAr ? 'اختبار مراجعة دراسي' : 'Review Quiz',
+    title: parsed?.title || (isAr ? 'اختبار دراسي تفاعلي' : L('Practice Quiz')),
     difficulty,
-    questionCount: fallbackQuestions.length,
-    questions: fallbackQuestions,
+    questionCount: questions.length,
+    questions,
     isAiGeneratedNotice: isAr
       ? 'تنبيه: هذه الأسئلة تم إنشاؤها آلياً بواسطة الذكاء الاصطناعي بناءً على محتوى المستند وليست الأسئلة الأصلية لواضع المنهج.'
-      : 'Notice: These questions were automatically generated by AI from the document content and are not the author\'s original exam questions.',
+      : L('Notice: These questions were automatically generated by AI from the document content and are not the author\'s original exam questions.'),
   };
 }
 
@@ -1146,43 +1181,35 @@ Respond with valid JSON only:
   "reviewQuestions": ["Review question 1", "Review question 2"]
 }`;
 
-  try {
-    const rawRes = await generateAdaptiveResponse(
-      prompt,
-      { ...profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-    const jsonStr = rawRes.replace(/```json/gi, '').replace(/```/g, '').trim();
-    const match = jsonStr.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return {
-        title: parsed.title || (isAr ? 'مذكرة دراسية ميسرة' : 'Study Notes'),
-        summary: parsed.summary || '',
-        sections: Array.isArray(parsed.sections) ? parsed.sections : [],
-        reviewQuestions: Array.isArray(parsed.reviewQuestions) ? parsed.reviewQuestions : [],
-        createdAt: Date.now(),
-      };
-    }
-  } catch (err) {
-    console.error('Failed to generate study notes JSON:', err);
-  }
+  const rawRes = await runAiJsonTask(prompt, isAr, 'notes');
+  return parseStudyNotesResponse(rawRes, isAr);
+}
 
-  // Fallback notes
-  const sentences = sourceText.split(/[.\n]+/).map((s) => s.trim()).filter((s) => s.length > 20);
+/** Turns the AI reply into study notes. No made-up fallback: an unusable reply throws an honest error. */
+export function parseStudyNotesResponse(raw: string, isAr: boolean): StructuredStudyNotes {
+  assertRealAiReply(raw, isAr);
+  let parsed: any = null;
+  try {
+    const jsonStr = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+    const match = jsonStr.match(/\{[\s\S]*\}/);
+    parsed = match ? JSON.parse(match[0]) : null;
+  } catch {
+    parsed = null;
+  }
+  const sections: StudyNoteSection[] = (Array.isArray(parsed?.sections) ? parsed.sections : [])
+    .filter((x: any) => x && typeof x.heading === 'string' && Array.isArray(x.points) && x.points.length > 0)
+    .map((x: any) => ({ heading: x.heading, points: x.points.map((pt: any) => String(pt)) }));
+  const summary = typeof parsed?.summary === 'string' ? parsed.summary.trim() : '';
+  if (!summary && sections.length === 0) {
+    throw new Error(isAr
+      ? 'الذكاء الاصطناعي رد، لكن الرد مش بصيغة مذكرة صالحة (ممكن يكون اتقطع). لم يتم إنشاء مذكرة. جرّب مرة أخرى.'
+      : L('The AI replied, but the reply was not valid study notes (it may have been cut off). No notes were created. Please try again.'));
+  }
   return {
-    title: isAr ? 'مذكرة دراسية ميسرة' : 'Study Notes',
-    summary: sentences.slice(0, 2).join('. ') + '.',
-    sections: [
-      {
-        heading: isAr ? 'النقاط الأساسية' : 'Key Concepts',
-        points: sentences.slice(0, 5),
-      },
-    ],
-    reviewQuestions: [
-      isAr ? 'ما هو المحور الرئيسي الذي تناولته هذه المادة؟' : 'What was the main topic discussed in this material?',
-    ],
+    title: parsed.title || (isAr ? 'مذكرة دراسية ميسرة' : L('Study Notes')),
+    summary,
+    sections,
+    reviewQuestions: Array.isArray(parsed.reviewQuestions) ? parsed.reviewQuestions.map((q: any) => String(q)) : [],
     createdAt: Date.now(),
   };
 }
@@ -1219,37 +1246,35 @@ Respond with valid JSON only:
   "translation": "Arabic translation if English, or English translation if Arabic"
 }`;
 
-  try {
-    const rawRes = await generateAdaptiveResponse(
-      prompt,
-      { ...profile, language: isAr ? 'Egyptian Ammiya' : 'English' },
-      [],
-      []
-    );
-    const jsonStr = rawRes.replace(/```json/gi, '').replace(/```/g, '').trim();
-    const match = jsonStr.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      return {
-        id: `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        word: cleanTerm,
-        definition: parsed.definition || cleanTerm,
-        pronunciation: parsed.pronunciation,
-        translation: parsed.translation,
-        contextSentence,
-        language: lang,
-        addedTimestamp: Date.now(),
-      };
-    }
-  } catch {}
-
+  const rawRes = await runAiJsonTask(prompt, isAr, 'vocab');
+  const parsed = parseVocabularyResponse(rawRes, isAr);
   return {
-    id: `vocab-${Date.now()}`,
+    id: `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     word: cleanTerm,
-    definition: isAr ? `شرح مبسط لمصطلح "${cleanTerm}"` : `Explanation for term "${cleanTerm}"`,
+    definition: parsed.definition,
+    pronunciation: parsed.pronunciation,
+    translation: parsed.translation,
     contextSentence,
     language: lang,
     addedTimestamp: Date.now(),
+  };
+}
+
+/** Reads the AI's definition reply. Throws when there is no real definition (never invents one). */
+export function parseVocabularyResponse(raw: string, isAr: boolean): { definition: string; pronunciation?: string; translation?: string } {
+  assertRealAiReply(raw, isAr);
+  const jsonStr = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+  const match = jsonStr.match(/\{[\s\S]*\}/);
+  let parsed: any = null;
+  try { parsed = match ? JSON.parse(match[0]) : null; } catch { parsed = null; }
+  const definition = typeof parsed?.definition === 'string' ? parsed.definition.trim() : '';
+  if (!definition) {
+    throw new Error(isAr ? 'الذكاء الاصطناعي ما رجّعش شرح واضح للكلمة. لم يتم حفظ أي شرح. جرّب تاني.' : L('The AI did not return a clear definition. No definition was saved. Please try again.'));
+  }
+  return {
+    definition,
+    pronunciation: typeof parsed.pronunciation === 'string' ? parsed.pronunciation : undefined,
+    translation: typeof parsed.translation === 'string' ? parsed.translation : undefined,
   };
 }
 
@@ -1283,7 +1308,7 @@ export function parseTableStructure(rawTableText: string, lang: 'ar' | 'en' = 'a
       rowCount: 0,
       colCount: 0,
       hasMergedCells: false,
-      tableSummary: isAr ? 'لا توجد بيانات جدولية صالحة.' : 'No valid table data found.',
+      tableSummary: isAr ? 'لا توجد بيانات جدولية صالحة.' : L('No valid table data found.'),
     };
   }
 
@@ -1414,7 +1439,10 @@ export function verbalizeMathExpression(mathText: string, lang: 'ar' | 'en' = 'a
  * Maps standard characters to Unicode Braille block (\u2800 - \u28FF)
  */
 export function convertTextToBrailleUnicode(text: string): string {
-  // Mapping standard letters to Unicode Braille patterns
+  // Unified Arabic Braille (Grade 1) + English Grade 1.
+  // Table verified letter-by-letter (Esraa, Dec 2026) against the Unified Arabic
+  // Braille standard used by liblouis (Mada Qatar portal, braille.mada.org.qa),
+  // matching World Braille Usage 3rd ed.
   const brailleMap: Record<string, string> = {
     ' ': '\u2800', // Blank
     // English
@@ -1423,33 +1451,77 @@ export function convertTextToBrailleUnicode(text: string): string {
     'k': '\u2805', 'l': '\u2807', 'm': '\u280D', 'n': '\u281D', 'o': '\u2815',
     'p': '\u280F', 'q': '\u281F', 'r': '\u2817', 's': '\u280E', 't': '\u281E',
     'u': '\u2825', 'v': '\u2827', 'w': '\u283A', 'x': '\u282D', 'y': '\u283D', 'z': '\u2835',
-    // Arabic Grade 1 Braille
-    'ا': '\u2801', 'أ': '\u2801', 'إ': '\u280A', 'آ': '\u281C',
-    'ب': '\u2803', 'ت': '\u281E', 'ث': '\u2839', 'ج': '\u281A', 'ح': '\u2833',
-    'خ': '\u282D', 'د': '\u2819', 'ذ': '\u283B', 'ر': '\u2817', 'ز': '\u2835',
-    'س': '\u280E', 'ش': '\u2829', 'ص': '\u282F', 'ض': '\u282B', 'ط': '\u283E',
-    'ظ': '\u283F', 'ع': '\u2837', 'غ': '\u2823', 'ف': '\u280B', 'ق': '\u281F',
-    'ك': '\u2805', 'ل': '\u2807', 'م': '\u280D', 'ن': '\u281D', 'ه': '\u2813',
-    'و': '\u2825', 'ي': '\u280A', 'ى': '\u2815', 'ة': '\u2821', 'ء': '\u2804',
-    // Numerals (with number sign \u283C)
-    '1': '\u2801', '2': '\u2803', '3': '\u2809', '4': '\u2819', '5': '\u2811',
-    '6': '\u280B', '7': '\u281B', '8': '\u2813', '9': '\u280A', '0': '\u281A',
+    // Arabic alphabet (Grade 1)
+    'ا': '\u2801', 'ب': '\u2803', 'ت': '\u281E', 'ث': '\u2839', 'ج': '\u281A',
+    'ح': '\u2831', 'خ': '\u282D', 'د': '\u2819', 'ذ': '\u282E', 'ر': '\u2817',
+    'ز': '\u2835', 'س': '\u280E', 'ش': '\u2829', 'ص': '\u282F', 'ض': '\u282B',
+    'ط': '\u283E', 'ظ': '\u283F', 'ع': '\u2837', 'غ': '\u2823', 'ف': '\u280B',
+    'ق': '\u281F', 'ك': '\u2805', 'ل': '\u2807', 'م': '\u280D', 'ن': '\u281D',
+    'ه': '\u2813', 'و': '\u283A', 'ي': '\u280A',
+    // Hamza carriers and derived letters
+    'ء': '\u2804', 'آ': '\u281C', 'أ': '\u280C', 'ؤ': '\u2833', 'إ': '\u2828',
+    'ئ': '\u283D', 'ى': '\u2815', 'ة': '\u2821',
+    // Diacritics (harakat) - each its own cell, written after its consonant
+    '\u064E': '\u2802', // fatha
+    '\u064B': '\u2806', // tanween fath
+    '\u0650': '\u2811', // kasra
+    '\u064D': '\u2814', // tanween kasr
+    '\u064F': '\u2825', // damma
+    '\u064C': '\u2822', // tanween damm
+    '\u0652': '\u2812', // sukoun
+    '\u0651': '\u2820', // shadda (reordered BEFORE its consonant below)
     // Punctuation
     '.': '\u2832', ',': '\u2802', '،': '\u2802', '?': '\u2826', '؟': '\u2826',
     '!': '\u2816', ':': '\u2812', ';': '\u2830', '؛': '\u2830',
   };
+  // Digits follow the French convention: number sign, then a-j cells.
+  const digitCells: Record<string, string> = {
+    '1': '\u2801', '2': '\u2803', '3': '\u2809', '4': '\u2819', '5': '\u2811',
+    '6': '\u280B', '7': '\u281B', '8': '\u2813', '9': '\u280A', '0': '\u281A',
+    '١': '\u2801', '٢': '\u2803', '٣': '\u2809', '٤': '\u2819', '٥': '\u2811',
+    '٦': '\u280B', '٧': '\u281B', '٨': '\u2813', '٩': '\u280A', '٠': '\u281A',
+  };
+  const NUMBER_SIGN = '\u283C';
+  const LAM_ALEF = '\u2827'; // لا ligature
+  const SHADDA = '\u0651';
 
   let braille = '';
   const lower = text.toLowerCase();
+  let inNumber = false;
 
   for (let i = 0; i < lower.length; i++) {
     const ch = lower[i];
+    const next = lower[i + 1];
+
+    if (digitCells[ch]) {
+      if (!inNumber) {
+        braille += NUMBER_SIGN;
+        inNumber = true;
+      }
+      braille += digitCells[ch];
+      continue;
+    }
+    if (ch !== '.' && ch !== ',') inNumber = false;
+
+    // Shadda is written before the consonant it doubles.
+    if (next === SHADDA && brailleMap[ch]) {
+      braille += brailleMap[SHADDA] + brailleMap[ch];
+      i++; // consume the shadda
+      continue;
+    }
+    // لام-ألف ligature is a single cell.
+    if (ch === 'ل' && next === 'ا') {
+      braille += LAM_ALEF;
+      i++;
+      continue;
+    }
+
     if (brailleMap[ch]) {
       braille += brailleMap[ch];
     } else if (/\s/.test(ch)) {
       braille += '\u2800';
     } else {
-      // Unmapped character: output as is or blank
+      // Unmapped character: keep it visible so nothing is silently dropped.
       braille += ch;
     }
   }
@@ -1468,7 +1540,7 @@ export interface VocabularyWordItem {
   addedTimestamp: number;
 }
 
-export const VOCABULARY_STORAGE_KEY = 'cognify_saved_vocabulary_v1';
+export const VOCABULARY_STORAGE_KEY = 'rafiqi_saved_vocabulary_v1';
 
 export function saveVocabularyWord(item: VocabularyWordItem): void {
   if (typeof localStorage === 'undefined') return;

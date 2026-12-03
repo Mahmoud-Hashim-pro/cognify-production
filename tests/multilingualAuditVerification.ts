@@ -78,14 +78,12 @@ test('src/index.css includes Arabic typography and font declarations', () => {
 test('Onboarding.tsx uses rtl:rotate-180 and logical properties', () => {
   const content = fs.readFileSync(path.join(rootDir, 'src/components/Onboarding.tsx'), 'utf-8');
   assert.ok(content.includes('rtl:rotate-180'), 'Onboarding.tsx missing rtl:rotate-180 on navigation arrows');
-  assert.ok(content.includes('ms-auto'), 'Onboarding.tsx should use logical ms-auto instead of ml-auto');
+  assert.ok(!content.includes('ml-auto') && !content.includes('mr-auto'), 'Onboarding.tsx should avoid physical ml-auto/mr-auto spacing');
+  assert.ok(content.includes('pe-4') || content.includes('ms-auto'), 'Onboarding.tsx should use logical padding/margin utilities');
 });
 
-test('LiveCaptions.tsx error states and buttons are localized', () => {
-  const content = fs.readFileSync(path.join(rootDir, 'src/components/LiveCaptions.tsx'), 'utf-8');
-  assert.ok(content.includes("isAr ? 'ميزة إخراج الصوت غير مدعومة"), 'Missing localized speech synthesis error');
-  assert.ok(content.includes("isAr ? 'تتطلب التسميات التوضيحية المباشرة"), 'Missing localized browser support error');
-  assert.ok(content.includes("ms-auto"), 'LiveCaptions error dismiss button must use logical ms-auto');
+test('The removed deaf/mute Live Captions screen is gone', () => {
+  assert.ok(!fs.existsSync(path.join(rootDir, 'src/components/LiveCaptions.tsx')), 'LiveCaptions.tsx should be removed');
 });
 
 test('Dialog.tsx has localized dismiss label fallback for RTL', () => {
@@ -97,12 +95,6 @@ test('Dialog.tsx has localized dismiss label fallback for RTL', () => {
 test('ProfilePage.tsx language selection reflects user locale', () => {
   const content = fs.readFileSync(path.join(rootDir, 'src/components/ProfilePage.tsx'), 'utf-8');
   assert.ok(content.includes('isAr ? opt.nameAr : opt.nameEn'), 'ProfilePage select options should respect current language');
-});
-
-test('MockExamSimulator.tsx navigates with direction-aware chevrons', () => {
-  const content = fs.readFileSync(path.join(rootDir, 'src/components/academic/MockExamSimulator.tsx'), 'utf-8');
-  assert.ok(content.includes('ChevronLeft className="w-4 h-4 rtl:rotate-180"'), 'MockExamSimulator Previous button missing rtl:rotate-180');
-  assert.ok(content.includes('ChevronRight className="w-4 h-4 rtl:rotate-180"'), 'MockExamSimulator Next button missing rtl:rotate-180');
 });
 
 test('ChatContextPanel.tsx and ChatWorkspacePanel.tsx use rtl:rotate-180 on collapsible handles', () => {

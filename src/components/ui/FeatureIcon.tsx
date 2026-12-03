@@ -29,8 +29,8 @@ const toneStyles: Record<FeatureIconTone, { bg: string; text: string }> = {
     text: 'text-[#087F8C] dark:text-[#5EEAD4]',
   },
   amber: {
-    bg: 'bg-amber-500/10 dark:bg-amber-500/20 border border-amber-500/20 dark:border-amber-500/30',
-    text: 'text-amber-700 dark:text-amber-300',
+    bg: 'bg-sky-500/10 dark:bg-sky-500/20 border border-sky-400/70 dark:border-sky-400/70',
+    text: 'text-sky-700 dark:text-sky-300',
   },
   emerald: {
     bg: 'bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/20 dark:border-emerald-500/30',

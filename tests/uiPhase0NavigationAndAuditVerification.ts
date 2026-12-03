@@ -62,17 +62,13 @@ export async function runUiPhase0NavigationAndAuditVerification(): Promise<{
     assert(Array.isArray(sec.features) && sec.features.length > 0, `Section "${sec.id}" must contain at least 1 feature`);
   });
 
-  // Verify Communicate hosts Hear & Express
+  // The deaf/mute Hear & Express suite was removed at the user's request.
   const communicateSec = getProductSection('communicate');
   assert(communicateSec !== undefined, 'Communicate section must be defined');
-  const hearExpressFeature = communicateSec?.features.find(f => 
-    f.id.includes('hear_express') || 
-    f.tagsEn.includes('Hear & Express') || 
-    f.titleEn.includes('Hear & Express') ||
-    f.id.includes('speech_captions') ||
-    f.id.includes('aac_board')
+  const hearExpressFeature = communicateSec?.features.find(f =>
+    f.id.includes('hear_express') || f.titleEn.includes('Hear & Express') || f.id.includes('speech_captions') || f.id.includes('aac_board')
   );
-  assert(hearExpressFeature !== undefined, 'Communicate section must host Hear & Express feature group');
+  assert(hearExpressFeature === undefined, 'Communicate no longer lists any deaf/mute feature');
 
   // ── [Section 2] Deep Linking & Hash Routing Synchronization ──
   console.log('\n--- [Section 2] Deep Linking & URL Hash Routing ---');
@@ -85,7 +81,7 @@ export async function runUiPhase0NavigationAndAuditVerification(): Promise<{
 
   // Shorthands and direct views
   assert(String(parseRoute('#vision').view) === 'vision' || parseRoute('#vision').tab === 'vision', '#vision parses to vision');
-  assert(parseRoute('#deaf').tab === 'deaf', '#deaf parses to deaf tab');
+  assert(parseRoute('#deaf').tab === 'hub', '#deaf now lands on the hub');
   assert(parseRoute('#hub').tab === 'hub', '#hub parses to hub tab');
   assert(parseRoute('#settings').view === 'settings', '#settings parses to settings view');
   assert(parseRoute('#productivity').view === 'productivity', '#productivity parses to productivity view');

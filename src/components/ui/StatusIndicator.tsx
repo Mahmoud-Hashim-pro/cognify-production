@@ -33,10 +33,10 @@ const statusConfig: Record<
     containerClass: 'bg-rafiqi-primary-light dark:bg-rafiqi-surface-elevated border-rafiqi-primary/30 dark:border-rafiqi-border-dark',
   },
   warning: {
-    icon: <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />,
-    dotClass: 'bg-amber-500 ring-2 ring-amber-500/20',
-    textClass: 'text-amber-800 dark:text-amber-300 font-semibold',
-    containerClass: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60',
+    icon: <AlertTriangle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />,
+    dotClass: 'bg-sky-500 ring-2 ring-sky-500/20',
+    textClass: 'text-sky-800 dark:text-sky-300 font-semibold',
+    containerClass: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/60',
   },
   error: {
     icon: <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" aria-hidden="true" />,
@@ -73,7 +73,7 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({
       className={cn(
         'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-sans select-none',
         config.containerClass,
-        size === 'sm' && 'text-[11px] px-2 py-0.5',
+        size === 'sm' && 'text-xs px-2 py-0.5',
         className
       )}
       {...props}

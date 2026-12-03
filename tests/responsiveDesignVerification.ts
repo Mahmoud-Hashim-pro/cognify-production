@@ -93,11 +93,11 @@ test('Mobile Inputs: Prevents unexpected iOS Safari auto-zoom on input focus (< 
 // ============================================================================
 // 5. Dashboard Grid & Layout Responsiveness
 // ============================================================================
-test('Dashboard: Quick Action Bar gracefully spans 2-column mobile grid without orphaned buttons', () => {
-  const code = fs.readFileSync(path.join(rootDir, 'src/components/DisabilityModeView.tsx'), 'utf-8');
-  assert.ok(code.includes('grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'), 'Must scale grid from 2 cols on mobile to 5 on desktop');
-  assert.ok(code.includes('last:col-span-2 sm:last:col-span-1'), 'Last item must span full width on 2-col mobile viewports to avoid clipping');
-  assert.ok(code.includes('flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto'), 'Header welcome buttons must wrap smoothly');
+test('Dashboard: Home Dashboard and Feature Cards scale cleanly across mobile, tablet, and desktop', () => {
+  const homeCode = fs.readFileSync(path.join(rootDir, 'src/components/HomeDashboard.tsx'), 'utf-8');
+  assert.ok(homeCode.includes('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'), 'Home sections must scale from 1 col on mobile to 2 on tablet and 3 on desktop');
+  assert.ok(homeCode.includes('grid grid-cols-1 sm:grid-cols-3'), 'Home quick actions must stack on mobile and arrange across desktop');
+  assert.ok(homeCode.includes('min-h-[44px]'), 'Home quick action controls must maintain accessible touch target height');
 });
 
 test('Feature Cards: Adapt cleanly from 1 column on mobile to 3 columns on desktop', () => {
@@ -109,12 +109,8 @@ test('Feature Cards: Adapt cleanly from 1 column on mobile to 3 columns on deskt
 // ============================================================================
 // 6. Dialogs & Overlays Responsiveness on Small Screens
 // ============================================================================
-test('Dialogs: Document Studio and Passport modals adapt to small viewports with dynamic viewport height', () => {
-  const docModal = fs.readFileSync(path.join(rootDir, 'src/components/DocumentStudioModal.tsx'), 'utf-8');
-  assert.ok(docModal.includes('max-h-[92dvh]') || docModal.includes('max-h-[92vh]'), 'Modal must respect viewport height boundaries');
-  assert.ok(docModal.includes('overflow-y-auto'), 'Modal content must be scrollable');
-  assert.ok(docModal.includes('break-words'), 'Extracted text must wrap gracefully without horizontal scroll');
-
+test('Dialogs: Passport and consent modals adapt to small viewports with dynamic viewport height', () => {
+  // DocumentStudioModal was removed (Esraa 49719265); remaining modals still audited.
   const passportModal = fs.readFileSync(path.join(rootDir, 'src/components/AccessibilityPassportModal.tsx'), 'utf-8');
   assert.ok(passportModal.includes('max-h-[90vh]'), 'Passport modal must stay within screen bounds');
   assert.ok(passportModal.includes('flex-1 overflow-y-auto'), 'Passport modal body must be scrollable');

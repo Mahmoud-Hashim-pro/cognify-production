@@ -1,0 +1,12 @@
+export const sendPasswordResetEmail=async()=>{};
+export const onAuthStateChanged=()=>()=>{};
+export const getAuth=()=>({});
+export const deleteUser=async()=>{};
+export const reauthenticateWithCredential=async()=>{};
+export const EmailAuthProvider={credential:()=>({})};
+export const updatePassword=async()=>{};
+export const signOut=async()=>{};
+export const signInWithEmailAndPassword=async()=>({user:{}});
+export const createUserWithEmailAndPassword=async()=>({user:{}});
+export const updateProfile=async()=>{};
+export const sendEmailVerification=async()=>{};

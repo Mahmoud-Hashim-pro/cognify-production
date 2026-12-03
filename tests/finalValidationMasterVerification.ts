@@ -38,8 +38,8 @@ const rootDir = process.cwd();
 // ============================================================================
 test(1, 'Visual Consistency: Shared UI components exist with calm, dignified tokens', () => {
   const css = fs.readFileSync(path.join(rootDir, 'src/index.css'), 'utf-8');
-  assert.ok(css.includes('--color-cognify-indigo: #243B73'), 'Deep indigo brand token must be defined');
-  assert.ok(css.includes('--color-cognify-teal: #087F8C'), 'Teal brand token must be defined');
+  assert.ok(css.includes('--color-cognify-indigo: #1769AA') || css.includes('--color-rafiqi-primary: #1769AA'), 'Primary blue brand token must be defined');
+  assert.ok(css.includes('--color-cognify-teal: #1769AA') || css.includes('--color-rafiqi-primary-dark: #0D4778'), 'Secondary brand token must be defined');
   assert.ok(css.includes('--color-cognify-focus: #F59E0B'), 'High contrast focus token must be defined');
 
   // Check shared UI directory components
@@ -183,9 +183,9 @@ test(11, 'Core Feature Workflows: Validated end-to-end integration across all fe
   assert.ok(visionCode.includes('describeScene'), 'Visual assistant must support on-demand scene description');
   assert.ok(visionCode.includes('Upload photo') || visionCode.includes('رفع صورة من جهازك'), 'Must provide photo upload fallback');
 
-  const docCode = fs.readFileSync(path.join(rootDir, 'src/components/DocumentStudioModal.tsx'), 'utf-8');
-  assert.ok(docCode.includes('handleSeekAudio'), 'Audio transcription must support seeking by timestamp');
-  assert.ok(docCode.includes('exportToWordDocument') || docCode.includes('exportTranscriptToDocx'), 'Must export formatted Word documents');
+  const docCode = fs.readFileSync(path.join(rootDir, 'src/components/AudioDocumentIntelligenceView.tsx'), 'utf-8');
+  assert.ok(docCode.includes('getSegmentPlaybackRange') || docCode.includes('playSegment'), 'Audio transcription must support seeking by timestamp');
+  assert.ok(docCode.includes('handleExportLectureDocx') || docCode.includes('downloadNativeDocx'), 'Must export formatted Word documents');
 
   const bookCode = fs.readFileSync(path.join(rootDir, 'src/components/AccessibleBookStudioView.tsx'), 'utf-8');
   assert.ok(bookCode.includes('handleImportFromFileReader'), 'Book Studio must support 1-click import from File Reader');
