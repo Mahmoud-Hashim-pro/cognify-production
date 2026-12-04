@@ -34,8 +34,9 @@ export interface RouteState {
 }
 
 export const VALID_VIEWS: readonly AppView[] = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
- 'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', 'blind_home', 'voice_navigation', 'daily_aids', 'known_people',
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security', // Removed (Esraa, Dec 2026): toolkit page deleted; old #toolkit links fall back home
+ 'privacy', 'intelligence', 'blind_home', // 'gym' removed (Esraa, Dec 2026): الصالة المعرفية deleted; old #gym links fall back home
+  'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
   'privacy_policy', 'terms',
 ] as const;
 
@@ -76,6 +77,10 @@ export function parseRoute(hashString: string): RouteState {
   if (clean === 'terms' || clean === 'terms-of-service' || clean === 'terms_of_service') return { view: 'terms' };
   if (clean === 'intelligence') return { view: 'profile' };
   if (clean === 'admin' || clean === 'users' || clean === 'database') return { view: 'admin' };
+  if (clean === 'audio_document_intelligence' || clean.startsWith('audio_document_intelligence/')) {
+    const subTool = clean.split('/')[1] as any;
+    return { view: 'audio_document_intelligence', tab: subTool, params: subTool ? { tool: subTool } : undefined };
+  }
   if (clean === 'productivity' || clean.startsWith('productivity/')) {
     const subTool = clean.split('/')[1] as any;
     return { view: 'productivity', tab: subTool, params: subTool ? { tool: subTool } : undefined };
@@ -141,7 +146,9 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct disability tab shorthands (e.g. #vision, #deaf, #hub, #progress, #book_studio, #toolkit)
-  if (clean === 'toolkit' || clean === 'assistant' || clean === 'scanner' || clean === 'stickers') return { view: 'toolkit' };
+  // صفحة الأدوات أُزيلت من الواجهة: روابط السكانر والملصقات القديمة تفتح أدوات الرؤية الحقيقية مباشرة
+  if (clean === 'scanner') return { view: 'disability', tab: 'vision', params: { tool: 'read' } };
+  if (clean === 'stickers') return { view: 'disability', tab: 'vision', params: { tool: 'product' } };
   if (clean === 'studio' || clean === 'book_studio' || clean === 'book-studio' || clean === 'books') return { view: 'book_studio' };
   if (clean === 'vision') return { view: 'disability', tab: 'vision' };
   // The deaf/hearing suite was removed; old links land on the hub.
@@ -211,6 +218,9 @@ export function buildHash(route: RouteState): string {
   }
   if (route.view === 'settings') {
     return route.tab ? `#settings/${route.tab}` : '#settings';
+  }
+  if (route.view === 'productivity' || route.view === 'audio_document_intelligence') {
+    return route.tab ? `#${route.view}/${route.tab}` : `#${route.view}`;
   }
   return `#${route.view}`;
 }
@@ -342,7 +352,7 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       case 'deaf':
       case 'bridge':
       case 'radar':
-        return isAr ? 'استوديو لغة الإشارة والسمع 3D' : L('3D Sign & Hearing Studio');
+        return isAr ? 'مركز التواصل' : L('Communication Hub');
       case 'caregiver':
         return isAr ? 'بوابة المعلم والأسرة' : L('Caregiver & Educator Hub');
       case 'chat':
@@ -363,8 +373,6 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : L('Productivity Workspace & Assistant');
     case 'book_studio':
       return isAr ? 'استوديو الكتب والمستندات' : L('Accessible Book Studio');
-    case 'toolkit':
-      return isAr ? 'منظومة أدوات الوصول' : L('Accessibility Toolkit');
     case 'chat':
       return isAr ? 'المعلم الذكي المهيأ' : L('Accessible AI Tutor');
     case 'profile':

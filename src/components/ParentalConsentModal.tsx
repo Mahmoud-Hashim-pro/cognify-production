@@ -241,7 +241,7 @@ export default function ParentalConsentModal({
                 value={parentName}
                 onChange={(e) => setParentName(e.target.value)}
                 placeholder={isAr ? 'مثال: أحمد محمد' : L('e.g., John Doe')}
-                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-xs focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-sm focus-visible:ring-2 focus-visible:ring-sky-400"
               />
             </div>
             <div>
@@ -255,7 +255,7 @@ export default function ParentalConsentModal({
                 value={parentEmail}
                 onChange={(e) => setParentEmail(e.target.value)}
                 placeholder={isAr ? 'parent@example.com' : L('parent@example.com')}
-                className="w-full px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-xs focus-visible:ring-2 focus-visible:ring-sky-400"
+                className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224] text-white focus:outline-none focus:border-sky-400 text-sm focus-visible:ring-2 focus-visible:ring-sky-400"
               />
             </div>
           </div>
@@ -362,7 +362,7 @@ export default function ParentalConsentModal({
 
           {/* Legal Acknowledgement Checkbox */}
           <div className="pt-2">
-            <label className="flex items-start gap-2.5 p-3 rounded-2xl bg-sky-500/5 border border-sky-400/70 cursor-pointer">
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-sky-500/5 border border-sky-400/70 cursor-pointer">
               <input
                 type="checkbox"
                 required
@@ -384,14 +384,14 @@ export default function ParentalConsentModal({
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 rounded-xl border border-[#4A1224] text-slate-300 hover:bg-white/5 font-semibold transition-all text-xs focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[#4A1224] text-slate-300 hover:bg-white/5 font-semibold transition-all text-sm focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
             >
               {isAr ? 'إلغاء' : L('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !agreedToTerms}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-black text-sm flex items-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>

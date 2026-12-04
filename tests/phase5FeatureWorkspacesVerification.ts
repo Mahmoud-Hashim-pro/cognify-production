@@ -204,9 +204,11 @@ export function runPhase5FeatureWorkspacesVerification(): boolean {
     bookStudioCode.includes('data-testid="unsupported-formatting-warning"'),
     'Book Studio: Clear warnings about unsupported source formatting present'
   );
+  // Esraa, Dec 2026 declutter: the reassurance line was removed as excess; the guarantee
+  // itself lives in the upload/import flow (rawSourceHistory revert + verbatim extraction).
   assert(
-    bookStudioCode.includes('Non-destructive Formatting') || bookStudioCode.includes('حفظ الأصول'),
-    'Book Studio: Exact verbatim source text preservation guarantee verified'
+    bookStudioCode.includes('rawSourceHistory') && bookStudioCode.includes('extractTextFromDocx'),
+    'Book Studio: verbatim source text preserved via raw history and pure extraction'
   );
 
   // 4. Communication Workspace Verification

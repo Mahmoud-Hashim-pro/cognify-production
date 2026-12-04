@@ -505,7 +505,7 @@ html.high-contrast button:focus-visible {
 
 /* --- Dark Theme Overrides (Cognify Redesign v2: near-black + violet) --- */
 .dark body {
-  background-color: #09090B !important;
+  background-color: #0B0F14 !important;
 }
 
 /* Backgrounds */
@@ -1000,15 +1000,30 @@ html.high-contrast button:focus-visible {
 .tool-light { color-scheme: light; }
 .tool-light .bg-\[\#0A2342\] { background-color: #F5F9FD !important; }
 .tool-light .bg-\[\#112C4F\],
-.tool-light .bg-\[\#112C4F\]\/95 { background-color: #FFFFFF !important; }
+.tool-light .bg-\[\#112C4F\]\/95 {
+  background-color: #FFFFFF !important;
+  /* Light-theme cards need visible elevation, not flat white on white. */
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+}
+/* Card surfaces: white with real elevation (same treatment as #112C4F cards) */
 .tool-light .bg-\[\#17355C\],
 .tool-light .bg-\[\#17355C\]\/60,
-.tool-light .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }
-.tool-light .bg-\[\#0D2542\] { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#0B2A4A\] { background-color: #E8F4FD !important; }
+.tool-light .bg-\[\#17355C\]\/50,
+.tool-light .bg-\[\#0D2542\],
+.tool-light .bg-\[\#0D2542\]\/70,
+.tool-light .bg-\[\#0D2542\]\/40,
+.tool-light .bg-\[\#0B2A4A\] {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+}
 .tool-light .border-\[\#24476F\],
 .tool-light .border-\[\#24476F\]\/40,
 .tool-light .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
+/* Translucent blue borders vanish on white; give them a visible light-blue */
+.tool-light .border-\[\#1769AA\]\/20,
+.tool-light .border-\[\#1769AA\]\/30,
+.tool-light .border-\[\#1769AA\]\/40 { border-color: #BFDBFE !important; }
+.tool-light .border-\[\#1769AA\]\/60 { border-color: #93C5FD !important; }
 .tool-light .text-\[\#F8FAFC\],
 .tool-light .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
 .tool-light .text-\[\#CBD5E1\] { color: #334155 !important; }
@@ -1056,8 +1071,12 @@ html.high-contrast button:focus-visible {
 .tool-light .bg-\[\#082344\]\/60 { background-color: #EAF1FA !important; }
 .tool-light .bg-\[\#0A2342\]\/80 { background-color: #F1F5F9 !important; }
 .tool-light .bg-\[\#0B131E\],
+.tool-light .bg-\[\#0B0F14\],
 .tool-light .bg-\[\#09101A\] { background-color: #F1F5F9 !important; }
 .tool-light .text-\[\#FFA4A4\] { color: #B91C1C !important; }
+/* Privacy/security + section toolbar dark surfaces in light mode */
+.tool-light .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
+.tool-light .border-\[\#33404E\] { border-color: #E2E8F0 !important; }
 .tool-light .text-\[\#93FFD8\] { color: #047857 !important; }
 .tool-light .bg-\[\#0D2542\]\/40,
 .tool-light .bg-\[\#0D2542\]\/70,
@@ -1108,27 +1127,27 @@ html.high-contrast button:focus-visible {
 
 /* ── App-wide navy palette (signed-in app only; splash and sign-in keep their own look) ── */
 .dark body:has(.app-navy) {
-  background-color: #0A2342 !important;
+  background-color: #0B0F14 !important;
 }
 .dark .app-navy .bg-slate-50,
 .dark .app-navy .bg-bg-main {
-  background-color: #0A2342 !important;
+  background-color: #0B0F14 !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-white,
 .dark .app-navy .bg-bg-card {
-  background-color: #112C4F !important;
-  border-color: #24476F !important;
+  background-color: #1A232E !important;
+  border-color: #33404E !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-100,
 .dark .app-navy .bg-\[\#f1f5f9\] {
-  background-color: #17355C !important;
-  border-color: #2B4160 !important;
+  background-color: #1A232E !important;
+  border-color: #33404E !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-200 {
-  background-color: #17355C !important;
+  background-color: #232F3C !important;
 }
 .dark .app-navy .text-slate-900,
 .dark .app-navy .text-black,
@@ -1148,15 +1167,15 @@ html.high-contrast button:focus-visible {
 .dark .app-navy .border-slate-200,
 .dark .app-navy .border-slate-300,
 .dark .app-navy .border-border {
-  border-color: #24476F !important;
+  border-color: #33404E !important;
 }
-.dark .app-navy .bg-surface-2 { background-color: #17355C !important; }
-.dark .app-navy .bg-surface-3 { background-color: #17355C !important; }
+.dark .app-navy .bg-surface-2 { background-color: #1A232E !important; }
+.dark .app-navy .bg-surface-3 { background-color: #232F3C !important; }
 .dark .app-navy .text-faint { color: #94A3B8 !important; }
-.dark .app-navy .border-border-2 { border-color: #2B4160 !important; }
+.dark .app-navy .border-border-2 { border-color: #33404E !important; }
 .dark .app-navy .bg-primary { background-color: #1769AA !important; }
-.dark .app-navy .bg-primary-soft { background-color: #0D2542 !important; }
-.dark .app-navy .bg-accent-soft { background-color: #0D2542 !important; }
+.dark .app-navy .bg-primary-soft { background-color: #1A232E !important; }
+.dark .app-navy .bg-accent-soft { background-color: #1A232E !important; }
 .dark .app-navy .bg-danger-soft { background-color: #2C1517 !important; }
 .dark .app-navy .text-primary { color: #4B9FE1 !important; }
 .dark .app-navy .text-accent { color: #4B9FE1 !important; }
@@ -1169,7 +1188,7 @@ html.high-contrast button:focus-visible {
 }
 .dark .app-navy .bg-slate-900,
 .dark .app-navy .bg-slate-950 {
-  background-color: #17355C !important;
+  background-color: #1A232E !important;
 }
 .dark .app-navy .bg-slate-900.text-white {
   background-color: #0D4778 !important;
@@ -1192,6 +1211,13 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .text-\[\#F8FAFC\],
 :root:not(.dark) .tool-auto .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
 :root:not(.dark) .tool-auto .text-\[\#CBD5E1\] { color: #334155 !important; }
+
+/* Privacy/security center in light mode (root surface + cards were staying dark with unreadable text) */
+:root:not(.dark) .tool-auto.bg-\[\#0B0F14\] { background-color: #F5F9FD !important; color: #0F172A !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0B0F14\] { background-color: #F1F5F9 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
+:root:not(.dark) .tool-auto .border-\[\#33404E\] { border-color: #CBD5E1 !important; }
+:root:not(.dark) .tool-auto .text-\[\#93FFD8\] { color: #047857 !important; }
 :root:not(.dark) .tool-auto .text-\[\#94A3B8\],
 :root:not(.dark) .tool-auto .text-\[\#64748B\] { color: #475569 !important; }
 :root:not(.dark) .tool-auto .text-\[\#4B9FE1\] { color: #1769AA !important; }
@@ -1284,8 +1310,8 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .bg-rafiqi-bg-dark\/95, :root:not(.dark) .tool-auto .bg-rafiqi-surface-dark { background-color: #FFFFFF !important; }
 :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/60, :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/50 { border-color: #BFD3E6 !important; }
 :root:not(.dark) .tool-auto .text-slate-300 { color: #334155 !important; }
-.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0A2342; }
-.dark .app-navy .bg-rafiqi-surface-dark { background-color: #112C4F; }
+.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0B0F14; }
+.dark .app-navy .bg-rafiqi-surface-dark { background-color: #1A232E; }
 
 /* --- Light theme: the navy surfaces used across the accessible suites -------
    Those cards hard-code navy hexes, so in Light they stayed dark while their
@@ -1331,10 +1357,260 @@ html.high-contrast button:focus-visible {
 .tool-light button.bg-\[\#112C4F\].text-white,
 :root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }
 
+/* Light theme: productivity-style fields (text-[#F8FAFC] on a navy fill) kept a pale border and looked like loose text. */
+:root:not(.dark) .tool-auto input.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto select.text-\[\#F8FAFC\],
+:root:not(.dark) .tool-light input.text-\[\#F8FAFC\], :root:not(.dark) .tool-light textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-light select.text-\[\#F8FAFC\] {
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
+}
 /* Light theme: text boxes with white text and a dark border were flat and invisible. */
 .tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
 :root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
 }
 .tool-light input::placeholder, .tool-light textarea::placeholder,
 :root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
+
+/* ── Admin Hub light theme ───────────────────────────────────────────────
+   The Admin Hub is written with a fixed navy palette. In light mode its root
+   gets .admin-light and these rules map each navy token to the site's
+   one-blue light palette (white and pale blue surfaces, dark readable text). */
+.admin-light { color-scheme: light; background-color: #F5F9FD !important; color: #0F172A; }
+.admin-light .bg-\[\#0A2342\],
+.admin-light .bg-\[\#0A2342\]\/80,
+.admin-light .bg-\[\#0A2342\]\/60 { background-color: #F5F9FD !important; }
+.admin-light .bg-\[\#082344\],
+.admin-light .bg-\[\#082344\]\/70,
+.admin-light .bg-\[\#082344\]\/90,
+.admin-light .bg-\[\#082344\]\/95,
+.admin-light .bg-\[\#080409\],
+.admin-light .bg-\[\#0E0610\],
+.admin-light .bg-\[\#0E0610\]\/95 { background-color: #FFFFFF !important; }
+.admin-light .bg-\[\#0D2542\],
+.admin-light .bg-\[\#0D2542\]\/70,
+.admin-light .bg-\[\#150917\]\/40,
+.admin-light .bg-\[\#16395E\]\/30,
+.admin-light .bg-\[\#16395E\]\/40,
+.admin-light .bg-\[\#16395E\]\/60 { background-color: #EAF4FC !important; }
+.admin-light .bg-\[\#4A1224\]\/30,
+.admin-light .bg-\[\#4A1224\]\/40 { background-color: #FDF1F2 !important; }
+.admin-light .bg-slate-700,
+.admin-light .bg-slate-800,
+.admin-light .bg-slate-800\/20,
+.admin-light .bg-slate-800\/30,
+.admin-light .bg-slate-800\/40,
+.admin-light .bg-slate-800\/50,
+.admin-light .bg-slate-800\/60,
+.admin-light .bg-slate-800\/80,
+.admin-light .bg-slate-800\/90,
+.admin-light .hover\:bg-slate-800:hover,
+.admin-light .hover\:bg-slate-800\/50:hover,
+.admin-light .hover\:bg-slate-800\/60:hover,
+.admin-light .hover\:bg-slate-800\/40:hover,
+.admin-light .hover\:bg-slate-800\/90:hover { background-color: #E1ECF7 !important; }
+.admin-light .border-\[\#16395E\],
+.admin-light .border-\[\#16395E\]\/50,
+.admin-light .border-\[\#16395E\]\/60,
+.admin-light .border-\[\#16395E\]\/50\/70,
+.admin-light .border-slate-600,
+.admin-light .border-slate-700,
+.admin-light .border-slate-800,
+.admin-light .border-slate-900 { border-color: #CBDCEC !important; }
+.admin-light .border-\[\#4A1224\]\/50,
+.admin-light .border-\[\#4A1224\]\/60 { border-color: #F3C6CC !important; }
+.admin-light .divide-slate-800\/60 > :not(:last-child) { border-color: #DCE7F3 !important; }
+.admin-light .text-white,
+.admin-light .hover\:text-white:hover,
+.admin-light .hover\:text-slate-100:hover { color: #0F172A !important; }
+.admin-light .text-slate-100,
+.admin-light .text-slate-200 { color: #1E293B !important; }
+.admin-light .text-slate-300,
+.admin-light .text-slate-400,
+.admin-light .text-slate-500 { color: #475569 !important; }
+.admin-light .text-\[\#38BDF8\],
+.admin-light .text-sky-300,
+.admin-light .text-sky-400 { color: #075985 !important; }
+.admin-light .text-\[\#00AEB8\],
+.admin-light .text-cyan-300,
+.admin-light .text-cyan-400 { color: #0E7490 !important; }
+.admin-light .text-\[\#4B9FE1\] { color: #1769AA !important; }
+.admin-light .text-emerald-300,
+.admin-light .text-emerald-400 { color: #047857 !important; }
+.admin-light .text-rose-300,
+.admin-light .text-rose-400 { color: #BE123C !important; }
+.admin-light .text-indigo-300,
+.admin-light .text-indigo-400 { color: #3730A3 !important; }
+.admin-light .text-amber-300,
+.admin-light .text-amber-400 { color: #92400E !important; }
+.admin-light input,
+.admin-light textarea,
+.admin-light select { color: #0F172A; }
+.admin-light .placeholder\:text-slate-500::placeholder { color: #64748B !important; }
+/* Solid colored buttons and tabs keep white text */
+.admin-light .bg-rose-500.text-white, .admin-light .bg-rose-600.text-white,
+.admin-light .bg-indigo-600.text-white, .admin-light .bg-emerald-600.text-white,
+.admin-light .bg-cyan-600.text-white, .admin-light .bg-\[\#1769AA\].text-white,
+.admin-light .bg-\[\#00AEB8\].text-white, .admin-light .bg-sky-600.text-white,
+.admin-light .bg-emerald-500.text-white, .admin-light .bg-red-600.text-white {
+  color: #FFFFFF !important;
+}
+.admin-light .bg-rose-500\/40.text-white { color: #9F1239 !important; }
+
+/* Admin Hub: never scroll sideways on phones. Tables stack as cards, code blocks wrap. */
+@media (max-width: 767px) {
+  .admin-stack { overflow-x: hidden; }
+  .admin-stack .overflow-x-auto { overflow-x: visible !important; }
+  .admin-stack table, .admin-stack tbody, .admin-stack tr, .admin-stack td { display: block; width: 100%; max-width: 100%; }
+  .admin-stack thead { display: none; }
+  .admin-stack tr { border-bottom: 1px solid rgb(100 130 170 / 0.25); padding: 0.5rem 0; }
+  .admin-stack td, .admin-stack th { white-space: normal !important; overflow-wrap: anywhere; padding: 0.35rem 1rem !important; text-align: left !important; }
+  .admin-stack pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible !important; }
+  .admin-stack select, .admin-stack input { max-width: 100%; }
+}
+
+/* Admin Hub light: gradients and near-black surfaces become the one-blue light palette */
+.admin-light .bg-gradient-to-r.from-sky-400,
+.admin-light .bg-gradient-to-r.via-\[\#1769AA\],
+.admin-light .bg-gradient-to-r.via-\[\#00AEB8\],
+.admin-light .bg-gradient-to-r.via-\[\#38BDF8\] { background-image: none !important; background-color: #1769AA !important; color: #FFFFFF !important; }
+.admin-light [class*="from-slate-9"],
+.admin-light [class*="from-emerald-950"],
+.admin-light [class*="from-indigo-950"],
+.admin-light [class*="from-rose-950"] { background-image: none !important; background-color: #FFFFFF !important; }
+.admin-light .bg-slate-900, .admin-light .bg-slate-950,
+.admin-light .bg-slate-900\/60, .admin-light .bg-slate-900\/80, .admin-light .bg-slate-950\/50 { background-color: #F1F5F9 !important; }
+.admin-light [class*="bg-indigo-950"], .admin-light [class*="bg-emerald-950"], .admin-light [class*="bg-rose-950"], .admin-light [class*="bg-sky-950"] { background-color: #EAF4FC !important; }
+.admin-light .text-purple-300, .admin-light .text-purple-400, .admin-light .text-violet-300, .admin-light .text-violet-400, .admin-light .text-fuchsia-300, .admin-light .text-fuchsia-400 { color: #6B21A8 !important; }
+.admin-light .bg-indigo-500.text-slate-950 { color: #FFFFFF !important; }
+
+/* No sideways scrolling: long words, URLs and pre-wrapped text break instead of widening the page. */
+.whitespace-pre-wrap, .whitespace-pre-line { overflow-wrap: anywhere; }
+
+/* Admin Hub light: any remaining dark wine/near-black surface, at any opacity */
+.admin-light [class*="bg-[#080409"], .admin-light [class*="bg-[#0E0610"], .admin-light [class*="bg-[#150917"], .admin-light [class*="bg-[#0A2342"], .admin-light [class*="bg-[#082344"] { background-color: #FFFFFF !important; }
+.admin-light [class*="bg-[#4A1224"], .admin-light [class*="bg-[#16395E"], .admin-light [class*="bg-[#0D2542"] { background-color: #EAF4FC !important; }
+.admin-light [class*="border-[#4A1224"], .admin-light [class*="border-[#16395E"] { border-color: #CBDCEC !important; }
+.admin-light [class*="divide-[#4A1224"] > :not(:last-child) { border-color: #DCE7F3 !important; }
+.admin-light [class*="text-[#"][class*="38BDF8"] { color: #075985 !important; }
+
+/* Profile page: faint grey / teal text in the light theme. Colours only. */
+.tool-light .text-\[\#B8C7D9\] { color: #334155 !important; }
+.tool-light .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
+.tool-light .text-\[\#18C6C3\] { color: #0E7490 !important; }
+.tool-light .text-\[\#5BB0F0\] { color: #1769AA !important; }
+:root:not(.dark) .tool-auto .text-\[\#B8C7D9\] { color: #334155 !important; }
+:root:not(.dark) .tool-auto .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
+:root:not(.dark) .tool-auto .text-\[\#18C6C3\] { color: #0E7490 !important; }
+:root:not(.dark) .tool-auto .text-\[\#5BB0F0\] { color: #1769AA !important; }
+/* Progress tracks and dark chips on the profile page, light theme. Colours only. */
+.tool-light .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
+.tool-light .donut-track { stroke: #DCE8F5 !important; }
+:root:not(.dark) .tool-auto .donut-track { stroke: #DCE8F5 !important; }
+
+/* ==========================================================================
+   DARK THEME "MINIMAL" REFRESH (Esraa's pick, Dec 2026)
+   Flat deep-charcoal background; cards are clearly separated solid slabs with
+   crisp borders and real shadow depth ("كله قطعه واحده" fix). Dark theme
+   only - every rule is scoped under html.dark, light theme is untouched.
+   ========================================================================== */
+html.dark body { background-image: none !important; }
+html.dark [class*="bg-[#071B33]"],
+html.dark [class*="bg-[#0B131E]"] { background-color: #0B0F14 !important; }
+html.dark [class*="blur-[140px]"] { display: none !important; }
+html.dark [class*="bg-[#0A2342]"],
+html.dark [class*="bg-[#082344]"],
+html.dark [class*="bg-[#0E2745]"],
+html.dark [class*="bg-[#0D2542]"],
+html.dark [class*="bg-[#092747]"],
+html.dark [class*="bg-[#112C4F]"],
+html.dark [class*="bg-[#16395E]"],
+html.dark [class*="bg-[#17355C]"],
+html.dark [class*="bg-[#102C4D]"] { background-color: #1A232E !important; }
+html.dark [class*="border-[#07558A]"],
+html.dark [class*="border-[#24476F]"],
+html.dark [class*="border-[#16395E]"] { border-color: #33404E !important; }
+html.dark [class*="rounded-3xl"],
+html.dark [class*="rounded-2xl"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 12px 28px rgba(0,0,0,0.50) !important; }
+html.dark [class*="text-[#B9CDE3]"],
+html.dark [class*="text-[#A9C4DD]"],
+html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
+
+/* Variable-based pages (Book Studio, ui kit, Support Center) join the minimal
+   dark palette: the rafiqi-* dark tokens flip to the same flat charcoal so no
+   page keeps the old saturated blue. Dark only; light theme untouched. */
+/* Book Studio (tool-blue scope) hard-mapped its teal/stone classes to the old
+   navy in BOTH themes; in dark those mappings now join the minimal palette.
+   Light keeps the original .tool-blue values above. */
+html.dark .tool-blue .bg-rafiqi-bg-dark, html.dark .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-\[\#0E1416\] { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-stone-900, html.dark .tool-blue .bg-stone-900\/40, html.dark .tool-blue .bg-stone-900\/60,
+html.dark .tool-blue .bg-stone-900\/70, html.dark .tool-blue .bg-stone-900\/80 { background-color: #0B0F14 !important; }
+html.dark .tool-blue .bg-stone-800, html.dark .tool-blue .bg-stone-800\/60, html.dark .tool-blue .bg-stone-800\/80,
+html.dark .tool-blue .bg-\[\#121B1E\], html.dark .tool-blue .bg-\[\#162327\] { background-color: #1A232E !important; }
+html.dark .tool-blue .border-stone-800, html.dark .tool-blue .border-stone-700 { border-color: #33404E !important; }
+
+html.dark {
+  --color-rafiqi-bg-dark: #0B0F14;
+  --color-rafiqi-surface-dark: #1A232E;
+  --color-rafiqi-surface-elevated: #1F2933;
+  --color-rafiqi-border-dark: #33404E;
+}
+
+/* Uniform comfortable control size app-wide (48px minimum for buttons and inputs).
+   The Visual Assistant page (.vision-ref) is the reference and is left untouched. */
+button:not([data-compact]):not(.vision-ref *),
+[role="button"]:not([data-compact]):not(.vision-ref *) {
+  min-height: 48px;
+  min-width: 48px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not(.vision-ref *),
+select:not(.vision-ref *),
+textarea:not(.vision-ref *) {
+  min-height: 48px;
+}
+
+
+/* ── One soft border system (light theme) ────────────────────────────────
+   Fields: a single neutral hairline plus ONE focus ring (no stacked rings).
+   Cards, rows and sample boxes: a clear but gentle outline instead of the
+   near-white stone/slate/blue-200 borders that vanished on white. Dark theme
+   keeps its own rules. The visual assistant page (.vision-ref) is untouched. */
+:root:not(.dark) .border.border-stone-200:not(.vision-ref *),
+:root:not(.dark) .border.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border.border-gray-200:not(.vision-ref *),
+:root:not(.dark) .border.border-blue-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#1769AA]/"]:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#24476F]"]:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) {
+  border-color: #B4C3D6 !important;
+}
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) { border-width: 1px !important; }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+select:not(.vision-ref *):focus-visible,
+textarea:not(.vision-ref *):focus-visible {
+  outline: 2px solid #1769AA !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus,
+select:not(.vision-ref *):focus,
+textarea:not(.vision-ref *):focus {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+.dark select:not(.vision-ref *):focus-visible,
+.dark textarea:not(.vision-ref *):focus-visible { outline-color: #4B9FE1 !important; }
+
+/* Chat composer: the card owns the border and focus state; the text field itself is borderless. */
+#chat-composer, #chat-composer:focus, #chat-composer:focus-visible {
+  border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
+}
+:root:not(.dark) #chat-composer { color: #0F172A !important; }

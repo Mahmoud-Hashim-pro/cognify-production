@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
+import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -124,14 +126,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
           'ملحوظة صريحة: قاعدة البيانات دي فيها منتجات مصرية قليلة، فكتير من المسح هيطلع "مش موجود". ده مايعنيش إن المنتج غلط أو مش آمن.'
         )}
       </p>
-      <label
-        htmlFor="barcode-upload"
-        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-      >
-        <Camera className="w-4 h-4" />
-        <span>{loc('Take or choose a photo of the barcode', 'صوّر أو اختار صورة الباركود')}</span>
-        <input id="barcode-upload" aria-label={loc('Take or choose a photo of the barcode', 'صوّر أو اختار صورة الباركود')} type="file" accept="image/*" onChange={onPick} className="sr-only" />
-      </label>
+      <ImagePickButtons id="barcode-upload" isAr={isAr} onChange={onPick} />
       <div className="flex gap-2">
         <input
           id="barcode-manual"
@@ -141,13 +136,13 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') onManual(); }}
-          className="flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
         />
         <button type="button" onClick={onManual} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer">
           {loc('Look up', 'دوّر')}
         </button>
       </div>
-      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />}
+      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />}
       {status === 'working' && (
         <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -175,14 +170,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
             </div>
           )}
           {spoken && (
-            <button
-              type="button"
-              onClick={() => { stopSpeaking(); speak(spoken, isAr ? 'ar-SA' : 'en-US'); }}
-              className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <Volume2 className="w-4 h-4" />
-              <span>{loc('Listen', 'استمع')}</span>
-            </button>
+            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, isAr ? 'ar-SA' : 'en-US'); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
           )}
         </div>
       )}

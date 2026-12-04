@@ -14,6 +14,7 @@
 import { applyCorsHeaders } from '../_lib/cors.js';
 import { verifyRequestAuth, extractBearerToken } from '../_lib/authGuard.js';
 import { checkDistributedRateLimit } from '../_lib/rateLimiter.js';
+import { logSecurityEvent } from '../_lib/securityLog.js';
 
 export interface EmergencyDispatchPayload {
   uid?: string;
@@ -135,6 +136,7 @@ export default async function handler(req: any, res: any) {
       });
     }
     console.warn(`[SOS Rate Limit Exceeded]: UID=${authenticatedUid} IP=${clientIp}`);
+    logSecurityEvent('rate_limited', req);
     return res.status(429).json({
       success: false,
       error: 'Rate limit exceeded: Too many SOS dispatch attempts. Please dial emergency services directly.',

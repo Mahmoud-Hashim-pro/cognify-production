@@ -397,7 +397,7 @@ export async function runPhase13FinalIntegrationTests(): Promise<{ passed: numbe
 
   // Modal dialog ARIA audit
   const modalNames = [
-    'DocumentStudioModal.tsx',
+    // DocumentStudioModal removed (Esraa 49719265)
     'AccessibilityPassportModal.tsx',
     'AccessibilityPreferencesModal.tsx',
     'ParentalConsentModal.tsx',

@@ -4,6 +4,7 @@
  */
 import { applyCorsHeaders } from '../_lib/cors.js';
 import { checkDistributedRateLimit } from '../_lib/rateLimiter.js';
+import { logSecurityEvent } from '../_lib/securityLog.js';
 
 export function extractClientIp(req: any): string {
   const forwarded = req.headers?.['x-forwarded-for'];
@@ -133,6 +134,7 @@ export default async function handler(req: any, res: any) {
       if (typeof res.setHeader === 'function') {
         res.setHeader('Retry-After', Math.ceil(rateLimit.resetMs / 1000).toString());
       }
+    logSecurityEvent('rate_limited', req);
       return res.status(429).json({
         success: false,
         error: 'Too many requests. Rate limit exceeded (maximum 15 requests per minute).',

@@ -15,6 +15,7 @@ import { generateAdaptiveResponse } from '../services/gemini';
 import { parseAudioSegments, AudioTranscriptSegment, formatBytes, MAX_AUDIO_SIZE_BYTES, MAX_DIRECT_ATTACHMENT_BYTES } from './documentExtractor';
 import { generateNativeDocxBlob } from './docxExport';
 import { cleanVisionDescription } from './visionCleaner';
+import { isDeviceOffline, notifyOffline } from './offlineNotice';
 
 export type SummaryType = 'short' | 'detailed' | 'key_points' | 'study_notes';
 
@@ -92,6 +93,11 @@ export async function transcribeAudioLecture(
 
   // Convert File/Blob to base64
   const reader = new FileReader();
+  if (isDeviceOffline()) {
+    notifyOffline('تفريغ الصوت', 'Audio transcription');
+    throw new Error('OFFLINE');
+  }
+
   const base64Data = await new Promise<string>((resolve, reject) => {
     reader.onload = () => {
       const res = reader.result as string;

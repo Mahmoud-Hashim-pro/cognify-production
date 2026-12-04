@@ -109,12 +109,8 @@ test('Feature Cards: Adapt cleanly from 1 column on mobile to 3 columns on deskt
 // ============================================================================
 // 6. Dialogs & Overlays Responsiveness on Small Screens
 // ============================================================================
-test('Dialogs: Document Studio and Passport modals adapt to small viewports with dynamic viewport height', () => {
-  const docModal = fs.readFileSync(path.join(rootDir, 'src/components/DocumentStudioModal.tsx'), 'utf-8');
-  assert.ok(docModal.includes('max-h-[92dvh]') || docModal.includes('max-h-[92vh]'), 'Modal must respect viewport height boundaries');
-  assert.ok(docModal.includes('overflow-y-auto'), 'Modal content must be scrollable');
-  assert.ok(docModal.includes('break-words'), 'Extracted text must wrap gracefully without horizontal scroll');
-
+test('Dialogs: Passport and consent modals adapt to small viewports with dynamic viewport height', () => {
+  // DocumentStudioModal was removed (Esraa 49719265); remaining modals still audited.
   const passportModal = fs.readFileSync(path.join(rootDir, 'src/components/AccessibilityPassportModal.tsx'), 'utf-8');
   assert.ok(passportModal.includes('max-h-[90vh]'), 'Passport modal must stay within screen bounds');
   assert.ok(passportModal.includes('flex-1 overflow-y-auto'), 'Passport modal body must be scrollable');

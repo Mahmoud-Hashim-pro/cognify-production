@@ -27,7 +27,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
       icon: Activity,
       q: t('What is the Health Score / Academic Operating System?', 'إيه درجة الصحة / نظام التشغيل الأكاديمي؟'),
       a: t('A 0–100 score built from your grades, attendance, task completion, consistency, and engagement. It is calculated by formulas (not the AI) and is explainable — tap "Why these scores?" to see the factors. With little data it shows "Calibrating" instead of a fake number.',
-           'درجة من 100 بتتحسب من درجاتك وحضورك وإنجاز المهام والانتظام والتفاعل. بتتحسب بمعادلات (مش الـ AI) وقابلة للشرح — دوس "ليه الدرجات دي؟" تشوف العوامل. لو الداتا قليلة بتعرض "Calibrating" بدل رقم مزيّف.'),
+           'درجة من 100 بتتحسب من درجاتك وحضورك وإنجاز المهام والانتظام والتفاعل. بتتحسب بمعادلات (مش الـ AI) وقابلة للشرح — دوس "ليه الدرجات دي؟" تشوف العوامل. لو الداتا قليلة بتعرض "جاري المعايرة" بدل رقم مزيّف.'),
     },
     {
       icon: Globe,
@@ -108,8 +108,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
         {/* FAQ */}
         <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 rounded-[28px] overflow-hidden backdrop-blur-xl shadow-2xl">
-          <div className="px-6 py-4 border-b border-rafiqi-border-dark/60 bg-rafiqi-surface-dark/40">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
+          <div className="px-6 py-4 border-b border-slate-300 dark:border-rafiqi-border-dark/60 bg-slate-100 dark:bg-rafiqi-surface-dark/40">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
           </div>
           {faqs.map((f, i) => {
             const isOpen = open === i;
@@ -120,7 +120,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                   aria-expanded={isOpen}
                   className="w-full flex items-center gap-3.5 px-6 py-4.5 text-start hover:bg-slate-800/30 transition-all"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-rafiqi-surface-elevated/30 border border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-xl bg-white border border-slate-300 shadow-sm dark:bg-rafiqi-surface-elevated/30 dark:border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
                     <f.icon className="w-4 h-4" />
                   </span>
                   <span className="flex-1 text-sm font-semibold text-slate-200">{f.q}</span>
@@ -136,55 +136,10 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
           })}
         </div>
 
-        {/* 🛡️ Public Trust, Audit & Transparency Framework */}
-        <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-focus/30 rounded-[28px] p-6 md:p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-rafiqi-surface-elevated/50 border border-rafiqi-focus/40 flex items-center justify-center text-rafiqi-focus">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  <span>{t('Trust & Transparency Portal', 'بوابة الشفافية والتدقيق المعتمد')}</span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">
-                    {t('Audited v11.0', 'مدقق ومعتمد')}
-                  </span>
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {t('Audited system invariants, privacy boundaries, and research roadmap.', 'التدقيق الشامل لمعايير النظام، الخصوصية الصفرية، وخطة التطوير الشفافة.')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-4">
-            <div className="p-3.5 rounded-2xl bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 text-start">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Automated Test Suite', 'حزمة الاختبارات الآلية')}</span>
-              <span className="text-lg font-black text-rafiqi-focus block mt-1">3,546+ Tests</span>
-              <span className="text-xs text-emerald-400 font-semibold block mt-0.5">100% Invariants Passing</span>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 text-start">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Adversarial Defense', 'صد الهجمات والاختراق')}</span>
-              <span className="text-lg font-black text-purple-400 block mt-1">42 / 42 Threats</span>
-              <span className="text-xs text-purple-300 font-semibold block mt-0.5">100% Defense Rate</span>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 text-start">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">{t('Zero-Knowledge Privacy', 'الخصوصية الصفرية')}</span>
-              <span className="text-lg font-black text-emerald-400 block mt-1">0% Retention</span>
-              <span className="text-xs text-slate-400 font-semibold block mt-0.5">No video/audio saved to disk</span>
-            </div>
-          </div>
-
-          <div className="space-y-2 mt-4 pt-4 border-t border-rafiqi-border-dark/60 text-xs text-slate-300 text-start leading-relaxed">
-            <div className="flex items-start gap-2">
-              <span className="text-sky-400 font-bold shrink-0">🚨 {t('Emergency SOS Delivery:', 'نداء الاستغاثة SOS:')}</span>
-              <span className="text-slate-400">{t('Multi-channel dispatch with verified status checks and automatic direct dialing fallback if network is unreachable.', 'إرسال متعدد القنوات مع فحص حقيقي لردود السيرفر والتحويل المباشر لطلب النجدة في حال انقطاع الشبكة.')}</span>
-            </div>
-          </div>
-        </div>
+        {/* Trust & Transparency card removed: it showed hardcoded test, threat, audit and retention claims that were not generated from real data. */}
 
         <p className="text-center text-xs text-slate-500 font-medium">
-          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-rafiqi-focus hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
+          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-sky-700 hover:text-sky-900 dark:text-rafiqi-focus dark:hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
         </p>
       </div>
     </div>

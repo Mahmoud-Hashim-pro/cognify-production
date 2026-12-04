@@ -141,7 +141,7 @@ export default function RetentionWarmupBanner({
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => onStartRefresher(primeConcept.conceptId, primeConcept.conceptName)}
-          className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#38BDF8]/20 flex items-center gap-1 active:scale-95"
+          className="px-3 py-1.5 rounded-xl bg-[#1769AA] hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#38BDF8]/20 flex items-center gap-1 active:scale-95"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>{isAr ? 'تحدي الـ 30 ثانية' : isFr ? 'Défi 30s' : '30s Refresher'}</span>
@@ -149,7 +149,7 @@ export default function RetentionWarmupBanner({
         </button>
         <button
           onClick={() => setIsDismissed(true)}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+          className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
           title={isAr ? 'إغلاق' : isFr ? 'Fermer' : 'Dismiss'}
         >
           <X className="w-3.5 h-3.5" />

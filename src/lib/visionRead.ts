@@ -6,6 +6,7 @@
  * read the image, and no invented content.
  */
 import { getAuthHeaders } from '../services/gemini';
+import { isDeviceOffline, notifyOffline } from './offlineNotice';
 
 export type VisionReadResult = {
   ok: boolean;
@@ -48,6 +49,10 @@ export async function readImageWithPrompt(
   prompt: string,
   mimeType = 'image/jpeg'
 ): Promise<VisionReadResult> {
+  if (isDeviceOffline()) {
+    notifyOffline('القراءة بالذكاء الاصطناعي', 'AI reading');
+    return { ok: false, reason: 'unavailable' };
+  }
   const base64 = imageDataUrl.includes('base64,') ? imageDataUrl.split('base64,')[1] : imageDataUrl;
   const resolvedMime = imageDataUrl.startsWith('data:') ? imageDataUrl.slice(5, imageDataUrl.indexOf(';')) || mimeType : mimeType;
   const approxBytes = Math.round((base64.length * 3) / 4);
@@ -93,6 +98,10 @@ export function parseJsonReply<T>(text: string): T | null {
 
 /** Send a text-only prompt to the app's own AI route and get text back. */
 export async function askTextWithPrompt(prompt: string): Promise<VisionReadResult> {
+  if (isDeviceOffline()) {
+    notifyOffline('القراءة بالذكاء الاصطناعي', 'AI reading');
+    return { ok: false, reason: 'unavailable' };
+  }
   try {
     const headers = await getAuthHeaders();
     const res = await fetch('/api/gemini/generateContent', {

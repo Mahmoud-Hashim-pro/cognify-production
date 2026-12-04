@@ -13,6 +13,8 @@
  * 6. Currency & Payment Guidance with anti-transaction and anti-counterfeiting guards
  */
 
+import ListenButton from './ListenButton';
+import ImagePickButtons from './ImagePickButtons';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import React, { useState, useEffect, useRef } from 'react';
@@ -86,7 +88,10 @@ export type CommunicateToolId =
 // 'payment_guidance' is intentionally not listed: the Payment & Currency tool was
 // removed at the user's request. The Visual assistant already reads banknotes and
 // payment slips from a real photo. Its engine and screen stay in place, unreachable.
-const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['human_assist', 'handwriting', 'voice_notes', 'social_assistant'];
+// 'human_assist' is intentionally not listed: the Human & Video Assist service is not
+// live (no real connection exists), so the tab was removed at the user's request.
+// Its engine and screen stay in place, unreachable, so nothing that shared them breaks.
+const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['handwriting', 'voice_notes', 'social_assistant'];
 
 
 interface AccessibleCommunicateWorkspaceViewProps {
@@ -101,14 +106,16 @@ export default function AccessibleCommunicateWorkspaceView({
   profile,
   onMenuClick,
   onNavigateBack,
-  initialTool = 'human_assist',
+  initialTool = 'handwriting',
   isDarkMode = true,
 }: AccessibleCommunicateWorkspaceViewProps) {
   const isAr = isArabicLocale(profile.language);
 
   // Active Tool state
   const [activeTool, setActiveTool] = useState<CommunicateToolId>(() =>
-    VALID_COMMUNICATE_TOOLS.includes(initialTool) ? initialTool : 'human_assist'
+    initialTool && VALID_COMMUNICATE_TOOLS.includes(initialTool) && initialTool !== 'handwriting' && initialTool !== 'voice_notes'
+      ? initialTool
+      : 'social_assistant'
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -211,16 +218,9 @@ ${incomingMessageText}`;
   };
 
   // ── 6. PAYMENT GUIDANCE STATE ──
-  const [paymentOcrText, setPaymentOcrText] = useState(
-    'إشعار دفع خدمة فوري رقم الكود: 78923412 المطلوب: 180 ج.م صلاحية الكود: 24 ساعة'
-  );
-  const [paymentResult, setPaymentResult] = useState<PaymentGuidanceResult | null>(() =>
-    evaluatePaymentGuidance(
-      'إشعار دفع خدمة فوري رقم الكود: 78923412 المطلوب: 180 ج.م',
-      'مئتا جنيه مصري (200 EGP)',
-      'Arabic'
-    )
-  );
+  // No prefilled notice or fabricated analysis: empty until the user pastes a real one (Esraa, Dec 2026)
+  const [paymentOcrText, setPaymentOcrText] = useState('');
+  const [paymentResult, setPaymentResult] = useState<PaymentGuidanceResult | null>(null);
 
   // Speech helper
   const speakText = (text: string) => {
@@ -354,11 +354,11 @@ ${incomingMessageText}`;
   };
 
   // Tools definition
-  const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; icon: any }> = [
-    { id: 'human_assist', titleAr: 'المساعدة البشرية المباشرة', titleEn: 'Human & Video Assist', icon: Users },
-    { id: 'handwriting', titleAr: 'قارئ الخط اليدوي', titleEn: 'Handwriting Reader', icon: FileText },
-    { id: 'voice_notes', titleAr: 'تفريغ وتلخيص الرسائل الصوتية', titleEn: 'Voice Notes & Summaries', icon: Volume2 },
-    { id: 'social_assistant', titleAr: 'وصف صور وصياغة الردود', titleEn: 'Social & Messaging', icon: ImageIcon },
+  // Esraa, Dec 2026: handwriting and voice-notes tabs removed as duplicate doors —
+  // handwriting lives in the vision page quick reads, transcription in Audio & Documents.
+  // This page keeps its unique job: describing chat images and drafting replies.
+  const tools: Array<{ id: CommunicateToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
+    { id: 'social_assistant', titleAr: 'وصف الصور والردود', titleEn: 'Social & Replies', descAr: 'وصف صور المحادثات وصياغة الرد', descEn: 'Describe chat photos & draft replies', icon: ImageIcon },
   ];
 
   return (
@@ -477,13 +477,14 @@ ${incomingMessageText}`;
         </button>
       </section>
 
-      {/* ── TOOL NAVIGATION BAR (TABLIST) ── */}
+      {/* ── TOOL NAVIGATION BAR (TABLIST) — hidden while a single tool remains ── */}
+      {tools.length > 1 && (
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 flex items-center flex-nowrap overflow-x-auto custom-scrollbar gap-2 px-3 sm:px-6 py-2 bg-[#0D2542] border-b border-[#24476F]"
+        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F] items-stretch"
       >
-        {tools.map((t) => {
+        {tools.map((t, idx) => {
           const IconComponent = t.icon;
           const isSelected = activeTool === t.id;
           return (
@@ -495,18 +496,26 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`shrink-0 whitespace-nowrap flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
-                  ? 'bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/40 border border-[#4B9FE1]'
-                  : 'bg-[#17355C] text-[#94A3B8] border border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]/50'
+                  ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
+                  : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
               }`}
             >
-              <IconComponent className="w-4 h-4 text-[#4B9FE1]" />
-              <span>{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className="relative shrink-0">
+                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                  <IconComponent className="w-4 h-4" aria-hidden="true" />
+                </span>
+              </span>
+              <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                {isAr ? t.descAr : L(t.descEn)}
+              </span>
             </button>
           );
         })}
       </nav>
+      )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
       <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
@@ -582,7 +591,7 @@ ${incomingMessageText}`;
                     <button
                       type="button"
                       onClick={handleDisconnectAssistance}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <PhoneOff className="w-4 h-4" />
                       <span>{localize(profile.language, 'End & Stop Stream Now', 'إنهاء الاتصال وقطع البث فوراً')}</span>
@@ -607,7 +616,7 @@ ${incomingMessageText}`;
                       <button
                         type="button"
                         onClick={() => setSelectedProvider('trusted_contact')}
-                        className={`p-3.5 rounded-2xl border text-start flex items-center gap-3 transition-all cursor-pointer ${
+                        className={`p-3.5 rounded-xl border text-start flex items-center gap-3 transition-all cursor-pointer ${
                           selectedProvider === 'trusted_contact'
                             ? 'bg-[#1769AA]/20 border-[#1769AA] text-white shadow-md'
                             : 'bg-[#17355C] border-[#24476F] text-[#94A3B8]'
@@ -638,7 +647,7 @@ ${incomingMessageText}`;
                     type="button"
                     onClick={handleStartAssistanceRequest}
                     disabled={session.state === 'connecting'}
-                    className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                    className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 cursor-pointer disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
                     <Video className="w-5 h-5" />
                     <span>
@@ -761,7 +770,7 @@ ${incomingMessageText}`;
                             : L('Required fields reviewed. Remember: no form is submitted without your explicit confirmation.')
                         );
                       }}
-                      className="px-5 py-3 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="px-5 py-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <Check className="w-4 h-4" />
                       <span>{localize(profile.language, 'Confirm and Prepare Submission Review', 'تأكيد المراجعة واعتماد الاستمارة')}</span>
@@ -966,11 +975,11 @@ ${incomingMessageText}`;
           <div className="space-y-4">
             <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
+                <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <ImageIcon className="w-6 h-6" />
                 </div>
-                <div>
-                  <h2 className="text-lg font-bold text-[#F8FAFC]">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-snug">
                     {localize(profile.language, 'Social Image Describer & Reply Drafter', 'واصف صور المحادثات ومساعد الصياغة')}
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -1001,16 +1010,9 @@ ${incomingMessageText}`;
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
                 </h4>
-                <label
-                  htmlFor="social-image-upload"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer transition-all"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Choose a photo', 'اختار صورة')}</span>
-                </label>
-                <input id="social-image-upload" type="file" accept="image/*" onChange={handleSocialImagePicked} className="sr-only" />
+                <ImagePickButtons id="social-image-upload" isAr={isAr} onChange={handleSocialImagePicked} />
                 {socialPreview && (
-                  <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />
+                  <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
                 )}
                 {socialStatus === 'working' && (
                   <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
@@ -1027,14 +1029,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8]">
                       {localize(profile.language, 'AI descriptions can be wrong. Do not rely on this for anything important.', 'وصف الذكاء الاصطناعي ممكن يغلط. ماتعتمدش عليه في حاجة مهمة.')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => speakText(socialDescription)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>{localize(profile.language, 'Listen to Description', 'استمع للوصف')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
                   <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
@@ -1052,7 +1047,7 @@ ${incomingMessageText}`;
                   rows={3}
                   placeholder={localize(profile.language, 'Paste the message you received', 'الصق الرسالة اللي وصلتك')}
                   aria-label={localize(profile.language, 'Message you received', 'الرسالة اللي وصلتك')}
-                  className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-[#94A3B8]">{localize(profile.language, 'Tone:', 'نبرة الرد:')}</span>
@@ -1062,7 +1057,7 @@ ${incomingMessageText}`;
                       type="button"
                       disabled={!incomingMessageText.trim() || replyStatus === 'working'}
                       onClick={() => handleDraftReply(t)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                      className={`flex-1 min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer disabled:opacity-70 ${
                         replyTone === t && replyText
                           ? 'bg-[#1769AA] text-white shadow-sm'
                           : 'bg-[#112C4F] text-[#94A3B8] border border-[#24476F]'
@@ -1094,7 +1089,7 @@ ${incomingMessageText}`;
                       onChange={(e) => setReplyText(e.target.value)}
                       rows={4}
                       aria-label={localize(profile.language, 'Draft reply, you can edit it', 'مسودة الرد، تقدر تعدلها')}
-                      className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                      className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                     />
                     <div className="p-3.5 rounded-xl bg-sky-950/20 border border-sky-400/70 text-sky-300 text-xs flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400" />
@@ -1117,14 +1112,7 @@ ${incomingMessageText}`;
                         {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                         <span>{isCopied ? localize(profile.language, 'Copied!', 'تم النسخ!') : localize(profile.language, 'Copy the reply', 'انسخ الرد')}</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => speakText(replyText)}
-                        className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                        <span>{localize(profile.language, 'Listen to Draft', 'استمع للمسودة')}</span>
-                      </button>
+                      <ListenButton isAr={isAr} onSpeak={() => speakText(replyText)} className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Draft', 'استمع للمسودة')} />
                     </div>
                   </div>
                 )}
@@ -1179,7 +1167,7 @@ ${incomingMessageText}`;
                   value={paymentOcrText}
                   onChange={(e) => setPaymentOcrText(e.target.value)}
                   rows={2}
-                  className="w-full p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="min-h-[48px] w-full p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
                 />
                 <button
                   type="button"
@@ -1226,14 +1214,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8] leading-relaxed">{paymentResult.guidanceTextAr}</p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => speakText(paymentResult.spokenGuidanceAr)}
-                    className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(paymentResult.spokenGuidanceAr)} className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')} />
                 </div>
               )}
             </div>

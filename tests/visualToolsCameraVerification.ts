@@ -133,16 +133,6 @@ test('URL Deep Linking: parseRoute routes direct visual tool aliases to vision t
   assert.strictEqual(fullRoute.params?.tool, 'currency');
 });
 
-// 7. Toolkit View Live Camera Integration
-test('Toolkit Integration: UnifiedAccessibilityToolkitView exposes Visual Assistant Live Camera Tools Suite', () => {
-  const code = fs.readFileSync(path.join(rootDir, 'src/components/UnifiedAccessibilityToolkitView.tsx'), 'utf-8');
-  assert.ok(code.includes('visual-camera-tools-suite-card'), 'Must render visual camera suite card');
-  assert.ok(code.includes('#disability/vision/${tool.id}'), 'Must navigate directly to visual tools');
-  assert.ok(code.includes('Cash & Currency Reader') || code.includes('قارئ العملات والنقود'), 'Must include currency reader');
-  assert.ok(code.includes('Instant Text OCR Reader') || code.includes('قارئ النصوص واللافتات'), 'Must include text OCR');
-  assert.ok(code.includes('Color & Outfit Matcher') || code.includes('فحص وتنسيق الألوان'), 'Must include color matcher');
-});
-
 // 8. Specialized AI Prompts Across All Tools
 test('Vision Engine: Deep, specialized AI prompts for Currency, Color, Spatial Object, and Face', () => {
   const code = fs.readFileSync(path.join(rootDir, 'src/components/VisionCompanionView.tsx'), 'utf-8');

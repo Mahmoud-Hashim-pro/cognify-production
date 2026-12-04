@@ -365,9 +365,9 @@ export async function runNavigationAndAuthVerification(): Promise<{ passed: numb
     assert(studioCrumbs[1].view === 'book_studio' && studioCrumbs[1].current === true, 'Leaf breadcrumb is marked current');
 
     // 3. Arabic locale produces Arabic labels
-    const arCrumbs = getRouteBreadcrumbs({ view: 'toolkit' }, 'Arabic');
+    const arCrumbs = getRouteBreadcrumbs({ view: 'mobility' }, 'Arabic');
     assert(arCrumbs[0].label === 'لوحة الميزات', 'Arabic root breadcrumb label is localized');
-    assert(arCrumbs[1].label === 'منظومة أدوات الوصول', 'Arabic child breadcrumb label is localized');
+    assert(arCrumbs[1].label === 'مساعد الحركة واستكشاف الأماكن', 'Arabic child breadcrumb label is localized');
   }
 
   // Test 15: Smart Back Navigation Fallback

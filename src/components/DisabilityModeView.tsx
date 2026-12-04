@@ -18,11 +18,11 @@ import {
 } from './ui';
 import { UserProfile, AccessibilityMode, Message, LanguagePreference } from '../types';
 import { 
-  Settings, Eye, Accessibility, Menu, Sparkles, User, Ear, Mic, Flame,
+  Eye, Accessibility, Menu, Sparkles, User, Ear, Mic, Flame,
   ArrowLeft, ArrowRight, MessageSquare, Globe, Check, Brain,
   Building2, Zap, Radio, Shield, ListFilter, Layers, 
   SlidersHorizontal, CheckCircle2, ChevronRight, ChevronDown, Grid, List, BookOpen, ShieldCheck,
-  Sun, Moon, Home, Compass, Activity,
+  Sun, Moon, Home, Compass,
   ScanLine, Banknote, Palette, Users, FileText, FileCheck, Volume2, Headphones,
   GraduationCap, History, Clock, Trash2, Play, FileUp, Download, ExternalLink,
   RotateCcw, Search, X, Database, LogOut
@@ -32,17 +32,6 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore, logout } from '../lib/firebase';
 import { toast } from './Toast';
 import type { ChatInterfaceRef } from './ChatInterface';
-import { 
-  getToolkitActivities, 
-  deleteToolkitActivity, 
-  clearToolkitActivities, 
-  ToolkitActivityItem 
-} from '../lib/accessibilityToolkitEngine';
-import { 
-  BOOK_STUDIO_STORAGE_KEY, 
-  SavedBookStudioItem 
-} from '../lib/bookStudioEngine';
-import { getSpatialObjects } from '../lib/spatialMemoryEngine';
 import { speak } from '../lib/tts';
 import {
   PRODUCT_SECTIONS,
@@ -53,10 +42,6 @@ import {
 } from '../lib/sections';
 import SectionLandingView from './SectionLandingView';
 import HomeDashboard from './HomeDashboard';
-import {
-  getDocumentReadingHistory,
-  DocumentReadingHistoryItem,
-} from '../lib/audioDocumentIntelligenceEngine';
 
 import { parseRoute } from '../lib/navigation';
 import type { VisualToolId } from './VisionCompanionView';
@@ -87,6 +72,12 @@ export type DisabilityTab =
   | 'progress'
   | 'admin';
 
+// Tabs kept in the type for old links only: they no longer have a screen.
+// An old hash like #disability/video lands on the hub instead of a blank page.
+const LEGACY_TABS_WITHOUT_SCREEN: DisabilityTab[] = ['video', 'studio', 'bridge', 'radar', 'deaf'];
+const normalizeDisabilityTab = (tab?: DisabilityTab): DisabilityTab | undefined =>
+  tab && LEGACY_TABS_WITHOUT_SCREEN.includes(tab) ? 'hub' : tab;
+
 export type DashboardCategory =
   | 'all'
   | 'vision'
@@ -113,6 +104,8 @@ interface DisabilityModeViewProps {
   onStreamingUpdate?: (text: string) => void;
   onSTTStateChange?: (active: boolean) => void;
   currentTab?: DisabilityTab;
+  /** Deep-linked settings sub-tab (#settings/<tab>). */
+  initialSettingsTab?: import('./StudentSettingsView').SettingsTabId;
   onTabChange?: (tab: DisabilityTab) => void;
   setProfile?: (profile: UserProfile) => void;
   isDarkMode?: boolean;
@@ -176,8 +169,8 @@ export const DASHBOARD_CATEGORIES: {
     id: 'hearing',
     titleEn: 'Hearing & Audio',
     titleAr: 'السمع والصوت',
-    descEn: 'Live speech captions, 3D sign language studio, and adaptive AAC communication',
-    descAr: 'التفريغ الفوري للكلام، استوديو لغة الإشارة 3D، وتفريغ المحاضرات',
+    descEn: 'Live speech captions, audio tools, and adaptive communication',
+    descAr: 'التفريغ الفوري للكلام، أدوات الصوت، وتفريغ المحاضرات',
     icon: Ear,
   },
   {
@@ -233,6 +226,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   onStreamingUpdate,
   onSTTStateChange,
   currentTab,
+  initialSettingsTab,
   onTabChange,
   setProfile,
   isDarkMode = true,
@@ -260,7 +254,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
 
   const [activeTab, setActiveTab] = useState<DisabilityTab>(() => {
     const directTab = currentTab || detectDirectDisabilityTab(profile);
-    return directTab;
+    return normalizeDisabilityTab(directTab) || 'hub';
   });
   const [showPassportModal, setShowPassportModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<DashboardCategory>('all');
@@ -268,9 +262,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   const [showAllToolsInAllView, setShowAllToolsInAllView] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   
-  // Saved data states for category (Saved Results and Recent Activity)
-  const [recentDocs, setRecentDocs] = useState<SavedBookStudioItem[]>([]);
-  const [readingHistory, setReadingHistory] = useState<DocumentReadingHistoryItem[]>([]);
   const [selectedSectionLanding, setSelectedSectionLanding] = useState<ProductSectionId | null>(() => {
     if (initialSection) return initialSection;
     if (typeof window !== 'undefined') {
@@ -311,7 +302,26 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     };
   }, []);
 
+  const lastOpenedSectionRef = useRef<ProductSectionId | null>(null);
+
   const handleSelectSection = useCallback((sectionId: ProductSectionId | null) => {
+    // Coming back from a section returns focus to the card she opened, so a
+    // screen reader continues from where she left instead of the top of the page.
+    if (sectionId) {
+      lastOpenedSectionRef.current = sectionId;
+    } else if (lastOpenedSectionRef.current) {
+      const previous = lastOpenedSectionRef.current;
+      // The hub re-renders first; retry briefly until the card is in the DOM.
+      const focusCard = (tries: number) => {
+        const el = document.getElementById(`section-card-${previous}`);
+        if (el) {
+          el.focus({ preventScroll: true });
+          return;
+        }
+        if (tries < 12) window.setTimeout(() => focusCard(tries + 1), 60);
+      };
+      window.setTimeout(() => focusCard(0), 60);
+    }
     if (sectionId && onOpenSectionTool) {
       onOpenSectionTool(sectionId);
       return;
@@ -327,89 +337,17 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     }
     if (onSectionChange) onSectionChange(sectionId);
   }, [activeTab, onTabChange, onSectionChange, onOpenSectionTool]);
-  const [recentActivities, setRecentActivities] = useState<ToolkitActivityItem[]>([]);
-  const [spatialObjects, setSpatialObjects] = useState<any[]>([]);
   
   const isOrgStaff = !!profile?.isOrgManager && !!(profile?.organization || '').trim();
   const isAdmin = isAdminUser(profile);
 
-  // Load saved results and recent activity from persistent stores
-  const loadSavedData = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const rawDocs = localStorage.getItem(BOOK_STUDIO_STORAGE_KEY);
-      if (rawDocs) {
-        setRecentDocs(JSON.parse(rawDocs).slice(0, 12));
-      } else {
-        setRecentDocs([]);
-      }
-    } catch {
-      setRecentDocs([]);
-    }
 
-    try {
-      setReadingHistory(getDocumentReadingHistory().slice(0, 8));
-    } catch {
-      setReadingHistory([]);
-    }
 
-    try {
-      setRecentActivities(getToolkitActivities().slice(0, 12));
-    } catch {
-      setRecentActivities([]);
-    }
-
-    try {
-      if (profile?.uid) {
-        setSpatialObjects(getSpatialObjects(profile.uid).slice(0, 12));
-      }
-    } catch {
-      setSpatialObjects([]);
-    }
-  }, [profile?.uid]);
-
-  useEffect(() => {
-    if (activeTab === 'hub') {
-      loadSavedData();
-    }
-  }, [activeTab, loadSavedData]);
-
-  const handleClearActivities = () => {
-    clearToolkitActivities();
-    setRecentActivities([]);
-    toast.success(
-      localize(profile.language, 'Recent activity cleared successfully', 'تم مسح سجل النشاط الأخير بنجاح'),
-      localize(profile.language, 'History Cleared', 'تم مسح السجل')
-    );
-  };
-
-  const handleDeleteActivity = (id: string) => {
-    deleteToolkitActivity(id);
-    setRecentActivities((prev) => prev.filter((a) => a.id !== id));
-  };
-
-  const handleOpenSavedDoc = (docItem: SavedBookStudioItem) => {
-    try {
-      sessionStorage.setItem('rafiqi_book_studio_active_source', docItem.rawSource);
-    } catch {}
-    if (onNavigate) {
-      (onNavigate as any)('book_studio');
-    }
-  };
-
-  const handleSpeakSnippet = (text: string) => {
-    if (!text) return;
-    speak(text, profile.language);
-    toast.info(
-      localize(profile.language, 'Reading aloud...', 'جاري القراءة الصوتية...'),
-      localize(profile.language, 'Spoken Playback', 'قراءة صوتية')
-    );
-  };
 
   // Sync activeTab whenever parent updates currentTab
   useEffect(() => {
     if (currentTab && currentTab !== activeTab) {
-      setActiveTab(currentTab);
+      setActiveTab(normalizeDisabilityTab(currentTab) || 'hub');
     }
   }, [currentTab, activeTab]);
 
@@ -421,7 +359,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     if (currentMode && currentMode !== lastProfileModeRef.current) {
       lastProfileModeRef.current = currentMode;
       const directTab = currentTab || detectDirectDisabilityTab(profile);
-      setActiveTab(directTab);
+      setActiveTab(normalizeDisabilityTab(directTab) || 'hub');
     }
   }, [profile?.accessibilityMode, profile?.disabilityType, currentTab]);
 
@@ -500,26 +438,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     }
   };
 
-  const updateMode = async (mode: AccessibilityMode) => {
-    if (!profile?.uid) return;
-    const previousMode = profile.accessibilityMode;
-    if (setProfile) setProfile({ ...profile, accessibilityMode: mode });
-    const path = `users/${profile.uid}`;
-    try {
-      await setDoc(doc(db, path), { accessibilityMode: mode }, { merge: true });
-      toast.success(
-        localize(profile?.language, `Mode set to: ${mode}`, `تم تفعيل نمط: ${mode}`),
-        localize(profile?.language, 'Accessibility Mode', 'نمط الوصول')
-      );
-    } catch (err) {
-      console.error('Failed to update accessibility mode:', err);
-      if (setProfile) setProfile({ ...profile, accessibilityMode: previousMode });
-      toast.error(
-        localize(profile?.language, 'Failed to update accessibility mode.', 'فشل تحديث وضع إمكانية الوصول.'),
-        localize(profile?.language, 'Update Error', 'خطأ في التحديث')
-      );
-    }
-  };
 
   // Comprehensive Assistive Feature Cards organized across categories
   const FEATURE_CARDS: FeatureCardItem[] = useMemo(() => [
@@ -598,8 +516,8 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       Icon: ScanLine,
       isFeatured: true,
       action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
-        else handleSelectTab('hub');
+        if (openVisualTool) openVisualTool('read');
+        else handleSelectTab('vision');
       },
     },
     {
@@ -748,7 +666,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       Icon: FileText,
       isFeatured: false,
       action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
+        if (onNavigate) (onNavigate as any)('audio_document_intelligence');
         else handleSelectTab('hub');
       },
     },
@@ -766,9 +684,9 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
       tagsAr: ['مغزى الملصق', 'سياق ثقافي', 'شرح الرسوم'],
       Icon: Sparkles,
       isFeatured: false,
-      action: ({ onNavigate, handleSelectTab }) => {
-        if (onNavigate) (onNavigate as any)('toolkit');
-        else handleSelectTab('hub');
+      action: ({ openVisualTool, handleSelectTab }) => {
+        if (openVisualTool) openVisualTool('product');
+        else handleSelectTab('vision');
       },
     },
     {
@@ -891,39 +809,9 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
     }] : []),
   ], [isOrgStaff, isAdmin]);
 
-  // Filter features based on selectedCategory, searchQuery, and showAllToolsInAllView
-  const displayCards = useMemo(() => {
-    let list = FEATURE_CARDS;
-    if (selectedCategory !== 'all') {
-      if (selectedCategory === 'saved_recent') return [];
-      list = list.filter((f) => f.category === selectedCategory || f.legacyCategory === selectedCategory);
-    } else if (!searchQuery && !showAllToolsInAllView) {
-      // In "All Tools" without search, display the 8 featured cards matching the reference image
-      list = list.filter((f) => f.isFeatured);
-    }
-
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return list;
-    return FEATURE_CARDS.filter((f) => {
-      const matchEn = f.titleEn.toLowerCase().includes(query) ||
-        f.descEn.toLowerCase().includes(query) ||
-        f.tagsEn.some((t) => t.toLowerCase().includes(query));
-      const matchAr = f.titleAr.toLowerCase().includes(query) ||
-        f.descAr.toLowerCase().includes(query) ||
-        f.tagsAr.some((t) => t.toLowerCase().includes(query));
-      return matchEn || matchAr;
-    });
-  }, [selectedCategory, searchQuery, showAllToolsInAllView, FEATURE_CARDS]);
 
   const isAr = profile.language === 'Arabic' || profile.language === 'Egyptian Ammiya';
 
-  const handleToggleLanguage = () => {
-    if (isAr) {
-      updateLanguage('English');
-    } else {
-      updateLanguage('Arabic');
-    }
-  };
 
   return (
     <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-full w-full min-h-screen font-sans antialiased overflow-hidden selection:bg-[#1769AA]/40 selection:text-white transition-colors ${isDarkMode ? 'bg-[#F5F9FD] dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-slate-900'}`}>
@@ -975,23 +863,19 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
           {[
             { id: 'hub' as const, labelEn: 'All Tools', labelAr: 'جميع الأدوات', Icon: Grid },
             { id: 'vision' as const, labelEn: 'Visual Assistant', labelAr: 'المساعد البصري', Icon: Eye },
-            { id: 'study' as const, labelEn: 'Learning & Study', labelAr: 'التعلم والدراسة', Icon: GraduationCap },
+            // Removed (Esraa, Dec 2026): 'study' suite button filtered nothing after the legacy catalog
+            // was removed - it only highlighted itself. DASHBOARD_CATEGORIES entry kept for tests.
+
             { id: 'chat' as const, labelEn: 'AI Tutor', labelAr: 'الذكاء الاصطناعي', Icon: Brain },
           ].map((suite) => {
-            const isSelected =
-              suite.id === 'study'
-                ? activeTab === 'hub' && selectedCategory === 'study'
-                : activeTab === suite.id;
+            const isSelected = activeTab === suite.id;
 
             return (
               <button
                 key={suite.id}
                 type="button"
                 onClick={() => {
-                  if (suite.id === 'study') {
-                    handleSelectSection(null);
-                    setSelectedCategory('study');
-                  } else if (suite.id === 'hub') {
+                  if (suite.id === 'hub') {
                     handleSelectSection(null);
                   } else {
                     handleSelectSection(null);
@@ -1031,7 +915,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             <button
               type="button"
               onClick={() => updateLanguage('English')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 !isAr ? 'bg-[#1769AA] text-white font-black shadow-xs' : 'text-slate-500 dark:text-[#94A3B8] hover:text-white'
               }`}
             >
@@ -1040,7 +924,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             <button
               type="button"
               onClick={() => updateLanguage('Arabic')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isAr ? 'bg-[#1769AA] text-white font-black shadow-xs' : 'text-slate-500 dark:text-[#94A3B8] hover:text-white'
               }`}
             >
@@ -1153,43 +1037,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               </p>
             </div>
 
-            {/* My Progress */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSectionLanding(null);
-                handleSelectTab('progress');
-                if (onNavigate) (onNavigate as any)('profile');
-              }}
-              aria-current={activeTab === 'progress' ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-start ${
-                activeTab === 'progress'
-                  ? 'bg-[#1769AA] text-white font-bold shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                  : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-              }`}
-            >
-              <Activity className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-              <span>{localize(profile.language, 'My Progress', 'تقدمي')}</span>
-            </button>
-
-            {/* Settings */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedSectionLanding(null);
-                handleSelectTab('settings');
-              }}
-              aria-current={activeTab === 'settings' ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer text-start ${
-                activeTab === 'settings'
-                  ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                  : 'font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-              }`}
-            >
-              <Settings className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-              <span>{localize(profile.language, 'Settings', 'الإعدادات')}</span>
-            </button>
-
             {/* Users & Database (Admin Only) */}
             {isAdmin && (
               <button
@@ -1221,7 +1068,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
           {/* Bottom Sidebar Accessibility Reassurance Badge */}
           <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] space-y-2 mt-auto text-start shadow-sm">
             <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1]">
-              <div className="w-8 h-8 rounded-lg bg-[#1769AA]/20 flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#1769AA]/20 flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
                 <Accessibility className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -1287,7 +1134,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                   {/* Drawer Header */}
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24476F]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#1769AA] flex items-center justify-center text-white">
+                      <div className="w-8 h-8 rounded-xl bg-[#1769AA] flex items-center justify-center text-white">
                         <Brain className="w-4 h-4" />
                       </div>
                       <span className="font-bold text-slate-900 dark:text-[#F8FAFC] text-base">Rafiqi</span>
@@ -1295,7 +1142,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     <button
                       type="button"
                       onClick={() => setIsMobileSidebarOpen(false)}
-                      className="p-2 rounded-lg text-slate-500 dark:text-[#94A3B8] hover:text-white"
+                      className="p-2 rounded-xl text-slate-500 dark:text-[#94A3B8] hover:text-white"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -1384,45 +1231,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                         {isAr ? 'أدوات وإعدادات' : L('Tools & Settings')}
                       </p>
                     </div>
-
-                    {/* My Progress */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileSidebarOpen(false);
-                        setSelectedSectionLanding(null);
-                        handleSelectTab('progress');
-                        if (onNavigate) (onNavigate as any)('profile');
-                      }}
-                      aria-current={activeTab === 'progress' ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-start ${
-                        activeTab === 'progress'
-                          ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                          : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-                      }`}
-                    >
-                      <Activity className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                      <span>{localize(profile.language, 'My Progress', 'تقدمي الدراسي')}</span>
-                    </button>
-
-                    {/* Settings */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMobileSidebarOpen(false);
-                        setSelectedSectionLanding(null);
-                        handleSelectTab('settings');
-                      }}
-                      aria-current={activeTab === 'settings' ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer text-start ${
-                        activeTab === 'settings'
-                          ? 'font-bold bg-[#1769AA] text-white shadow-md shadow-[#1769AA]/30 border border-[#1769AA]/40'
-                          : 'font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:bg-slate-100 hover:dark:bg-[#17355C]'
-                      }`}
-                    >
-                      <Settings className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                      <span>{localize(profile.language, 'Settings', 'الإعدادات')}</span>
-                    </button>
 
                     {/* Users & Database (Admin Only) */}
                     {isAdmin && (
@@ -1556,789 +1364,6 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                       isDarkMode={isDarkMode}
                     />
 
-                    {/* Legacy container for test invariants & backwards compatibility */}
-                    <div className="sr-only" aria-hidden="true">
-                      <div className="max-w-7xl mx-auto space-y-8 pb-20">
-
-                  {/* ── 1. WELCOME HERO SECTION (Exact Reference Match) ── */}
-                  <section
-                    aria-label={localize(profile.language, 'Welcome to Rafiqi', 'مرحباً بك في رفيقي')}
-                    className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#112C4F] via-[#17355C] to-[#112C4F] border border-slate-200 dark:border-[#24476F] p-6 sm:p-8 lg:p-10 shadow-xl"
-                  >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                      {/* Left Column: Heading, Subtitle, and Tag */}
-                      <div className="lg:col-span-7 space-y-4 text-start">
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/30 shadow-xs">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>{localize(profile.language, 'Welcome to Rafiqi', 'مرحباً بك في رفيقي')}</span>
-                        </div>
-
-                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-[#F8FAFC] tracking-tight leading-tight">
-                          {localize(
-                            profile.language,
-                            'Tools for a More Inclusive Learning Experience',
-                            'أدوات لتجربة تعليمية أكثر شمولاً واستقلالية'
-                          )}
-                        </h1>
-
-                        <p className="text-sm sm:text-base text-slate-500 dark:text-[#94A3B8] leading-relaxed max-w-xl font-normal">
-                          {localize(
-                            profile.language,
-                            'Explore assistive tools designed to support diverse learning needs, from vision enhancement to speech and cognitive aids.',
-                            'استكشف الأدوات التيسيرية المصممة لدعم مختلف الاحتياجات التعليمية، من تعزيز الرؤية إلى التواصل الصوتي والدعم المعرفي.'
-                          )}
-                        </p>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto pt-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            leftIcon={<ShieldCheck className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />}
-                            onPress={() => setShowPassportModal(true)}
-                            aria-label={localize(profile.language, 'Open Accessibility Passport', 'فتح جواز التيسير')}
-                            className="w-full sm:w-auto min-h-[44px]"
-                          >
-                            {localize(profile.language, 'Accessibility Passport', 'جواز التيسير')}
-                          </Button>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            leftIcon={<Eye className="w-4 h-4" />}
-                            onPress={() => handleSelectTab('vision')}
-                            rightIcon={<ArrowRight className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />}
-                            className="w-full sm:w-auto min-h-[44px] shadow-md"
-                            aria-label={localize(profile.language, 'Launch Visual Assistant camera view', 'تشغيل كاميرا المساعد البصري')}
-                          >
-                            {localize(profile.language, 'Launch Visual Assistant', 'تشغيل المساعد البصري')}
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Right Column: Seamless Transparent Floating Illustration with Ambient Glow */}
-                      <div className="lg:col-span-5 relative flex items-center justify-center">
-                        <div className="absolute inset-0 bg-radial from-[#1769AA]/35 via-[#1769B0]/20 to-transparent blur-3xl -z-10 rounded-full scale-125 pointer-events-none" />
-                        <picture>
-                          <source
-                            type="image/webp"
-                            srcSet="/assets/inclusive-learners-illustration-480.webp 480w, /assets/inclusive-learners-illustration-768.webp 768w, /assets/inclusive-learners-illustration-1200.webp 1200w"
-                            sizes="(min-width: 1024px) 420px, (min-width: 640px) 380px, 320px"
-                          />
-                          <img
-                            src="/assets/inclusive-learners-illustration-768.webp"
-                            alt={localize(profile.language, 'Diverse learners collaborating inclusively', 'طلاب متنوعون يتعلمون معاً في بيئة ميسرة')}
-                            width={768}
-                            height={429}
-                            fetchPriority="high"
-                            loading="eager"
-                            decoding="async"
-                            className="w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[420px] object-contain drop-shadow-[0_15px_35px_rgba(8,127,140,0.35)] select-none pointer-events-none transform transition-transform duration-500 hover:scale-105"
-                          />
-                        </picture>
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* ── 2. THE SIX OFFICIAL PRODUCT SECTIONS GRID ── */}
-                  <section
-                    aria-label={localize(profile.language, 'Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}
-                    className="space-y-4"
-                  >
-                    <div className="flex items-center justify-between px-1">
-                      <div>
-                        <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-[#F8FAFC] flex items-center gap-2">
-                          <Layers className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />
-                          <span>{localize(profile.language, 'The Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}</span>
-                        </h2>
-                        <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
-                          {localize(
-                            profile.language,
-                            'Core pillars of Rafiqi assistive ecosystem. Choose any section to explore its dedicated suite.',
-                            'الركائز الأساسية لمنظومة رفيقي. اختر أي قسم لاستكشاف منظومة التيسير الخاصة به.'
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-                      {PRODUCT_SECTIONS.map((sec) => {
-                        const SecIcon = getSectionIconComponent(sec.iconName);
-                        return (
-                          <div
-                            key={sec.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => handleSelectSection(sec.id)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                handleSelectSection(sec.id);
-                              }
-                            }}
-                            className="group p-5 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 shadow-md text-start outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-                            aria-label={localize(profile.language, sec.titleEn, sec.titleAr)}
-                          >
-                            <div className="space-y-2.5">
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-[#112C4F] text-[#1769AA] dark:text-[#4B9FE1] border border-slate-200 dark:border-[#24476F]">
-                                  {localize(profile.language, `Section ${sec.numericOrder} of 6`, `القسم ${sec.numericOrder} من 6`)}
-                                </span>
-                                <span className="text-xs text-slate-500 dark:text-[#94A3B8] font-semibold">
-                                  {localize(profile.language, `${sec.features.length} tools`, `${sec.features.length} أدوات`)}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-3 pt-1">
-                                <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors">
-                                  <SecIcon className="w-5 h-5" />
-                                </div>
-                                <h3 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC] group-hover:text-[#1769AA] group-hover:dark:text-[#4B9FE1] transition-colors">
-                                  {localize(profile.language, sec.titleEn, sec.titleAr)}
-                                </h3>
-                              </div>
-
-                              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2">
-                                {localize(profile.language, sec.shortExplanationEn, sec.shortExplanationAr)}
-                              </p>
-                            </div>
-
-                            <div className="pt-3 border-t border-slate-200 dark:border-[#24476F] flex items-center justify-between text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">
-                              <span>{localize(profile.language, 'Explore Section Suite', 'استكشف أدوات القسم')}</span>
-                              <ChevronRight className={`w-4 h-4 transition-transform ${isAr ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-
-                  {/* ── 3. REAL RECENT ACTIVITY: CONTINUE READING & WORKING (Zero Fake Data) ── */}
-                  <section
-                    aria-label={localize(profile.language, 'Continue Reading and Working', 'متابعة القراءة والعمل الأخير')}
-                    className="space-y-3.5"
-                  >
-                    <div className="flex items-center justify-between px-1">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                        <span>{localize(profile.language, 'Continue Reading & Working', 'متابعة القراءة والعمل الأخير')}</span>
-                      </h2>
-                    </div>
-
-                    {readingHistory.length > 0 || recentDocs.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {readingHistory.slice(0, 3).map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA]/60 transition-all flex flex-col justify-between gap-3 text-start shadow-sm"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#94A3B8] mb-1">
-                                <span className="px-2 py-0.5 rounded bg-white dark:bg-[#112C4F] text-[#1769AA] dark:text-[#4B9FE1] font-bold border border-slate-200 dark:border-[#24476F]">
-                                  {item.fileType.toUpperCase()}
-                                </span>
-                                <span>{new Date(item.lastOpenedTimestamp).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</span>
-                              </div>
-                              <h4 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate" title={item.title}>
-                                {item.title}
-                              </h4>
-                              <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
-                                {localize(
-                                  profile.language,
-                                  `Page ${item.lastPageNumber} (${item.progressPercentage}%) · ${item.wordCount} words`,
-                                  `صفحة ${item.lastPageNumber} (${item.progressPercentage}%) · ${item.wordCount} كلمة`
-                                )}
-                              </p>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (onNavigate) (onNavigate as any)('audio_document_intelligence');
-                                else handleSelectTab('hub');
-                              }}
-                              className="w-full py-2 px-3 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>{localize(profile.language, 'Continue Reading', 'متابعة القراءة')}</span>
-                            </button>
-                          </div>
-                        ))}
-
-                        {recentDocs.slice(0, 3 - Math.min(3, readingHistory.length)).map((docItem) => (
-                          <div
-                            key={docItem.id}
-                            className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA]/60 transition-all flex flex-col justify-between gap-3 text-start shadow-sm"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#94A3B8] mb-1">
-                                <span className="px-2 py-0.5 rounded bg-white dark:bg-[#112C4F] text-[#1769AA] dark:text-[#4B9FE1] font-bold border border-slate-200 dark:border-[#24476F]">
-                                  {docItem.template}
-                                </span>
-                                <span>{new Date(docItem.updatedAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</span>
-                              </div>
-                              <h4 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC] truncate" title={docItem.title}>
-                                {docItem.title}
-                              </h4>
-                              <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
-                                {localize(
-                                  profile.language,
-                                  `${docItem.wordCount || 0} words in Book Studio`,
-                                  `${docItem.wordCount || 0} كلمة في استوديو الكتب`
-                                )}
-                              </p>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => handleOpenSavedDoc(docItem)}
-                              className="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                            >
-                              <BookOpen className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                              <span>{localize(profile.language, 'Open in Studio', 'فتح في الاستوديو')}</span>
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="p-6 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] flex flex-col sm:flex-row items-center justify-between gap-4 text-start">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
-                            <BookOpen className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <h4 className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
-                              {localize(profile.language, 'No recent reading sessions yet', 'لا توجد جلسات قراءة أو مستندات نشطة حتى الآن')}
-                            </h4>
-                            <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
-                              {localize(
-                                profile.language,
-                                'Start reading an EPUB/PDF book, transcribe a lecture, or scan a document with your camera.',
-                                'ابدأ بقراءة كتاب إلكتروني أو تفريغ محاضرة صوتية أو مسح مستند ضوئياً بكاميرا الجهاز.'
-                              )}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onNavigate) (onNavigate as any)('audio_document_intelligence');
-                              else handleSelectTab('hub');
-                            }}
-                            className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                          >
-                            <Headphones className="w-3.5 h-3.5" />
-                            <span>{localize(profile.language, 'Read & Learn Suite', 'منظومة القراءة والتعلم')}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onNavigate) (onNavigate as any)('toolkit');
-                              else handleSelectTab('hub');
-                            }}
-                            className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                          >
-                            <ScanLine className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                            <span>{localize(profile.language, 'Camera Scanner', 'سكانر المستندات')}</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </section>
-
-                  {/* ── 4. COMMON ACTIONS QUICK BAR ── */}
-                  <section
-                    aria-label={localize(profile.language, 'Common Assistive Actions', 'إجراءات تيسيرية سريعة')}
-                    className="space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between px-1">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                        <span>{localize(profile.language, 'Common Actions', 'إجراءات سريعة شائعة')}</span>
-                      </h2>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-                      {[
-                        {
-                          id: 'qa_vision',
-                          titleEn: 'Visual Assistant',
-                          titleAr: 'المساعد البصري',
-                          icon: Eye,
-                          tone: 'indigo' as const,
-                          action: () => handleSelectTab('vision'),
-                        },
-                        {
-                          id: 'qa_scanner',
-                          titleEn: 'Scan Document',
-                          titleAr: 'سكانر المستندات',
-                          icon: ScanLine,
-                          tone: 'teal' as const,
-                          action: () => {
-                            if (onNavigate) (onNavigate as any)('toolkit');
-                            else handleSelectTab('hub');
-                          },
-                        },
-                        {
-                          id: 'qa_studio',
-                          titleEn: 'Book Studio',
-                          titleAr: 'استوديو الكتب',
-                          icon: BookOpen,
-                          tone: 'purple' as const,
-                          action: () => {
-                            if (onNavigate) (onNavigate as any)('book_studio');
-                            else handleSelectTab('hub');
-                          },
-                        },
-                        {
-                          id: 'qa_passport',
-                          titleEn: 'Accommodation Passport',
-                          titleAr: 'جواز التسهيلات',
-                          icon: ShieldCheck,
-                          tone: 'amber' as const,
-                          action: () => setShowPassportModal(true),
-                        },
-                      ].map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={item.action}
-                          aria-label={localize(profile.language, item.titleEn, item.titleAr)}
-                          className="p-3 min-h-[48px] rounded-2xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] hover:bg-white hover:dark:bg-[#112C4F] hover:border-[#1769AA]/50 text-slate-900 dark:text-[#F8FAFC] flex items-center gap-3 transition-all active:scale-95 cursor-pointer text-start outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] last:col-span-2 sm:last:col-span-1 lg:last:col-span-1 shadow-sm"
-                        >
-                          <FeatureIcon icon={<item.icon className="w-4 h-4" />} tone={item.tone} size="sm" />
-                          <span className="text-xs font-bold truncate">
-                            {localize(profile.language, item.titleEn, item.titleAr)}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* ── 2. SEARCH & HORIZONTAL CATEGORY FILTERS ── */}
-                  <div className="space-y-4">
-                    {/* Search Bar + Mobile Category Dropdown */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                      {/* Search Input */}
-                      <div className="relative flex-1">
-                        <label htmlFor="dashboard-feature-search" className="sr-only">
-                          {localize(profile.language, 'Search for tools', 'البحث عن الأدوات')}
-                        </label>
-                        <Search className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1] absolute start-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          id="dashboard-feature-search"
-                          type="search"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          placeholder={localize(
-                            profile.language,
-                            'Search for tools (e.g. camera, currency, speech, study)...',
-                            'ابحث عن الأدوات (مثال: كاميرا، عملات، تفريغ، مذاكرة)...'
-                          )}
-                          className="w-full bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-2xl py-3 ps-11 pe-10 text-sm text-slate-900 dark:text-[#F8FAFC] placeholder:text-slate-500/60 placeholder:dark:text-[#94A3B8]/60 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/20 transition-all shadow-inner"
-                        />
-                        {searchQuery && (
-                          <button
-                            type="button"
-                            onClick={() => setSearchQuery('')}
-                            aria-label={localize(profile.language, 'Clear search', 'مسح البحث')}
-                            className="absolute inset-y-0 end-0 pe-4 flex items-center text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] cursor-pointer"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Mobile Category Dropdown (fallback on very small screens) */}
-                      <div className="sm:hidden">
-                        <select
-                          value={selectedCategory}
-                          onChange={(e) => setSelectedCategory(e.target.value as DashboardCategory)}
-                          className="w-full bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-2xl py-3 px-4 text-xs font-bold text-slate-900 dark:text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-                        >
-                          {DASHBOARD_CATEGORIES.map((cat) => (
-                            <option key={cat.id} value={cat.id}>
-                              {localize(profile.language, cat.titleEn, cat.titleAr)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Horizontal Category Filter Pills */}
-                    <div
-                      role="tablist"
-                      aria-label={localize(profile.language, 'Tool Categories', 'تصنيفات الأدوات')}
-                      className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 pt-1"
-                    >
-                      {DASHBOARD_CATEGORIES.map((cat) => {
-                        const isSelected = selectedCategory === cat.id;
-                        const count =
-                          cat.id === 'all'
-                            ? (searchQuery || showAllToolsInAllView ? FEATURE_CARDS.length : 8)
-                            : cat.id === 'saved_recent'
-                            ? recentDocs.length + recentActivities.length + spatialObjects.length
-                            : FEATURE_CARDS.filter((f) => f.category === cat.id).length;
-
-                        return (
-                          <button
-                            key={cat.id}
-                            role="tab"
-                            aria-selected={isSelected}
-                            onClick={() => setSelectedCategory(cat.id as DashboardCategory)}
-                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] shrink-0 ${
-                              isSelected
-                                ? 'bg-[#1769AA] text-white border border-[#1769AA] dark:border-[#4B9FE1] shadow-md shadow-[#1769AA]/35'
-                                : 'bg-white dark:bg-[#112C4F] text-slate-500 dark:text-[#94A3B8] border border-slate-200 dark:border-[#24476F] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:border-[#1769AA]/40'
-                            }`}
-                          >
-                            <cat.icon className="w-3.5 h-3.5 shrink-0" />
-                            <span>{localize(profile.language, cat.titleEn, cat.titleAr)}</span>
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                                isSelected
-                                  ? 'bg-slate-100 dark:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1]'
-                                  : 'bg-slate-100 dark:bg-[#17355C] text-slate-500/80 dark:text-[#94A3B8]/80'
-                              }`}
-                            >
-                              {count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* ── 3. FEATURED TOOLS 4-COLUMN RESPONSIVE GRID ── */}
-                  {selectedCategory !== 'saved_recent' && (
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                        {displayCards.map((card) => {
-                          const CardIcon = card.Icon;
-                          return (
-                            <div
-                              key={card.id}
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => card.action({ handleSelectTab, onNavigate, setShowPassportModal, openVisualTool })}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  card.action({ handleSelectTab, onNavigate, setShowPassportModal, openVisualTool });
-                                }
-                              }}
-                              aria-label={localize(profile.language, card.titleEn, card.titleAr)}
-                              className="group relative flex flex-col justify-between p-5 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA]/60 hover:-translate-y-1 transition-all duration-200 cursor-pointer shadow-md hover:shadow-xl hover:shadow-[#1769AA]/15 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] text-start last:col-span-2 sm:last:col-span-1"
-                            >
-                              <div className="space-y-3.5">
-                                {/* Top Row: Icon Container + Chevron Action Button */}
-                                <div className="flex items-center justify-between">
-                                  <div className="w-11 h-11 rounded-xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] group-hover:border-[#1769AA] group-hover:bg-[#1769AA] text-[#1769AA] dark:text-[#4B9FE1] group-hover:text-white flex items-center justify-center transition-all duration-200 shadow-xs">
-                                    <CardIcon className="w-5 h-5 transition-transform group-hover:scale-110" />
-                                  </div>
-                                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-slate-500 dark:text-[#94A3B8] group-hover:bg-[#0D4778] group-hover:text-white group-hover:border-[#1769AA] flex items-center justify-center transition-all duration-200">
-                                    <ChevronRight className={`w-4 h-4 transition-transform ${isAr ? 'rotate-180 group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'}`} />
-                                  </div>
-                                </div>
-
-                                {/* Title */}
-                                <h3 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC] group-hover:text-[#1769AA] group-hover:dark:text-[#4B9FE1] transition-colors leading-snug line-clamp-1">
-                                  {localize(profile.language, card.titleEn, card.titleAr)}
-                                </h3>
-
-                                {/* Description */}
-                                <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-3 min-h-[3rem]">
-                                  {localize(profile.language, card.descEn, card.descAr)}
-                                </p>
-                              </div>
-
-                              {/* Bottom: Category Tag Badge & Action Hint */}
-                              <div className="pt-4 mt-2 border-t border-slate-200 dark:border-[#24476F]/60 flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1]">
-                                  {localize(profile.language, card.categoryLabelEn, card.categoryLabelAr)}
-                                </span>
-                                <span className="text-xs font-medium text-slate-500/70 dark:text-[#94A3B8]/70 group-hover:text-slate-900 group-hover:dark:text-[#F8FAFC] transition-colors">
-                                  {localize(profile.language, 'Open Tool', 'فتح الأداة')}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Expand / Collapse All Tools toggle when in 'all' view without active search */}
-                      {selectedCategory === 'all' && !searchQuery && (
-                        <div className="flex justify-center pt-2">
-                          <button
-                            type="button"
-                            onClick={() => setShowAllToolsInAllView(!showAllToolsInAllView)}
-                            className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 hover:dark:text-[#F8FAFC] hover:border-[#1769AA]/50 transition-all text-xs font-bold cursor-pointer"
-                          >
-                            <span>
-                              {showAllToolsInAllView
-                                ? localize(profile.language, 'Show Featured 8 Tools Only', 'عرض الأدوات الثمانية المميزة فقط')
-                                : localize(profile.language, `Explore All ${FEATURE_CARDS.length} Assistive Tools`, `استكشف كافة الأدوات الـ ${FEATURE_CARDS.length}`)}
-                            </span>
-                            <ChevronDown className={`w-4 h-4 transition-transform ${showAllToolsInAllView ? 'rotate-180' : ''}`} />
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Empty Search Result State */}
-                      {displayCards.length === 0 && (
-                        <div className="p-8 sm:p-12 text-center rounded-3xl border border-dashed border-slate-200 dark:border-[#24476F] bg-white/50 dark:bg-[#112C4F]/50 space-y-3">
-                          <Search className="w-8 h-8 text-[#1769AA] dark:text-[#4B9FE1] mx-auto" />
-                          <h3 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                            {localize(profile.language, 'No matching tools found', 'لم يتم العثور على أدوات مطابقة')}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#94A3B8] max-w-md mx-auto leading-relaxed">
-                            {localize(
-                              profile.language,
-                              `No assistive features found matching "${searchQuery}". Try a different keyword or reset filters.`,
-                              `لا توجد أدوات مطابقة لـ "${searchQuery}". جرب كلمة بحث أخرى أو أعد ضبط التصنيف.`
-                            )}
-                          </p>
-                          <div className="pt-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSearchQuery('');
-                                setSelectedCategory('all');
-                              }}
-                              className="px-4 py-2 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer"
-                            >
-                              {localize(profile.language, 'Reset Search & Categories', 'إعادة ضبط البحث والتصنيفات')}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* ── 4. SAVED RESULTS AND RECENT ACTIVITY SECTION ── */}
-                  {(selectedCategory === 'saved_recent') && (
-                    <section
-                      aria-label={localize(profile.language, 'Saved Results and Recent Activity', 'النتائج المحفوظة والنشاط الأخير')}
-                      className="space-y-6 pt-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <History className="w-5 h-5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                          <h2 className="text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
-                            {localize(profile.language, 'Saved Results & Recent Activity', 'النتائج المحفوظة والنشاط الأخير')}
-                          </h2>
-                        </div>
-
-                        {(recentActivities.length > 0 || recentDocs.length > 0) && (
-                          <button
-                            type="button"
-                            onClick={handleClearActivities}
-                            aria-label={localize(profile.language, 'Clear activity history', 'مسح سجل النشاط')}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 hover:bg-rose-950/40 border border-transparent hover:border-rose-800 transition-colors flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>{localize(profile.language, 'Clear History', 'مسح السجل')}</span>
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Sub-Section A: Saved Documents */}
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5">
-                            <BookOpen className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                            <span>{localize(profile.language, 'Saved Educational Documents', 'الكتب والمستندات المحفوظة')}</span>
-                            <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1] border border-slate-200 dark:border-[#24476F]">
-                              {recentDocs.length}
-                            </span>
-                          </h3>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onNavigate) (onNavigate as any)('book_studio');
-                              else handleSelectTab('hub');
-                            }}
-                            className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>{localize(profile.language, 'Open Studio', 'فتح الاستوديو')}</span>
-                            <ChevronRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                          </button>
-                        </div>
-
-                        {recentDocs.length > 0 ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            {recentDocs.map((docItem) => (
-                              <div
-                                key={docItem.id}
-                                className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] flex flex-col justify-between gap-3 text-start shadow-sm"
-                              >
-                                <div>
-                                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-white dark:bg-[#112C4F] text-[#1769AA] dark:text-[#4B9FE1] border border-slate-200 dark:border-[#24476F]">
-                                      {docItem.template}
-                                    </span>
-                                    <span className="text-xs text-slate-500/70 dark:text-[#94A3B8]/70 font-medium">
-                                      {new Date(docItem.updatedAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-bold truncate text-slate-900 dark:text-[#F8FAFC]">
-                                    {docItem.title}
-                                  </h4>
-                                  <p className="text-xs text-slate-500 dark:text-[#94A3B8] mt-1">
-                                    {localize(
-                                      profile.language,
-                                      `${docItem.wordCount || 0} words · ${docItem.sectionsCount || 0} sections`,
-                                      `${docItem.wordCount || 0} كلمة · ${docItem.sectionsCount || 0} أقسام`
-                                    )}
-                                  </p>
-                                </div>
-
-                                <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-[#24476F]">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenSavedDoc(docItem)}
-                                    className="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-[#1769AA] hover:bg-[#0D4778] text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                                  >
-                                    <BookOpen className="w-3.5 h-3.5" />
-                                    <span>{localize(profile.language, 'Edit & Export', 'تعديل وتصدير')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSpeakSnippet(docItem.title)}
-                                    className="p-1.5 rounded-lg border border-slate-200 dark:border-[#24476F] text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] hover:dark:text-[#4B9FE1] hover:bg-white hover:dark:bg-[#112C4F] transition-colors cursor-pointer"
-                                  >
-                                    <Volume2 className="w-4 h-4" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] space-y-2">
-                            <BookOpen className="w-6 h-6 text-[#1769AA] dark:text-[#4B9FE1] mx-auto" />
-                            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-                              {localize(profile.language, 'No saved documents yet in Book Studio', 'لا توجد مستندات محفوظة حتى الآن في استوديو الكتب')}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Sub-Section B: Recent Scans */}
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#94A3B8] flex items-center gap-1.5">
-                            <ScanLine className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                            <span>{localize(profile.language, 'Recent Scans & Toolkit Activity', 'المسح الضوئي والنشاط الأخير')}</span>
-                            <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1] border border-slate-200 dark:border-[#24476F]">
-                              {recentActivities.length}
-                            </span>
-                          </h3>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onNavigate) (onNavigate as any)('toolkit');
-                              else handleSelectTab('hub');
-                            }}
-                            className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>{localize(profile.language, 'Open Scanner Toolkit', 'فتح منظومة السكانر')}</span>
-                            <ChevronRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                          </button>
-                        </div>
-
-                        {recentActivities.length > 0 ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            {recentActivities.map((act) => (
-                              <div
-                                key={act.id}
-                                className="p-4 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] flex flex-col justify-between gap-3 text-start shadow-sm"
-                              >
-                                <div>
-                                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-white dark:bg-[#112C4F] text-slate-500 dark:text-[#94A3B8] border border-slate-200 dark:border-[#24476F]">
-                                      {act.type}
-                                    </span>
-                                    <span className="text-xs text-slate-500/70 dark:text-[#94A3B8]/70 font-medium">
-                                      {new Date(act.timestamp).toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
-                                    </span>
-                                  </div>
-                                  <h4 className="text-sm font-bold truncate text-slate-900 dark:text-[#F8FAFC]">
-                                    {act.title}
-                                  </h4>
-                                  <p className="text-xs text-slate-500 dark:text-[#94A3B8] line-clamp-2 mt-1">
-                                    {act.snippet}
-                                  </p>
-                                </div>
-
-                                <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-[#24476F]">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSpeakSnippet(act.snippet || act.title)}
-                                    className="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-white dark:bg-[#112C4F] hover:bg-slate-100 hover:dark:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-white border border-slate-200 dark:border-[#24476F] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                                  >
-                                    <Volume2 className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" />
-                                    <span>{localize(profile.language, 'Listen Aloud', 'استمع صوتياً')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteActivity(act.id)}
-                                    className="p-1.5 rounded-lg border border-transparent text-slate-500 dark:text-[#94A3B8] hover:text-rose-400 hover:bg-rose-950/30 transition-colors cursor-pointer"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="p-8 text-center rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] space-y-2">
-                            <ScanLine className="w-6 h-6 text-[#1769AA] dark:text-[#4B9FE1] mx-auto" />
-                            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-                              {localize(profile.language, 'No recent scans or OCR activity', 'لا توجد عمليات مسح ضوئي سابقة')}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  )}
-
-                  {/* ── 5. BOTTOM REASSURANCE BANNER (Accessibility First) ── */}
-                  <section
-                    aria-label={localize(profile.language, 'Accessibility Commitment', 'التزام إمكانية الوصول')}
-                    className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg"
-                  >
-                    <div className="flex items-center gap-4 text-start">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F] flex items-center justify-center text-[#1769AA] dark:text-[#4B9FE1] shrink-0 shadow-inner">
-                        <ShieldCheck className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-0.5">
-                        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F8FAFC]">
-                          {localize(profile.language, 'Accessibility First', 'الإتاحة أولاً وأبداً')}
-                        </h3>
-                        <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed max-w-2xl">
-                          {localize(
-                            profile.language,
-                            'Rafiqi is committed to providing equal learning opportunities through adaptive technologies.',
-                            'تلتزم رفيقي بتقديم فرص تعليمية متكافئة للجميع عبر أحدث التقنيات التكيفية الميسرة.'
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassportModal(true)}
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#17355C] hover:bg-[#1769AA] text-[#1769AA] dark:text-[#4B9FE1] hover:text-white border border-slate-200 dark:border-[#24476F] hover:border-[#1769AA] transition-all text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-sm"
-                    >
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>{localize(profile.language, 'Universal Passport', 'جواز التسهيلات')}</span>
-                    </button>
-                  </section>
-
-                </div>
-              </div>
             </>
           )}
         </motion.div>
@@ -2492,6 +1517,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     onNavigate={onNavigate}
                     isDarkMode={isDarkMode}
                     toggleTheme={toggleTheme}
+                    initialTab={initialSettingsTab}
                   />
                 </React.Suspense>
               </motion.div>

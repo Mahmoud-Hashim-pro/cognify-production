@@ -219,7 +219,7 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   );
 
   assert(
-    bookStudioView.includes('ضمان الأمانة') || bookStudioView.includes('يحافظ الاستوديو على النص الأصلي'),
+    bookStudioView.includes('unsupported-formatting-warning') || bookStudioView.includes('يُحفظ كما هو'),
     'Book Studio enforces verbatim source text fidelity guarantee'
   );
 

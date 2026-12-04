@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
+import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2, AlertTriangle } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -62,7 +64,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
               <p className="text-xs text-[#A9C4DD]">
                 {loc('The photo is sent to an AI service to be read. It is not saved by Rafiqi.', 'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.')}
               </p>
-              <div className="p-3.5 rounded-xl bg-sky-950/30 border border-sky-400/70 flex items-start gap-2.5 text-sky-300 text-xs">
+              <div className="p-3.5 rounded-xl bg-white shadow-sm border border-sky-600 dark:bg-sky-950/30 dark:border-sky-400/70 flex items-start gap-2.5 text-slate-900 dark:text-sky-300 text-xs">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
                 <span>
                   {loc(
@@ -71,16 +73,9 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                   )}
                 </span>
               </div>
-              <label
-                htmlFor="handwriting-upload"
-                className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-              >
-                <Camera className="w-4 h-4" />
-                <span>{loc('Take or choose a photo of the handwriting', 'صوّر أو اختار صورة الخط اليدوي')}</span>
-                <input id="handwriting-upload" aria-label={loc('Take or choose a photo of the handwriting', 'صوّر أو اختار صورة الخط اليدوي')} type="file" accept="image/*" onChange={handleHandwritingPicked} className="sr-only" />
-              </label>
+              <ImagePickButtons id="handwriting-upload" isAr={isAr} onChange={handleHandwritingPicked} />
               {hwPreview && (
-                <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-xl border border-[#24476F]" />
+                <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
               )}
               {hwStatus === 'working' && (
                 <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
@@ -106,14 +101,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                         : <span key={idx}>{part}</span>
                     )}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => speakText(hwText)}
-                    className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{loc('Listen to Transcript', 'استمع للنص كاملاً')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
                   <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}

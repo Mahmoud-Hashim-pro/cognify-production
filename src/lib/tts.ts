@@ -177,7 +177,15 @@ function splitForRemoteTts(text: string): string[] {
  * voice for the language or the local engine produces no sound at all (the
  * usual cause of a "play" button that does nothing on Android).
  */
+let remoteAudioEl: HTMLAudioElement | null = null;
+let remoteAudioRun = 0;
+function stopRemoteAudio(): void {
+  remoteAudioRun += 1;
+  if (remoteAudioEl) { try { remoteAudioEl.pause(); } catch { /* ignore */ } remoteAudioEl = null; }
+}
 export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCallbacks): boolean {
+  stopRemoteAudio();
+  const myRun = remoteAudioRun;
   if (typeof window === "undefined" || !text.trim()) return false;
   try {
     const chunks = splitForRemoteTts(text);
@@ -186,13 +194,16 @@ export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCa
     let index = 0;
     let started = false;
     const playNext = () => {
+      if (myRun !== remoteAudioRun) return;
       if (index >= chunks.length) {
+        remoteAudioEl = null;
         cb?.onEnd?.();
         return;
       }
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunks[index])}&tl=${tl}&client=tw-ob`;
       index += 1;
       const audio = new Audio(url);
+      remoteAudioEl = audio;
       audio.onended = playNext;
       audio.onerror = () => cb?.onError?.("audio-fallback-fail");
       audio.play().then(() => {
@@ -222,6 +233,27 @@ export function prepareArabicForSpeech(text: string): string {
 }
 
 /** Build a configured utterance with the best voice for the given language. */
+/**
+ * The voice settings she picks in التخصيص والإعدادات (speed, pitch, installed voice).
+ * They are stored here so every screen that reads aloud uses the same voice, not
+ * just the preview button in the settings page.
+ */
+export interface VoicePreferences {
+  rate?: number;
+  pitch?: number;
+  voiceName?: string;
+}
+
+let voicePreferences: VoicePreferences = {};
+
+export function setVoicePreferences(prefs: VoicePreferences): void {
+  voicePreferences = { ...voicePreferences, ...prefs };
+}
+
+export function getVoicePreferences(): VoicePreferences {
+  return voicePreferences;
+}
+
 export function buildUtterance(
   text: string,
   language?: string,
@@ -288,8 +320,29 @@ export function buildUtterance(
     utterance.pitch = 1.0;
   }
 
+  // Her saved preferences win over the per-language defaults above.
+  if (typeof voicePreferences.voiceName === 'string' && voicePreferences.voiceName && voicePreferences.voiceName !== 'default') {
+    const liveVoices = (typeof window !== 'undefined' && 'speechSynthesis' in window)
+      ? window.speechSynthesis.getVoices()
+      : [];
+    const allVoices = liveVoices && liveVoices.length > 0 ? liveVoices : cachedVoices;
+    const chosen = allVoices.find((v) => v.name === voicePreferences.voiceName);
+    if (chosen) applyVoice(utterance, chosen);
+  }
+  if (typeof voicePreferences.rate === 'number' && isFinite(voicePreferences.rate)) {
+    utterance.rate = voicePreferences.rate;
+  }
+  if (typeof voicePreferences.pitch === 'number' && isFinite(voicePreferences.pitch)) {
+    utterance.pitch = voicePreferences.pitch;
+  }
+
   return utterance;
 }
+
+/** Whether the current voice has sent real word-position events. Learned only from real events. */
+export type WordTrackingStatus = { voice: string; seen: boolean } | null;
+let wordTrackingStatus: WordTrackingStatus = null;
+export function getWordTrackingStatus(): WordTrackingStatus { return wordTrackingStatus; }
 
 export interface SpeakCallbacks {
   onStart?: () => void;
@@ -297,6 +350,9 @@ export interface SpeakCallbacks {
   /** err carries a short machine-readable reason when known: 'unsupported' |
    *  'empty' | 'synth-error' | 'silent-fail' (speak() never actually started). */
   onError?: (err?: string) => void;
+  /** Fires only when the voice reports word positions (many device voices do not).
+   *  charIndex/charLength point into spokenText, the exact text handed to the voice. */
+  onBoundary?: (info: { charIndex: number; charLength?: number; spokenText: string; voiceName?: string }) => void;
   rate?: number;
   pitch?: number;
   volume?: number;
@@ -513,6 +569,18 @@ function speakPiece(
     cb?.onStart?.();
   };
 
+  {
+    wordTrackingStatus = { voice: utterance.voice?.name || utterance.lang || "default", seen: false };
+    utterance.onboundary = (e: SpeechSynthesisEvent) => {
+      if (e.name && e.name !== "word") return;
+      if (wordTrackingStatus && !wordTrackingStatus.seen) wordTrackingStatus = { ...wordTrackingStatus, seen: true };
+      if (!cb?.onBoundary) return;
+      try {
+        cb.onBoundary({ charIndex: e.charIndex, charLength: (e as any).charLength, spokenText: utterance.text, voiceName: utterance.voice?.name });
+      } catch { /* highlight must never break speech */ }
+    };
+  }
+
   utterance.onend = () => {
     finished = true;
     cleanup();
@@ -638,6 +706,7 @@ export function speak(
     speakPiece(piece, pieceLang, {
       rate: cb?.rate, pitch: cb?.pitch, volume: cb?.volume,
       onStart: () => { if (!started) { started = true; cb?.onStart?.(); } },
+      onBoundary: cb?.onBoundary,
       onEnd: () => next(i + 1),
       onError: (err) => { if (runId === speakRunId) { speakRunId += 1; cb?.onError?.(err); } },
     });
@@ -647,6 +716,7 @@ export function speak(
 
 /** Stop any ongoing speech. */
 export function cancelSpeech(): void {
+  stopRemoteAudio();
   speakRunId += 1;
   isSimulatedSpeaking = false;
   activeAudioPriority = AudioPriority.BACKGROUND_STATUS;
@@ -707,6 +777,7 @@ export function unlockSpeechSynthesis(): void {
 
 export function isSpeaking(): boolean {
   if (isSimulatedSpeaking) return true;
+  if (remoteAudioEl && !remoteAudioEl.paused) return true;
   return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
 }
 

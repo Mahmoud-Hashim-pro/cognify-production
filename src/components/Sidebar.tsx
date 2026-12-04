@@ -4,7 +4,6 @@ import { UserProfile, CognitiveLevel, UserRole, ChatThread } from "../types";
 import { 
   User, 
   Settings, 
-  LifeBuoy, 
   MessageSquare, 
   AlertCircle, 
   Database, 
@@ -26,7 +25,7 @@ import {
   Headphones, 
   Compass, 
   Briefcase, 
-  Activity, 
+
   Home,
   CheckCircle2,
   ChevronRight,
@@ -119,13 +118,13 @@ export default function Sidebar({
 
   const startNewChat = () => {
     onClose?.();
-    const existingNewChat = profile.chatThreads?.find((t) => t.title === 'New Chat' && !t.lastMessageSnippet);
+    const existingNewChat = profile.chatThreads?.find((t) => (t.title === 'New Chat' || t.title === 'محادثة جديدة') && !t.lastMessageSnippet);
     if (existingNewChat) {
       setProfile({ ...profile, activeThreadId: existingNewChat.id });
       setCurrentView('chat');
       return;
     }
-    const newThread: ChatThread = { id: Date.now().toString(), title: 'New Chat', updatedAt: new Date().toISOString() };
+    const newThread: ChatThread = { id: Date.now().toString(), title: t('New Chat', 'محادثة جديدة'), updatedAt: new Date().toISOString() };
     setProfile({ ...profile, chatThreads: [...(profile.chatThreads || []), newThread], activeThreadId: newThread.id });
     setCurrentView('chat');
   };
@@ -165,57 +164,14 @@ export default function Sidebar({
       setCurrentView('disability');
       window.location.hash = `#${sec.id}`;
     },
-    active: currentView === 'disability' && currentSection === sec.id,
+    active: (currentView === 'disability' && currentSection === sec.id) || (sec.id === 'personalize' && (currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'))),
   }));
 
-  // ── GROUP 3: WORKSPACE (MY PROGRESS & ASSISTIVE CHAT) ──
-  const workspaceItems = [
-    {
-      id: 'progress',
-      label: t('My Progress', 'تقدمي'),
-      icon: Activity,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        onSelectDisabilityTab?.('progress');
-        setCurrentView('profile');
-        window.location.hash = '#profile';
-      },
-      active: currentView === 'profile' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'progress'),
-    },
-  ];
-
-  // ── GROUP 4: SUPPORT & SYSTEM CONTROLS ──
-  const supportItems = [
-    {
-      id: 'support',
-      label: t('Help & Support', 'الدعم والمساعدة'),
-      icon: LifeBuoy,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        setCurrentView('support');
-        window.location.hash = '#support';
-      },
-      active: currentView === 'support',
-    },
-    {
-      id: 'settings',
-      label: t('Settings', 'الإعدادات'),
-      icon: Settings,
-      action: () => {
-        onClose?.();
-        if (onSelectSection) onSelectSection(null);
-        onSelectDisabilityTab?.('settings');
-        setCurrentView('settings');
-        window.location.hash = '#settings';
-      },
-      active: currentView === 'settings' || (currentView === 'disability' && !currentSection && activeDisabilityTab === 'settings'),
-    },
-  ];
+  // Removed (Esraa, Dec 2026): الدعم والمساعدة drawer entry duplicated the support
+  // center's real home inside التخصيص والإعدادات (دائرة الرعاية). One door only.
 
   const navBtn = (active: boolean) =>
-    `group flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} w-full min-h-[44px] py-2 rounded-xl text-[13px] font-medium text-start transition-all relative select-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none cursor-pointer ${
+    `group flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} w-full min-h-[48px] py-2 rounded-xl text-[13px] font-medium text-start transition-all relative select-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none cursor-pointer ${
       active
         ? isDarkMode
           ? 'bg-[#1769AA]/20 border border-[#1769AA]/50 text-white font-bold shadow-xs'
@@ -300,7 +256,7 @@ export default function Sidebar({
           type="button"
           onClick={startNewChat}
           title={getTranslation(profile.language, 'newThread')}
-          className={`w-full min-h-[44px] flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:bg-[#09355B] text-white font-bold text-xs uppercase tracking-wider shadow-sm shadow-[#1769AA]/20 active:scale-[0.98] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none`}
+          className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:bg-[#09355B] text-white font-bold text-xs uppercase tracking-wider shadow-sm shadow-[#1769AA]/20 active:scale-[0.98] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none`}
         >
           <Plus className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
           {!isCollapsed && <span>{getTranslation(profile.language, 'newThread')}</span>}
@@ -362,54 +318,15 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* ── 3. WORKSPACE (MY PROGRESS & RECENTS) ── */}
-        <div className="pt-2 pb-0.5">
-          {!isCollapsed && (
-            <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider px-3 pb-1 uppercase`}>
-              {t('Workspace', 'مساحة العمل')}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-0.5">
-            {workspaceItems.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                onClick={item.action}
-                className={navBtn(item.active)}
-                aria-current={item.active ? 'page' : undefined}
-                title={item.label}
-              >
-                <item.icon className={navIcon(item.active)} aria-hidden="true" />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* ── 4. SUPPORT & SYSTEM (HELP, SETTINGS, ADMIN) ── */}
         <div className="pt-2 pb-0.5">
-          {!isCollapsed && (
+          {!isCollapsed && isAdmin && (
             <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider px-3 pb-1 uppercase`}>
               {t('Support & System', 'الدعم والنظام')}
             </div>
           )}
 
           <div className="flex flex-col gap-0.5">
-            {supportItems.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                onClick={item.action}
-                className={navBtn(item.active)}
-                aria-current={item.active ? 'page' : undefined}
-                title={item.label}
-              >
-                <item.icon className={navIcon(item.active)} aria-hidden="true" />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </button>
-            ))}
-
             {/* Admin Portal (Staff Only) */}
             {isAdmin && (
               <button
@@ -439,7 +356,7 @@ export default function Sidebar({
 
         {/* ── RECENT ASSISTIVE CHATS (When expanded) ── */}
         {!isCollapsed && (profile.chatThreads?.length || 0) > 0 && (
-          <div className="pt-2">
+          <div className="pt-2 pb-2 max-h-[32vh] overflow-y-auto custom-scrollbar flex flex-col gap-1 shrink-0">
             <div className="flex items-center justify-between px-3 pb-1">
               <span className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider uppercase`}>
                 {getTranslation(profile.language, 'chatHistory')}
@@ -457,7 +374,7 @@ export default function Sidebar({
                 }}
                 aria-label={t('Clear all chats', 'مسح جميع المحادثات')}
                 className="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors cursor-pointer focus-visible:ring-1 focus-visible:ring-rose-400 focus:outline-none rounded"
-                title="Clear all chats"
+                title={t('Clear all chats', 'مسح جميع المحادثات')}
               >
                 {getTranslation(profile.language, 'clearAll')}
               </button>
@@ -473,10 +390,10 @@ export default function Sidebar({
                   <button
                     type="button"
                     onClick={() => switchThread(th.id)}
-                    className="flex flex-col flex-1 items-start justify-center gap-0.5 px-3 min-h-[44px] py-1 text-start overflow-hidden min-w-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-lg"
+                    className="flex flex-col flex-1 items-start justify-center gap-0.5 px-3 min-h-[48px] py-1 text-start overflow-hidden min-w-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-xl"
                     aria-current={active ? 'true' : undefined}
                   >
-                    <span className={`text-xs font-semibold truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>{th.title}</span>
+                    <span className={`text-xs font-semibold truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-200' : 'text-slate-900'}`}>{th.title === 'New Chat' ? t('New Chat', 'محادثة جديدة') : th.title}</span>
                     <span className={`text-xs truncate w-full max-w-[190px] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{th.lastMessageSnippet || t('No messages yet', 'لا توجد رسائل بعد')}</span>
                   </button>
                   <button
@@ -490,7 +407,7 @@ export default function Sidebar({
                       setProfile({ ...profile, chatThreads: updated, activeThreadId: nextActive });
                       if (profile.uid) deleteDoc(doc(db, `users/${profile.uid}/threads/${th.id}`)).catch((er) => console.error(er));
                     }}
-                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center p-1.5 me-1 text-slate-400 hover:text-rose-500 focus-visible:text-rose-500 rounded-lg transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none"
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center p-1.5 me-1 text-slate-400 hover:text-rose-500 focus-visible:text-rose-500 rounded-xl transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none"
                     title={t('Delete chat', 'حذف المحادثة')}
                     aria-label={t('Delete chat', 'حذف المحادثة')}
                   >
@@ -504,7 +421,7 @@ export default function Sidebar({
       </nav>
 
       {/* ── Footer: Profile Chip, Captions + Logout ── */}
-      <div className={`border-t ${isDarkMode ? 'border-[#1E2E44]' : 'border-slate-200'} pt-2.5 flex flex-col gap-2`}>
+      <div className={`border-t ${isDarkMode ? 'border-[#1E2E44]' : 'border-slate-200'} mt-1 pt-3 flex flex-col gap-2.5 shrink-0`}>
         {/* Profile Card & Settings Quick Trigger */}
         <div className={`flex items-center ${isCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2.5'} w-full min-h-[48px] py-1 rounded-2xl border ${
           isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-slate-50 border-slate-200'
@@ -520,7 +437,7 @@ export default function Sidebar({
               setCurrentView('profile');
               window.location.hash = '#profile';
             }} 
-            className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 flex-1'} min-w-0 min-h-[44px] text-start group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-xl`} 
+            className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 flex-1'} min-w-0 min-h-[48px] text-start group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-xl`} 
             title={t('View Profile', 'الملف الشخصي وجواز الإتاحة')}
             aria-label={t('View Profile and Accommodation Passport', 'الملف الشخصي وجواز الإتاحة')}
           >
@@ -539,38 +456,17 @@ export default function Sidebar({
                   {(() => {
                     const raw = profile.disabilityType || profile.accessibilityMode || '';
                     if (!raw || raw === 'None') return t('Assistive Learning', 'التعلم الميسر');
-                    const labels: Record<string, [string, string]> = {
-                      Visual: ['Visual', 'إعاقة بصرية'],
-                      Motor: ['Motor', 'إعاقة حركية'],
-                      Cognitive: ['Cognitive', 'إعاقة ذهنية'],
-                    };
-                    const l = labels[raw];
-                    return l ? t(l[0], l[1]) : raw;
+                    const key = raw.trim().toLowerCase();
+                    if (/visual|بصري/.test(key)) return t('Visual', 'إعاقة بصرية');
+                    if (/motor|حركي/.test(key)) return t('Motor', 'إعاقة حركية');
+                    if (/cognit|ذهني/.test(key)) return t('Cognitive', 'إعاقة ذهنية');
+                    return raw;
                   })()}
                 </div>
               </div>
             )}
           </button>
 
-          {!isCollapsed && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose?.();
-                setCurrentView('settings');
-                window.location.hash = '#settings';
-              }}
-              className={`min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl transition-all shrink-0 active:scale-95 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
-                currentView === 'settings'
-                  ? 'bg-[#1769AA]/20 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/40'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-[#1769AA] hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-              title={t('Settings', 'الإعدادات')}
-              aria-label={t('Settings', 'الإعدادات')}
-            >
-              <Settings className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
         </div>
 
         {/* Logout row */}

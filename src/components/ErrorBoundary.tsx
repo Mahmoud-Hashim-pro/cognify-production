@@ -118,7 +118,7 @@ class ErrorBoundary extends Component<Props, State> {
 
               <button
                 onClick={this.handleReset}
-                className="w-full py-3 px-4 bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#38BDF8]/20"
+                className="w-full py-3 px-4 bg-[#1769AA] hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#38BDF8]/20"
               >
                 <RefreshCcw className="w-4 h-4" />
                 Update & Reload

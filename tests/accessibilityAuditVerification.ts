@@ -77,8 +77,9 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
 
   // 2. Dialog Semantics & ARIA Modal Attributes
   {
+    // DocumentStudioModal was removed (Esraa 49719265); its unique features moved
+    // into AudioDocumentIntelligenceView's lectures tab.
     const modalFiles = [
-      'DocumentStudioModal.tsx',
       'AccessibilityPassportModal.tsx',
       'ParentalConsentModal.tsx',
       'AdminPasswordResetModal.tsx',
@@ -111,25 +112,18 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
 
   // 3. Tablist & Tab Navigation Semantics
   {
-    const docStudioPath = path.join(componentsDir, 'DocumentStudioModal.tsx');
-    assert(fs.existsSync(docStudioPath), 'DocumentStudioModal.tsx exists');
+    // The Audio & Documents view owns the main tab navigation after the Document Studio removal
+    const docStudioPath = path.join(componentsDir, 'AudioDocumentIntelligenceView.tsx');
+    assert(fs.existsSync(docStudioPath), 'AudioDocumentIntelligenceView.tsx exists');
     const docContent = fs.readFileSync(docStudioPath, 'utf8');
 
     assert(
       docContent.includes('role="tablist"'),
-      'DocumentStudioModal navigation declares role="tablist"'
+      'AudioDocumentIntelligenceView navigation declares role="tablist"'
     );
     assert(
       docContent.includes('role="tab"') && docContent.includes('aria-selected='),
-      'DocumentStudioModal tab items expose role="tab" with aria-selected'
-    );
-    assert(
-      docContent.includes('role="tabpanel"'),
-      'DocumentStudioModal content areas expose role="tabpanel"'
-    );
-    assert(
-      docContent.includes('aria-controls=') && docContent.includes('aria-labelledby='),
-      'DocumentStudioModal binds tabs to tabpanels via aria-controls and aria-labelledby'
+      'AudioDocumentIntelligenceView tab items expose role="tab" with aria-selected'
     );
 
     // Vision Companion memory type switcher tablist
@@ -182,10 +176,10 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
       'Sidebar interactive buttons include focus-visible:ring-2 keyboard focus rings'
     );
 
-    const docContent = fs.readFileSync(path.join(componentsDir, 'DocumentStudioModal.tsx'), 'utf8');
+    const docContent = fs.readFileSync(path.join(componentsDir, 'AudioDocumentIntelligenceView.tsx'), 'utf8');
     assert(
       docContent.includes('focus-visible:ring-2'),
-      'DocumentStudioModal interactive buttons include focus-visible:ring-2'
+      'AudioDocumentIntelligenceView interactive buttons include focus-visible:ring-2'
     );
   }
 

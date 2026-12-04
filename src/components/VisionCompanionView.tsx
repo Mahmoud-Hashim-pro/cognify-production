@@ -60,6 +60,7 @@ import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
 import { generateAdaptiveResponse } from '../services/gemini';
+import { WordTracker, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
 import { hasMediaConsent, recordMediaConsent } from '../lib/mediaConsent';
 import MediaConsentGate from './MediaConsentGate';
@@ -71,6 +72,7 @@ import {
   getSpatialObjects,
   querySpatialMemory,
   loadSpatialObjectsFromFirestore,
+  formatTimeElapsed,
 } from '../lib/spatialMemoryEngine';
 import {
   createVisualCompanionSession,
@@ -366,15 +368,26 @@ const COMPANION_LANG_STORAGE_KEY = 'rafiqi_vision_companion_lang';
 
 export { cleanVisionDescription } from '../lib/visionCleaner';
 import { cleanVisionDescription } from '../lib/visionCleaner';
-export { exportToWordDocument, DOC_HISTORY_KEY } from './DocumentStudioModal';
-export type { SavedDocItem, DocChatMessage } from './DocumentStudioModal';
-import DocumentStudioModal from './DocumentStudioModal';
 import HandwritingReader from './HandwritingReader';
+import GuidedPageReader from './GuidedPageReader';
 import LabelReader from './LabelReader';
 import LiveTextCamera from './LiveTextCamera';
 import BarcodeReader from './BarcodeReader';
 import SpatialMemoryTrajectoryView from './SpatialMemoryTrajectoryView';
 import ParentalConsentModal from './ParentalConsentModal';
+import { takePendingSharedFile } from '../lib/shareTarget';
+
+/** Shows the text with the word being spoken marked. With no range it is the plain text. */
+function renderWithSpokenWord(text: string, range: WordRange | null): React.ReactNode {
+  if (!range || range.end > text.length) return text;
+  return (
+    <>
+      {text.slice(0, range.start)}
+      <mark data-spoken-word className="rounded px-0.5 bg-yellow-300 text-slate-900 font-bold">{text.slice(range.start, range.end)}</mark>
+      {text.slice(range.end)}
+    </>
+  );
+}
 
 export default function VisionCompanionView({
   profile,
@@ -483,6 +496,9 @@ export default function VisionCompanionView({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showGuestAuthCard, setShowGuestAuthCard] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  // Word being spoken, only set from real word events of the voice. Empty when the voice sends none.
+  const [spokenWord, setSpokenWord] = useState<WordRange | null>(null);
+  const wordTrackerRef = useRef<WordTracker | null>(null);
 
   // Phase 6: Advanced Visual Intelligence States
   const [currentBarcodeResult, setCurrentBarcodeResult] = useState<BarcodeScannerResult | null>(null);
@@ -492,6 +508,7 @@ export default function VisionCompanionView({
   const [currentDocumentResult, setCurrentDocumentResult] = useState<StructuredDocumentResult | null>(null);
 
   // Supported languages: Arabic, English, French (Declared early for child callbacks)
+  const [pageReaderOpen, setPageReaderOpen] = useState(false);
   const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(() => {
     if (typeof window !== 'undefined') {
       const saved = window.localStorage.getItem(COMPANION_LANG_STORAGE_KEY);
@@ -594,14 +611,11 @@ export default function VisionCompanionView({
   // Targeted Object Query & Saved Memories
   const [targetItemQuery, setTargetItemQuery] = useState('');
   const [memorySearchQuery, setMemorySearchQuery] = useState('');
-  const [selectedMemoryCategory, setSelectedMemoryCategory] = useState<'all' | 'person' | 'object' | 'document'>('all');
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
-  const [showHandwriting, setShowHandwriting] = useState(false);
-  const [showLabel, setShowLabel] = useState(false);
-  const [showLive, setShowLive] = useState(false);
-  const [showBarcode, setShowBarcode] = useState(false);
+  // Quick-read readers behave as an accordion: only one reader can be open at a time.
+  const [openQuickReader, setOpenQuickReader] = useState<'hand' | 'label' | 'live' | 'barcode' | null>(null);
   const [copiedText, setCopiedText] = useState(false);
 
   // Camera acquisition helper with prompt detection, proper timer cleanup, and prevention of retry cascades
@@ -955,7 +969,6 @@ export default function VisionCompanionView({
   );
   const [spatialQueryInput, setSpatialQueryInput] = useState('');
   const [spatialQueryResult, setSpatialQueryResult] = useState<string | null>(null);
-  const [showDocStudio, setShowDocStudio] = useState(false);
   const [mediaConsentAction, setMediaConsentAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
@@ -1041,20 +1054,17 @@ export default function VisionCompanionView({
 
   const memories = profile?.visionMemories || [];
 
+  // Saved-memory search covers every saved item directly; category filter chips were removed
+  // per Esraa's request (49718106) so one search box searches the whole memory.
   const filteredMemories = useMemo(() => {
     return memories.filter((m) => {
-      const matchesCat =
-        selectedMemoryCategory === 'all' ||
-        (selectedMemoryCategory === 'person' && m.memoryType === 'person') ||
-        (selectedMemoryCategory === 'object' && (m.memoryType === 'object' || !m.memoryType)) ||
-        (selectedMemoryCategory === 'document' && m.memoryType === 'document');
       const matchesSearch =
         !memorySearchQuery.trim() ||
         m.label.toLowerCase().includes(memorySearchQuery.toLowerCase()) ||
         m.description.toLowerCase().includes(memorySearchQuery.toLowerCase());
-      return matchesCat && matchesSearch;
+      return matchesSearch;
     });
-  }, [memories, selectedMemoryCategory, memorySearchQuery]);
+  }, [memories, memorySearchQuery]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1452,24 +1462,18 @@ export default function VisionCompanionView({
     return canvas.toDataURL('image/jpeg', 0.85);
   };
 
-  const playDemoSample = useCallback((lang: 'ar' | 'en' | 'fr' = companionLang, targetTool: VisualToolId = activeTool) => {
-    const currentToolDef = VISUAL_TOOLS.find((t) => t.id === targetTool) || VISUAL_TOOLS[0];
-    const sampleText =
+  // "Test Audio" only checks that the voice works. It never writes a sample result into the
+  // Latest Result panel (the old canned descriptions looked like real findings).
+  const playDemoSample = useCallback((lang: 'ar' | 'en' | 'fr' = companionLang, _targetTool: VisualToolId = activeTool) => {
+    const testText =
       lang === 'ar'
-        ? currentToolDef.demoSampleAr
+        ? 'هذا اختبار للصوت. لو سمعت هذه الجملة فالصوت يعمل.'
         : lang === 'fr'
-        ? currentToolDef.demoSampleFr
-        : currentToolDef.demoSampleEn;
-
-    setShowGuestAuthCard(false);
-    setLastDescription(sampleText);
-    setStatus('ready');
-    setAnnounce(sampleText);
-    setObservationTimestamp(Date.now());
-    setObservationType('previous');
+        ? 'Test audio. Si vous entendez cette phrase, la voix fonctionne.'
+        : 'Audio test. If you can hear this sentence, the voice is working.';
 
     const voiceLang = lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English';
-    speak(sampleText, voiceLang, {
+    speak(testText, voiceLang, {
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
     });
@@ -1859,14 +1863,18 @@ Examine what is visible in front of the camera right now with utmost precision:
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    processImageFile(file);
+    e.target.value = '';
+  };
 
+  // Opens an image shared into the app from another app (WhatsApp etc.).
+  const processImageFile = (file: File) => {
     // Phase 6 Requirement H: Comprehensive file validation
     const validation = validateUploadedImageFile(file);
     if (!validation.isValid) {
       const msg = companionLang === 'ar' ? validation.errorMessageAr! : L(validation.errorMessageEn)!;
       toast.error(msg);
       speak(msg, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
-      e.target.value = '';
       return;
     }
 
@@ -1884,8 +1892,16 @@ Examine what is visible in front of the camera right now with utmost precision:
       describeScene(companionLang, dataUrl, undefined, true);
     };
     reader.readAsDataURL(file);
-    e.target.value = '';
   };
+
+  // An image shared into the app (share sheet) is handed over once on mount.
+  useEffect(() => {
+    const shared = takePendingSharedFile();
+    if (shared) {
+      processImageFile(shared);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const replaySpeech = () => {
     if (!lastDescription) return;
@@ -1893,11 +1909,17 @@ Examine what is visible in front of the camera right now with utmost precision:
     const cleaned = cleanVisionDescription(lastDescription, companionLang);
     // speak() cancels anything already playing itself, so no extra cancel()
     // here: back-to-back cancel()+speak() is what goes silent on Android.
+    wordTrackerRef.current = new WordTracker(lastDescription);
+    setSpokenWord(null);
     speak(cleaned, voiceLang, {
       rate: speechRate,
       onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-      onError: () => setIsSpeaking(false),
+      onEnd: () => { setIsSpeaking(false); setSpokenWord(null); },
+      onError: () => { setIsSpeaking(false); setSpokenWord(null); },
+      onBoundary: ({ charIndex, spokenText }) => {
+        const r = wordTrackerRef.current?.next(spokenText, charIndex) ?? null;
+        if (r) setSpokenWord(r);
+      },
     });
   };
 
@@ -1905,6 +1927,7 @@ Examine what is visible in front of the camera right now with utmost precision:
     if (isSpeaking) {
       cancelSpeech();
       setIsSpeaking(false);
+      setSpokenWord(null);
     } else {
       replaySpeech();
     }
@@ -1967,7 +1990,7 @@ Examine what is visible in front of the camera right now with utmost precision:
   return (
     <div
       ref={containerRef}
-      className={`flex-1 flex flex-col h-full w-full bg-[#0A2342] text-[#F5F8FF] overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 select-none transition-colors ${
+      className={`vision-ref flex-1 flex flex-col h-full w-full bg-[#0A2342] text-[#F5F8FF] overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 select-none transition-colors ${
         isFullscreen ? 'fixed inset-0 z-[99999] p-4 bg-[#0A2342]' : ''
       }`}
       dir={isAppRtl ? 'rtl' : 'ltr'}
@@ -2007,7 +2030,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               data-testid="vision-navigate-back-btn"
               aria-label={t('Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية', 'Retour au tableau de bord')}
               title={t('Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية', 'Retour au tableau de bord')}
-              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-2xl bg-[#082344] hover:bg-[#0D2542] border border-[#07558A] hover:border-[#1769AA]/60 text-[#B9CDE3] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[#082344] hover:bg-[#0D2542] border border-[#07558A] hover:border-[#1769AA]/60 text-[#B9CDE3] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180 text-[#1769AA]" />
               <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع', 'Retour')}</span>
@@ -2033,7 +2056,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   ? t('Listening for commands...', 'جاري الاستماع للأوامر الصوتية...')
                   : t('Voice commands', 'أوامر صوتية')
               }
-              className={`px-3 py-1.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 isVoiceCommandsActive
                   ? 'bg-red-500/20 border-red-500 text-red-400 animate-pulse'
                   : 'bg-[#092747] border-[#07558A] text-[#B9CDE3] hover:text-white'
@@ -2057,7 +2080,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               aria-expanded={showSettingsMenu}
               aria-haspopup="true"
               aria-label={t('Settings', 'الإعدادات')}
-              className="min-h-[44px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
             >
               <Settings2 className="w-4 h-4 text-[#1769AA]" aria-hidden="true" />
               <span>{t('Settings', 'الإعدادات')}</span>
@@ -2081,7 +2104,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   ? t('Switch to Advanced Mode', 'التبديل إلى الوضع المتقدم')
                   : t('Switch to Beginner Mode', 'التبديل إلى الوضع المبسط')
               }
-              className={`px-3 py-1.5 min-h-[44px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 userMode === 'beginner'
                   ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
@@ -2105,8 +2128,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => handleDetailLevelChange('concise')}
-                className={`px-2 py-1 rounded-lg font-bold transition-all ${
-                  detailLevel === 'concise' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                className={`px-2 py-1 rounded-xl font-bold transition-all ${
+                  detailLevel === 'concise' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Concise descriptions', 'أوصاف موجزة')}
               >
@@ -2115,8 +2138,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => handleDetailLevelChange('standard')}
-                className={`px-2 py-1 rounded-lg font-bold transition-all ${
-                  detailLevel === 'standard' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                className={`px-2 py-1 rounded-xl font-bold transition-all ${
+                  detailLevel === 'standard' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Standard descriptions', 'أوصاف متوسطة')}
               >
@@ -2125,8 +2148,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => handleDetailLevelChange('detailed')}
-                className={`px-2 py-1 rounded-lg font-bold transition-all ${
-                  detailLevel === 'detailed' ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                className={`px-2 py-1 rounded-xl font-bold transition-all ${
+                  detailLevel === 'detailed' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
                 title={t('Detailed comprehensive descriptions', 'أوصاف تفصيلية شاملة')}
               >
@@ -2150,7 +2173,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={rate}
                   type="button"
                   onClick={() => handleSpeechRateChange(rate)}
-                  className={`px-1.5 py-1 rounded-lg font-bold transition-all ${
+                  className={`px-1.5 py-1 rounded-xl font-bold transition-all ${
                     speechRate === rate ? 'bg-[#0878BD] text-white' : 'text-[#B9CDE3] hover:text-white'
                   }`}
                   title={`${rate}x`}
@@ -2175,8 +2198,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={lang}
                   type="button"
                   onClick={() => handleSelectLang(lang)}
-                  className={`px-2 py-1 rounded-lg font-bold uppercase transition-all ${
-                    companionLang === lang ? 'bg-[#1769AA] text-[#0A2342]' : 'text-[#B9CDE3] hover:text-white'
+                  className={`px-2 py-1 rounded-xl font-bold uppercase transition-all ${
+                    companionLang === lang ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                   }`}
                 >
                   {lang}
@@ -2194,7 +2217,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               data-testid="shortcuts-help-btn"
               aria-label={t('Keyboard Shortcuts Help (?)', 'مساعدة اختصارات لوحة المفاتيح (?)')}
               title={t('Keyboard Shortcuts (?)', 'اختصارات لوحة المفاتيح (?)')}
-              className="min-h-[44px] px-3 flex items-center gap-2 rounded-xl bg-[#092747] border border-[#07558A] text-[#1769AA] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer"
+              className="min-h-[48px] px-3 flex items-center gap-2 rounded-xl bg-[#092747] border border-[#07558A] text-[#1769AA] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer"
             >
               <HelpCircle className="w-4 h-4" />
               <span className="text-xs font-bold">{t('Keyboard shortcuts', 'اختصارات لوحة المفاتيح')}</span>
@@ -2205,7 +2228,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     type="button"
                     onClick={() => setShowGuide((v) => !v)}
                     aria-expanded={showGuide}
-                    className="w-full min-h-[44px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                    className="w-full min-h-[48px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                   >
                     <Sparkles className="w-4 h-4 text-[#1769AA]" aria-hidden="true" />
                     {showGuide
@@ -2231,7 +2254,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   1
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2239,7 +2262,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   2
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2247,7 +2270,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
-                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-[#0A2342] font-black text-xs flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   3
                 </span>
                 <p className="text-xs sm:text-sm text-[#F5F8FF] leading-relaxed">
@@ -2297,7 +2320,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   <div className="flex items-center justify-center w-full">
                     <div
                       className={`w-7 h-7 rounded-xl flex items-center justify-center ${
-                        isSelected ? 'bg-[#1769AA] text-[#0A2342]' : 'bg-[#092747] text-[#1769AA]'
+                        isSelected ? 'bg-[#1769AA] text-white' : 'bg-[#092747] text-[#1769AA]'
                       }`}
                     >
                       <ToolIcon className="w-4 h-4" />
@@ -2316,60 +2339,49 @@ Examine what is visible in front of the camera right now with utmost precision:
           </div>
         </section>
 
-        {/* ── Handwriting / prescription reader (shared component) ── */}
+        {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
         <section
-          aria-label={t('Handwriting and prescription reader', 'قارئ الخط اليدوي والروشتات')}
+          aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
           className="p-4 rounded-3xl bg-[#082344] border border-[#07558A] shadow-lg space-y-3 text-start"
         >
-          <button
-            type="button"
-            aria-expanded={showHandwriting}
-            onClick={() => setShowHandwriting((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showHandwriting
-              ? t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي')
-              : t('Read handwriting or a prescription', 'اقرأ خط يدوي أو روشتة')}
-          </button>
-          {showHandwriting && <HandwritingReader isAr={companionLang === 'ar'} />}
-          <button
-            type="button"
-            aria-expanded={showLabel}
-            onClick={() => setShowLabel((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showLabel
-              ? t('Close label reader', 'إغلاق قارئ الملصقات')
-              : t('Read a food or medicine label', 'اقرأ ملصق أكل أو دواء')}
-          </button>
-          {showLabel && <LabelReader isAr={companionLang === 'ar'} />}
-          <button
-            type="button"
-            aria-expanded={showLive}
-            onClick={() => setShowLive((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showLive
-              ? t('Close live text reading', 'إغلاق القراءة المباشرة')
-              : t('Live text reading (camera)', 'قراءة النص مباشرة (كاميرا)')}
-          </button>
-          {showLive && (
+          <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
+              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
+              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
+              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
+            ] as const).map(({ key, Icon, label, close }) => {
+              const open = openQuickReader === key;
+              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
+              return (
+              <button
+                key={key}
+                type="button"
+                aria-expanded={open}
+                aria-label={open ? close : label}
+                onClick={toggle}
+                className={`min-h-[96px] p-3 rounded-2xl border-2 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
+                  open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
+                }`}
+              >
+                <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-bold leading-snug">{open ? close : label}</span>
+              </button>
+              );
+            })}
+          </div>
+          {openQuickReader === 'hand' && <HandwritingReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'label' && <LabelReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'live' && (
             <LiveTextCamera
               isAr={companionLang === 'ar'}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          <button
-            type="button"
-            aria-expanded={showBarcode}
-            onClick={() => setShowBarcode((v) => !v)}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs sm:text-sm font-bold cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
-          >
-            {showBarcode
-              ? t('Close barcode reader', 'إغلاق قارئ الباركود')
-              : t('Read a product barcode', 'اقرأ باركود منتج')}
-          </button>
-          {showBarcode && <BarcodeReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'barcode' && <BarcodeReader isAr={companionLang === 'ar'} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
@@ -2393,7 +2405,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     'e.g. Keys, wallet, glasses, phone, medication bottle...',
                     'مثال: المفاتيح، المحفظة، النظارة، الهاتف، علبة الدواء...'
                   )}
-                  className="w-full ps-9 pe-4 py-2.5 rounded-2xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-xs sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] placeholder:text-[#B9CDE3]/50"
+                  className="min-h-[48px] w-full ps-9 pe-4 py-2.5 rounded-2xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-sm sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] placeholder:text-[#B9CDE3]/50 px-4 py-2.5"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       describeScene(companionLang);
@@ -2405,7 +2417,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => describeScene(companionLang)}
                 disabled={status === 'analyzing'}
-                className="px-5 py-2.5 rounded-2xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {t('Search Scene', 'ابحث في المشهد')}
               </button>
@@ -2430,7 +2442,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             {/* Camera Status */}
             <div
               data-testid="camera-status-indicator"
-              className={`flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-bold ${
+              className={`flex items-center gap-2 px-2.5 py-1 rounded-xl border text-xs font-bold ${
                 status === 'ready' && streamRef.current
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                   : status === 'starting-camera' || status === 'analyzing'
@@ -2461,7 +2473,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             {/* Mic Status */}
             <div
               data-testid="mic-status-indicator"
-              className={`hidden items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-bold ${
+              className={`hidden items-center gap-2 px-2.5 py-1 rounded-xl border text-xs font-bold ${
                 isVoiceCommandsActive
                   ? 'bg-red-500/15 border-red-500/40 text-red-300'
                   : 'bg-[#0A2342] border-[#07558A] text-slate-400'
@@ -2482,7 +2494,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             {/* Speech Status */}
             <div
               data-testid="speech-status-indicator"
-              className={`hidden items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-bold ${
+              className={`hidden items-center gap-2 px-2.5 py-1 rounded-xl border text-xs font-bold ${
                 isSpeaking
                   ? 'bg-blue-500/15 border-blue-500/40 text-blue-300'
                   : 'bg-[#0A2342] border-[#07558A] text-slate-400'
@@ -2508,7 +2520,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   ? t('Stop Camera Feed', 'إيقاف بث الكاميرا')
                   : t('Start Camera Feed', 'بدء تشغيل الكاميرا')
               }
-              className={`${status === 'ready' && streamRef.current ? '' : 'hidden '}px-4 min-h-[44px] rounded-xl font-black text-xs flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer ${
+              className={`${status === 'ready' && streamRef.current ? '' : 'hidden '}px-4 min-h-[48px] rounded-xl font-black text-xs flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer ${
                 status === 'ready' && streamRef.current
                   ? 'bg-[#C43D4D] hover:bg-[#A82B3A] text-white shadow-[#C43D4D]/30'
                   : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
@@ -2701,7 +2713,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-4 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
                       >
                         {t('Retry Camera', 'إعادة محاولة الكاميرا')}
                       </button>
@@ -2732,7 +2744,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2765,7 +2777,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2798,7 +2810,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Upload className="w-4 h-4 text-[#0A2342]" />
                         <span>{uploadBtnLabel}</span>
@@ -2829,7 +2841,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{openCamBtnLabel}</span>
@@ -2862,7 +2874,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <button
                         type="button"
                         onClick={() => startCamera()}
-                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer flex items-center gap-2"
                       >
                         <Camera className="w-4 h-4" />
                         <span>{t('Retry Camera', 'إعادة محاولة الكاميرا')}</span>
@@ -2897,7 +2909,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         type="button"
                         onClick={() => startCamera()}
                         aria-label={openCamBtnLabel}
-                        className="px-6 py-3 min-h-[48px] rounded-2xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-sm flex items-center gap-2.5 shadow-xl shadow-[#1769AA]/30 transition-all hover:scale-105 active:scale-95 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-white"
+                        className="px-6 py-3 min-h-[48px] rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-sm flex items-center gap-2.5 shadow-xl shadow-[#1769AA]/30 transition-all hover:scale-105 active:scale-95 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-white"
                       >
                         <Camera className="w-5 h-5" />
                         <span>{openCamBtnLabel}</span>
@@ -2907,7 +2919,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         aria-label={uploadBtnLabel}
-                        className="px-5 py-3 min-h-[48px] rounded-2xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                        className="px-5 py-3 min-h-[48px] rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                       >
                         <Upload className="w-4 h-4 text-[#1769AA]" />
                         <span>{uploadBtnLabel}</span>
@@ -2917,7 +2929,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         type="button"
                         onClick={() => playDemoSample(companionLang, activeTool)}
                         aria-label={t('Test Audio', 'تجربة الصوت')}
-                        className="px-4 py-3 min-h-[48px] rounded-2xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] font-bold text-xs flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                        className="px-4 py-3 min-h-[48px] rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] font-bold text-xs flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                       >
                         <Volume2 className="w-4 h-4 text-[#1769AA]" />
                         <span>{t('Test Audio', 'تجربة الصوت')}</span>
@@ -3069,6 +3081,18 @@ Examine what is visible in front of the camera right now with utmost precision:
                 <span>{t('Read Text', 'قراءة النص')}</span>
               </button>
 
+              {/* Guided page scanner: voice-guided framing, auto-capture, on-device OCR, read aloud, saved as a book */}
+              <button
+                type="button"
+                onClick={() => { stopCamera(); setPageReaderOpen(true); }}
+                aria-label={t('Guided page scanner: photograph book pages and hear them read', 'تصوير صفحات كتاب بتوجيه صوتي وقراءتها')}
+                data-testid="guided-reader-open"
+                className="px-5 py-3 min-h-[46px] rounded-full bg-[#092747] border border-[#07558A] hover:border-[#1769AA] hover:bg-[#082344] text-[#F5F8FF] font-bold text-xs sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              >
+                <FileText className="w-4 h-4 text-[#1769AA]" />
+                <span>{t('Guided Page Scanner', 'تصوير صفحات بتوجيه صوتي')}</span>
+              </button>
+
               {/* Secondary Action: Test Audio / Demo Sample */}
               <button
                 type="button"
@@ -3082,6 +3106,10 @@ Examine what is visible in front of the camera right now with utmost precision:
             </section>
           );
         })()}
+
+        {pageReaderOpen && (
+          <GuidedPageReader lang={companionLang} onClose={() => setPageReaderOpen(false)} />
+        )}
 
         {/* ── 4. LATEST RESULT SECTION ("آخر نتيجة") ── */}
         <section
@@ -3166,7 +3194,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     })()}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
-                    {lastDescription}
+                    {renderWithSpokenWord(lastDescription, spokenWord)}
                   </p>
                 </div>
 
@@ -3196,7 +3224,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     }
                     className="px-5 py-2.5 rounded-full bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] font-bold text-xs sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                   >
-                    <div className="w-7 h-7 rounded-full bg-[#1769AA] text-[#0A2342] flex items-center justify-center font-bold">
+                    <div className="w-7 h-7 rounded-full bg-[#1769AA] text-white flex items-center justify-center font-bold">
                       {isSpeaking ? (
                         <span className="w-2.5 h-2.5 bg-[#0A2342] rounded-xs" />
                       ) : (
@@ -3239,7 +3267,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   onClick={() => setShowFollowUp((prev) => !prev)}
                   className={`px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                     showFollowUp
-                      ? 'bg-[#1769AA] text-[#0A2342] border-[#1769AA]'
+                      ? 'bg-[#1769AA] text-white border-[#1769AA]'
                       : 'bg-[#082344] border-[#07558A] text-[#F5F8FF] hover:border-[#1769AA]'
                   }`}
                 >
@@ -3265,7 +3293,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         const msg = companionLang === 'ar' ? 'تم نسخ النص إلى الحافظة.' : L('Text copied to clipboard.');
                         setAnnounce(msg);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-xs font-bold text-[#F5F8FF] flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-xs font-bold text-[#F5F8FF] flex items-center gap-1.5 transition-all cursor-pointer"
                     >
                       {copiedText ? (
                         <>
@@ -3281,7 +3309,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </button>
                   </div>
                   <div className="p-3 rounded-xl bg-[#082344]/80 border border-[#07558A]/50 text-xs sm:text-sm text-[#F5F8FF] font-mono leading-relaxed select-text whitespace-pre-wrap">
-                    {lastDescription}
+                    {renderWithSpokenWord(lastDescription, spokenWord)}
                   </div>
                 </div>
               )}
@@ -3422,7 +3450,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       {currentColorPatternResult.dominantColors.map((col, idx) => (
                         <span
                           key={idx}
-                          className="px-2.5 py-1 rounded-lg bg-[#082344] border border-[#07558A] text-[#F5F8FF] font-semibold text-xs"
+                          className="px-2.5 py-1 rounded-xl bg-[#082344] border border-[#07558A] text-[#F5F8FF] font-semibold text-xs"
                         >
                           {col}
                         </span>
@@ -3563,7 +3591,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       {currentDocumentResult.headings.map((h, idx) => (
                         <span
                           key={idx}
-                          className="px-2.5 py-1 rounded-lg bg-[#082344] border border-[#07558A] text-[#1769AA] font-bold text-xs"
+                          className="px-2.5 py-1 rounded-xl bg-[#082344] border border-[#07558A] text-[#1769AA] font-bold text-xs"
                         >
                           {h}
                         </span>
@@ -3692,7 +3720,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       value={followUpQuestion}
                       onChange={(e) => setFollowUpQuestion(e.target.value)}
                       placeholder={t('Type your question about this image...', 'اكتب سؤالك عن هذه الصورة...')}
-                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-xs sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                      className="min-h-[48px] flex-1 px-4 py-2.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-sm sm:text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           handleAskFollowUp();
@@ -3717,7 +3745,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               )}
             </div>
           ) : (
-            <div className="p-8 sm:p-12 text-center rounded-2xl bg-[#082344]/50 border border-dashed border-[#07558A] space-y-2">
+            <div className="p-8 sm:p-12 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#082344]/50 dark:border-dashed dark:border-[#07558A] space-y-2">
               <Eye className="w-8 h-8 text-[#1769AA] mx-auto opacity-75" />
               <h3 className="text-sm sm:text-base font-bold text-[#F5F8FF]">
                 {t('No scene analyzed yet', 'لم يتم إجراء أي تحليل بعد')}
@@ -3760,44 +3788,14 @@ Examine what is visible in front of the camera right now with utmost precision:
                 <span>{t('Spatial Map', 'المسار المكاني')}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowDocStudio(true)}
-                data-testid="open-doc-studio-btn"
-                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#1769AA]" />
-                <span>{t('Doc Studio', 'استوديو المستندات')}</span>
-              </button>
+              {/* Doc Studio entry removed per Esraa 49719265: its unique features (live lecture
+                  recording, Word export, summary translation) moved to the Audio & Documents
+                  lectures tab; the rest duplicated that page. */}
             </div>
           </div>
 
-          {/* Search & Category Filter Controls */}
+          {/* Search across all saved memories (category filter chips removed per Esraa 49718106) */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 p-1 bg-[#0A2342] rounded-xl border border-[#07558A]/60 text-xs font-bold">
-              {(
-                [
-                  { id: 'all', labelEn: 'All', labelAr: 'الكل' },
-                  { id: 'person', labelEn: 'People', labelAr: 'أشخاص' },
-                  { id: 'object', labelEn: 'Objects', labelAr: 'أشياء' },
-                  { id: 'document', labelEn: 'Docs', labelAr: 'وثائق' },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedMemoryCategory(cat.id)}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    selectedMemoryCategory === cat.id
-                      ? 'bg-[#1769AA] text-[#0A2342]'
-                      : 'text-[#B9CDE3] hover:text-white'
-                  }`}
-                >
-                  {companionLang === 'ar' ? cat.labelAr : L(cat.labelEn)}
-                </button>
-              ))}
-            </div>
-
             <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
               <Search className="w-3.5 h-3.5 text-[#1769AA] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -3806,7 +3804,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 onChange={(e) => setMemorySearchQuery(e.target.value)}
                 placeholder={t('Search saved memories...', 'البحث في الذاكرة...')}
                 aria-label={t('Search saved memories', 'البحث في الذاكرة المحفوظة')}
-                className="w-full ps-8 pe-3 py-1.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                className="min-h-[48px] w-full ps-8 pe-3 py-2.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
               />
             </div>
 
@@ -3815,7 +3813,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={clearAllMemories}
                 aria-label={t('Delete all camera memories', 'امسح كل ذاكرة الكاميرا')}
-                className="min-h-[44px] px-4 py-1.5 rounded-xl bg-rose-600/15 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 text-xs font-bold transition-all cursor-pointer"
+                className="min-h-[48px] px-4 py-1.5 rounded-xl bg-rose-600/15 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 text-xs font-bold transition-all cursor-pointer"
               >
                 {t('Delete all camera memory', 'امسح كل ذاكرة الكاميرا')}
               </button>
@@ -3833,7 +3831,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 truncate">
-                        <span className="w-6 h-6 rounded-lg bg-[#1769AA]/15 text-[#1769AA] flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-xl bg-[#1769AA]/15 text-[#1769AA] flex items-center justify-center shrink-0">
                           {mem.memoryType === 'person' ? (
                             <Users className="w-3.5 h-3.5" />
                           ) : (
@@ -3873,7 +3871,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       type="button"
                       onClick={() => deleteMemory(mem.id)}
                       aria-label={`${t('Delete memory', 'حذف ذاكرة')} ${mem.label}`}
-                      className="p-1.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-all cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -3882,7 +3880,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center rounded-2xl bg-[#0A2342]/50 border border-dashed border-[#07558A] space-y-1">
+            <div className="p-6 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#0A2342]/50 dark:border-dashed dark:border-[#07558A] space-y-1">
               <p className="text-xs text-[#B9CDE3]">
                 {memorySearchQuery
                   ? t('No memories match your search filter.', 'لا توجد عناصر مطابقة لبحثك.')
@@ -3953,7 +3951,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
-                className="px-5 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
               >
                 {t('Close', 'إغلاق')}
               </button>
@@ -4002,7 +4000,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   value={spatialQueryInput}
                   onChange={(e) => setSpatialQueryInput(e.target.value)}
                   placeholder={t('e.g. Where did I leave my keys?', 'مثال: أين تركت مفاتيحي أو نظارتي؟')}
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+                  className="min-h-[48px] flex-1 px-4 py-2.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && profile?.uid) {
                       const res = querySpatialMemory(profile.uid, spatialQueryInput, companionLang === 'ar' ? 'ar' : 'en');
@@ -4022,7 +4020,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         speak(res.message, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
                     }
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
                 >
                   {t('Query', 'استعلام')}
                 </button>
@@ -4046,11 +4044,14 @@ Examine what is visible in front of the camera right now with utmost precision:
                     spatialRecords.slice(0, 5).map((rec) => (
                       <div
                         key={rec.id}
-                        className="p-2 rounded-lg bg-[#0A2342] border border-[#07558A]/60 flex items-center justify-between text-xs"
+                        className="p-2 rounded-xl bg-[#0A2342] border border-[#07558A]/60 flex items-center justify-between text-xs"
                       >
                         <span className="text-[#F5F8FF] font-medium">{rec.objectName}</span>
-                        <span className="text-xs text-[#B9CDE3]/60">
+                        <span className="text-xs text-[#B9CDE3]/60 text-end">
                           {rec.relativePosition?.distance ? `${rec.relativePosition.distance}` : (rec.room || 'Detected')}
+                          <span className="block text-[10px] text-[#B9CDE3]/45">
+                            {t('Last seen:', 'آخر رصد:')} {formatTimeElapsed(rec.lastSeenTimestamp, companionLang === 'ar' ? 'ar' : companionLang === 'fr' ? 'fr' : 'en')}
+                          </span>
                         </span>
                       </div>
                     ))
@@ -4067,7 +4068,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => setShowSpatialMemory(false)}
-                className="px-5 py-2 rounded-xl bg-[#1769AA] text-[#0A2342] font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
               >
                 {t('Close', 'إغلاق')}
               </button>
@@ -4093,7 +4094,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 role="tab"
                 aria-selected={!isSavingPerson}
                 onClick={() => setIsSavingPerson(false)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
+                className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
                   !isSavingPerson ? 'bg-[#0878BD] text-white shadow' : 'text-[#B9CDE3] hover:text-white'
                 }`}
               >
@@ -4104,7 +4105,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 role="tab"
                 aria-selected={isSavingPerson}
                 onClick={() => setIsSavingPerson(true)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
+                className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
                   isSavingPerson ? 'bg-[#0878BD] text-white shadow' : 'text-[#B9CDE3] hover:text-white'
                 }`}
               >
@@ -4118,7 +4119,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               onChange={(e) => setLabelInput(e.target.value)}
               placeholder={t('e.g. My study desk, Front door key...', 'مثال: مكتبي، مفاتيح الشقة...')}
               aria-label={companionLang === 'ar' ? (isSavingPerson ? 'اسم الشخص أو الصديق' : 'اسم المكان أو الشيء') : (isSavingPerson ? 'Person or friend name' : 'Object or location label')}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#092747] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
+              className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#092747] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
               autoFocus
             />
             <div className="flex justify-end gap-2 pt-2">
@@ -4132,7 +4133,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={saveMemory}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#1769AA] text-[#0A2342] hover:bg-[#0878BD] hover:text-white transition-colors"
+                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#1769AA] text-white hover:bg-[#0878BD] hover:text-white transition-colors"
               >
                 {t('Save', 'حفظ')}
               </button>
@@ -4141,14 +4142,6 @@ Examine what is visible in front of the camera right now with utmost precision:
         </div>
       )}
 
-      {/* Document & Lecture Studio Modal */}
-      <DocumentStudioModal
-        isOpen={showDocStudio}
-        onClose={() => setShowDocStudio(false)}
-        profile={profile}
-        companionLang={companionLang}
-        onAnnounce={(msg) => setAnnounce(msg)}
-      />
 
       {/* One-time informed consent before first camera/mic use (spoken + written) */}
       {mediaConsentAction && (

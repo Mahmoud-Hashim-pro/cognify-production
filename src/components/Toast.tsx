@@ -66,38 +66,65 @@ interface ToastContainerProps {
 }
 
 export function ToastContainer({ rtl = false }: ToastContainerProps) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  // Track each toast's auto-dismiss timer so we can clear it on manual dismiss
-  // and on unmount (they were previously fire-and-forget and leaked).
-  const timers = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  // Exactly one toast is visible at a time. Identical messages arriving while a copy
+  // is visible or queued are dropped (dedupe), and distinct messages wait in a FIFO
+  // queue instead of stacking across the screen (Esraa 49729782: API-error spam).
+  const [visible, setVisible] = useState<ToastItem | null>(null);
+  const [queue, setQueue] = useState<ToastItem[]>([]);
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearVisibleTimer = () => {
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+  };
 
   const removeToast = (id: string) => {
-    const t = timers.current.get(id);
-    if (t) { clearTimeout(t); timers.current.delete(id); }
-    setToasts(prev => prev.filter(x => x.id !== id));
+    setVisible(prev => {
+      if (prev && prev.id === id) { clearVisibleTimer(); return null; }
+      return prev;
+    });
+    setQueue(prev => prev.filter(x => x.id !== id));
   };
 
   useEffect(() => {
     const handleAddToast = (event: Event) => {
       const customEvent = event as CustomEvent<ToastItem>;
       const newToast = customEvent.detail;
-      // Cap the visible stack so a burst can't fill the screen.
-      setToasts(prev => [...prev, newToast].slice(-5));
-
-      if (newToast.duration !== 0) {
-        const t = setTimeout(() => removeToast(newToast.id), newToast.duration || 6000);
-        timers.current.set(newToast.id, t);
-      }
+      const sameAs = (x: ToastItem | null) =>
+        !!x && x.type === newToast.type && x.title === newToast.title && x.message === newToast.message;
+      setVisible(prevVisible => {
+        if (sameAs(prevVisible)) return prevVisible; // identical toast already on screen
+        setQueue(prevQueue => {
+          if (prevQueue.some(sameAs)) return prevQueue; // identical toast already waiting
+          return [...prevQueue, newToast].slice(-10);
+        });
+        return prevVisible;
+      });
     };
 
     window.addEventListener("rafiqi-toast", handleAddToast);
-    const pending = timers.current;
     return () => {
       window.removeEventListener("rafiqi-toast", handleAddToast);
-      pending.forEach(clearTimeout);
-      pending.clear();
+      clearVisibleTimer();
     };
   }, []);
+
+  // Show the next queued toast whenever nothing is on screen, and run its timer.
+  useEffect(() => {
+    if (visible || queue.length === 0) return;
+    const [next, ...rest] = queue;
+    setQueue(rest);
+    setVisible(next);
+  }, [visible, queue]);
+
+  useEffect(() => {
+    if (!visible) return;
+    if (visible.duration === 0) return;
+    clearVisibleTimer();
+    timerRef.current = setTimeout(() => setVisible(null), visible.duration || 6000);
+    return clearVisibleTimer;
+  }, [visible]);
+
+  const toasts = visible ? [visible] : [];
 
   return (
     <div
@@ -165,7 +192,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                         item.action?.onClick();
                         removeToast(item.id);
                       }}
-                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-lg border border-border transition"
+                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-xl border border-border transition"
                     >
                       <RefreshCw className="h-3 w-3 animate-pulse" />
                       {item.action.label}

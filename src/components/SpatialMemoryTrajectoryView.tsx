@@ -115,7 +115,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   onClick={() => handleSelect(cand)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border ${
                     isChosen
-                      ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 border-[#38BDF8] shadow-md shadow-[#38BDF8]/20'
+                      ? 'bg-[#1769AA] text-white border-[#38BDF8] shadow-md shadow-[#38BDF8]/20'
                       : 'bg-[#181d36] text-slate-300 border-[#4A1224]/50 hover:border-slate-500'
                   }`}
                 >
@@ -182,27 +182,27 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                   placeholder={isAr ? 'الغرفة (مثال: غرفة المعيشة)' : L('Room (e.g. Living Room)')}
                   value={correctedRoom}
                   onChange={(e) => setCorrectedRoom(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
                 <input
                   type="text"
                   placeholder={isAr ? 'السطح (مثال: ترابيزة القهوة)' : L('Surface (e.g. Coffee Table)')}
                   value={correctedSurface}
                   onChange={(e) => setCorrectedSurface(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#080409] border border-[#4A1224]/50 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#38BDF8]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   onClick={() => setIsEditing(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200"
+                  className="px-3 py-1.5 rounded-xl text-xs text-slate-400 hover:text-slate-200"
                 >
                   {isAr ? 'إلغاء' : L('Cancel')}
                 </button>
                 <button
                   onClick={handleSaveCorrection}
                   disabled={!correctedRoom.trim() || !correctedSurface.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-950 hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
+                  className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#1769AA] text-white hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
                 >
                   {isAr ? 'حفظ التصحيح' : L('Save Correction')}
                 </button>

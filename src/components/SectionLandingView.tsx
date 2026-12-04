@@ -98,6 +98,16 @@ export default function SectionLandingView({
   // Real recent activity loaded from local storage (no fabricated data)
   const [recentItems, setRecentItems] = useState<Array<{ id: string; label: string; timestamp: string; featureId?: string }>>([]);
 
+  // Screen-reader and keyboard users: opening a section must land them on the
+  // new page's heading, not leave focus on the body with no announcement.
+  useEffect(() => {
+    const el = document.getElementById('section-hero-title');
+    if (el) {
+      el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    }
+  }, [sectionId]);
+
   useEffect(() => {
     try {
       const storageKey = `rafiqi_recent_activity_${sectionId}`;
@@ -240,15 +250,7 @@ export default function SectionLandingView({
             icon: Sparkles,
             featureIds: ['feat_chart_describer', 'feat_smart_form_filler'],
           },
-          {
-            id: 'grp_executive_tracking',
-            titleEn: 'Academic Planning, Goals & Cognitive Functions',
-            titleAr: 'الجدول الأكاديمي وتتبع الأهداف والذاكرة',
-            descEn: 'Auditory deadline alerts, GPA simulations, and working memory exercises.',
-            descAr: 'تنبيهات صوتية بالمواعيد، محاكاة المعدل التراكمي، وتمارين الذاكرة العاملة والتركيز.',
-            icon: Clock,
-            featureIds: ['feat_academic_planner', 'feat_goals_gpa', 'feat_cognitive_gym', 'feat_analytics'],
-          },
+          // Removed (Esraa, Dec 2026): grp_executive_tracking card - its only remaining feature was the deleted الصالة المعرفية. Re-add with real screens.
         ];
 
       case 'move_explore':
@@ -278,7 +280,7 @@ export default function SectionLandingView({
             descEn: 'Bus route reader with uncertainty warnings, verified directory, and official GPS integration.',
             descAr: 'قراءة أرقام الحافلات، دليل المنشآت الميسرة الموثقة، وتكامل الخرائط المعتمدة بتصريح مسبق.',
             icon: Navigation,
-            featureIds: ['feat_public_transit_assistant', 'feat_accessible_places_directory', 'feat_navigation_gps_integration'],
+            featureIds: ['feat_public_transit_assistant', 'feat_navigation_gps_integration'],
           },
           {
             id: 'grp_hazard_radar',
@@ -287,34 +289,23 @@ export default function SectionLandingView({
             descEn: 'Haptic vibration alerts for steps/drop-offs and visual radar for environmental sounds.',
             descAr: 'نبضات اهتزاز لمسية فورية عند السلالم ورادار بصري للأصوات المحيطة لتأمين الحركة.',
             icon: Radio,
-            featureIds: ['feat_spatial_locator', 'feat_hazard_pulse', 'feat_ambient_radar'],
+            featureIds: [], // spatial/hazard/radar cards removed (duplicates + stale) — Esraa, Dec 2026
           },
         ];
 
       case 'communicate':
         return [
           {
-            id: 'grp_human_assistance',
-            titleEn: 'Human Assistance & Live Stream Sharing',
-            titleAr: 'المساعدة البشرية المباشرة والبث الحي',
-            descEn: 'Verified sighted companions and direct live stream with active sharing badge and kill switch.',
-            descAr: 'اتصال مباشر بمرافق مبصر معتمد مع مؤشر بث نشط وإمكانية الإنهاء الفوري بضغطة زر.',
-            icon: MessageSquare,
-            featureIds: ['feat_accessible_communication_workspace', 'feat_human_assistance', 'feat_live_video_assist'],
-          },
-          {
             id: 'grp_notes_prescriptions',
-            titleEn: 'Handwriting, Voice Notes & Social Messaging',
-            titleAr: 'الخط اليدوي والرسائل الصوتية والمحادثات',
-            descEn: 'Prescription OCR, voice note summaries, and social image descriptions with draft review.',
-            descAr: 'قراءة الروشتات الطبية، تفريغ الرسائل الصوتية، ووصف صور المحادثات مع مراجعة الردود.',
+            titleEn: 'Social Messaging',
+            titleAr: 'وصف الصور والردود',
+            descEn: 'Social image descriptions with draft review.',
+            descAr: 'وصف صور المحادثات مع مراجعة الردود.',
             icon: FileText,
+            // handwriting/voice-notes cards removed as duplicate doors (Esraa, Dec 2026);
+            // form/payment ids never had features.
             featureIds: [
-              'feat_handwriting_reader',
-              'feat_form_communication_assistant',
-              'feat_voice_message_transcription',
               'feat_social_message_describer',
-              'feat_payment_currency_guidance',
             ],
           },
         ];
@@ -401,7 +392,7 @@ export default function SectionLandingView({
           <button
             type="button"
             onClick={onNavigateBack}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-colors cursor-pointer ${
               isDarkMode
                 ? 'hover:text-white hover:bg-[#17355C]'
                 : 'hover:text-slate-900 hover:bg-slate-200'
@@ -426,7 +417,7 @@ export default function SectionLandingView({
         <button
           type="button"
           onClick={() => setActiveHelpModal(!activeHelpModal)}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
             isDarkMode
               ? 'bg-[#112C4F] border-[#24476F] text-slate-300 hover:text-white hover:border-rafiqi-primary'
               : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-rafiqi-primary'
@@ -525,7 +516,7 @@ export default function SectionLandingView({
                     {isAr ? primaryFeature.titleAr : L(primaryFeature.titleEn)}
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                   {isAr ? (
                     <ArrowLeft className="w-5 h-5 text-white" />
                   ) : (
@@ -589,7 +580,7 @@ export default function SectionLandingView({
                   : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
               }`}
             >
-              <div className="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
                 <Play className="w-4 h-4" />
               </div>
               <div>
@@ -610,7 +601,7 @@ export default function SectionLandingView({
                   : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
               }`}
             >
-              <div className="w-9 h-9 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
                 <Upload className="w-4 h-4" />
               </div>
               <div>
@@ -631,7 +622,7 @@ export default function SectionLandingView({
                   : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
               }`}
             >
-              <div className="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
@@ -739,7 +730,7 @@ export default function SectionLandingView({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveGroupId(g.id)}
-                  className={`min-h-[44px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
+                  className={`min-h-[48px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
                     selected
                       ? 'bg-rafiqi-primary text-white border-rafiqi-primary'
                       : isDarkMode
@@ -767,7 +758,7 @@ export default function SectionLandingView({
               {/* Group Header */}
               <div className={`${useTabs || hideGroupHeaders ? 'hidden ' : ''}flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-slate-200 dark:border-[#24476F]`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-xl bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
                     <GroupIcon className="w-4 h-4" />
                   </div>
                   <div>
@@ -818,7 +809,7 @@ export default function SectionLandingView({
                         {/* Top: Icon + Status Badge */}
                         <div className="flex items-center justify-center">
                           <div
-                            className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-all duration-200 shadow-xs ${
+                            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 shadow-xs ${
                               isDarkMode
                                 ? 'bg-[#112C4F] border-[#24476F] text-[#4B9FE1] group-hover:bg-rafiqi-primary group-hover:text-white'
                                 : 'bg-slate-100 border-slate-200 text-rafiqi-primary group-hover:bg-rafiqi-primary group-hover:text-white'

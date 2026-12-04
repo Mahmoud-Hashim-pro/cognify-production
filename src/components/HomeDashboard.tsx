@@ -12,6 +12,8 @@ import {
   SectionFeatureItem 
 } from '../lib/sections';
 import { isArabicLocale, localize, L, isFrenchActive } from '../lib/translations';
+import { sectionToolButtons } from './SectionToolBar';
+import { FEATURE_SHORT_NAMES } from '../lib/sectionShortNames';
 import { 
   Eye, 
   BookOpen, 
@@ -20,7 +22,6 @@ import {
   MessageSquare, 
   Settings, 
   Sparkles, 
-  ShieldCheck, 
   ArrowRight, 
   ArrowDown,
   Clock, 
@@ -33,7 +34,6 @@ import {
   HelpCircle, 
   Plus, 
   Activity, 
-  LifeBuoy,
   Search,
   X
 } from 'lucide-react';
@@ -308,7 +308,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-colors ${
           isDarkMode 
             ? 'bg-[#112C4F] border-[#24476F]' 
-            : 'bg-white border-slate-200'
+            : 'bg-white border-slate-300 shadow-sm'
         }`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -330,7 +330,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={handleScrollToSections}
-              className="min-h-[44px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               aria-label={t('Explore Your Tools', 'استكشف أدواتك')}
             >
               <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -392,7 +392,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         onSelectSection(item.sectionId);
                       }
                     }}
-                    className={`w-full min-h-[44px] px-3 py-1.5 rounded-lg text-start flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
+                    className={`w-full min-h-[48px] px-3 py-1.5 rounded-xl text-start flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
                       isDarkMode ? 'hover:bg-[#17355C] text-slate-200' : 'hover:bg-slate-100 text-slate-800'
                     }`}
                   >
@@ -415,73 +415,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               )}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ── C. QUICK ACTIONS (Max 2-3 Useful, Compact Shortcuts) ── */}
-      <section 
-        aria-label={t('Quick Access', 'الوصول السريع للأدوات')}
-        className="space-y-2.5"
-      >
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
-              {t('Quick Access', 'الوصول السريع')}
-            </h2>
-          </div>
-          <span className="text-xs text-slate-500 dark:text-[#94A3B8]">
-            {t('Direct shortcuts to primary section tools', 'روابط مباشرة لأهم أدوات الأقسام')}
-          </span>
-        </div>
-
-        {/* Compact 3-action row with standardized touch targets */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Action 1: Visual Assistant inside Section 1 (See & Understand) */}
-          <button
-            type="button"
-            onClick={() => onSelectTab('vision')}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:border-[#1769AA] text-white' 
-                : 'border-slate-200 bg-white hover:border-[#1769AA] text-slate-900'
-            } shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-            aria-label={t('Launch Visual Assistant (Section 1)', 'تشغيل المساعد البصري (القسم 1)')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
-                <Eye className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 text-start">
-                <span className="line-clamp-2 break-words block leading-tight">{t('Launch Visual Assistant', 'تشغيل المساعد البصري')}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">{t('See & Understand', 'الرؤية والفهم')}</span>
-              </div>
-            </div>
-            <ArrowRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-
-          {/* Action 3: Accessibility Passport inside Section 6 (Personalize) */}
-          <button
-            type="button"
-            onClick={onOpenPassport}
-            className={`hidden min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:border-[#1769AA] text-white' 
-                : 'border-slate-200 bg-white hover:border-[#1769AA] text-slate-900'
-            } shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-            aria-label={t('Accessibility Passport (Section 6)', 'جواز التسهيلات الموحد (القسم 6)')}
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 text-start">
-                <span className="line-clamp-2 break-words block leading-tight">{t('Accessibility Passport', 'جواز التسهيلات الموحد')}</span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">{t('Personalize', 'التخصيص')}</span>
-              </div>
-            </div>
-            <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
         </div>
       </section>
 
@@ -513,6 +446,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             return (
               <div
                 key={sec.id}
+                id={`section-card-${sec.id}`}
                 role="button"
                 tabIndex={0}
                 onClick={() => onSelectSection(sec.id)}
@@ -522,46 +456,60 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     onSelectSection(sec.id);
                   }
                 }}
-                className={`group p-3 rounded-2xl border text-start transition-all cursor-pointer flex flex-col justify-between gap-2 shadow-xs ${
+                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
-                    : 'bg-white border-slate-200 hover:border-[#1769AA]'
-                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-h-[64px]`}
-                aria-label={isAr ? sec.titleAr : L(sec.titleEn)}
+                    : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
+                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
+                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                      {t(`Section ${sec.numericOrder} of 6`, `القسم ${sec.numericOrder} من 6`)}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-[#94A3B8] font-semibold">
-                      {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
-                      <SecIcon className="w-4.5 h-4.5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors line-clamp-2 break-words">
-                        {isAr ? sec.titleAr : L(sec.titleEn)}
-                      </h3>
-                      <p className="text-xs text-slate-500 dark:text-[#94A3B8] hidden">
-                        {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
-                      </p>
+                <div className="flex items-center gap-2.5">
+                  <div className="relative shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors">
+                      <SecIcon className="w-5 h-5" aria-hidden="true" />
                     </div>
                   </div>
-
-                  <p className="hidden text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2">
-                    {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
+                      {isAr ? sec.titleAr : L(sec.titleEn)}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
+                      {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 self-start text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
+                    {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
+                  </span>
                 </div>
 
-                <div className="hidden pt-2 border-t border-slate-200 dark:border-[#24476F] flex items-center justify-between text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">
-                  <span>{t('Explore Section Suite', 'استكشف أدوات القسم')}</span>
-                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isAr ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} />
-                </div>
+                {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
+                    no hidden dropdowns - the home hub carries every page openly. */}
+                <div className="flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
+                    {sectionToolButtons(sec.id).map((f) => {
+                      const FIcon = getSectionIconComponent(f.iconName);
+                      const short = FEATURE_SHORT_NAMES[f.id];
+                      const label = short ? (isAr ? short[1] : L(short[0])) : (isAr ? f.titleAr : L(f.titleEn));
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
+                          }}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+                            isDarkMode
+                              ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'
+                          }`}
+                        >
+                          <FIcon className="w-3.5 h-3.5 shrink-0 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
               </div>
             );
           })}
@@ -630,8 +578,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#94A3B8] max-w-md mx-auto">
                 {t(
-                  'Explore Section 2 (Read & Learn) to open educational books, convert documents to audio, and access reading rulers. No conversations started yet.',
-                  'استكشف قسم القراءة والتعلّم لقراءة الكتب الميسرة، وتحويل النصوص إلى صوت. لا توجد محادثات مسجلة بعد.'
+                  'Open an educational book or document to start. Your reading and listening history appears here. No conversations started yet.',
+                  'افتح كتابًا أو مستندًا للبدء. سجل القراءة والاستماع يظهر هنا. لا توجد محادثات مسجلة بعد.'
                 )}
               </p>
             </div>
@@ -647,36 +595,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         )}
       </section>
 
-      {/* ── E. ACCESSIBLE SUPPORT SHORTCUT (Compact Footer Bar) ── */}
-      <section 
-        aria-label={t('Support and Assistance', 'الدعم والمساعدة')}
-        className={`px-4 py-3 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-3 ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-slate-50 border-slate-200'
-        } transition-colors`}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
-            <LifeBuoy className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-slate-900 dark:text-white">
-              {t('Accessible Support & Guides', 'الدعم والمساعدة والإرشادات')}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
-              {t('Reach human specialists, explore accessibility documentation, or report an issue.', 'تواصل مع أخصائي التيسير، أو استكشف أدلة الاستخدام.')}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onNavigate?.('support')}
-          className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-          aria-label={t('Open Support and Assistance', 'فتح قسم الدعم والمساعدة')}
-        >
-          <span>{t('Open Support', 'فتح الدعم والمساعدة')}</span>
-          <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-        </button>
-      </section>
+      {/* Removed (Esraa, Dec 2026): support shortcut footer - الدعم والمساعدة has one door now,
+          inside قسم التخصيص والإعدادات. One-door rule: no duplicate entry points. */}
+
     </div>
   );
 };

@@ -337,9 +337,10 @@ export async function runPhase12PersonalizeTests(): Promise<{ passed: number; fa
   const hasBack = settingsCode.includes('onNavigateBack') && settingsCode.includes('ArrowLeft');
   assert(hasBack, 'Design System & Regression', 'StudentSettingsView retains onNavigateBack and ArrowLeft');
 
-  // 8. Unified Blue palette tokens used
-  const usesUnifiedBlue = settingsCode.includes('#1769AA') && settingsCode.includes('#0D2542') && settingsCode.includes('#082344');
-  assert(usesUnifiedBlue, 'Design System & Regression', 'StudentSettingsView uses standard Unified Blue tokens (#1769AA, #0D2542, #082344)');
+  // 8. Minimal dark palette tokens used (Esraa, Dec 2026: التخصيص re-themed from the old
+  // Unified Blue navy to the app's minimal dark palette - the old colors rendered off-theme)
+  const usesMinimalPalette = settingsCode.includes('#0B0F14') && settingsCode.includes('#1A232E') && settingsCode.includes('#33404E');
+  assert(usesMinimalPalette, 'Design System & Regression', 'StudentSettingsView uses the minimal dark palette tokens (#0B0F14, #1A232E, #33404E)');
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;

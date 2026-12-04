@@ -13,6 +13,7 @@ export interface AdminPasswordResetModalProps {
   isSending: boolean;
   onClose: () => void;
   onSendReset: (user: UserProfile) => Promise<void>;
+  isArabic?: boolean;
 }
 
 export default function AdminPasswordResetModal({
@@ -20,7 +21,9 @@ export default function AdminPasswordResetModal({
   isSending,
   onClose,
   onSendReset,
+  isArabic = false,
 }: AdminPasswordResetModalProps) {
+  const t = (en: string, ar: string) => (isArabic ? ar : en);
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
       <div
@@ -36,16 +39,16 @@ export default function AdminPasswordResetModal({
               <Key className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 id="password-reset-title" className="text-base font-black text-white uppercase tracking-tight">Change / Reset Password</h3>
-              <p className="text-xs text-slate-400">Super Admin Authentication Management</p>
+              <h3 id="password-reset-title" className="text-base font-black text-white uppercase tracking-tight">{t('Change / Reset Password', 'تغيير / إعادة تعيين كلمة المرور')}</h3>
+              <p className="text-xs text-slate-400">{t('Super Admin Authentication Management', 'إدارة دخول المشرفين العامين')}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSending}
-            aria-label="Close password reset modal"
-            className="p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
+            aria-label={t('Close password reset modal', 'إغلاق نافذة إعادة التعيين')}
+            className="min-h-[48px] p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none px-4 py-2.5"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -55,20 +58,20 @@ export default function AdminPasswordResetModal({
         <div className="p-6 space-y-5">
           {/* Target user card */}
           <div className="p-4 bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-500/20 to-rose-600/20 text-sky-300 font-black text-lg flex items-center justify-center border border-sky-400/70 shrink-0 shadow-inner">
+            <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 text-sky-300 font-black text-lg flex items-center justify-center border border-sky-400/70 shrink-0 shadow-inner">
               {(user.name || user.email || '?').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-bold text-white text-sm truncate">{user.name || 'Unnamed User'}</div>
+              <div className="font-bold text-white text-sm truncate">{user.name || t('Unnamed User', 'مستخدم بلا اسم')}</div>
               <div className="text-xs text-slate-400 truncate">{user.email}</div>
               <div className="flex items-center gap-2 mt-1">
                 {isSuperAdminUser(user) ? (
                   <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-400/70">
-                    <Crown className="w-2.5 h-2.5" /> Super Admin User
+                    <Crown className="w-2.5 h-2.5" /> {t('Super Admin User', 'مشرف عام')}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wider text-slate-300 bg-slate-800 px-2 py-0.5 rounded border border-[#16395E]/50">
-                    <UserIcon className="w-2.5 h-2.5" /> Normal User
+                    <UserIcon className="w-2.5 h-2.5" /> {t('User', 'مستخدم')}
                   </span>
                 )}
                 <span className="text-xs font-mono text-slate-500">UID: {user.uid.slice(0, 8)}…</span>
@@ -80,16 +83,16 @@ export default function AdminPasswordResetModal({
           <div className="p-4 bg-[#0A2342]/50 border border-sky-400/70 rounded-2xl space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-sky-300">
               <Lock className="w-4 h-4 text-sky-400 shrink-0" />
-              <span>Official Firebase Password Reset Protocol</span>
+              <span>{t('Official Firebase Password Reset Protocol', 'بروتوكول Firebase الرسمي لإعادة تعيين كلمة المرور')}</span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Triggering this action sends an official, secure Firebase password reset email to{' '}
+              {t('Triggering this action sends an official, secure Firebase password reset email to', 'هذا الإجراء يرسل بريد إعادة تعيين كلمة مرور رسمي وآمن من Firebase إلى')}{' '}
               <span className="text-white font-bold">{user.email}</span>.
-              The user can click the verified link to securely update their password.
+              {t('The user can click the verified link to securely update their password.', 'ويقدر المستخدم يضغط الرابط الموثّق لتحديث كلمة المرور بأمان.')}
             </p>
             {user.passwordResetRequestedAt && (
               <p className="text-xs text-slate-400 font-mono pt-1.5 border-t border-[#16395E]/60">
-                Last reset requested: {formatDate(user.passwordResetRequestedAt)}
+                {t('Last reset requested:', 'آخر طلب إعادة تعيين:')} {formatDate(user.passwordResetRequestedAt)}
               </p>
             )}
           </div>
@@ -101,7 +104,7 @@ export default function AdminPasswordResetModal({
               disabled={isSending}
               className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition-colors disabled:opacity-50"
             >
-              Cancel
+              {t('Cancel', 'إلغاء')}
             </button>
             <button
               onClick={() => onSendReset(user)}
@@ -110,11 +113,11 @@ export default function AdminPasswordResetModal({
             >
               {isSending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Sending Reset Link...
+                  <Loader2 className="w-4 h-4 animate-spin" /> {t('Sending Reset Link...', 'جاري إرسال الرابط...')}
                 </>
               ) : (
                 <>
-                  <Key className="w-4 h-4" /> Send Password Reset Email
+                  <Key className="w-4 h-4" /> {t('Send Password Reset Email', 'إرسال بريد إعادة التعيين')}
                 </>
               )}
             </button>

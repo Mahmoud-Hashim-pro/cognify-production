@@ -106,6 +106,7 @@ import { runVisualCompanionPhase3Verification } from './visualCompanionPhase3Ver
 import { runVisualCompanionPhase4Verification } from './visualCompanionPhase4Verification.js';
 import { runVisualCompanionPhase5RealWorldValidation } from './visualCompanionPhase5RealWorldValidation.js';
 import { runAudioDocumentIntelligencePhase6Verification } from './audioDocumentIntelligencePhase6Verification.js';
+import { runBrailleUnifiedArabicMappingVerification } from './brailleUnifiedArabicMappingVerification.js';
 import { runGlobalExperiencePhase6Verification } from './globalExperiencePhase6Verification.js';
 import { runVisualCompanionPhase6Verification } from './visualCompanionPhase6Verification.js';
 import { runAudioDocumentIntelligencePhase7Verification } from './audioDocumentIntelligencePhase7Verification.js';
@@ -121,6 +122,8 @@ import { runPhase2AuthAndOnboardingVerification } from './phase2AuthAndOnboardin
 import { runPhase3AppShellAndHomeVerification } from './phase3AppShellAndHomeVerification.js';
 import { runPhase4SectionExperiencesVerification } from './phase4SectionExperiencesVerification.js';
 import { runPhase5FeatureWorkspacesVerification } from './phase5FeatureWorkspacesVerification.js';
+import { runWordHighlightVerification } from './wordHighlightVerification.js';
+import { runFrameGuidanceVerification } from './frameGuidanceVerification.js';
 import { runPhase6AccessibilityAndResponsiveVerification } from './phase6AccessibilityAndResponsiveVerification.js';
 import { BRAND_CONFIG, getBrandName, getBrandTagline } from '../src/config/brand.js';
 import { resolveSeoMetadata, applySeoMetadata } from '../src/lib/seoEngine.js';
@@ -2469,6 +2472,9 @@ Keep practicing closures with higher-order functions!
     const phase6Res = await runAudioDocumentIntelligencePhase6Verification();
     totalPassed += phase6Res.passed;
     totalFailed += phase6Res.failed;
+    const brailleRes = await runBrailleUnifiedArabicMappingVerification();
+    totalPassed += brailleRes.passed;
+    totalFailed += brailleRes.failed;
   }
 
   // 75. Rafiqi Global Application Experience & UI/UX Architecture (Phase 6)
@@ -2616,6 +2622,22 @@ Keep practicing closures with higher-order functions!
     } else {
       totalFailed += 1;
     }
+  }
+
+  // 101. Word highlight follows read-aloud only on real word events
+  console.log('\n[101] Word highlight (real word events only, no highlight otherwise)');
+  {
+    const res = runWordHighlightVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
+  }
+
+  // 102. Live camera framing guidance: honest cues, never claims a perfect frame
+  console.log('\n[102] Camera framing guidance (honest cues on simulated frames)');
+  {
+    const res = runFrameGuidanceVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
   }
 
   console.log(`\n========================================`);

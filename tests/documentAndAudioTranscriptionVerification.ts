@@ -346,14 +346,18 @@ export async function runDocumentAndAudioTranscriptionVerification(): Promise<{ 
     assert(largeAudioCheck.localizedMessage.en.includes('3.2 MB'), 'Provides actionable recovery guidance in English');
   }
 
-  // 15. Obsolete Audio Export Removal & Honest Action Labeling
+  // 15. Document Studio Removal & Lecture Tab Feature Port (Esraa 49719265)
   {
-    // Confirm DocumentStudioModal no longer exports the misleading downloadTextAsWavFile alias
-    const docModalContent = fs.readFileSync(path.resolve('./src/components/DocumentStudioModal.tsx'), 'utf8');
-    assert(!docModalContent.includes('export const downloadTextAsWavFile'), 'Misleading downloadTextAsWavFile alias is completely removed');
-    assert(docModalContent.includes('export function downloadTextAsTxtFile'), 'Legitimate accessible text export (.txt) is preserved');
-    assert(!docModalContent.includes('up to 50MB'), 'Audio upload size guidance no longer claims unsupported 50MB direct limits');
-    assert(docModalContent.includes('3.2') && docModalContent.includes('ميجابايت'), 'Audio upload UI communicates realistic 3.2 MB direct upload boundary');
+    // DocumentStudioModal was removed entirely; its unique features (live mic lecture
+    // recording, Word .docx export, summary language selection) live in the
+    // AudioDocumentIntelligenceView lectures tab now.
+    assert(!fs.existsSync(path.resolve('./src/components/DocumentStudioModal.tsx')), 'DocumentStudioModal.tsx is fully removed');
+    const readerContent = fs.readFileSync(path.resolve('./src/components/AudioDocumentIntelligenceView.tsx'), 'utf8');
+    assert(readerContent.includes('startLectureRecording') && readerContent.includes('MediaRecorder'), 'Lectures tab records live from the microphone');
+    assert(readerContent.includes('handleExportLectureDocx') && readerContent.includes('downloadNativeDocx'), 'Lectures tab exports transcript + summary to Word');
+    assert(readerContent.includes('summaryLang'), 'Lectures tab offers summary language selection (ar/en/fr)');
+    const visionContent = fs.readFileSync(path.resolve('./src/components/VisionCompanionView.tsx'), 'utf8');
+    assert(!visionContent.includes('DocumentStudioModal'), 'Visual Assistant no longer references the removed Document Studio');
   }
 
   // 16. Accessible Speech Synthesis & Voice Language Handling

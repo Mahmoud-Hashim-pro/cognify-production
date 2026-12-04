@@ -131,12 +131,6 @@ const toolSpecs: ToolSpec[] = [
     checkArrowLeft: true,
   },
   {
-    file: 'src/components/UnifiedAccessibilityToolkitView.tsx',
-    name: 'Integrated Accessibility Toolkit',
-    expectedBackProp: 'onNavigateBack',
-    checkArrowLeft: true,
-  },
-  {
     file: 'src/components/FrenchTravelVoiceAssistant.tsx',
     name: 'French Travel Voice Assistant',
     expectedBackProp: 'onNavigateBack',

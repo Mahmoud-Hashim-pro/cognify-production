@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -15,6 +16,7 @@ import { useAuthState } from "react-firebase-hooks/auth";
 import { doc, setDoc, onSnapshot, getDocFromServer, deleteField } from "firebase/firestore";
 import { Loader2, Settings, Layers, Menu, Moon, Sun, AlertCircle, RefreshCw, Mail, ArrowLeft, Globe, Check, Key, Shield, Accessibility } from "lucide-react";
 import { toast, ToastContainer } from "./components/Toast";
+import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
 import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
@@ -87,7 +89,6 @@ const ChatInterface = lazyWithRetry(() => import("./components/ChatInterface"));
 const PrivacySecurityCenter = lazyWithRetry(() => import("./components/PrivacySecurityCenter"));
 const AccessibilityOverlay = lazyWithRetry(() => import("./components/AccessibilityOverlay"));
 const AccessibleBookStudioView = lazyWithRetry(() => import("./components/AccessibleBookStudioView"));
-const UnifiedAccessibilityToolkitView = lazyWithRetry(() => import("./components/UnifiedAccessibilityToolkitView"));
 const AudioDocumentIntelligenceView = lazyWithRetry(() => import("./components/AudioDocumentIntelligenceView"));
 const AccessibleProductivityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleProductivityWorkspaceView"));
 const AccessibleMobilityWorkspaceView = lazyWithRetry(() => import("./components/AccessibleMobilityWorkspaceView"));
@@ -102,8 +103,8 @@ const TermsOfServicePage = lazyWithRetry(() => import("./components/LegalPages")
 
 /** Every hash route the app answers to — single source of truth */
 const VALID_VIEWS = [
-  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'toolkit', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
- 'goals', 'analytics', 'planner', 'gym', 'privacy', 'intelligence', ] as const;
+  'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security',
+ 'privacy', 'intelligence', ] as const; // Removed 'gym' (Esraa, Dec 2026): الصالة المعرفية deleted - visual puzzles don't suit blind-first users
 
 export default function App() {
   const [user, loading, authError] = useAuthState(auth);
@@ -227,6 +228,22 @@ export default function App() {
     autoMigrateStorageKeys();
     return initSecurityTracker(() => profileRef.current);
   }, []);
+
+  // Her saved voice settings (speed, pitch, installed voice) apply to every
+  // read-aloud in the app, not only to the preview in the settings page.
+  useEffect(() => {
+    if (!profile) return;
+    const passport = profile.accessibilityPassport;
+    let storedVoice: string | undefined;
+    try {
+      storedVoice = localStorage.getItem('rafiqi_settings_voice') || undefined;
+    } catch {}
+    setVoicePreferences({
+      rate: passport?.audioSpeed,
+      pitch: passport?.audioPitch,
+      voiceName: storedVoice,
+    });
+  }, [profile?.accessibilityPassport?.audioSpeed, profile?.accessibilityPassport?.audioPitch, profile?.uid]);
 
   // Subscribe to Rafiqi Memory snapshot from Firestore (Single Source of Truth)
   useEffect(() => {
@@ -529,6 +546,43 @@ export default function App() {
     }
   }, [profile, currentView]);
 
+  // Share target: files shared into Rafiqi from another app (WhatsApp, Files,
+  // camera roll) are stored by the service worker and picked up here once the
+  // user is signed in. Nothing is taken while logged out, so the file waits.
+  const sharedHandledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || sharedHandledRef.current) return;
+    sharedHandledRef.current = true;
+    void (async () => {
+      const files = await takeSharedFiles();
+      if (files.length === 0) return;
+      const file = files[0];
+      const ar = direction === 'rtl';
+      if (isDocumentFile(file)) {
+        setPendingSharedFile(file);
+        toast.info(
+          ar ? `تم استلام الملف "${file.name}". جارٍ فتح قارئ المستندات.` : `Received "${file.name}". Opening the document reader.`,
+          ar ? 'ملف مستلم' : 'File received'
+        );
+        navigateTo('audio_document_intelligence');
+      } else if (isImageFile(file)) {
+        setPendingSharedFile(file);
+        try { sessionStorage.setItem('rafiqi_vision_autostart_tool', 'read'); } catch { /* sessionStorage unavailable */ }
+        toast.info(
+          ar ? `تم استلام الصورة "${file.name}". جارٍ فتح قارئ النصوص.` : `Received image "${file.name}". Opening the text reader.`,
+          ar ? 'صورة مستلمة' : 'Image received'
+        );
+        navigateTo('disability', 'vision');
+      } else {
+        setPendingSharedFile(null);
+        toast.warning(
+          ar ? 'نوع الملف المستلم غير مدعوم. المدعوم: صور، PDF، Word، EPUB، أو نص.' : 'This shared file type is not supported. Supported: images, PDF, Word, EPUB or text.',
+          ar ? 'ملف غير مدعوم' : 'Unsupported file'
+        );
+      }
+    })();
+  }, [profile]);
+
   const lastFocusedTriggerRef = useRef<HTMLElement | null>(null);
 
   const handleOpenMobileMenu = (e?: React.MouseEvent) => {
@@ -567,7 +621,16 @@ export default function App() {
     }
     return currentView === f.targetView;
   };
+  // One-door rule: the switcher never lists tools the open page already shows.
+  // Every page's own tabs are its targetView's features, so the current view is
+  // always excluded; التخصيص also carries الخصوصية والأمان as its own tab card.
+  const switcherExcludeViews: string[] = (() => {
+    const self = currentView === 'communication' ? ['communication', 'communicate'] : [currentView as string];
+    return currentView === 'settings' ? [...self, 'privacy_security'] : self;
+  })();
   const barSection: ProductSectionId | null = (() => {
+    // The profile page is reached from the avatar; no feature chip row above it.
+    if (currentView === 'profile') return null;
     if (currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)) return null;
     const matches = (id: ProductSectionId) => sectionToolButtons(id).some(isFeatureActive);
     let id: ProductSectionId | null = null;
@@ -812,7 +875,7 @@ export default function App() {
             uid: user.uid,
             email: user.email || "",
             name: user.displayName || user.email?.split('@')[0] || "User",
-            points: 100,
+            points: 0, // no invented starting balance; points come from real answers
             questionHistory: [],
             level: 'Basic',
             role: 'Student',
@@ -953,7 +1016,7 @@ export default function App() {
     }
 
     const newProfile: UserProfile = {
-      points: 100,
+      points: 0, // no invented starting balance; points come from real answers
       questionHistory: [],
       level: 'Intermediate',
       role: 'Student',
@@ -1259,39 +1322,27 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'gym':
-      case 'toolkit':
-        if (currentView === 'gym') {
-          try { sessionStorage.setItem('rafiqi_toolkit_category', 'cognitive_gym'); } catch {}
-        }
-        return (
-          <UnifiedAccessibilityToolkitView
-            profile={activeProfile}
-            onMenuClick={handleOpenMobileMenu}
-            onNavigateBack={handleBack}
-            onOpenBookStudio={(content, title) => {
-              if (content) {
-                try {
-                  sessionStorage.setItem('rafiqi_book_studio_import', JSON.stringify({ text: content, title }));
-                } catch {}
-              }
-              navigateTo('book_studio');
-            }}
-            isDarkMode={isDarkMode}
-          />
-        );
-      case 'audio_document_intelligence':
+      /* Removed (Esraa, Dec 2026): الصالة المعرفية (case 'gym') deleted entirely -
+         visual matrix puzzles don't suit blind-first users. Old #gym links fall back home. */
+      case 'audio_document_intelligence': {
+        // Deep-link support: #audio_document_intelligence/<tab> (e.g. from feature cards).
+        const tab = (window.location.hash.match(/^#audio_document_intelligence\/([a-z_]+)/) || [])[1];
         return (
           <AudioDocumentIntelligenceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
+            initialTab={tab as any}
           />
         );
-      case 'productivity':
+      }
+      case 'productivity': {
+        // Deep-link support: #productivity/<tool> (e.g. from feature cards).
+        const tool = (window.location.hash.match(/^#productivity\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleProductivityWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
@@ -1306,25 +1357,34 @@ export default function App() {
             isDarkMode={isDarkMode}
           />
         );
-      case 'mobility':
+      }
+      case 'mobility': {
+        // التبويب المطلوب يأتي من الرابط (#mobility/<tool>) - كانت البطاقات تهبط دائماً على التبويب الأول
+        const mobilityHashTool = window.location.hash.match(/^#mobility\/([a-z_]+)/)?.[1];
         return (
           <AccessibleMobilityWorkspaceView
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
+            initialTool={mobilityHashTool as any}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'communication':
-      case 'communicate':
+      case 'communicate': {
+        // Deep-link support: #communication/<tool>.
+        const tool = (window.location.hash.match(/^#communication\/([a-z_]+)/) || [])[1];
         return (
           <AccessibleCommunicateWorkspaceView
+            initialTool={tool as any}
             profile={activeProfile}
             onMenuClick={handleOpenMobileMenu}
             onNavigateBack={handleBack}
             isDarkMode={isDarkMode}
           />
         );
+      }
       case 'profile':
         return (
           <DisabilityModeView
@@ -1421,6 +1481,7 @@ export default function App() {
             onStreamingUpdate={(text) => setCurrentAIResponse(text)}
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
+            initialSettingsTab={(window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any}
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;
               if (newTab === 'progress') {
@@ -1586,15 +1647,9 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          {barSection && (
-            <SectionToolBar
-              sectionId={barSection}
-              isAr={direction === 'rtl'}
-              isDarkMode={isDarkMode}
-              isActive={isFeatureActive}
-              onSelect={(f) => openSectionFeature(barSection, f)}
-            />
-          )}
+          {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
+              sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
+              live only as chips on the home hub section cards (HomeDashboard). */}
 
           <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
             <Suspense
@@ -1610,8 +1665,7 @@ export default function App() {
           </main>
 
           {/* Global blind-first controls: floating hold-to-talk voice button,
-            triple-tap / shake SOS, and the SOS modal — available on EVERY screen
-            for blind and low-vision users. */}
+            available on EVERY screen for blind and low-vision users. */}
         {user && profile?.accessibilityMode === 'Visual' && (
           <Suspense fallback={null}>
             <GlobalVoiceControls

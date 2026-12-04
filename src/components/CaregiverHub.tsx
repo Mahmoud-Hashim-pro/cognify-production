@@ -6,7 +6,6 @@ import {
   Users,
   Download,
   Upload,
-  AlertCircle,
   CheckCircle2,
   Phone,
   MessageCircle,
@@ -17,7 +16,6 @@ import {
   Mic,
   Brain,
   FileJson,
-  Check,
   Flame,
   Smile,
   Frown,
@@ -35,7 +33,6 @@ import { UserProfile, SensoryEmotionLog } from '../types';
 import { EmergencyContact } from '../lib/contacts';
 import { decryptVisionMemory } from '../lib/userCryptoEngine';
 import { loadContacts, saveContacts, syncContactsToCloud, restoreContactsFromCloud, sendWhatsAppMessage, isValidContactPhone } from '../lib/contacts';
-import { triggerHapticAlert } from '../lib/hapticNavEngine';
 import {
   listenPendingCaregiverRequests,
   approveCaregiverLinkRequest,
@@ -187,8 +184,6 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
       toast.error(isAr ? 'حصل خطأ، حاول تاني' : isFr ? 'Une erreur est survenue' : 'Something went wrong');
     }
   };
-  const [testSent, setTestSent] = useState(false);
-
   const t = (en: string, ar: string, fr?: string) => {
     if (isAr) return ar;
     if (isFr && fr) return fr;
@@ -231,22 +226,6 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
     toast.success(t('Profile exported successfully', 'تم تصدير ملف الإعدادات بنجاح'));
   };
 
-  // Test Emergency SOS Dispatch
-  const handleTestSOS = () => {
-    triggerHapticAlert('warning');
-    const primary = contacts.find((c) => c.isPrimaryEmergency) || contacts[0];
-    if (primary && isValidContactPhone(primary.phone)) {
-      const testMsg = isAr
-        ? '🔔 تجربة نظام الطوارئ من Rafiqi: نداء الاستغاثة يعمل بنجاح!'
-        : L('🔔 Rafiqi Emergency SOS Test: Alert system is functioning correctly!');
-      sendWhatsAppMessage(primary.phone, testMsg);
-      setTestSent(true);
-      toast.success(t('Test message opened for primary contact', 'تم تجهيز رسالة التجربة للمرافق'));
-      setTimeout(() => setTestSent(false), 3000);
-    } else {
-      toast.info(t('Please add an emergency contact first', 'سجل رقم المرافق أولاً لإجراء التجربة'));
-    }
-  };
 
   // Print / Export Weekly Clinical Summary for ABA & Speech Therapists
   const handlePrintWeeklyClinicalReport = () => {
@@ -520,7 +499,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 {t('Caregiver & Specialist Command Hub', 'لوحة تحكم المرافق والمختص الطبي', 'Centre Accompagnant & Spécialiste')}
               </h1>
               <p className={`hidden sm:block text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                {t('Telemetry, safety controls, sensory pattern analytics and clinical insights', 'متابعة المؤشرات الحيوية، التحليل السريري للأنماط الحسية، تجربة الطوارئ وجواز الوصول')}
+                {t('Telemetry, safety controls, sensory pattern analytics and clinical insights', 'متابعة المؤشرات الحيوية، التحليل السريري للأنماط الحسية وجواز الوصول')}
               </p>
             </div>
           </div>
@@ -530,7 +509,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           {onOpenPassport && (
             <button
               onClick={onOpenPassport}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] hover:from-[#1f7bc4] hover:to-[#1f7bc4] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-white" />
               <span>{t('Accessibility Passport', 'جواز السفر الميسر', 'Passeport Accessibilité')}</span>
@@ -540,7 +519,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             onClick={() => {
               window.location.hash = '#parent';
             }}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#4A1224]/60 hover:bg-[#831843]/60 text-[#5BB0F0] border border-[#5BB0F0]/40 font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#2D0B16]/50 active:scale-95 transition-all cursor-pointer"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#4A1224]/60 hover:bg-[#831843]/60 text-[#5BB0F0] border border-[#5BB0F0]/40 font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#2D0B16]/50 active:scale-95 transition-all cursor-pointer"
           >
             <Heart className="w-4 h-4 text-[#5BB0F0]" />
             <span>{t('Parent Intelligence & Growth', 'بوابة ولي الأمر والنمو الإدراكي', 'Portail Parental & Croissance')}</span>
@@ -710,7 +689,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
 
           {/* ABA Routine Correlation Alert Banner */}
           {patternAnalysis.scheduleCorrelation && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-500/15 via-purple-500/15 to-indigo-500/15 border border-sky-500/40 space-y-1.5 shadow-lg">
+            <div className="p-4 rounded-2xl bg-[#1769AA]/15 border border-sky-500/40 space-y-1.5 shadow-lg">
               <div className="flex items-center gap-2 text-sky-300 font-bold text-xs">
                 <Lightbulb className="w-4 h-4 text-sky-400" />
                 <span>{t('Actionable Clinical Insight & Routine Correlation:', 'اكتشاف ارتباط سريري بالروتين اليومي (ABA Insight):')}</span>
@@ -783,31 +762,18 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           </div>
         </div>
 
-        {/* Safety & SOS Testing Section */}
+        {/* Registered Emergency Contacts */}
         <div className="p-5 rounded-3xl bg-[#150917] border border-[#4A1224]/50 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h3 className="font-black text-base flex items-center gap-2 text-white">
-                <AlertCircle className="w-5 h-5 text-rose-400" />
-                <span>{t('Safety & Emergency SOS Verification', 'فحص واختبار أمان نداء الاستغاثة والطوارئ')}</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                {t('Test the emergency dispatch pipeline to ensure caregiver notification works reliably.', 'تأكد من وصول رسائل الطوارئ لجهات الاتصال المسجلة بدون مشاكل.')}
-              </p>
-            </div>
-
-            <button
-              onClick={handleTestSOS}
-              className={`min-h-[44px] px-5 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer ${
-                testSent ? 'bg-emerald-600 text-white' : 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-950/50'
-              }`}
-            >
-              {testSent ? <Check className="w-4 h-4" /> : <Phone className="w-4 h-4" />}
-              <span>{testSent ? t('Test Sent!', 'تم الإرسال!') : t('Send Test SOS', 'إرسال نداء تجريبي')}</span>
-            </button>
+          <div>
+            <h3 className="font-black text-base flex items-center gap-2 text-white">
+              <Phone className="w-5 h-5 text-rose-400" />
+              <span>{t('Emergency Contacts', 'أرقام الطوارئ')}</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {t('The people Rafiqi alerts when a meltdown or an urgent state is logged.', 'الأشخاص اللي رفيقي ينبههم لما تتسجل حالة انفجار حسي أو حالة عاجلة.')}
+            </p>
           </div>
 
-          {/* Registered Emergency Contacts List */}
           <p className="text-xs leading-relaxed text-slate-400 bg-[#111622] border border-[#4A1224]/40 rounded-xl p-3">
             {t(
               'A caregiver\'s number is their personal data: in an emergency, their number and your location are sent to them. Only save a number after the person agrees, and you can delete it anytime.',
@@ -864,14 +830,14 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={handleExportConfig}
-              className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{t('Download JSON Backup', 'تحميل نسخة احتياطية (JSON)')}</span>
             </button>
             <button
               onClick={handlePrintWeeklyClinicalReport}
-              className="min-h-[44px] px-5 py-2.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>{t('Print Weekly Clinical Report (ABA/SLP)', 'طباعة التقرير السريري الأسبوعي (ABA/SLP)')}</span>
@@ -900,7 +866,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 value={editingPhone}
                 onChange={(e) => setEditingPhone(e.target.value)}
                 placeholder="+2010XXXXXXXX"
-                className="mt-1.5 w-full min-h-[44px] rounded-xl bg-[#111622] border border-[#4A1224]/60 px-3 py-2 text-white font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-rose-400"
+                className="mt-1.5 w-full min-h-[48px] rounded-xl bg-[#111622] border border-[#4A1224]/60 px-4 py-2.5 text-white font-mono text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-rose-400"
               />
             </label>
             <p className="text-xs leading-relaxed text-slate-400">
@@ -909,7 +875,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
                 'وقت الطوارئ، رفيقي بيبعت للرقم ده تنبيه فيه موقعك. الرقم ده بيانات شخصية بتاعته، فمتسجلوش غير لو هو موافق. وتقدر تمسحه في أي وقت.'
               )}
             </p>
-            <label className="flex items-start gap-3 cursor-pointer min-h-[44px]">
+            <label className="flex items-start gap-3 cursor-pointer min-h-[48px]">
               <input
                 type="checkbox"
                 aria-label={t('I confirm this person agreed to store their number and receive emergency alerts', 'أؤكد إن الشخص موافق على تسجيل رقمه واستقبال تنبيهات الطوارئ')}
@@ -927,13 +893,13 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             <div className="flex gap-2.5 pt-1">
               <button
                 onClick={handleSaveContactPhone}
-                className="flex-1 min-h-[48px] rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm active:scale-95 transition-all cursor-pointer"
+                className="flex-1 min-h-[48px] rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm active:scale-95 transition-all cursor-pointer"
               >
                 {editingPhone.trim() ? t('Save number', 'حفظ الرقم') : t('Remove number', 'مسح الرقم')}
               </button>
               <button
                 onClick={() => setEditingContact(null)}
-                className="min-h-[48px] px-5 rounded-2xl bg-[#17355C] text-slate-300 font-bold text-sm active:scale-95 transition-all cursor-pointer"
+                className="min-h-[48px] px-5 rounded-xl bg-[#17355C] text-slate-300 font-bold text-sm active:scale-95 transition-all cursor-pointer"
               >
                 {t('Cancel', 'إلغاء')}
               </button>

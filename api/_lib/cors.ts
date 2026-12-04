@@ -3,6 +3,7 @@
  * Strictly restricts allowed origins, supports dynamic Vercel / environment origins,
  * and handles preflight OPTIONS requests cleanly.
  */
+import { logSecurityEvent } from './securityLog.js';
 
 /**
  * Checks whether the specified origin is permitted.
@@ -97,6 +98,7 @@ export function applyCorsHeaders(req: any, res: any): boolean {
     );
 
     if (!isAllowedOrigin(origin) && !isSameHostOrigin) {
+      logSecurityEvent('bad_cors_origin', req, `origin=${origin}`);
       if (typeof res.status === 'function') {
         const s = res.status(403);
         if (s && typeof s.json === 'function') {

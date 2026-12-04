@@ -848,7 +848,7 @@ export default function AccessibilityOverlay({
                       onClick={() => setTranscription((p) => p.slice(0, -1))}
                       disabled={!transcription}
                       title={localize(profile.language, "Backspace", "مسح حرف")}
-                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-lg hover:bg-surface-3 disabled:opacity-40"
+                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-xl hover:bg-surface-3 disabled:opacity-40"
                     >
                       ⌫
                     </button>
@@ -857,7 +857,7 @@ export default function AccessibilityOverlay({
                         setTranscription("");
                       }}
                       disabled={!transcription}
-                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-lg hover:bg-surface-3 disabled:opacity-40"
+                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-xl hover:bg-surface-3 disabled:opacity-40"
                     >
                       {localize(profile.language, "Clear", "مسح")}
                     </button>
@@ -865,7 +865,7 @@ export default function AccessibilityOverlay({
                       onClick={interpretWithAI}
                       disabled={!isVisionActive || isVisionAnalyzing}
                       title={localize(profile.language, "Interpret a full word/gesture with AI", "ترجمة كلمة/إشارة كاملة بالذكاء الاصطناعي")}
-                      className="px-2 py-1 bg-primary text-white text-xs font-black uppercase rounded-lg hover:bg-primary disabled:opacity-40 flex items-center gap-1"
+                      className="px-2 py-1 bg-primary text-white text-xs font-black uppercase rounded-xl hover:bg-primary disabled:opacity-40 flex items-center gap-1"
                     >
                       {isVisionAnalyzing ? (
                         <RefreshCw className="w-3 h-3 animate-spin" />
@@ -881,7 +881,7 @@ export default function AccessibilityOverlay({
                         setTranscription("");
                       }}
                       disabled={!transcription.trim()}
-                      className="px-2 py-1 bg-emerald-500 text-white text-xs font-black uppercase rounded-lg hover:bg-emerald-600 disabled:opacity-40"
+                      className="px-2 py-1 bg-emerald-500 text-white text-xs font-black uppercase rounded-xl hover:bg-emerald-600 disabled:opacity-40"
                     >
                       {localize(profile.language, "Send", "إرسال")}
                     </button>

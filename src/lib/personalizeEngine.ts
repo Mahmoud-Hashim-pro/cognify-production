@@ -758,15 +758,6 @@ export const OFFLINE_CAPABILITY_MATRIX: OfflineCapabilityItem[] = [
     explanationEn: 'Processing heavy audio recordings requires verified cloud speech-to-text models.',
   },
   {
-    featureId: 'online_human_assist_live',
-    nameAr: 'المساعدة البشرية المباشرة وبث الفيديو الحي',
-    nameEn: 'Live Volunteer & Video Assistance',
-    worksOffline: false,
-    requiresInternet: true,
-    explanationAr: 'يتطلب بث الكاميرا والصوت اتصالاً بالشبكة للربط بالمرافق المبصر.',
-    explanationEn: 'Live video and audio stream requires network connectivity to connect with sighted companion.',
-  },
-  {
     featureId: 'online_cloud_sync',
     nameAr: 'المزامنة السحابية للتقدم الدراسي',
     nameEn: 'Cloud Profile & Progress Synchronization',

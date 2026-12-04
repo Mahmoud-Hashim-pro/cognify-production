@@ -5,6 +5,22 @@
   "description": "Rafiqi (رفيقي) — رفيق للمكفوفين وضعاف البصر: المساعد البصري بالكاميرا، وقراءة النصوص والملصقات والكتابة اليدوية، والتنقل والأماكن، وأدوات المستندات الميسرة.",
   "start_url": "/",
   "scope": "/",
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": ["image/*", "application/pdf", ".docx", ".epub", ".txt", "text/plain"]
+        }
+      ]
+    }
+  },
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0E17",

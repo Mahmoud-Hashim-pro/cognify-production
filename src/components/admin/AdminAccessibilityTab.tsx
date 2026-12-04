@@ -2,16 +2,14 @@ import { useState } from "react";
 import { UserProfile, AccessibilityMode } from "../../types";
 import { toast } from "../Toast";
 import {
-  Accessibility, Activity, Ear, CheckCircle2, AlertTriangle, Mail, Eye,
-  Mic, User as UserIcon, Brain, Search, Copy, Download, Printer
+  Accessibility, Activity, CheckCircle2, AlertTriangle, Mail, Eye,
+  User as UserIcon, Brain, Search, Copy, Download, Printer
 } from "lucide-react";
 import { sectionOf, isAccessibilityUser } from "../../lib/access";
 
 // Visual identity for disability types (Accessibility Center)
 const DISABILITY_META: Record<string, { label: string; Icon: typeof Eye; bar: string }> = {
   'Visual Impairment': { label: 'Visual', Icon: Eye, bar: 'bg-indigo-500' },
-  'Hearing Impairment': { label: 'Hearing', Icon: Ear, bar: 'bg-rose-500' },
-  'Speech Impairment': { label: 'Speech', Icon: Mic, bar: 'bg-emerald-500' },
   'Cognitive/Learning Disability': { label: 'Cognitive', Icon: Brain, bar: 'bg-purple-500' },
   'Other': { label: 'Other', Icon: UserIcon, bar: 'bg-slate-400' },
 };
@@ -60,42 +58,46 @@ const formatDate = (isoString?: string) => {
 export interface AdminAccessibilityTabProps {
   users: UserProfile[];
   copyToClipboard: (text: string, label?: string) => Promise<void>;
+  isArabic?: boolean;
 }
 
 export default function AdminAccessibilityTab({
   users,
   copyToClipboard,
+  isArabic = false,
 }: AdminAccessibilityTabProps) {
+  const t = (en: string, ar: string) => (isArabic ? ar : en);
   const [searchTerm, setSearchTerm] = useState("");
 
   const a11yAll = users.filter(isAccessibilityUser);
   const a11yActive7 = a11yAll.filter(u => daysSinceActive(u) <= 7).length;
-  const a11ySigners = a11yAll.filter(u => u.accessibilityMode === 'Sign-Only' || u.accessibilityMode === 'Vocal-Deaf').length;
   const a11yNew30 = a11yAll.filter(u => daysSinceActive(u) <= 30).length;
 
-  const disabilityCounts = Object.keys(DISABILITY_META).map((key) => ({
-    key,
-    count: a11yAll.filter(u => {
-      const raw = u.disabilityType || 'Other';
-      const canonical = DISABILITY_META[raw] ? raw : 'Other';
-      return canonical === key;
-    }).length,
-  }));
+  // Display only (owner decision): Rafiqi is a blind-first site, so every accessibility user
+  // is shown as Visual in both breakdowns. Stored disabilityType / accessibilityMode values are
+  // not read or changed here, and the total stays equal to the number of accessibility users.
+  const disabilityCounts = [{ key: 'Visual Impairment', count: a11yAll.length }];
   const maxDisability = Math.max(1, ...disabilityCounts.map(d => d.count));
 
-  const modeCounts = (Object.keys(MODE_META) as AccessibilityMode[]).map((m) => ({
-    mode: m,
-    count: a11yAll.filter(u => (u.accessibilityMode || 'None') === m).length,
-  }));
+  const modeCounts: { mode: AccessibilityMode; label: string; cls: string; count: number }[] = [
+    { mode: 'Visual', label: MODE_META['Visual'].label, cls: MODE_META['Visual'].cls, count: a11yAll.length },
+  ];
 
   const copyA11yEmails = async () => {
     const emails = a11yAll.map(u => u.email).filter(Boolean).join(', ');
-    await copyToClipboard(emails, `${a11yAll.length} email(s) copied to clipboard.`);
+    await copyToClipboard(emails, isArabic ? `تم نسخ ${a11yAll.length} بريد إلكتروني.` : `${a11yAll.length} email(s) copied to clipboard.`);
   };
 
+  const seenIdle = new Set<string>();
   const idleUsers = a11yAll
     .filter(u => { const d = daysSinceActive(u); return d >= 14 && d !== Infinity; })
-    .sort((a, b) => daysSinceActive(b) - daysSinceActive(a));
+    .sort((a, b) => daysSinceActive(b) - daysSinceActive(a))
+    .filter((u) => {
+      const key = (u.email || u.uid || '').toLowerCase().trim();
+      if (seenIdle.has(key)) return false;
+      seenIdle.add(key);
+      return true;
+    });
 
   const weeklyActivity = (() => {
     const buckets = Array.from({ length: 8 }, (_, i) => ({
@@ -138,20 +140,20 @@ export default function AdminAccessibilityTab({
     a.download = `rafiqi-accessibility-users-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
-    toast.success(`${a11yAll.length} user(s) exported.`, 'CSV downloaded');
+    toast.success(isArabic ? `تم تصدير ${a11yAll.length} مستخدم.` : `${a11yAll.length} user(s) exported.`, t('CSV downloaded', 'تم تنزيل CSV'));
   };
 
   const openMonthlyReport = () => {
     const win = window.open('', '_blank');
-    if (!win) { toast.error('Popup blocked — allow popups to print the report.', 'Report'); return; }
+    if (!win) { toast.error(t('Popup blocked — allow popups to print the report.', 'النوافذ المنبثقة محظورة — اسمحي بها لطباعة التقرير.'), t('Report', 'التقرير')); return; }
     const esc = (s: string) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]!));
     const monthName = new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
     const kpi = (label: string, value: number | string) =>
       `<div class="kpi"><div class="v">${value}</div><div class="l">${label}</div></div>`;
     const disRows = disabilityCounts.map(({ key, count }) =>
       `<tr><td>${esc(DISABILITY_META[key].label)}</td><td class="c">${count}</td></tr>`).join('');
-    const modeRows = modeCounts.map(({ mode, count }) =>
-      `<tr><td>${esc(MODE_META[mode].label)}</td><td class="c">${count}</td></tr>`).join('');
+    const modeRows = modeCounts.map(({ label, count }) =>
+      `<tr><td>${esc(label)}</td><td class="c">${count}</td></tr>`).join('');
     const weekCells = weeklyActivity.map(w =>
       `<td class="c"><div class="bar" style="height:${Math.round((w.count / maxWeekly) * 60) + 4}px"></div><div class="wl">${w.label}</div><div class="wc">${w.count}</div></td>`).join('');
     const idleRows = idleUsers.length
@@ -180,7 +182,6 @@ export default function AdminAccessibilityTab({
       <div class="kpis">
         ${kpi('إجمالي المستخدمين', a11yAll.length)}
         ${kpi('نشطون آخر 7 أيام', a11yActive7)}
-        ${kpi('مستخدمو لغة الإشارة', a11ySigners)}
         ${kpi('خاملون +14 يوم', idleUsers.length)}
       </div>
       <h2>النشاط الأسبوعي (آخر 8 أسابيع)</h2>
@@ -196,12 +197,11 @@ export default function AdminAccessibilityTab({
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: 'Special Needs Learners', value: a11yAll.length, Icon: Accessibility, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
-          { label: 'Active in Last 7 Days', value: a11yActive7, Icon: Activity, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-          { label: 'Sign Language Learners', value: a11ySigners, Icon: Ear, cls: 'bg-purple-500/15 text-purple-400 border border-purple-500/30' },
-          { label: 'Active in Last 30 Days', value: a11yNew30, Icon: CheckCircle2, cls: 'bg-[#16395E]/40 text-[#00AEB8] border border-[#00AEB8]/30' },
+          { label: t('Accessibility Users', 'مستخدمو إمكانية الوصول'), value: a11yAll.length, Icon: Accessibility, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
+          { label: t('Active in Last 7 Days', 'نشط خلال 7 أيام'), value: a11yActive7, Icon: Activity, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
+          { label: t('Active in Last 30 Days', 'نشط خلال 30 يوم'), value: a11yNew30, Icon: CheckCircle2, cls: 'bg-[#16395E]/40 text-[#4B9FE1] border border-[#4B9FE1]/30' },
         ].map(({ label, value, Icon, cls }) => (
           <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
             <div className={`p-3 rounded-2xl ${cls}`}>
@@ -222,9 +222,9 @@ export default function AdminAccessibilityTab({
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-white uppercase tracking-tight">Requires Follow-up</h3>
+              <h3 className="text-sm font-black text-white uppercase tracking-tight">{t('Requires Follow-up', 'يحتاجون متابعة')}</h3>
               <p className="text-xs font-medium text-slate-400">
-                {idleUsers.length} user{idleUsers.length === 1 ? '' : 's'} inactive for 14+ days. Reach out to verify accessibility accommodations.
+                {isArabic ? `${idleUsers.length} مستخدم غير نشط منذ أكثر من 14 يوم. تواصلي معهم للاطمئنان على وسائل الوصول.` : `${idleUsers.length} user${idleUsers.length === 1 ? '' : 's'} inactive for 14+ days. Reach out to verify accessibility accommodations.`}
               </p>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function AdminAccessibilityTab({
             ))}
             {idleUsers.length > 8 && (
               <span className="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-400">
-                +{idleUsers.length - 8} more…
+                +{idleUsers.length - 8} {t('more…', 'آخرين…')}
               </span>
             )}
           </div>
@@ -252,14 +252,14 @@ export default function AdminAccessibilityTab({
       {/* Weekly Activity & Breakdowns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
-          <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">By Registered Disability</h3>
+          <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">{t('By Registered Disability', 'حسب نوع الإعاقة المسجل')}</h3>
           <div className="space-y-3.5">
             {disabilityCounts.map(({ key, count }) => {
               const meta = DISABILITY_META[key];
               return (
                 <div key={key} className="flex items-center gap-3">
                   <meta.Icon className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span className="w-28 text-xs font-bold text-slate-200 shrink-0">{meta.label}</span>
+                  <span className="w-28 text-xs font-bold text-slate-200 shrink-0">{isArabic ? 'بصري' : meta.label}</span>
                   <div className="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
                     <div className={`h-full ${meta.bar} rounded-full transition-all`} style={{ width: `${(count / maxDisability) * 100}%` }} />
                   </div>
@@ -271,17 +271,17 @@ export default function AdminAccessibilityTab({
         </section>
 
         <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
-          <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">By Active Operational Mode</h3>
+          <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">{t('By Active Operational Mode', 'حسب وضع التشغيل المفعّل')}</h3>
           <div className="flex flex-wrap gap-2.5">
-            {modeCounts.map(({ mode, count }) => (
-              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${MODE_META[mode].cls}`}>
-                {MODE_META[mode].label}
-                <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-lg font-mono text-white">{count}</span>
+            {modeCounts.map(({ mode, label, cls, count }) => (
+              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${cls}`}>
+                {isArabic ? 'بصري' : label}
+                <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-xl font-mono text-white">{count}</span>
               </span>
             ))}
           </div>
           <p className="text-xs text-slate-400 font-medium mt-5 leading-relaxed">
-            The active operational mode represents how the learner interacts with Rafiqi in real-time (e.g., Eye Gaze, Euphonia vocal triggers, or Sign avatar).
+            {t('The active operational mode represents how the learner interacts with Rafiqi in real-time (for example screen-reader and voice-first mode).', 'وضع التشغيل المفعّل يوضح إزاي المتعلم بيتفاعل مع رفيقى فعلياً (مثل قارئ الشاشة والوضع الصوتي الأول).')}
           </p>
         </section>
       </div>
@@ -292,29 +292,29 @@ export default function AdminAccessibilityTab({
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             type="text"
-            placeholder="Search accessibility users..."
+            placeholder={t('Search accessibility users...', 'ابحثي في مستخدمي إمكانية الوصول...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
           />
         </div>
         <button
           onClick={copyA11yEmails}
           className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
         >
-          <Copy className="w-4 h-4" /> Copy All Emails
+          <Copy className="w-4 h-4" /> {t('Copy All Emails', 'نسخ كل الإيميلات')}
         </button>
         <button
           onClick={exportA11yCsv}
           className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
-          <Download className="w-4 h-4" /> Export CSV
+          <Download className="w-4 h-4" /> {t('Export CSV', 'تصدير CSV')}
         </button>
         <button
           onClick={openMonthlyReport}
           className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
-          <Printer className="w-4 h-4" /> Print Monthly Report
+          <Printer className="w-4 h-4" /> {t('Print Monthly Report', 'طباعة التقرير الشهري')}
         </button>
       </div>
     </div>

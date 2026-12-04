@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Camera, RefreshCw, Volume2 } from 'lucide-react';
+import ListenButton from './ListenButton';
+import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
+import { descriptionDetailInstruction, getDescriptionDetail } from '../lib/descriptionDetail';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 
@@ -92,7 +94,8 @@ export default function MobilityCameraTool({
     try {
       const dataUrl = await downscaleImageFile(file);
       setPreview(dataUrl);
-      const res = await readImageWithPrompt(dataUrl, isAr ? c.promptAr : c.promptEn);
+      const detailExtra = kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '';
+      const res = await readImageWithPrompt(dataUrl, (isAr ? c.promptAr : c.promptEn) + detailExtra);
       if (res.ok && res.text) {
         setText(res.text);
         onResult?.(res.text);
@@ -129,16 +132,26 @@ export default function MobilityCameraTool({
           'دي مساعدة مش مرشد. ممكن تغلط. ماتستخدمهاش عشان تقرر إن المشي أو عبور الطريق أو ركوب مركبة آمن.'
         )}
       </p>
-      <label
-        htmlFor={inputId}
-        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-      >
-        <Camera className="w-4 h-4" />
-        <span>{loc(c.btnEn, c.btnAr)}</span>
-        <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
-      </label>
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor={`${inputId}-camera`}
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+        >
+          <Camera className="w-4 h-4" />
+          <span>{loc('Take a photo with the camera', 'تصوير بالكاميرا')}</span>
+          <input id={`${inputId}-camera`} aria-label={loc('Take a photo with the camera', 'تصوير بالكاميرا')} type="file" accept="image/*" capture="environment" onChange={onPick} className="sr-only" />
+        </label>
+        <label
+          htmlFor={inputId}
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#1769AA] text-[#1769AA] dark:text-[#4B9FE1] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+        >
+          <ImageUp className="w-4 h-4" />
+          <span>{loc('Choose a photo from your device', 'اختيار صورة من الجهاز')}</span>
+          <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
+        </label>
+      </div>
       {preview && (
-        <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-xl border border-[#24476F]" />
+        <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
       )}
       {status === 'working' && (
         <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
@@ -153,14 +166,7 @@ export default function MobilityCameraTool({
       {text && (
         <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-3">
           <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
-          <button
-            type="button"
-            onClick={() => speakText(text)}
-            className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>{loc('Listen', 'استمع')}</span>
-          </button>
+          <ListenButton isAr={isAr} onSpeak={() => speakText(text)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
           <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
         </div>
       )}
