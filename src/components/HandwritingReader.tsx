@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
+import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2, AlertTriangle } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -71,14 +73,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                   )}
                 </span>
               </div>
-              <label
-                htmlFor="handwriting-upload"
-                className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-              >
-                <Camera className="w-4 h-4" />
-                <span>{loc('Take or choose a photo of the handwriting', 'صوّر أو اختار صورة الخط اليدوي')}</span>
-              </label>
-              <input id="handwriting-upload" type="file" accept="image/*" onChange={handleHandwritingPicked} className="sr-only" />
+              <ImagePickButtons id="handwriting-upload" isAr={isAr} onChange={handleHandwritingPicked} />
               {hwPreview && (
                 <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
               )}
@@ -106,14 +101,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                         : <span key={idx}>{part}</span>
                     )}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => speakText(hwText)}
-                    className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{loc('Listen to Transcript', 'استمع للنص كاملاً')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
                   <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}

@@ -332,7 +332,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         <button
           type="button"
           onClick={() => onNavigate?.('disability', 'hub')}
-          className="flex items-center gap-2 shrink-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] rounded-xl p-1 -m-1 transition-transform active:scale-95 text-start"
+          className="max-[399px]:hidden flex items-center gap-2 shrink-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] rounded-xl p-1 -m-1 transition-transform active:scale-95 text-start"
           title={t('Rafiqi Home', 'رئيسية رفيقي')}
           aria-label={t('Rafiqi Home', 'رئيسية رفيقي')}
         >

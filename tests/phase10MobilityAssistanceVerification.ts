@@ -84,7 +84,6 @@ export async function runPhase10MobilityTests() {
     'feat_sign_direction_reader',
     'feat_entrance_door_assistant',
     'feat_public_transit_assistant',
-    'feat_accessible_places_directory',
     'feat_navigation_gps_integration',
   ];
   for (const id of subFeatureIds) {

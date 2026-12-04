@@ -291,7 +291,7 @@ export default function AdminSecurityTab({
             onClick={handleShowAllActivities}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 ${
               auditLimit > 50 && !securitySearchTerm && securityUserFilter === 'all' && securityTriggerFilter === 'all'
-                ? 'bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 shadow-[#4B9FE1]/20 ring-2 ring-[#4B9FE1] font-extrabold'
+                ? 'bg-[#1769AA] text-white shadow-[#4B9FE1]/20 ring-2 ring-[#4B9FE1] font-extrabold'
                 : 'bg-slate-800 hover:bg-slate-700 text-[#4B9FE1] border border-[#4B9FE1]/30'
             }`}
             title={t('Reset all filters and load all activities from database', 'إعادة تعيين الفلاتر وتحميل كل الأنشطة')}
@@ -486,7 +486,7 @@ export default function AdminSecurityTab({
                         <p className="text-xs text-slate-400">{t('Try adjusting your search query, selected user, or trigger type.', 'جرّبي تعديل البحث أو المستخدم أو نوع المشغّل.')}</p>
                         <button
                           onClick={handleShowAllActivities}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-sky-400 via-[#4B9FE1] to-rose-600 text-slate-950 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#1769AA] text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                         >
                           <Layers className="w-3.5 h-3.5" />
                           {t('Show All Activities', 'عرض كل الأنشطة')}

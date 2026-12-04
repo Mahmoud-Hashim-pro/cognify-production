@@ -1211,6 +1211,13 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .text-\[\#F8FAFC\],
 :root:not(.dark) .tool-auto .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
 :root:not(.dark) .tool-auto .text-\[\#CBD5E1\] { color: #334155 !important; }
+
+/* Privacy/security center in light mode (root surface + cards were staying dark with unreadable text) */
+:root:not(.dark) .tool-auto.bg-\[\#0B0F14\] { background-color: #F5F9FD !important; color: #0F172A !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0B0F14\] { background-color: #F1F5F9 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
+:root:not(.dark) .tool-auto .border-\[\#33404E\] { border-color: #CBD5E1 !important; }
+:root:not(.dark) .tool-auto .text-\[\#93FFD8\] { color: #047857 !important; }
 :root:not(.dark) .tool-auto .text-\[\#94A3B8\],
 :root:not(.dark) .tool-auto .text-\[\#64748B\] { color: #475569 !important; }
 :root:not(.dark) .tool-auto .text-\[\#4B9FE1\] { color: #1769AA !important; }
@@ -1350,10 +1357,15 @@ html.high-contrast button:focus-visible {
 .tool-light button.bg-\[\#112C4F\].text-white,
 :root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }
 
+/* Light theme: productivity-style fields (text-[#F8FAFC] on a navy fill) kept a pale border and looked like loose text. */
+:root:not(.dark) .tool-auto input.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto select.text-\[\#F8FAFC\],
+:root:not(.dark) .tool-light input.text-\[\#F8FAFC\], :root:not(.dark) .tool-light textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-light select.text-\[\#F8FAFC\] {
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
+}
 /* Light theme: text boxes with white text and a dark border were flat and invisible. */
 .tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
 :root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
 }
 .tool-light input::placeholder, .tool-light textarea::placeholder,
 :root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
@@ -1543,3 +1555,62 @@ html.dark {
   --color-rafiqi-surface-elevated: #1F2933;
   --color-rafiqi-border-dark: #33404E;
 }
+
+/* Uniform comfortable control size app-wide (48px minimum for buttons and inputs).
+   The Visual Assistant page (.vision-ref) is the reference and is left untouched. */
+button:not([data-compact]):not(.vision-ref *),
+[role="button"]:not([data-compact]):not(.vision-ref *) {
+  min-height: 48px;
+  min-width: 48px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="color"]):not(.vision-ref *),
+select:not(.vision-ref *),
+textarea:not(.vision-ref *) {
+  min-height: 48px;
+}
+
+
+/* ── One soft border system (light theme) ────────────────────────────────
+   Fields: a single neutral hairline plus ONE focus ring (no stacked rings).
+   Cards, rows and sample boxes: a clear but gentle outline instead of the
+   near-white stone/slate/blue-200 borders that vanished on white. Dark theme
+   keeps its own rules. The visual assistant page (.vision-ref) is untouched. */
+:root:not(.dark) .border.border-stone-200:not(.vision-ref *),
+:root:not(.dark) .border.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border.border-gray-200:not(.vision-ref *),
+:root:not(.dark) .border.border-blue-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#1769AA]/"]:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#24476F]"]:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) {
+  border-color: #B4C3D6 !important;
+}
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) { border-width: 1px !important; }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+select:not(.vision-ref *):focus-visible,
+textarea:not(.vision-ref *):focus-visible {
+  outline: 2px solid #1769AA !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus,
+select:not(.vision-ref *):focus,
+textarea:not(.vision-ref *):focus {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+.dark select:not(.vision-ref *):focus-visible,
+.dark textarea:not(.vision-ref *):focus-visible { outline-color: #4B9FE1 !important; }
+
+/* Chat composer: the card owns the border and focus state; the text field itself is borderless. */
+#chat-composer, #chat-composer:focus, #chat-composer:focus-visible {
+  border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
+}
+:root:not(.dark) #chat-composer { color: #0F172A !important; }

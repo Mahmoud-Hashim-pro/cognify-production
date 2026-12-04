@@ -1636,7 +1636,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               <h1 className="font-bold text-sm sm:text-base text-[#F8FAFC] leading-none truncate">
                 {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
               </h1>
-              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
+              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#0D4778] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
                 Rafiqi
               </span>
             </div>
@@ -2174,7 +2174,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div className="shrink-0 p-2 sm:p-3 bg-[#17355C] border-t border-[#24476F]">
+              <div className="shrink-0 p-2 sm:p-3 pb-[80px] sm:pb-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
                 <div className="w-full space-y-2">
 
                   {/* Selected Files Preview Chips */}
@@ -2229,117 +2229,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                       accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.txt"
                     />
 
-                    <div className={`relative w-full rounded-2xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] focus-within:ring-2 focus-within:ring-[#1685B5]/20 transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
-                      
-                      {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        {/* Attachment Button (min 44x44px target) */}
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
-                          title={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
-                          className="w-10 h-10 min-w-[40px] rounded-xl flex items-center justify-center text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-                        >
-                          <Paperclip className="w-4 h-4" />
-                        </button>
-
-                        {/* Message Input Textarea */}
-                        <textarea
-                          id="chat-composer"
-                          name="chat-composer"
-                          rows={1}
-                          aria-label={getTranslation(profile.language, 'typeMessage')}
-                          placeholder={isListening ? (localize(profile.language, "Listening...", 'جاري الاستماع...')) : (localize(profile.language, "Ask Rafiqi or type a message...", "اسأل رفيقي أو اكتب رسالتك..."))}
-                          value={input + (interimTranscript ? (input ? " " : "") + interimTranscript : "")}
-                          onChange={(e) => setInput(e.target.value)}
-                          onInput={(e) => {
-                            const el = e.currentTarget;
-                            el.style.height = 'auto';
-                            el.style.height = Math.min(el.scrollHeight, 130) + 'px';
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              if (!isLoading && (input.trim() || selectedFiles.length > 0)) handleSubmit();
-                            }
-                          }}
-                          disabled={isLoading}
-                          className="p-4 flex-1 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] resize-none min-h-[36px] max-h-32 text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
-                        />
-
-                        {/* Microphone Button (min 44x44px target) */}
-                        <button
-                          type="button"
-                          onClick={toggleListening}
-                          aria-label={isListening ? localize(profile.language, "Stop voice input", "إيقاف الإدخال الصوتي") : localize(profile.language, "Start voice input", "بدء الإدخال الصوتي")}
-                          title={isListening ? "Listening... (Tap to stop)" : "Tap to Speak (Voice Input)"}
-                          className={`w-10 h-10 min-w-[40px] rounded-xl flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
-                            isListening 
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
-                              : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
-                          }`}
-                        >
-                          {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                        </button>
-
-                        {/* Listen to the latest answer (icon only, beside the input) */}
-                        {'speechSynthesis' in window && (() => {
-                          const lastAnswer = [...messages].reverse().find(
-                            (m) => m.role !== 'user' && m.id !== 'welcome' && !!m.content
-                          );
-                          const isSpeaking = !!lastAnswer && speakingMessageId === lastAnswer.id;
-                          return (
-                            <button
-                              type="button"
-                              disabled={!lastAnswer}
-                              onClick={() => lastAnswer && handleSpeak(lastAnswer)}
-                              aria-label={
-                                isSpeaking
-                                  ? localize(profile.language, 'Stop reading the last answer', 'إيقاف قراءة آخر إجابة')
-                                  : localize(profile.language, 'Listen to the last answer', 'استماع لآخر إجابة')
-                              }
-                              title={
-                                isSpeaking
-                                  ? localize(profile.language, 'Stop', 'إيقاف')
-                                  : localize(profile.language, 'Listen', 'استماع')
-                              }
-                              className={`w-10 h-10 min-w-[40px] rounded-xl flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                                isSpeaking
-                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
-                                  : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
-                              }`}
-                            >
-                              {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
-                            </button>
-                          );
-                        })()}
-
-                        {/* Send or Stop Generation Button */}
-                        {isLoading ? (
-                          <button
-                            type="button"
-                            onClick={() => { stopRef.current = true; abortRef.current?.abort(); }}
-                            title={localize(profile.language, "Stop generating", "إيقاف التوليد")}
-                            aria-label={localize(profile.language, "Stop generating", "إيقاف التوليد")}
-                            className="w-10 h-10 min-w-[40px] rounded-xl bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-                          >
-                            <Square className="w-3.5 h-3.5 fill-current" />
-                          </button>
-                        ) : (
-                          <button
-                            type="submit"
-                            disabled={!input.trim() && selectedFiles.length === 0}
-                            aria-label={localize(profile.language, "Send message", "إرسال")}
-                            className="w-10 h-10 min-w-[40px] rounded-xl bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-                          >
-                            <Send className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-
                       {/* Lower Section: Compact Tools Bar Underneath the Input */}
-                      <div className="flex items-center justify-between gap-2 pt-2 px-1 border-t border-[rgba(72,139,190,0.15)] mt-1.5 flex-wrap">
+                      <div className="flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {/* Step-by-Step / Pedagogy Mode Pill */}
                           <div className="relative">
@@ -2530,6 +2421,116 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           </button>
                         </div>
                       </div>
+
+                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                      
+                      {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        {/* Attachment Button (min 44x44px target) */}
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
+                          title={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
+                          className="order-2 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                        >
+                          <Paperclip className="w-4 h-4" />
+                        </button>
+
+                        {/* Message Input Textarea */}
+                        <textarea
+                          id="chat-composer"
+                          name="chat-composer"
+                          rows={1}
+                          aria-label={getTranslation(profile.language, 'typeMessage')}
+                          placeholder={isListening ? (localize(profile.language, "Listening...", 'جاري الاستماع...')) : (localize(profile.language, "Type a message...", "اكتب رسالتك..."))}
+                          value={input + (interimTranscript ? (input ? " " : "") + interimTranscript : "")}
+                          onChange={(e) => setInput(e.target.value)}
+                          onInput={(e) => {
+                            const el = e.currentTarget;
+                            el.style.height = 'auto';
+                            el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              if (!isLoading && (input.trim() || selectedFiles.length > 0)) handleSubmit();
+                            }
+                          }}
+                          disabled={isLoading}
+                          className="order-1 basis-full w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-3 py-3 outline-none resize-none min-h-[48px] max-h-32 text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                        />
+
+                        {/* Microphone Button (min 44x44px target) */}
+                        <button
+                          type="button"
+                          onClick={toggleListening}
+                          aria-label={isListening ? localize(profile.language, "Stop voice input", "إيقاف الإدخال الصوتي") : localize(profile.language, "Start voice input", "بدء الإدخال الصوتي")}
+                          title={isListening ? "Listening... (Tap to stop)" : "Tap to Speak (Voice Input)"}
+                          className={`order-3 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                            isListening 
+                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
+                              : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
+                          }`}
+                        >
+                          {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                        </button>
+
+                        {/* Listen to the latest answer (icon only, beside the input) */}
+                        {'speechSynthesis' in window && (() => {
+                          const lastAnswer = [...messages].reverse().find(
+                            (m) => m.role !== 'user' && m.id !== 'welcome' && !!m.content
+                          );
+                          const isSpeaking = !!lastAnswer && speakingMessageId === lastAnswer.id;
+                          return (
+                            <button
+                              type="button"
+                              disabled={!lastAnswer}
+                              onClick={() => lastAnswer && handleSpeak(lastAnswer)}
+                              aria-label={
+                                isSpeaking
+                                  ? localize(profile.language, 'Stop reading the last answer', 'إيقاف قراءة آخر إجابة')
+                                  : localize(profile.language, 'Listen to the last answer', 'استماع لآخر إجابة')
+                              }
+                              title={
+                                isSpeaking
+                                  ? localize(profile.language, 'Stop', 'إيقاف')
+                                  : localize(profile.language, 'Listen', 'استماع')
+                              }
+                              className={`order-4 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                isSpeaking
+                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
+                                  : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
+                              }`}
+                            >
+                              {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                            </button>
+                          );
+                        })()}
+
+                        {/* Send or Stop Generation Button */}
+                        {isLoading ? (
+                          <button
+                            type="button"
+                            onClick={() => { stopRef.current = true; abortRef.current?.abort(); }}
+                            title={localize(profile.language, "Stop generating", "إيقاف التوليد")}
+                            aria-label={localize(profile.language, "Stop generating", "إيقاف التوليد")}
+                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                          >
+                            <Square className="w-3.5 h-3.5 fill-current" />
+                          </button>
+                        ) : (
+                          <button
+                            type="submit"
+                            disabled={!input.trim() && selectedFiles.length === 0}
+                            aria-label={localize(profile.language, "Send message", "إرسال")}
+                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                          >
+                            <Send className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+
 
                     </div>
                   </form>

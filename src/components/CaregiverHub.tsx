@@ -509,7 +509,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           {onOpenPassport && (
             <button
               onClick={onOpenPassport}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] hover:from-[#1f7bc4] hover:to-[#1f7bc4] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-white" />
               <span>{t('Accessibility Passport', 'جواز السفر الميسر', 'Passeport Accessibilité')}</span>
@@ -689,7 +689,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
 
           {/* ABA Routine Correlation Alert Banner */}
           {patternAnalysis.scheduleCorrelation && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-500/15 via-purple-500/15 to-indigo-500/15 border border-sky-500/40 space-y-1.5 shadow-lg">
+            <div className="p-4 rounded-2xl bg-[#1769AA]/15 border border-sky-500/40 space-y-1.5 shadow-lg">
               <div className="flex items-center gap-2 text-sky-300 font-bold text-xs">
                 <Lightbulb className="w-4 h-4 text-sky-400" />
                 <span>{t('Actionable Clinical Insight & Routine Correlation:', 'اكتشاف ارتباط سريري بالروتين اليومي (ABA Insight):')}</span>

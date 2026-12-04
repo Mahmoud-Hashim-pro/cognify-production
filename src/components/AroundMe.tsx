@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import { Compass, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -109,7 +110,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
   };
 
   return (
-    <section aria-label={loc("What's around me", 'إيه اللي حواليا')} className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-5 shadow-lg space-y-3 text-start">
+    <section aria-label={loc("What's around me", 'إيه اللي حواليا')} className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-3 text-start">
       <h2 className="text-base font-bold text-[#F8FAFC]">{loc("What's around me", 'إيه اللي حواليا')}</h2>
       <p className="text-xs text-[#A9C4DD]">
         {loc(
@@ -127,7 +128,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
         type="button"
         onClick={run}
         disabled={status === 'working'}
-        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+        className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
       >
         {status === 'working' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}
         <span>{loc("Tell me what's around me", 'قولّي إيه اللي حواليا')}</span>
@@ -137,7 +138,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
       {items.length > 0 && (
         <ul className="space-y-2">
           {items.slice(0, 8).map((p, i) => (
-            <li key={i} className="p-3 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC]">
+            <li key={i} className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC]">
               <span className="font-bold">{p.name}</span>
               <span className="block text-xs text-[#A9C4DD]">
                 {describeDistance(p.meters, isAr)}, {describeDirection(p.bearing, heading, isAr)}
@@ -148,14 +149,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
         </ul>
       )}
       {summary && (
-        <button
-          type="button"
-          onClick={() => speakText(summary)}
-          className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-        >
-          <Volume2 className="w-4 h-4" />
-          <span>{loc('Listen', 'استمع')}</span>
-        </button>
+        <ListenButton isAr={isAr} onSpeak={() => speakText(summary)} className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
       )}
     </section>
   );

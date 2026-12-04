@@ -1,4 +1,5 @@
 import { localize, isArabicLocale, L } from '../lib/translations';
+import ImagePickButtons from './ImagePickButtons';
 import React, { useState, useEffect, useMemo } from 'react';
 import { UserProfile, EducationLevel, AccessibilityMode, LanguagePreference } from '../types';
 import { 
@@ -708,6 +709,12 @@ export default function ProfilePage({
                 )}
 
               </div>
+
+              {isEditing && (
+                <div className="w-full mt-4">
+                  <ImagePickButtons id="profile-photo-pick" isAr={profile.language === 'Arabic'} onChange={handlePhotoUpload} capture="user" />
+                </div>
+              )}
 
               {/* Student Name */}
               <h2 className="text-xl sm:text-2xl font-black text-[#F4F7FB] mt-4 tracking-tight">

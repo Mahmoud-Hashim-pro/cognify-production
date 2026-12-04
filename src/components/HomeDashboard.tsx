@@ -468,9 +468,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     <div className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors">
                       <SecIcon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
-                      {sec.numericOrder}
-                    </span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">

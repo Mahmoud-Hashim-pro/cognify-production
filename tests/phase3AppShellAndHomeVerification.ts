@@ -148,7 +148,7 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
 
   // Exactly Six Section Cards
   assert(homeDashboardCode.includes('PRODUCT_SECTIONS.map'), 'HomeDashboard must render all 6 official product section cards');
-  assert(homeDashboardCode.includes('sec.numericOrder'), 'HomeDashboard section cards must display numeric badges (1-6)');
+  assert(!homeDashboardCode.includes('{sec.numericOrder}'), 'HomeDashboard section cards must not show numbered badges');
   assert(homeDashboardCode.includes('sec.taglineEn') || homeDashboardCode.includes('sec.titleEn'), 'HomeDashboard section cards display titles and taglines');
 
   // Real History Data Invariant (Zero Fake Data)

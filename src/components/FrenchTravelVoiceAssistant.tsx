@@ -569,8 +569,8 @@ Return STRICT JSON:
       </div>
 
       {/* Header */}
-      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex items-center justify-between shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
-        <div className="flex items-center gap-3">
+      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
+        <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
           {onNavigateBack && (
             <button
               type="button"
@@ -597,11 +597,11 @@ Return STRICT JSON:
           <div className="flex items-center gap-3">
             <span className="text-2xl shadow-sm rounded-xl">🇫🇷</span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-base font-black tracking-tight text-white">
                   {localize(profile.language, 'France Travel & Voice Companion', 'مساعد السفر والصوت لفرنسا')}
                 </h1>
-                <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
+                <span className="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
                   fr-FR HD
                 </span>
               </div>
@@ -613,12 +613,12 @@ Return STRICT JSON:
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-1 w-full sm:w-auto bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('interpreter')}
             className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'interpreter'
-                ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-white shadow-lg shadow-[#38BDF8]/20'
+                ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -629,7 +629,7 @@ Return STRICT JSON:
             onClick={() => setActiveTab('phrasebook')}
             className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'phrasebook'
-                ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-white shadow-lg shadow-[#38BDF8]/20'
+                ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -682,7 +682,7 @@ Return STRICT JSON:
                 }}
                 className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                   interpreterMode === 'traveler-speaks'
-                    ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-white shadow-lg shadow-[#38BDF8]/20'
+                    ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -704,7 +704,7 @@ Return STRICT JSON:
                 }}
                 className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                   interpreterMode === 'local-speaks'
-                    ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-white shadow-lg shadow-[#38BDF8]/20'
+                    ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -793,7 +793,7 @@ Return STRICT JSON:
                     className={`px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2.5 shadow-lg transition-all active:scale-95 ${
                       isListening
                         ? 'bg-rose-500 text-white animate-pulse shadow-rose-500/30'
-                        : 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-[#38BDF8]/20'
+                        : 'bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-[#38BDF8]/20'
                     }`}
                   >
                     {isListening ? (
@@ -922,7 +922,7 @@ Return STRICT JSON:
                 <div className="flex justify-end">
                   <button
                     onClick={() => speakText(translatedResult.frText, 'French')}
-                    className="px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-[#38BDF8]/20 active:scale-95 transition-all flex items-center gap-2"
+                    className="px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-lg shadow-[#38BDF8]/20 active:scale-95 transition-all flex items-center gap-2"
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>{localize(profile.language, 'Repeat in French', 'إعادة النطق بالفرنسية')}</span>
@@ -954,7 +954,7 @@ Return STRICT JSON:
                   onClick={() => setSelectedCategory(id)}
                   className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-2xl whitespace-nowrap transition-all active:scale-95 ${
                     selectedCategory === id
-                      ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-white shadow-lg shadow-[#38BDF8]/20'
+                      ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                       : 'bg-[#0E0610] border border-[#4A1224]/60 text-slate-400 hover:text-white hover:border-[#4A1224]/50'
                   }`}
                 >
@@ -998,7 +998,7 @@ Return STRICT JSON:
                           onClick={() => handleSpeakPhrase(phrase)}
                           className={`p-2.5 rounded-xl transition-all active:scale-95 ${
                             speakingPhraseId === phrase.id
-                              ? 'bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 text-slate-900 shadow-lg shadow-[#38BDF8]/20'
+                              ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                               : 'bg-[#080409] border border-[#4A1224]/60 hover:border-[#38BDF8]/40 hover:text-[#38BDF8] text-slate-400'
                           }`}
                           title="Listen in French"
@@ -1190,7 +1190,7 @@ Return STRICT JSON:
           <div className="flex justify-center gap-4">
             <button
               onClick={() => speakText(fullscreenCard.fr, 'French')}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-400 via-[#38BDF8] to-rose-600 hover:from-sky-400 hover:to-blue-500 text-white text-sm font-black uppercase tracking-wider flex items-center gap-3 shadow-2xl shadow-[#38BDF8]/20 hover:scale-105 active:scale-95 transition-all"
+              className="px-8 py-4 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-black uppercase tracking-wider flex items-center gap-3 shadow-2xl shadow-[#38BDF8]/20 hover:scale-105 active:scale-95 transition-all"
             >
               <Volume2 className="w-5 h-5" />
               <span>{localize(profile.language, 'Speak in French Aloud', 'نطق بالفرنسية بصوت عالٍ')}</span>

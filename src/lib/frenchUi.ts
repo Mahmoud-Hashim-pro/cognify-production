@@ -3450,6 +3450,7 @@ export const FR_UI: Record<string, string> = {
  "Your strongest piece of rationale or empirical proof.": "Votre argument ou preuve empirique le plus solide.",
  "Explain a Lesson": "Expliquer une leçon",
  "Ask Rafiqi or type a message...": "Demandez à Rafiqi ou écrivez un message...",
+ "Type a message...": "Écrivez un message...",
  "Show less": "Afficher moins",
  "Read more": "Lire la suite",
  "OCR & Signs": "OCR et signes",

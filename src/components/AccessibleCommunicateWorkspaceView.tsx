@@ -13,6 +13,8 @@
  * 6. Currency & Payment Guidance with anti-transaction and anti-counterfeiting guards
  */
 
+import ListenButton from './ListenButton';
+import ImagePickButtons from './ImagePickButtons';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import React, { useState, useEffect, useRef } from 'react';
@@ -504,9 +506,6 @@ ${incomingMessageText}`;
                 <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
                   <IconComponent className="w-4 h-4" aria-hidden="true" />
                 </span>
-                <span className="absolute -top-1.5 -end-1.5 w-4 h-4 rounded-full bg-[#1769AA] text-white ring-2 ring-white text-[9px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">
-                  {idx + 1}
-                </span>
               </span>
               <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
               <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
@@ -592,7 +591,7 @@ ${incomingMessageText}`;
                     <button
                       type="button"
                       onClick={handleDisconnectAssistance}
-                      className="min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black flex items-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      className="flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-black flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
                       <PhoneOff className="w-4 h-4" />
                       <span>{localize(profile.language, 'End & Stop Stream Now', 'إنهاء الاتصال وقطع البث فوراً')}</span>
@@ -1011,14 +1010,7 @@ ${incomingMessageText}`;
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
                 </h4>
-                <label
-                  htmlFor="social-image-upload"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer transition-all"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Choose a photo', 'اختار صورة')}</span>
-                </label>
-                <input id="social-image-upload" type="file" accept="image/*" onChange={handleSocialImagePicked} className="sr-only" />
+                <ImagePickButtons id="social-image-upload" isAr={isAr} onChange={handleSocialImagePicked} />
                 {socialPreview && (
                   <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
                 )}
@@ -1037,14 +1029,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8]">
                       {localize(profile.language, 'AI descriptions can be wrong. Do not rely on this for anything important.', 'وصف الذكاء الاصطناعي ممكن يغلط. ماتعتمدش عليه في حاجة مهمة.')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => speakText(socialDescription)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>{localize(profile.language, 'Listen to Description', 'استمع للوصف')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
                   <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
@@ -1072,7 +1057,7 @@ ${incomingMessageText}`;
                       type="button"
                       disabled={!incomingMessageText.trim() || replyStatus === 'working'}
                       onClick={() => handleDraftReply(t)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                      className={`flex-1 min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer disabled:opacity-70 ${
                         replyTone === t && replyText
                           ? 'bg-[#1769AA] text-white shadow-sm'
                           : 'bg-[#112C4F] text-[#94A3B8] border border-[#24476F]'
@@ -1127,14 +1112,7 @@ ${incomingMessageText}`;
                         {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                         <span>{isCopied ? localize(profile.language, 'Copied!', 'تم النسخ!') : localize(profile.language, 'Copy the reply', 'انسخ الرد')}</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => speakText(replyText)}
-                        className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                        <span>{localize(profile.language, 'Listen to Draft', 'استمع للمسودة')}</span>
-                      </button>
+                      <ListenButton isAr={isAr} onSpeak={() => speakText(replyText)} className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Draft', 'استمع للمسودة')} />
                     </div>
                   </div>
                 )}
@@ -1236,14 +1214,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8] leading-relaxed">{paymentResult.guidanceTextAr}</p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => speakText(paymentResult.spokenGuidanceAr)}
-                    className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(paymentResult.spokenGuidanceAr)} className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')} />
                 </div>
               )}
             </div>

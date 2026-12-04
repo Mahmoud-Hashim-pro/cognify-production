@@ -80,6 +80,14 @@ interface AccessibleBookStudioViewProps {
   toggleTheme?: () => void;
 }
 
+const TEMPLATE_GROUPS: Array<{ id: string; titleAr: string; titleEn: string; variants: BookTemplateType[] }> = [
+  { id: 'books', titleAr: 'كتاب وبحث', titleEn: 'Book & Research', variants: ['textbook', 'research_document'] },
+  { id: 'guide', titleAr: 'دليل المعلم', titleEn: 'Teacher Guide', variants: ['teacher_guide'] },
+  { id: 'notes', titleAr: 'مذكرة وشرح درس', titleEn: 'Lesson Notes', variants: ['lesson_notes'] },
+  { id: 'practice', titleAr: 'تدريبات وأنشطة', titleEn: 'Practice & Activities', variants: ['worksheet', 'workbook'] },
+  { id: 'tests', titleAr: 'اختبارات وأسئلة', titleEn: 'Exams & Questions', variants: ['exam', 'question_bank'] },
+];
+
 export default function AccessibleBookStudioView({
   profile,
   onNavigateBack,
@@ -733,7 +741,7 @@ export default function AccessibleBookStudioView({
               {/* Clear Warning About Unsupported Source Formatting */}
               <div
                 data-testid="unsupported-formatting-warning"
-                className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-600 dark:text-sky-300 text-xs flex items-start gap-2.5"
+                className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-800 dark:text-sky-300 text-xs flex items-start gap-2.5"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
@@ -773,12 +781,12 @@ export default function AccessibleBookStudioView({
                   }
                 />
 
-                <div className="flex items-center justify-end pt-2">
+                <div className="flex items-center pt-2">
                   <button
                     type="button"
                     onClick={() => setActiveStep(2)}
                     disabled={!rawContent.trim()}
-                    className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                   >
                     <span>{isArLocale ? 'متابعة: اختيار القالب والتنسيق' : L('Next: Template & Layout')}</span>
                     <ChevronRight className={`w-4 h-4 ${isArLocale ? 'rotate-180' : ''}`} />
@@ -808,25 +816,30 @@ export default function AccessibleBookStudioView({
                 </p>
               </div>
 
-              {/* 8 Document Template Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {(Object.keys(TEMPLATE_PRESETS) as BookTemplateType[]).map((tmplKey) => {
-                  const preset = TEMPLATE_PRESETS[tmplKey];
-                  const isSelected = metadata.template === tmplKey;
+              {/* 5 template groups; two of them hold a two-option toggle. All 8 presets stay available. */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" data-testid="template-groups">
+                {TEMPLATE_GROUPS.map((group) => {
+                  const inGroup = group.variants.includes(metadata.template as BookTemplateType);
+                  const activeKey = (inGroup ? metadata.template : group.variants[0]) as BookTemplateType;
+                  const preset = TEMPLATE_PRESETS[activeKey];
+                  const isSelected = inGroup;
                   return (
-                    <button
-                      key={tmplKey}
-                      type="button"
-                      onClick={() => handleSelectTemplate(tmplKey)}
-                      className={`p-4 rounded-xl border text-start flex flex-col justify-between transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    <div
+                      key={group.id}
+                      className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 transition-all ${
                         isSelected
                           ? 'border-[#1769AA] bg-[#EAF4FC] dark:bg-[#1769AA]/15 ring-2 ring-[#1769AA] shadow-md'
                           : isDarkMode
-                          ? 'border-stone-800 bg-rafiqi-surface-dark hover:border-[#1769AA]/60'
-                          : 'border-stone-200 bg-white hover:border-[#1769AA]/40 shadow-sm'
+                          ? 'border-stone-800 bg-rafiqi-surface-dark'
+                          : 'border-stone-200 bg-white shadow-sm'
                       }`}
                     >
-                      <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTemplate(activeKey)}
+                        aria-pressed={isSelected}
+                        className="text-start space-y-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] rounded-lg"
+                      >
                         <div className="flex items-center justify-between">
                           <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                             isSelected ? 'bg-[#1769AA] text-white' : 'bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]'
@@ -835,20 +848,46 @@ export default function AccessibleBookStudioView({
                           </div>
                           {isSelected && <Check className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />}
                         </div>
-                        <h3 className={`font-bold text-xs sm:text-sm ${isSelected ? 'text-[#0D4778] dark:text-[#4B9FE1]' : ''}`}>
-                          {isArLocale ? preset.labelAr : L(preset.labelEn)}
+                        <h3 className={`font-bold text-sm ${isSelected ? 'text-[#0D4778] dark:text-[#4B9FE1]' : ''}`}>
+                          {isArLocale ? group.titleAr : L(group.titleEn)}
                         </h3>
                         <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
                           {isArLocale ? preset.descriptionAr : L(preset.descriptionEn)}
                         </p>
-                      </div>
+                      </button>
 
-                      <div className="pt-3 border-t border-stone-200 dark:border-stone-800/80 mt-3 flex items-center justify-between text-xs text-stone-400 font-bold">
+                      {group.variants.length > 1 && (
+                        <div role="group" aria-label={isArLocale ? 'نوع القالب' : L('Template type')} className="grid grid-cols-2 gap-2">
+                          {group.variants.map((vKey) => {
+                            const vp = TEMPLATE_PRESETS[vKey];
+                            const vActive = metadata.template === vKey;
+                            return (
+                              <button
+                                key={vKey}
+                                type="button"
+                                onClick={() => handleSelectTemplate(vKey)}
+                                aria-pressed={vActive}
+                                className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                                  vActive
+                                    ? 'bg-[#1769AA] border-[#1769AA] text-white'
+                                    : isDarkMode
+                                    ? 'border-[#33404E] text-stone-200'
+                                    : 'border-[#B4C3D6] text-stone-700 bg-white'
+                                }`}
+                              >
+                                {isArLocale ? vp.labelAr : L(vp.labelEn)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="pt-3 border-t border-stone-200 dark:border-stone-800/80 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 font-bold">
                         <span>{preset.defaultCover ? (isArLocale ? '✓ غلاف' : L('✓ Cover')) : (isArLocale ? 'ترويسة' : L('Header'))}</span>
                         <span>{preset.defaultToc ? (isArLocale ? '✓ فهرس' : L('✓ TOC')) : ''}</span>
                         <span>{preset.defaultAnswerStyle !== 'none' ? (isArLocale ? '✓ مساحات حل' : L('✓ Answers')) : ''}</span>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -969,12 +1008,12 @@ export default function AccessibleBookStudioView({
                   </label>
                 </div>
 
-                <div className="flex items-center justify-between pt-4 border-t border-stone-200 dark:border-stone-800">
+                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                   <button
                     type="button"
                     onClick={() => setActiveStep(1)}
-                    className={`px-4 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                      isDarkMode ? 'border-stone-800 text-stone-300' : 'border-stone-200 text-stone-700'
+                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 ${
+                      isDarkMode ? 'border-[#33404E] text-stone-200' : 'border-[#1769AA] text-[#1769AA] bg-white'
                     }`}
                   >
                     {isArLocale ? 'الرجوع للمحتوى' : L('Back to Content')}
@@ -983,7 +1022,7 @@ export default function AccessibleBookStudioView({
                   <button
                     type="button"
                     onClick={() => setActiveStep(3)}
-                    className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                   >
                     <span>{isArLocale ? 'متابعة: مراجعة الهيكل والأسئلة' : L('Next: Outline & Questions')}</span>
                     <ChevronRight className={`w-4 h-4 ${isArLocale ? 'rotate-180' : ''}`} />
@@ -1034,7 +1073,7 @@ export default function AccessibleBookStudioView({
                     <button
                       type="button"
                       onClick={() => setActiveStep(1)}
-                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                     >
                       {isArLocale ? 'الرجوع لإضافة المحتوى' : L('Back to add content')}
                     </button>
@@ -1174,12 +1213,12 @@ export default function AccessibleBookStudioView({
                 })}
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-stone-200 dark:border-stone-800">
+              <div className="grid grid-cols-2 gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
                 <button
                   type="button"
                   onClick={() => setActiveStep(2)}
-                  className={`px-4 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                    isDarkMode ? 'border-stone-800 text-stone-300' : 'border-stone-200 text-stone-700'
+                  className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 ${
+                    isDarkMode ? 'border-[#33404E] text-stone-200' : 'border-[#1769AA] text-[#1769AA] bg-white'
                   }`}
                 >
                   {isArLocale ? 'الرجوع للقوالب' : L('Back to Templates')}
@@ -1189,7 +1228,7 @@ export default function AccessibleBookStudioView({
                   type="button"
                   onClick={() => setActiveStep(4)}
                   disabled={sections.length === 0}
-                  className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                  className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                 >
                   <span>{isArLocale ? 'متابعة: التصدير والمعاينة النهائية' : L('Next: Export & Download')}</span>
                   <ChevronRight className={`w-4 h-4 ${isArLocale ? 'rotate-180' : ''}`} />
@@ -1219,7 +1258,7 @@ export default function AccessibleBookStudioView({
                     <button
                       type="button"
                       onClick={() => setActiveStep(1)}
-                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs active:scale-95 transition-all cursor-pointer"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm disabled:opacity-50"
                     >
                       {isArLocale ? 'الرجوع للخطوة الأولى' : L('Back to Step 1')}
                     </button>
@@ -1361,12 +1400,12 @@ export default function AccessibleBookStudioView({
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
+                <div className="grid grid-cols-2 gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setActiveStep(3)}
-                    className={`px-4 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                      isDarkMode ? 'border-stone-800 text-stone-300' : 'border-stone-200 text-stone-700'
+                    className={`w-full min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 ${
+                      isDarkMode ? 'border-[#33404E] text-stone-200' : 'border-[#1769AA] text-[#1769AA] bg-white'
                     }`}
                   >
                     {isArLocale ? 'الرجوع للهيكل' : L('Back to Outline')}
@@ -1375,7 +1414,7 @@ export default function AccessibleBookStudioView({
                   <button
                     type="button"
                     onClick={handleDownloadDocx}
-                    className="px-6 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm"
+                    className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm"
                   >
                     <Download className="w-4 h-4" />
                     <span>{isArLocale ? 'تحميل المستند الآن (.docx)' : L('Download Document Now (.docx)')}</span>

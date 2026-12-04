@@ -139,7 +139,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
         {/* Trust & Transparency card removed: it showed hardcoded test, threat, audit and retention claims that were not generated from real data. */}
 
         <p className="text-center text-xs text-slate-500 font-medium">
-          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-rafiqi-focus hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
+          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-sky-700 hover:text-sky-900 dark:text-rafiqi-focus dark:hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
         </p>
       </div>
     </div>

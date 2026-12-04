@@ -280,7 +280,7 @@ export default function SectionLandingView({
             descEn: 'Bus route reader with uncertainty warnings, verified directory, and official GPS integration.',
             descAr: 'قراءة أرقام الحافلات، دليل المنشآت الميسرة الموثقة، وتكامل الخرائط المعتمدة بتصريح مسبق.',
             icon: Navigation,
-            featureIds: ['feat_public_transit_assistant', 'feat_accessible_places_directory', 'feat_navigation_gps_integration'],
+            featureIds: ['feat_public_transit_assistant', 'feat_navigation_gps_integration'],
           },
           {
             id: 'grp_hazard_radar',

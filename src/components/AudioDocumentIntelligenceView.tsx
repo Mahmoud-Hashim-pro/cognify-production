@@ -9,6 +9,7 @@
  * 4. Phase 6.4 — Advanced Reading (accessible table reader cell-by-cell nav, math equation verbalizer, dictionary/translation, vocabulary assistant, Braille Unicode translation)
  */
 
+import ListenButton from './ListenButton';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { readImageWithPrompt } from '../lib/visionRead';
@@ -2417,14 +2418,7 @@ export default function AudioDocumentIntelligenceView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={readCurrentPageAloud}
-                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                      <span>{isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
                     <button
                       type="button"
                       onClick={pauseOrStopAudio}
@@ -3020,7 +3014,6 @@ export default function AudioDocumentIntelligenceView({
                     <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                       <Grid className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">1</span>
                   </span>
                   <h2 id="table-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ الجداول الميسر خلية بخلية' : L('Accessible Cell-by-Cell Table Reader')}</span>
@@ -3104,7 +3097,6 @@ export default function AudioDocumentIntelligenceView({
                     <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                       <Calculator className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">2</span>
                   </span>
                   <h2 id="math-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
@@ -3127,14 +3119,7 @@ export default function AudioDocumentIntelligenceView({
                     aria-label={isAr ? 'صيغة المعادلة الرياضية' : L('Mathematical expression formula')}
                   />
 
-                  <button
-                    type="button"
-                    onClick={handleVerbalizeMath}
-                    className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{isAr ? 'نطق المعادلة لفظياً' : L('Verbalize Equation Aloud')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => handleVerbalizeMath()} className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center justify-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'نطق المعادلة لفظياً' : L('Verbalize Equation Aloud')} />
 
                   {verbalizedMath && (
                     <div className="p-3.5 rounded-2xl bg-[#0D2542] border border-[#1769AA]/40 space-y-1">
@@ -3156,7 +3141,6 @@ export default function AudioDocumentIntelligenceView({
                   <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                     <BookMarked className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">3</span>
                 </span>
                 <h2 id="braille-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                   <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية' : L('Refreshable Braille Display Compatibility')}</span>

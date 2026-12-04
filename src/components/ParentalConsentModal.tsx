@@ -391,7 +391,7 @@ export default function ParentalConsentModal({
             <button
               type="submit"
               disabled={isSubmitting || !agreedToTerms}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 font-black text-sm flex items-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-black text-sm flex items-center gap-2 shadow-lg shadow-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>

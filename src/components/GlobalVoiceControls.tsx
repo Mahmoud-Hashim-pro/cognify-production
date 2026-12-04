@@ -261,7 +261,6 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         </span>
       </button>
       </div>
-
     </>
   );
 };

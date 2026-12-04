@@ -26,28 +26,7 @@ interface ChatWorkspacePanelProps {
   messageCount?: number;
 }
 
-const DEFAULT_SUBJECTS_BY_FIELD: Record<string, StudySubject[]> = {
-  Engineering: [
-    { id: 'sub-1', name: 'Neural Networks & Deep Learning', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
-    { id: 'sub-2', name: 'Linear Algebra & Matrices', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
-    { id: 'sub-3', name: 'Operating Systems & Concurrency', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
-  ],
-  Medicine: [
-    { id: 'sub-1', name: 'Clinical Neuroanatomy', icon: 'brain', progress: 0, color: 'from-sky-400 via-[0A96A5] to-rose-600' },
-    { id: 'sub-2', name: 'Cardiovascular Physiology', icon: 'sparkles', progress: 0, color: 'from-rose-500 to-sky-500' },
-    { id: 'sub-3', name: 'Pharmacokinetics & Dosage', icon: 'book', progress: 0, color: 'from-emerald-500 to-rose-600' },
-  ],
-  Business: [
-    { id: 'sub-1', name: 'Corporate Financial Modeling', icon: 'math', progress: 0, color: 'from-emerald-500 to-rose-600' },
-    { id: 'sub-2', name: 'Strategic Market Analytics', icon: 'sparkles', progress: 0, color: 'from-indigo-500 to-rose-600' },
-    { id: 'sub-3', name: 'Microeconomic Principles', icon: 'book', progress: 0, color: 'from-blue-500 to-indigo-600' },
-  ],
-  General: [
-    { id: 'sub-1', name: 'Neural Networks & AI Basics', icon: 'brain', progress: 0, color: 'from-sky-400 to-indigo-600' },
-    { id: 'sub-2', name: 'Linear Algebra & Calculus', icon: 'math', progress: 0, color: 'from-blue-500 to-rose-600' },
-    { id: 'sub-3', name: 'Algorithms & Problem Solving', icon: 'cpu', progress: 0, color: 'from-indigo-500 to-purple-600' },
-  ],
-};
+// No pre-filled sample subjects: the list starts empty and holds only subjects the student adds.
 
 export default function ChatWorkspacePanel({
   profile,
@@ -70,8 +49,7 @@ export default function ChatWorkspacePanel({
       }
     } catch {}
 
-    const fieldDefaults = DEFAULT_SUBJECTS_BY_FIELD[profile.field || 'General'] || DEFAULT_SUBJECTS_BY_FIELD.General;
-    return fieldDefaults.map(s => ({ ...s, progress: 0 }));
+    return [];
   });
 
   const [isAdding, setIsAdding] = useState(false);
@@ -118,7 +96,7 @@ export default function ChatWorkspacePanel({
       name: newSubjectName.trim(),
       icon: 'sparkles',
       progress: 0,
-      color: 'from-sky-400 via-[0A96A5] to-rose-600',
+      color: 'from-[#1769AA] to-[#4B9FE1]',
     };
     const updated = [...subjects, newSub];
     setSubjects(updated);
@@ -135,12 +113,12 @@ export default function ChatWorkspacePanel({
 
   const getSubjectIcon = (icon: StudySubject['icon']) => {
     switch (icon) {
-      case 'brain': return <Brain className="w-4 h-4 text-[0A96A5]" />;
+      case 'brain': return <Brain className="w-4 h-4 text-[#0A96A5]" />;
       case 'math': return <Sigma className="w-4 h-4 text-blue-400" />;
       case 'cpu': return <Cpu className="w-4 h-4 text-indigo-400" />;
       case 'book': return <BookOpen className="w-4 h-4 text-emerald-400" />;
       case 'sparkles': return <Sparkles className="w-4 h-4 text-sky-400" />;
-      default: return <Brain className="w-4 h-4 text-[0A96A5]" />;
+      default: return <Brain className="w-4 h-4 text-[#0A96A5]" />;
     }
   };
 
@@ -172,7 +150,7 @@ export default function ChatWorkspacePanel({
           onClick={onClose}
           aria-label="Collapse Workspace"
           title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
-          className="hidden xl:flex absolute -end-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[0A203A] border border-[16395E]/70 hover:border-[0A96A5]/50 rounded-e-xl items-center justify-center text-slate-400 hover:text-[0A96A5] shadow-xl transition-all active:scale-95 group cursor-pointer"
+          className="hidden xl:flex absolute -end-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[#0A203A] border border-[#16395E]/70 hover:border-[#0A96A5]/50 rounded-e-xl items-center justify-center text-slate-400 hover:text-[#0A96A5] shadow-xl transition-all active:scale-95 group cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform" />
         </button>
@@ -180,17 +158,17 @@ export default function ChatWorkspacePanel({
 
       <div className="space-y-4">
         {/* Workspace Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-[16395E]/50">
+        <div className="flex items-center justify-between pb-2 border-b border-[#16395E]/50">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-[16395E]/40 border border-[0A96A5]/40 text-[0A96A5] shadow-sm">
+            <div className="p-1.5 rounded-xl bg-[#16395E]/40 border border-[#0A96A5]/40 text-[#0A96A5] shadow-sm">
               <FolderGit2 className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-1.5">
                 {localize(profile.language, 'Workspace', 'مساحة العمل')}
-                <span className="w-1.5 h-1.5 rounded-full bg-[0A96A5] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0A96A5] animate-pulse" />
               </h3>
-              <p className="text-xs text-[0A96A5]/80 font-semibold truncate max-w-[120px]">
+              <p className="text-xs text-[#0A96A5]/80 font-semibold truncate max-w-[120px]">
                 {profile.faculty || profile.field || 'Curriculum'}
               </p>
             </div>
@@ -199,7 +177,7 @@ export default function ChatWorkspacePanel({
             <button
               onClick={() => setIsAdding(!isAdding)}
               title={localize(profile.language, 'Add study subject', 'إضافة مادة دراسية')}
-              className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-xl transition-all"
+              className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -208,7 +186,7 @@ export default function ChatWorkspacePanel({
                 onClick={onClose}
                 aria-label="Collapse Workspace"
                 title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
-                className="p-1.5 text-slate-400 hover:text-[0A96A5] hover:bg-[16395E]/30 rounded-xl transition-all"
+                className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
@@ -218,14 +196,14 @@ export default function ChatWorkspacePanel({
 
         {/* New Subject Input Form */}
         {isAdding && (
-          <form onSubmit={handleAddSubject} className="p-2.5 bg-[0A203A] border border-[16395E]/70 rounded-2xl space-y-2 ring-1 ring-[0A96A5]/20 animate-in fade-in duration-150">
+          <form onSubmit={handleAddSubject} className="p-2.5 bg-[#0A203A] border border-[#16395E]/70 rounded-2xl space-y-2 ring-1 ring-[#0A96A5]/20 animate-in fade-in duration-150">
             <input
               type="text"
               aria-label={localize(profile.language, 'Subject name', 'اسم المادة أو المقرر')}
               value={newSubjectName}
               onChange={(e) => setNewSubjectName(e.target.value)}
               placeholder={localize(profile.language, 'Subject name (e.g. Algorithms)', 'اسم المادة (مثل الخوارزميات)')}
-              className="min-h-[48px] w-full bg-[0D2542] border border-[16395E]/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[0A96A5]"
+              className="min-h-[48px] w-full bg-[#0D2542] border border-[#16395E]/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#0A96A5]"
               autoFocus
             />
             <div className="flex items-center justify-end gap-2">
@@ -239,7 +217,7 @@ export default function ChatWorkspacePanel({
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-gradient-to-r from-sky-400 via-[0A96A5] to-rose-600 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[16395E]/20"
+                className="px-3 py-1 bg-[#1769AA] text-white font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[#16395E]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>
@@ -251,9 +229,14 @@ export default function ChatWorkspacePanel({
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-400 px-1">
             <span>{localize(profile.language, 'Active Focus Modules', 'الوحدات الدراسية')}</span>
-            <span className="font-mono text-[0A96A5]">{subjects.length}</span>
+            <span className="font-mono text-[#0A96A5]">{subjects.length}</span>
           </div>
 
+          {subjects.length === 0 && (
+            <p className="px-1 py-3 text-xs text-slate-400 text-center">
+              {localize(profile.language, 'No subjects yet. Add one to track your progress.', 'لسه مفيش مواد. ضيف مادة عشان تتابع تقدمك.')}
+            </p>
+          )}
           {subjects.map((sub) => {
             const isActive = activeSubjectId === sub.id;
             const progress = getDynamicSubjectProgress(sub);
@@ -263,13 +246,13 @@ export default function ChatWorkspacePanel({
                 onClick={() => onSelectSubject(sub)}
                 className={`w-full text-start p-3 rounded-xl border transition-all cursor-pointer group relative ${
                   isActive
-                    ? 'bg-gradient-to-r from-[16395E]/50 via-[0A203A] to-[0A203A] border-[0A96A5]/60 shadow-lg shadow-[16395E]/20'
-                    : 'bg-[0A203A]/80 border-[16395E]/50 hover:border-[0A96A5]/40 hover:bg-[#1C0B1E]'
+                    ? 'bg-gradient-to-r from-[#16395E]/50 via-[#0A203A] to-[#0A203A] border-[#0A96A5]/60 shadow-lg shadow-[#16395E]/20'
+                    : 'bg-[#0A203A]/80 border-[#16395E]/50 hover:border-[#0A96A5]/40 hover:bg-[#1A232E]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="p-1.5 rounded-xl bg-[0D2542] border border-[16395E]/50 shrink-0">
+                    <div className="p-1.5 rounded-xl bg-[#0D2542] border border-[#16395E]/50 shrink-0">
                       {getSubjectIcon(sub.icon)}
                     </div>
                     <span className="text-xs font-bold text-slate-200 group-hover:text-white truncate">
@@ -277,10 +260,10 @@ export default function ChatWorkspacePanel({
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-xs font-mono font-bold text-[0A96A5]">
+                    <span className="text-xs font-mono font-bold text-[#0A96A5]">
                       {progress}%
                     </span>
-                    {subjects.length > 1 && (
+                    {subjects.length > 0 && (
                       <button
                         type="button"
                         onClick={(e) => handleDeleteSubject(sub.id, e)}
@@ -294,9 +277,9 @@ export default function ChatWorkspacePanel({
                 </div>
 
                 {/* Progress Bar */}
-                <div className="w-full bg-[0D2542] rounded-full h-1.5 overflow-hidden border border-[16395E]/50">
+                <div className="w-full bg-[#0D2542] rounded-full h-1.5 overflow-hidden border border-[#16395E]/50">
                   <div 
-                    className="h-full bg-gradient-to-r from-[16395E] via-[#831843] to-[0A96A5] rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-[#16395E] via-[#1769AA] to-[#0A96A5] rounded-full transition-all duration-500"
                     style={{ width: `${Math.max(progress, 2)}%` }}
                   />
                 </div>
@@ -307,20 +290,20 @@ export default function ChatWorkspacePanel({
       </div>
 
       {/* Bottom Study Session Intelligence Card */}
-      <div className="mt-4 pt-4 border-t border-[16395E]/50">
-        <div className="bg-[0A203A]/90 border border-[16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
+      <div className="mt-4 pt-4 border-t border-[#16395E]/50">
+        <div className="bg-[#0A203A]/90 border border-[#16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[0A96A5]" />
+              <Clock className="w-3.5 h-3.5 text-[#0A96A5]" />
               {localize(profile.language, 'Current Study Session', 'جلسة المذاكرة الحالية')}
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-mono font-black bg-[16395E]/50 text-[0A96A5] border border-[#831843]/60">
+            <span className="px-2 py-0.5 rounded-full text-xs font-mono font-black bg-[#16395E]/50 text-[#0A96A5] border border-[#1769AA]/60">
               {studyMinutes}m
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="bg-[0D2542] border border-[16395E]/50 rounded-xl p-2">
+            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
               <div className="text-xs font-bold text-slate-400 uppercase">
                 {localize(profile.language, 'Focus', 'التركيز')}
               </div>
@@ -329,16 +312,16 @@ export default function ChatWorkspacePanel({
               </div>
             </div>
 
-            <div className="bg-[0D2542] border border-[16395E]/50 rounded-xl p-2">
+            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
               <div className="text-xs font-bold text-slate-400 uppercase">
                 {localize(profile.language, 'Pace', 'السرعة')}
               </div>
-              <div className="text-xs font-black text-[0A96A5] font-mono mt-0.5">
+              <div className="text-xs font-black text-[#0A96A5] font-mono mt-0.5">
                 {realPace}
               </div>
             </div>
 
-            <div className="bg-[0D2542] border border-[16395E]/50 rounded-xl p-2">
+            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
               <div className="text-xs font-bold text-slate-400 uppercase">
                 {localize(profile.language, 'Mastery', 'الإتقان')}
               </div>

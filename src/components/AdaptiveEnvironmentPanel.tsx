@@ -131,7 +131,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
     ? 'bg-[#121B1E] border-stone-800'
     : 'bg-white border-stone-200';
   const textCls = isDarkMode ? 'text-stone-100' : 'text-stone-900';
-  const subCls = isDarkMode ? 'text-stone-400' : 'text-stone-500';
+  const subCls = isDarkMode ? 'text-stone-400' : 'text-slate-700';
 
   const statusLabel = (state: CheckState) => {
     if (state === 'checking') return isArabic ? 'جاري الفحص...' : L('Checking...');
@@ -185,7 +185,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
 
       <div className="grid sm:grid-cols-2 gap-4">
         {/* Lighting check */}
-        <div className={`p-5 rounded-3xl border space-y-3 ${cardCls}`}>
+        <div className={`p-4 rounded-2xl border space-y-3 ${cardCls}`}>
           <div className="flex items-center gap-2">
             <Sun className="w-5 h-5 text-sky-400" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
@@ -213,14 +213,14 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             type="button"
             onClick={checkLighting}
             disabled={lightState === 'checking'}
-            className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
+            className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
           >
             {isArabic ? 'افحص الإضاءة الآن' : L('Check lighting now')}
           </button>
         </div>
 
         {/* Noise check */}
-        <div className={`p-5 rounded-3xl border space-y-3 ${cardCls}`}>
+        <div className={`p-4 rounded-2xl border space-y-3 ${cardCls}`}>
           <div className="flex items-center gap-2">
             <Volume2 className="w-5 h-5 text-sky-400" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
@@ -250,7 +250,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             type="button"
             onClick={checkNoise}
             disabled={noiseState === 'checking'}
-            className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
+            className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
           >
             {isArabic ? 'افحص الضوضاء الآن' : L('Check noise now')}
           </button>
@@ -260,7 +260,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       {/* Recommendations */}
       {recommendations && (
         <div
-          className={`p-5 rounded-3xl border space-y-3 ${
+          className={`p-4 rounded-2xl border space-y-3 ${
             isDarkMode ? 'bg-[#0D2542] border-[#1769AA]/40' : 'bg-sky-50 border-sky-200'
           }`}
           data-testid="adaptive-recommendations"
@@ -276,17 +276,17 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
           </p>
           <div className="flex flex-wrap gap-2">
             {recommendations.highContrastRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-[11px] font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-xs font-bold">
                 {isArabic ? '⬛ وضع التباين العالي' : L('⬛ High-contrast mode')}
               </span>
             )}
             {recommendations.liveCaptionsRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[11px] font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">
                 {isArabic ? '💬 التسميات التوضيحية المباشرة' : L('💬 Live captions')}
               </span>
             )}
             {!recommendations.highContrastRecommended && !recommendations.liveCaptionsRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
                 {isArabic ? '✓ البيئة الحالية مناسبة' : L('✓ Current environment is suitable')}
               </span>
             )}

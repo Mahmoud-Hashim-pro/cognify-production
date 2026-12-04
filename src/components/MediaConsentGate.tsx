@@ -40,7 +40,7 @@ const TEXT_EN =
  * Links to the full privacy policy and terms pages.
  */
 const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent, onDecline }) => {
-  const isAr = isArabicLocale(language);
+  const isAr = isArabicLocale(language) || language === 'ar' || (typeof language === 'string' && language.toLowerCase().startsWith('ar-'));
   const spokenRef = useRef(false);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
 
   return (
     <div
-      className="fixed inset-0 z-[120000] flex items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-[#120000] flex items-center justify-center bg-black/85 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="media-consent-title"
