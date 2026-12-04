@@ -257,15 +257,14 @@ export default function AccessibleMobilityWorkspaceView({
       setGpsAccuracyMeters(accuracy);
 
       const evalResult = evaluateGpsAccuracy(accuracy);
-      const rounded = Math.round(accuracy);
       const spoken =
         accuracy > 30
           ? (isAr
-              ? `الموقع اتحدد بدقة حوالي ${rounded} متر. ده مستوى الحي مش الباب، فاستخدم إشارات حواليك.`
-              : L(`Location found within about ${rounded} metres. That is neighbourhood level, not a doorway, so use nearby cues.`))
+              ? 'اتحدد موقعك تقريبًا. اعتمد على الإشارات اللي حواليك.'
+              : L('Your location was found, approximately. Rely on the cues around you.'))
           : (isAr
-              ? `الموقع اتحدد في حدود حوالي ${rounded} متر.`
-              : L(`Location found within about ${rounded} metres.`));
+              ? 'اتحدد موقعك.'
+              : L('Your location was found.'));
       toast.success(localize(profile.language, 'Location acquired', 'تم تحديد الموقع'));
       speakText(spoken);
       void lookupPlaceName(lat, lng);
@@ -594,13 +593,13 @@ export default function AccessibleMobilityWorkspaceView({
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                     <Navigation className="w-5 h-5 text-[#1769AA]" />
-                    <span>{localize(profile.language, 'Accessible GPS & Navigation Providers', 'الملاحة عبر الأقمار الصناعية ومزودي الخرائط')}</span>
+                    <span>{localize(profile.language, 'My Location & Maps', 'موقعي والخرائط')}</span>
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-1">
                     {localize(
                       profile.language,
-                      'Integrates with proven navigation apps (Google Maps, Apple Maps, Waze, OSM) with permission guards.',
-                      'التكامل مع تطبيقات الملاحة المعتمدة مع طلب الإذن الصريح وتوضيح دقة الموقع.'
+                      'Find where you are now, then pick the maps app you like.',
+                      'اعرف مكانك دلوقتي، وبعدين اختار تطبيق الخرائط اللي بتحبه.'
                     )}
                   </p>
                 </div>
@@ -614,53 +613,32 @@ export default function AccessibleMobilityWorkspaceView({
                   <MapPin className="w-4 h-4" />
                   <span>
                     {isLocatingGps
-                      ? localize(profile.language, 'Acquiring GPS...', 'جارٍ الاتصال بالأقمار الصناعية...')
-                      : localize(profile.language, 'Get Current Location', 'تحديد موقعي الحالي')}
+                      ? localize(profile.language, 'Finding your location...', 'بندور على موقعك...')
+                      : localize(profile.language, 'Where am I now', 'أنا فين دلوقتي')}
                   </span>
                 </button>
               </div>
 
-              {/* GPS Telemetry Result */}
+              {/* Current position: one clear line */}
               {userCoords && gpsAccuracyMeters !== null && (
-                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400">
-                      {localize(profile.language, 'GPS Telemetry Active', 'إشارة الموقع نشطة')}
-                    </span>
-                    <span className="text-xs font-mono text-[#94A3B8]">
-                      {localize(profile.language, 'within about', 'في حدود حوالي')} {Math.round(gpsAccuracyMeters)}{' '}
-                      {localize(profile.language, 'metres', 'متر')}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-[#CBD5E1]">
-                    {gpsAccuracyMeters > 30
-                      ? (isAr
-                          ? 'الدقة دي مستوى الحي مش الباب. اعتمد على الإشارات اللي حواليك.'
-                          : L('That is neighbourhood level, not a doorway. Rely on cues around you.'))
-                      : (isAr
-                          ? evaluateGpsAccuracy(gpsAccuracyMeters).warningAr
-                          : evaluateGpsAccuracy(gpsAccuracyMeters).warningEn)}
+                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2" role="status" aria-live="polite">
+                  <p className="text-base font-bold text-[#F8FAFC]" data-testid="gps-place-name">
+                    {gpsPlaceName
+                      ? `${localize(profile.language, 'You are in:', 'أنت في:')} ${gpsPlaceName}`
+                      : gpsPlaceStatus === 'loading'
+                        ? localize(profile.language, 'Finding the place name...', 'بندور على اسم المكان...')
+                        : localize(profile.language, 'Your location was found. The place name is not available right now.', 'اتحدد موقعك. اسم المكان مش متاح دلوقتي.')}
                   </p>
-
-                  {gpsPlaceStatus === 'loading' && (
-                    <p className="text-xs text-[#94A3B8]">{localize(profile.language, 'Finding the place name...', 'بندور على اسم المكان...')}</p>
-                  )}
-                  {gpsPlaceName && (
-                    <p className="text-sm font-bold text-[#F8FAFC]" data-testid="gps-place-name">
-                      {localize(profile.language, 'You are in:', 'أنت في:')} {gpsPlaceName}
+                  {gpsAccuracyMeters > 30 && (
+                    <p className="text-xs text-[#CBD5E1]">
+                      {localize(profile.language, 'This is an approximate position. Rely on the signs around you.', 'ده موقع تقريبي. اعتمد على اللافتات والإشارات اللي حواليك.')}
                     </p>
                   )}
-                  {gpsPlaceStatus === 'unavailable' && (
-                    <p className="text-xs text-[#94A3B8]">
-                      {localize(profile.language, 'Place name unavailable right now.', 'اسم المكان مش متاح دلوقتي.')}
-                    </p>
-                  )}
-                  <p className="text-xs text-[#64748B] leading-relaxed">
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
                     {localize(
                       profile.language,
-                      'For the place name only, your coordinates are sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
-                      'لاسم المكان بس، إحداثياتك بتتبعت لـ OpenStreetMap. مفيش أي حاجة تانية بتتبعت ومفيش حاجة بتتخزن.'
+                      'To get the place name, your position is sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
+                      'عشان نعرف اسم المكان، موقعك بيتبعت لـ OpenStreetMap. مفيش أي حاجة تانية بتتبعت ومفيش حاجة بتتخزن.'
                     )}
                   </p>
                 </div>
@@ -675,7 +653,7 @@ export default function AccessibleMobilityWorkspaceView({
               {/* Provider Selection & Launch */}
               <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
                 <h3 className="text-xs font-bold text-[#F8FAFC]">
-                  {localize(profile.language, 'Select Preferred Navigation Provider:', 'اختر تطبيق الملاحة المفضل:')}
+                  {localize(profile.language, 'Choose your maps app:', 'اختار تطبيق الخرائط:')}
                 </h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -692,7 +670,7 @@ export default function AccessibleMobilityWorkspaceView({
                       className={`min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                         selectedNavigationApp === p.id
                           ? 'bg-[#1769AA] text-white border-[#1769AA]'
-                          : 'bg-[#112C4F] text-[#94A3B8] border-[#24476F] hover:text-white'
+                          : 'bg-[#112C4F] text-[#CBD5E1] border-[#24476F] hover:text-white'
                       }`}
                     >
                       {p.label}
@@ -700,13 +678,29 @@ export default function AccessibleMobilityWorkspaceView({
                   ))}
                 </div>
 
-                <p className="text-xs text-[#64748B] leading-relaxed">
-                  {localize(
-                    profile.language,
-                    'Rafiqi passes your chosen destination to your device\'s tested navigation client for full turn-by-turn voice guidance.',
-                    'يقوم رفيقي بفتح الوجهة المحددة مباشرة في تطبيق الملاحة المعتمد بهاتفك لضمان الحصول على إرشادات منعطف بمنعطف مجربة.'
-                  )}
-                </p>
+                {userCoords ? (
+                  <a
+                    href={(() => {
+                      const { lat, lng } = userCoords;
+                      switch (selectedNavigationApp) {
+                        case 'apple_maps': return `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(isAr ? 'موقعي' : 'My location')}`;
+                        case 'waze': return `https://waze.com/ul?ll=${lat},${lng}`;
+                        case 'osm': return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`;
+                        default: return `https://www.google.com/maps?q=${lat},${lng}`;
+                      }
+                    })()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>{localize(profile.language, 'Show my location on the map', 'اعرض موقعي على الخريطة')}</span>
+                  </a>
+                ) : (
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    {localize(profile.language, 'Tap "Where am I now" first, then you can open your position in this app.', 'دوس على "أنا فين دلوقتي" الأول، وبعدين تقدر تفتح موقعك في التطبيق ده.')}
+                  </p>
+                )}
               </div>
             </div>
           </section>
