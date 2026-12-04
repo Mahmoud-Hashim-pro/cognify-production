@@ -893,7 +893,7 @@ export default function StudentSettingsView({
 
                   <div className="space-y-6">
                     {/* Font Scaling */}
-                    <div className="space-y-2">
+                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Font Size Scale', 'حجم الخط في الواجهة')}
                       </label>
@@ -903,10 +903,10 @@ export default function StudentSettingsView({
                             key={scale}
                             type="button"
                             onClick={() => setFontSizeScale(scale)}
-                            className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               fontSizeScale === scale
-                                ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
+                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                             }`}
                           >
                             {scale === 'normal' && (isAr ? 'عادي (100%)' : L('Normal'))}
@@ -919,7 +919,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Word highlighting follows what the voice reports; shown honestly per voice */}
-                    <div className="space-y-2 rounded-xl border-2 border-slate-300 dark:border-[#33404E] p-3 shadow-sm">
+                    <div className="space-y-2 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <p className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
                         {isAr ? 'تمييز الكلمة أثناء القراءة بصوت عالٍ' : L('Word highlight while reading aloud')}
                       </p>
@@ -943,7 +943,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* High Contrast Mode */}
-                    <div className="space-y-2">
+                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Display Theme & Contrast', 'السمة وتباين الألوان')}
                       </label>
@@ -958,10 +958,10 @@ export default function StudentSettingsView({
                                 toggleTheme();
                               }
                             }}
-                            className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               contrastMode === mode
-                                ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
+                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                             }`}
                           >
                             {mode === 'dark' && (isAr ? 'داكن أزرق' : L('Dark Blue'))}
@@ -972,8 +972,8 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Reduce Motion & Screen Reader Auto-Speak */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
+                    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
+                      <label className="flex items-center gap-3 min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#1A232E] border border-slate-300 dark:border-[#33404E] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={reduceMotion}
@@ -986,7 +986,7 @@ export default function StudentSettingsView({
                         </span>
                       </label>
 
-                      <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
+                      <label className="flex items-center gap-3 min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#1A232E] border border-slate-300 dark:border-[#33404E] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={screenReader}
@@ -1024,7 +1024,7 @@ export default function StudentSettingsView({
 
                   <div className="space-y-6">
                     {/* Interface Language */}
-                    <div className="space-y-2">
+                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Interface Language', 'لغة واجهة الاستخدام')}
                       </label>
@@ -1032,10 +1032,10 @@ export default function StudentSettingsView({
                         <button
                           type="button"
                           onClick={() => setInterfaceLanguage('Arabic')}
-                          className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                          className={`min-h-[48px] py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'Arabic'
-                              ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                              : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                           }`}
                         >
                           <span>العربية (RTL)</span>
@@ -1043,10 +1043,10 @@ export default function StudentSettingsView({
                         <button
                           type="button"
                           onClick={() => setInterfaceLanguage('English')}
-                          className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                          className={`min-h-[48px] py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'English'
-                              ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                              : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                           }`}
                         >
                           <span>English (LTR)</span>
@@ -1054,10 +1054,10 @@ export default function StudentSettingsView({
                         <button
                           type="button"
                           onClick={() => setInterfaceLanguage('French')}
-                          className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                          className={`min-h-[48px] py-3 px-4 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                             interfaceLanguage === 'French'
-                              ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                              : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                              ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                              : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                           }`}
                         >
                           <span>Français (LTR)</span>
@@ -1073,7 +1073,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Explanation Detail */}
-                    <div className="space-y-2">
+                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Explanation Verbosity', 'مستوى تفصيل الشرح')}
                       </label>
@@ -1083,10 +1083,10 @@ export default function StudentSettingsView({
                             key={det}
                             type="button"
                             onClick={() => setExplanationDetail(det)}
-                            className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               explanationDetail === det
-                                ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-sm'
-                                : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD] hover:border-[#1769AA]/40'
+                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
+                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                             }`}
                           >
                             {det === 'concise' && (isAr ? 'موجز وسريع' : L('Concise'))}
@@ -1273,7 +1273,7 @@ export default function StudentSettingsView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Speech Language */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Speech Language', 'لغة النطق الصوتي')}
                   </label>
@@ -1291,7 +1291,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Available System Voices */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'System Voice Selection', 'اختيار الصوت المثبت على جهازك')}
                   </label>
@@ -1359,7 +1359,7 @@ export default function StudentSettingsView({
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Arabic Tashkeel & Phonetics', 'التشكيل والنطق الصوتي')}
                   </label>
-                  <label className="flex items-center gap-3 p-3 rounded-xl bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] cursor-pointer">
+                  <label className="flex items-center gap-3 min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#1A232E] border border-slate-300 dark:border-[#33404E] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={pronounceTashkeel}
@@ -1379,7 +1379,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Numeral Pronunciation */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Numeral Pronunciation Mode', 'طريقة نطق الأرقام والأعداد')}
                   </label>
@@ -1428,7 +1428,7 @@ export default function StudentSettingsView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Visual Detail Level */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Visual Scene Detail Level', 'مستوى تفصيل وصف المشهد بالكاميرا')}
                   </label>
@@ -1436,10 +1436,10 @@ export default function StudentSettingsView({
                     <button
                       type="button"
                       onClick={() => setVisualDetail('concise')}
-                      className={`p-3 rounded-xl border text-xs font-bold transition-all text-start ${
+                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-start ${
                         visualDetail === 'concise'
-                          ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
+                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'موجز وسريع' : L('Concise')}</span>
@@ -1451,10 +1451,10 @@ export default function StudentSettingsView({
                     <button
                       type="button"
                       onClick={() => setVisualDetail('detailed')}
-                      className={`p-3 rounded-xl border text-xs font-bold transition-all text-start ${
+                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-start ${
                         visualDetail === 'detailed'
-                          ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
+                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                       }`}
                     >
                       <span className="block font-black">{isAr ? 'مفصل شامل' : L('Detailed')}</span>
@@ -1466,7 +1466,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Description Dialect */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Description Dialect & Tone', 'لهجة الوصف الصوتي')}
                   </label>
@@ -1483,7 +1483,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Preferred Currency */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Preferred Currency for Banknote & Price Detection', 'العملة المفضلة لكشف الفئات والأسعار')}
                   </label>
@@ -1507,7 +1507,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Measurement Units */}
-                <div className="space-y-2">
+                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Measurement Units for Distances & Objects', 'وحدات قياس المسافات والأبعاد')}
                   </label>
@@ -1515,10 +1515,10 @@ export default function StudentSettingsView({
                     <button
                       type="button"
                       onClick={() => setMeasurementUnits('metric')}
-                      className={`p-3 rounded-xl border text-xs font-bold transition-all text-center ${
+                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'metric'
-                          ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
+                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                       }`}
                     >
                       <span>{isAr ? 'المتر والسنتيمتر (متري)' : L('Meters & Centimeters (Metric)')}</span>
@@ -1526,10 +1526,10 @@ export default function StudentSettingsView({
                     <button
                       type="button"
                       onClick={() => setMeasurementUnits('imperial')}
-                      className={`p-3 rounded-xl border text-xs font-bold transition-all text-center ${
+                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'imperial'
-                          ? 'bg-[#1769AA] border-[#4B9FE1] text-white shadow-md'
-                          : 'bg-slate-100 dark:bg-[#1A232E] border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]'
+                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                       }`}
                     >
                       <span>{isAr ? 'القدم والبوصة (إمبراطوري)' : L('Feet & Inches (Imperial)')}</span>
