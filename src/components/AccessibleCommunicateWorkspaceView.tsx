@@ -13,6 +13,7 @@
  * 6. Currency & Payment Guidance with anti-transaction and anti-counterfeiting guards
  */
 
+import ImagePickButtons from './ImagePickButtons';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import React, { useState, useEffect, useRef } from 'react';
@@ -1008,14 +1009,7 @@ ${incomingMessageText}`;
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
                 </h4>
-                <label
-                  htmlFor="social-image-upload"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer transition-all"
-                >
-                  <Camera className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Choose a photo', 'اختار صورة')}</span>
-                </label>
-                <input id="social-image-upload" type="file" accept="image/*" onChange={handleSocialImagePicked} className="sr-only" />
+                <ImagePickButtons id="social-image-upload" isAr={isAr} onChange={handleSocialImagePicked} />
                 {socialPreview && (
                   <img src={socialPreview} alt={localize(profile.language, 'The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
                 )}

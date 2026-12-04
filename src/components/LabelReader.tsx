@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2, AlertTriangle } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -66,14 +67,7 @@ export default function LabelReader({ isAr }: { isAr: boolean }) {
           )}
         </span>
       </div>
-      <label
-        htmlFor="label-upload"
-        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-      >
-        <Camera className="w-4 h-4" />
-        <span>{loc('Take or choose a photo of the label', 'صوّر أو اختار صورة الملصق')}</span>
-      </label>
-      <input id="label-upload" type="file" accept="image/*" onChange={onPick} className="sr-only" />
+      <ImagePickButtons id="label-upload" isAr={isAr} onChange={onPick} />
       {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />}
       {status === 'working' && (
         <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
