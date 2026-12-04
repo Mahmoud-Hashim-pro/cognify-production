@@ -1608,3 +1608,9 @@ textarea:not(.vision-ref *):focus {
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
 .dark select:not(.vision-ref *):focus-visible,
 .dark textarea:not(.vision-ref *):focus-visible { outline-color: #4B9FE1 !important; }
+
+/* Chat composer: the card owns the border and focus state; the text field itself is borderless. */
+#chat-composer, #chat-composer:focus, #chat-composer:focus-visible {
+  border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
+}
+:root:not(.dark) #chat-composer { color: #0F172A !important; }
