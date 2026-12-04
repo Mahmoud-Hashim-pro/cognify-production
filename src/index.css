@@ -1360,12 +1360,12 @@ html.high-contrast button:focus-visible {
 /* Light theme: productivity-style fields (text-[#F8FAFC] on a navy fill) kept a pale border and looked like loose text. */
 :root:not(.dark) .tool-auto input.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto select.text-\[\#F8FAFC\],
 :root:not(.dark) .tool-light input.text-\[\#F8FAFC\], :root:not(.dark) .tool-light textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-light select.text-\[\#F8FAFC\] {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
 }
 /* Light theme: text boxes with white text and a dark border were flat and invisible. */
 .tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
 :root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 2px solid #1769AA !important;
+  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
 }
 .tool-light input::placeholder, .tool-light textarea::placeholder,
 :root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
@@ -1568,3 +1568,43 @@ select:not(.vision-ref *),
 textarea:not(.vision-ref *) {
   min-height: 48px;
 }
+
+
+/* ── One soft border system (light theme) ────────────────────────────────
+   Fields: a single neutral hairline plus ONE focus ring (no stacked rings).
+   Cards, rows and sample boxes: a clear but gentle outline instead of the
+   near-white stone/slate/blue-200 borders that vanished on white. Dark theme
+   keeps its own rules. The visual assistant page (.vision-ref) is untouched. */
+:root:not(.dark) .border.border-stone-200:not(.vision-ref *),
+:root:not(.dark) .border.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border.border-gray-200:not(.vision-ref *),
+:root:not(.dark) .border.border-blue-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#1769AA]/"]:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#24476F]"]:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) {
+  border-color: #B4C3D6 !important;
+}
+:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
+:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) { border-width: 1px !important; }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+select:not(.vision-ref *):focus-visible,
+textarea:not(.vision-ref *):focus-visible {
+  outline: 2px solid #1769AA !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus,
+select:not(.vision-ref *):focus,
+textarea:not(.vision-ref *):focus {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
+.dark select:not(.vision-ref *):focus-visible,
+.dark textarea:not(.vision-ref *):focus-visible { outline-color: #4B9FE1 !important; }

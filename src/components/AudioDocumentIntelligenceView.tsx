@@ -3020,7 +3020,6 @@ export default function AudioDocumentIntelligenceView({
                     <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                       <Grid className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">1</span>
                   </span>
                   <h2 id="table-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ الجداول الميسر خلية بخلية' : L('Accessible Cell-by-Cell Table Reader')}</span>
@@ -3104,7 +3103,6 @@ export default function AudioDocumentIntelligenceView({
                     <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                       <Calculator className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">2</span>
                   </span>
                   <h2 id="math-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
@@ -3156,7 +3154,6 @@ export default function AudioDocumentIntelligenceView({
                   <span className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#4B9FE1] flex items-center justify-center">
                     <BookMarked className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <span className="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-[#1769AA] text-white text-[11px] font-black flex items-center justify-center shadow-sm" aria-hidden="true">3</span>
                 </span>
                 <h2 id="braille-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                   <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية' : L('Refreshable Braille Display Compatibility')}</span>
