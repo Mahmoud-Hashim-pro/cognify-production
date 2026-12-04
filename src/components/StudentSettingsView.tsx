@@ -1,6 +1,7 @@
 import { localize, isArabicLocale, L } from '../lib/translations';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { getDescriptionDetail, setDescriptionDetail, type DescriptionDetail } from '../lib/descriptionDetail';
 import { UserProfile, AccessibilityPassport, LanguagePreference, PedagogyStyle } from '../types';
 import { 
   Settings, Key, ArrowLeft, UserCheck, BookOpen, Volume2, ShieldCheck, 
@@ -265,11 +266,6 @@ export default function StudentSettingsView({
   const [explanationLanguage, setExplanationLanguage] = useState<string>(
     () => (profile as any).explanationLanguage || profile.language || 'Arabic'
   );
-  const [explanationDetail, setExplanationDetail] = useState<'concise' | 'balanced' | 'detailed'>(() => {
-    if (profile.preferredPedagogyStyle === 'simplified') return 'concise';
-    if (profile.preferredPedagogyStyle === 'socratic' || profile.preferredPedagogyStyle === 'technical') return 'detailed';
-    return 'balanced';
-  });
   const [experienceLevel, setExperienceLevel] = useState<'Basic' | 'Intermediate' | 'Advanced'>(
     () => (profile.level === 'Basic' || profile.level === 'Intermediate' || profile.level === 'Advanced') ? profile.level : 'Basic'
   );
@@ -296,8 +292,8 @@ export default function StudentSettingsView({
   const [isPlayingPreview, setIsPlayingPreview] = useState<boolean>(false);
 
   // ── Description Preferences (Phase 12 Domain 3) ──
-  const [visualDetail, setVisualDetail] = useState<'concise' | 'detailed'>('concise');
-  const [descLanguage, setDescLanguage] = useState<'Arabic' | 'Egyptian Ammiya' | 'English'>('Arabic');
+  const [visualDetail, setVisualDetail] = useState<DescriptionDetail>(() => getDescriptionDetail());
+  useEffect(() => { setDescriptionDetail(visualDetail); }, [visualDetail]);
   const [defaultReadingMode, setDefaultReadingMode] = useState<ReadingModeDefault>('plain_text');
   const [preferredCurrency, setPreferredCurrency] = useState<PreferredCurrency>('EGP');
   const [measurementUnits, setMeasurementUnits] = useState<MeasurementSystem>('metric');
@@ -447,7 +443,6 @@ export default function StudentSettingsView({
     saveTimeoutRef.current = setTimeout(async () => {
       try {
         const currentProfile = profileRef.current;
-        const pedStyle: PedagogyStyle = explanationDetail === 'concise' ? 'simplified' : explanationDetail === 'detailed' ? 'socratic' : 'scaffolded';
         
         const existingPassport = currentProfile.accessibilityPassport || {
           primaryMode: profile.accessibilityMode || 'None',
@@ -476,7 +471,6 @@ export default function StudentSettingsView({
           ...currentProfile,
           language: interfaceLanguage,
           level: experienceLevel,
-          preferredPedagogyStyle: pedStyle,
           accessibilityPassport: updatedPassport,
           ...(explanationLanguage ? { explanationLanguage } : {}),
         };
@@ -512,7 +506,7 @@ export default function StudentSettingsView({
       }
     }, 500);
   }, [
-    autoSave, explanationDetail, fontSizeScale, contrastMode, screenReader, reduceMotion,
+    autoSave, fontSizeScale, contrastMode, screenReader, reduceMotion,
     audioSpeed, interfaceLanguage, experienceLevel, explanationLanguage, isAr, setProfile,
     voiceSelection, shortcutsList, readingHistory, memoryEntries, memoryOptIn, isMemoryPaused,
     readingHistoryEnabled
@@ -523,9 +517,9 @@ export default function StudentSettingsView({
     executeSave();
   }, [
     fontSizeScale, contrastMode, screenReader, reduceMotion, interfaceLanguage,
-    explanationLanguage, explanationDetail, experienceLevel, audioSpeed, voiceSelection,
+    explanationLanguage, experienceLevel, audioSpeed, voiceSelection,
     speechLanguage, audioVolume, audioPitch, readingVerbosity, pronounceTashkeel,
-    numeralPronunciation, visualDetail, descLanguage, defaultReadingMode, preferredCurrency,
+    numeralPronunciation, visualDetail, defaultReadingMode, preferredCurrency,
     measurementUnits, personalVoiceCommandPhrase, memoryOptIn, isMemoryPaused,
     readingHistoryEnabled, executeSave
   ]);
@@ -649,15 +643,13 @@ export default function StudentSettingsView({
     setReduceMotion(defaultReduceMotion);
     setInterfaceLanguage(defaultLang);
     setExplanationLanguage('Arabic');
-    setExplanationDetail('balanced');
     setExperienceLevel('Basic');
     setAudioSpeed(defaultSpeed);
     setAudioVolume(1.0);
     setAudioPitch(1.0);
     setSpeechLanguage('ar-SA');
     setVoiceSelection(defaultVoice);
-    setVisualDetail('concise');
-    setDescLanguage('Arabic');
+    setVisualDetail('standard');
     setDefaultReadingMode('plain_text');
     setPreferredCurrency('EGP');
     setMeasurementUnits('metric');
@@ -1071,31 +1063,6 @@ export default function StudentSettingsView({
                         )}
                       </p>
                     </div>
-
-                    {/* Explanation Detail */}
-                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
-                      <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
-                        {localize(profile.language, 'Explanation Verbosity', 'مستوى تفصيل الشرح')}
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(['concise', 'balanced', 'detailed'] as const).map((det) => (
-                          <button
-                            key={det}
-                            type="button"
-                            onClick={() => setExplanationDetail(det)}
-                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                              explanationDetail === det
-                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
-                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
-                            }`}
-                          >
-                            {det === 'concise' && (isAr ? 'موجز وسريع' : L('Concise'))}
-                            {det === 'balanced' && (isAr ? 'متوازن' : L('Balanced'))}
-                            {det === 'detailed' && (isAr ? 'مفصل ودقيق' : L('Detailed'))}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
                   </div>
                 </div>
 
@@ -1432,54 +1399,28 @@ export default function StudentSettingsView({
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Visual Scene Detail Level', 'مستوى تفصيل وصف المشهد بالكاميرا')}
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setVisualDetail('concise')}
-                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-start ${
-                        visualDetail === 'concise'
-                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
-                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
-                      }`}
-                    >
-                      <span className="block font-black">{isAr ? 'موجز وسريع' : L('Concise')}</span>
-                      <span className="text-xs opacity-90 mt-1 block">
-                        {isAr ? 'يركز على العناصر الأساسية والعوائق فوراً' : L('Focuses on critical items and obstacles fast')}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setVisualDetail('detailed')}
-                      className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-start ${
-                        visualDetail === 'detailed'
-                          ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
-                          : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
-                      }`}
-                    >
-                      <span className="block font-black">{isAr ? 'مفصل شامل' : L('Detailed')}</span>
-                      <span className="text-xs opacity-90 mt-1 block">
-                        {isAr ? 'يصف الألوان، الإضاءة، العلاقات المكانية والأبعاد' : L('Includes colors, lighting, spatial relations, bounds')}
-                      </span>
-                    </button>
+                  <div className="grid grid-cols-1 gap-3">
+                    {([
+                      { id: 'concise', ar: 'موجز وسريع', en: 'Concise', dAr: 'جملة أو جملتين على أهم حاجة والعوائق', dEn: 'One or two sentences: the key things and obstacles' },
+                      { id: 'standard', ar: 'عادي', en: 'Standard', dAr: 'وصف متوازن', dEn: 'A balanced description' },
+                      { id: 'detailed', ar: 'مفصل شامل', en: 'Detailed', dAr: 'يصف الألوان والإضاءة وأماكن الأشياء', dEn: 'Describes colors, lighting and where things are' },
+                    ] as const).map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => setVisualDetail(o.id)}
+                        aria-pressed={visualDetail === o.id}
+                        className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-start ${
+                          visualDetail === o.id
+                            ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md ring-2 ring-[#4B9FE1]/50'
+                            : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
+                        }`}
+                      >
+                        <span className="block font-black">{isAr ? o.ar : L(o.en)}</span>
+                        <span className="text-xs opacity-90 mt-1 block">{isAr ? o.dAr : L(o.dEn)}</span>
+                      </button>
+                    ))}
                   </div>
-                </div>
-
-                {/* Description Dialect */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
-                  <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
-                    {localize(profile.language, 'Description Dialect & Tone', 'لهجة الوصف الصوتي')}
-                  </label>
-                  <select
- aria-label={isAr ? 'لهجة الوصف الصوتي' : L('Description Dialect & Tone')}
-                    value={descLanguage}
-                    onChange={(e) => setDescLanguage(e.target.value as any)}
-                    className="min-h-[48px] w-full bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] rounded-xl px-4 py-2.5 text-sm sm:text-sm text-slate-900 dark:text-[#F4F7FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
-                  >
-                    <option value="Arabic">{isAr ? 'العربية الفصحى المبسطة' : L('Simplified Modern Standard Arabic')}</option>
-                    <option value="Egyptian Ammiya">{isAr ? 'العامية المصرية الودودة' : L('Friendly Egyptian Arabic (Ammiya)')}</option>
-                    <option value="English">{isAr ? 'الإنجليزية' : L('English')}</option>
-                  </select>
                 </div>
 
                 {/* Preferred Currency */}

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
+import { descriptionDetailInstruction, getDescriptionDetail } from '../lib/descriptionDetail';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 
@@ -92,7 +93,8 @@ export default function MobilityCameraTool({
     try {
       const dataUrl = await downscaleImageFile(file);
       setPreview(dataUrl);
-      const res = await readImageWithPrompt(dataUrl, isAr ? c.promptAr : c.promptEn);
+      const detailExtra = kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '';
+      const res = await readImageWithPrompt(dataUrl, (isAr ? c.promptAr : c.promptEn) + detailExtra);
       if (res.ok && res.text) {
         setText(res.text);
         onResult?.(res.text);

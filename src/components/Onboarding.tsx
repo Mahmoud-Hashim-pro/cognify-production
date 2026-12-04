@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { setDescriptionDetail as setDescriptionDetailPref } from '../lib/descriptionDetail';
 import { 
   UserProfile, 
   UserRole, 
@@ -99,7 +100,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         localStorage.setItem('rafiqi_reduce_motion', String(reduceMotion));
         localStorage.setItem('rafiqi_tts_rate', String(speechRate));
         localStorage.setItem('rafiqi_dialect', dialect);
-        localStorage.setItem('rafiqi_desc_depth', descriptionDetail);
+        setDescriptionDetailPref(descriptionDetail === 'balanced' ? 'standard' : descriptionDetail);
       } catch {}
 
       const passport: AccessibilityPassport = {
