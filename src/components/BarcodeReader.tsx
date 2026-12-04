@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
@@ -169,14 +170,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
             </div>
           )}
           {spoken && (
-            <button
-              type="button"
-              onClick={() => { stopSpeaking(); speak(spoken, isAr ? 'ar-SA' : 'en-US'); }}
-              className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
-            >
-              <Volume2 className="w-4 h-4" />
-              <span>{loc('Listen', 'استمع')}</span>
-            </button>
+            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, isAr ? 'ar-SA' : 'en-US'); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
           )}
         </div>
       )}

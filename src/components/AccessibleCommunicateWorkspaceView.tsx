@@ -13,6 +13,7 @@
  * 6. Currency & Payment Guidance with anti-transaction and anti-counterfeiting guards
  */
 
+import ListenButton from './ListenButton';
 import ImagePickButtons from './ImagePickButtons';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -1028,14 +1029,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8]">
                       {localize(profile.language, 'AI descriptions can be wrong. Do not rely on this for anything important.', 'وصف الذكاء الاصطناعي ممكن يغلط. ماتعتمدش عليه في حاجة مهمة.')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => speakText(socialDescription)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>{localize(profile.language, 'Listen to Description', 'استمع للوصف')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
                   <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
@@ -1118,14 +1112,7 @@ ${incomingMessageText}`;
                         {isCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                         <span>{isCopied ? localize(profile.language, 'Copied!', 'تم النسخ!') : localize(profile.language, 'Copy the reply', 'انسخ الرد')}</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => speakText(replyText)}
-                        className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                        <span>{localize(profile.language, 'Listen to Draft', 'استمع للمسودة')}</span>
-                      </button>
+                      <ListenButton isAr={isAr} onSpeak={() => speakText(replyText)} className="px-4 py-2.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Draft', 'استمع للمسودة')} />
                     </div>
                   </div>
                 )}
@@ -1227,14 +1214,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8] leading-relaxed">{paymentResult.guidanceTextAr}</p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => speakText(paymentResult.spokenGuidanceAr)}
-                    className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(paymentResult.spokenGuidanceAr)} className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={localize(profile.language, 'Listen to Payment Guidance', 'استمع لتعليمات الدفع')} />
                 </div>
               )}
             </div>

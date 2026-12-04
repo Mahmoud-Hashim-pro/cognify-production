@@ -9,7 +9,6 @@ import { VoiceIntent, voiceCommandsHelp } from '../lib/voiceCommands';
 import { speak, cancelSpeech, replayLastSpeech } from '../lib/tts';
 import { hasMediaConsent, recordMediaConsent } from '../lib/mediaConsent';
 import MediaConsentGate from './MediaConsentGate';
-import StopAudioButton from './StopAudioButton';
 import { answerQuickQuestion } from '../lib/locationAwareness';
 
 export const VISION_AUTOSTART_KEY = 'rafiqi_vision_autostart_tool';
@@ -262,7 +261,6 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         </span>
       </button>
       </div>
-      <StopAudioButton isArabic={isArabic} />
     </>
   );
 };

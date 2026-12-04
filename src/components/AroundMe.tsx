@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import { Compass, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -148,14 +149,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
         </ul>
       )}
       {summary && (
-        <button
-          type="button"
-          onClick={() => speakText(summary)}
-          className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
-        >
-          <Volume2 className="w-4 h-4" />
-          <span>{loc('Listen', 'استمع')}</span>
-        </button>
+        <ListenButton isAr={isAr} onSpeak={() => speakText(summary)} className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
       )}
     </section>
   );

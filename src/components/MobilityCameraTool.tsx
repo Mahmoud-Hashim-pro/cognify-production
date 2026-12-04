@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -165,14 +166,7 @@ export default function MobilityCameraTool({
       {text && (
         <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-3">
           <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
-          <button
-            type="button"
-            onClick={() => speakText(text)}
-            className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-          >
-            <Volume2 className="w-4 h-4" />
-            <span>{loc('Listen', 'استمع')}</span>
-          </button>
+          <ListenButton isAr={isAr} onSpeak={() => speakText(text)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
           <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
         </div>
       )}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import ImagePickButtons from './ImagePickButtons';
 import { Camera, RefreshCw, Volume2, AlertTriangle } from 'lucide-react';
 import { L } from '../lib/translations';
@@ -100,14 +101,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                         : <span key={idx}>{part}</span>
                     )}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => speakText(hwText)}
-                    className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    <span>{loc('Listen to Transcript', 'استمع للنص كاملاً')}</span>
-                  </button>
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
                   <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}

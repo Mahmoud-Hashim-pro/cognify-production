@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ListenButton from './ListenButton';
 import { RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
@@ -81,14 +82,7 @@ export default function FollowUpAsk({
           <div key={i} className="p-3 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1">
             <p className="text-xs text-[#94A3B8]">{t.q}</p>
             <p className="text-sm text-[#F8FAFC] whitespace-pre-wrap">{t.a}</p>
-            <button
-              type="button"
-              onClick={() => { stopSpeaking(); speak(t.a, isAr ? 'ar-SA' : 'en-US'); }}
-              className="text-xs font-bold text-[#4B9FE1] hover:text-white flex items-center gap-1 cursor-pointer"
-            >
-              <Volume2 className="w-3.5 h-3.5" />
-              <span>{loc('Listen', 'استمع')}</span>
-            </button>
+            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(t.a, isAr ? 'ar-SA' : 'en-US'); }} className="text-xs font-bold text-[#4B9FE1] hover:text-white flex items-center gap-1 cursor-pointer" iconClassName="w-3.5 h-3.5" label={loc('Listen', 'استمع')} />
           </div>
         ))}
       </div>
