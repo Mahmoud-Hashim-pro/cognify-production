@@ -929,16 +929,6 @@ export default function AccessibleProductivityWorkspaceView({
                   <span>{localize(profile.language, 'Add Block', 'إضافة للمستند')}</span>
                 </button>
               </div>
-
-              {/* Dictation Cheatsheet */}
-              <div className="bg-[#17355C]/60 p-3 rounded-xl border border-[#24476F] text-xs text-[#94A3B8] flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-center">
-                <span className="font-bold text-[#F8FAFC]">{localize(profile.language, 'Voice Commands:', 'أوامر صوتية سريعة:')}</span>
-                <span>{isAr ? '• "عنوان رئيسي [النص]"' : L('• "Heading 1 [Text]"')}</span>
-                <span>{isAr ? '• "عنوان فرعي [النص]"' : L('• "Heading 2 [Text]"')}</span>
-                <span>{isAr ? '• "نقطة جديدة [النص]"' : L('• "Bullet [Text]"')}</span>
-                <span>{isAr ? '• "قائمة مرقمة [النص]"' : L('• "Numbered list [Text]"')}</span>
-                <span>{isAr ? '• "علامة استفهام"، "نقطة"، "فاصلة"' : L('• "Question mark", "Period", "Comma"')}</span>
-              </div>
             </div>
 
             {/* Document Blocks Transcript */}
@@ -1574,7 +1564,7 @@ export default function AccessibleProductivityWorkspaceView({
                     type="button"
                     onClick={() => sheetUploadRef.current?.click()}
                     disabled={isReadingSheet}
-                    className="flex-1 min-w-[160px] min-h-[48px] px-4.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                    className="flex-1 min-w-[160px] min-h-[48px] px-4.5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
                   >
                     <Upload className="w-4 h-4" />
                     <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
@@ -1614,7 +1604,7 @@ export default function AccessibleProductivityWorkspaceView({
                       URL.revokeObjectURL(url);
                       toast.success(localize(profile.language, 'Downloaded .CSV file', 'تم تحميل ملف CSV المعتمد'));
                     }}
-                    className="flex-1 min-w-[160px] min-h-[48px] px-4.5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                    className="flex-1 min-w-[160px] min-h-[48px] px-4.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <Download className="w-4 h-4" />
                     <span>{localize(profile.language, 'Download .CSV', 'تحميل CSV')}</span>
@@ -1777,22 +1767,27 @@ export default function AccessibleProductivityWorkspaceView({
                 </tbody>
               </table>
 
-              {/* Cell Editor Bar */}
-              <div className="mt-4 pt-4 border-t border-[#24476F] flex flex-col sm:flex-row items-center gap-3">
-                <span className="text-xs font-bold text-[#4B9FE1] min-w-[120px]">
-                  {spreadsheetModel.headers[selectedCell.col]} ({localize(profile.language, `Row ${selectedCell.row + 1}`, `الصف ${selectedCell.row + 1}`)}):
-                </span>
+              {/* Cell Editor: one clear group (which cell, its value, the action) */}
+              <div className="mt-4 pt-4 border-t border-[#24476F] flex flex-col gap-3 text-start">
+                <p className="text-sm font-bold text-[#F8FAFC]">
+                  {localize(profile.language, 'Edit the selected cell', 'تعديل الخلية المحددة')}
+                </p>
+                <p className="text-xs font-bold text-[#4B9FE1]">
+                  {localize(profile.language, 'Selected cell: ', 'الخلية المحددة: ')}
+                  {spreadsheetModel.headers[selectedCell.col]} ({localize(profile.language, `Row ${selectedCell.row + 1}`, `الصف ${selectedCell.row + 1}`)})
+                </p>
                 <input
                   type="text"
                   value={cellEditValue}
                   onChange={(e) => setCellEditValue(e.target.value)}
                   aria-label={localize(profile.language, 'Edit selected cell value', 'تعديل قيمة الخلية المحددة')}
-                  className="flex-1 min-h-[48px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-sm text-[#F8FAFC] font-mono"
+                  placeholder={localize(profile.language, 'New value', 'القيمة الجديدة')}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl bg-[#0A2342] border border-[#24476F] text-sm text-[#F8FAFC] font-mono"
                 />
                 <button
                   type="button"
                   onClick={() => handleUpdateCell(selectedCell.row, selectedCell.col, cellEditValue)}
-                  className="flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer"
+                  className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer"
                 >
                   {localize(profile.language, 'Save Cell Value', 'تحديث الخلية')}
                 </button>

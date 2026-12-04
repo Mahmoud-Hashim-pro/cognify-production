@@ -177,7 +177,15 @@ function splitForRemoteTts(text: string): string[] {
  * voice for the language or the local engine produces no sound at all (the
  * usual cause of a "play" button that does nothing on Android).
  */
+let remoteAudioEl: HTMLAudioElement | null = null;
+let remoteAudioRun = 0;
+function stopRemoteAudio(): void {
+  remoteAudioRun += 1;
+  if (remoteAudioEl) { try { remoteAudioEl.pause(); } catch { /* ignore */ } remoteAudioEl = null; }
+}
 export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCallbacks): boolean {
+  stopRemoteAudio();
+  const myRun = remoteAudioRun;
   if (typeof window === "undefined" || !text.trim()) return false;
   try {
     const chunks = splitForRemoteTts(text);
@@ -186,13 +194,16 @@ export function playRemoteAudioFallback(text: string, lang: string, cb?: SpeakCa
     let index = 0;
     let started = false;
     const playNext = () => {
+      if (myRun !== remoteAudioRun) return;
       if (index >= chunks.length) {
+        remoteAudioEl = null;
         cb?.onEnd?.();
         return;
       }
       const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunks[index])}&tl=${tl}&client=tw-ob`;
       index += 1;
       const audio = new Audio(url);
+      remoteAudioEl = audio;
       audio.onended = playNext;
       audio.onerror = () => cb?.onError?.("audio-fallback-fail");
       audio.play().then(() => {
@@ -705,6 +716,7 @@ export function speak(
 
 /** Stop any ongoing speech. */
 export function cancelSpeech(): void {
+  stopRemoteAudio();
   speakRunId += 1;
   isSimulatedSpeaking = false;
   activeAudioPriority = AudioPriority.BACKGROUND_STATUS;
@@ -765,6 +777,7 @@ export function unlockSpeechSynthesis(): void {
 
 export function isSpeaking(): boolean {
   if (isSimulatedSpeaking) return true;
+  if (remoteAudioEl && !remoteAudioEl.paused) return true;
   return typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking;
 }
 

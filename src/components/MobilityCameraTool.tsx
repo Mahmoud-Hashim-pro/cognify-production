@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Camera, RefreshCw, Volume2 } from 'lucide-react';
+import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import FollowUpAsk from './FollowUpAsk';
@@ -129,14 +129,24 @@ export default function MobilityCameraTool({
           'دي مساعدة مش مرشد. ممكن تغلط. ماتستخدمهاش عشان تقرر إن المشي أو عبور الطريق أو ركوب مركبة آمن.'
         )}
       </p>
-      <label
-        htmlFor={inputId}
-        className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
-      >
-        <Camera className="w-4 h-4" />
-        <span>{loc(c.btnEn, c.btnAr)}</span>
-      </label>
-      <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor={`${inputId}-camera`}
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+        >
+          <Camera className="w-4 h-4" />
+          <span>{loc('Take a photo with the camera', 'تصوير بالكاميرا')}</span>
+        </label>
+        <input id={`${inputId}-camera`} aria-label={loc('Take a photo with the camera', 'تصوير بالكاميرا')} type="file" accept="image/*" capture="environment" onChange={onPick} className="sr-only" />
+        <label
+          htmlFor={inputId}
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#1769AA] text-[#1769AA] dark:text-[#4B9FE1] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+        >
+          <ImageUp className="w-4 h-4" />
+          <span>{loc('Choose a photo from your device', 'اختيار صورة من الجهاز')}</span>
+        </label>
+        <input id={inputId} aria-label={loc(c.btnEn, c.btnAr)} type="file" accept="image/*" onChange={onPick} className="sr-only" />
+      </div>
       {preview && (
         <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
       )}

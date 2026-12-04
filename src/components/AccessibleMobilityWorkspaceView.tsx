@@ -51,7 +51,6 @@ import { getAuthHeaders } from '../services/gemini';
 import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
 import MobilityCameraTool from './MobilityCameraTool';
-import AroundMe from './AroundMe';
 import { AdaptiveEnvironmentPanel } from './AdaptiveEnvironmentPanel';
 import {
   getMobilitySafetyAdvisory,
@@ -79,12 +78,10 @@ export type MobilityToolId =
   | 'sign_reader'
   | 'entrance_door'
   | 'transit_assistant'
-  | 'places_directory'
   | 'gps_nav'
-  | 'around_me'
   | 'environment';
 
-const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'places_directory', 'gps_nav', 'around_me', 'environment'];
+const VALID_MOBILITY_TOOLS: readonly MobilityToolId[] = ['place_desc', 'sign_reader', 'entrance_door', 'transit_assistant', 'gps_nav', 'environment'];
 
 
 interface AccessibleMobilityWorkspaceViewProps {
@@ -398,9 +395,7 @@ export default function AccessibleMobilityWorkspaceView({
     { id: 'sign_reader', titleAr: 'قارئ اللافتات واللوحات', titleEn: 'Sign Reader', descAr: 'قراءة اللافتات بصوت', descEn: 'Reads signs aloud', icon: Signpost },
     { id: 'entrance_door', titleAr: 'مرشد المداخل والأبواب', titleEn: 'Entrances & Doors', descAr: 'إرشاد حتى الباب', descEn: 'Guides you to the door', icon: DoorOpen },
     { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', descAr: 'مساعدة في المواصلات', descEn: 'Public transit help', icon: Bus },
-    { id: 'places_directory', titleAr: 'دليل الأماكن المهيأة', titleEn: 'Places Directory', descAr: 'أماكن مهيأة قريبة منك', descEn: 'Accessible places nearby', icon: Building },
     { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', descAr: 'اتجاهات وملاحة صوتية', descEn: 'Voice navigation', icon: Navigation },
-    { id: 'around_me', titleAr: 'إيه اللي حواليا', titleEn: "What's Around Me", descAr: 'استكشف محيطك فوراً', descEn: 'Explore your surroundings', icon: Compass },
     // بيت مساعد البيئة الجديد بعد إزالة صفحة الأدوات المكررة (الإضاءة والضجيج)
     { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', descAr: 'إضاءة وضجيج المكان', descEn: 'Light & noise levels', icon: Leaf },
   ];
@@ -502,9 +497,7 @@ export default function AccessibleMobilityWorkspaceView({
                     icon: <Volume2 className="w-4 h-4" />,
                     onSelect: () => {
                 const textToRead =
-                  activeTool === 'places_directory'
-                    ? (isAr ? `دليل الأماكن فيه ${realPlaces.length} مكان.` : L(`The directory lists ${realPlaces.length} places.`))
-                    : activeTool === 'gps_nav'
+                  activeTool === 'gps_nav'
                     ? (userCoords ? (isAr ? `إحداثياتك الحالية محددة بدقة ${gpsAccuracyMeters} متراً.` : L(`Your location is set to within ${gpsAccuracyMeters} meters.`)) : (isAr ? 'فعّل زر تحديد الموقع.' : L('Turn on the locate button.')))
                     : (camText || (isAr ? 'لسه مفيش نتيجة. اختار صورة.' : L('No result yet. Choose a photo.')));
                 speakText(textToRead);
@@ -574,7 +567,6 @@ export default function AccessibleMobilityWorkspaceView({
 
       {/* ── MAIN CONTENT ── */}
       <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
-        {activeTool === 'around_me' && <AroundMe isAr={isAr} onResult={setCamText} />}
         {activeTool === 'environment' && (
           <div className="p-4">
             <AdaptiveEnvironmentPanel
@@ -588,124 +580,6 @@ export default function AccessibleMobilityWorkspaceView({
         {activeTool === 'sign_reader' && <MobilityCameraTool isAr={isAr} kind="sign" onResult={setCamText} />}
         {activeTool === 'entrance_door' && <MobilityCameraTool isAr={isAr} kind="entrance" onResult={setCamText} />}
         {activeTool === 'transit_assistant' && <MobilityCameraTool isAr={isAr} kind="transit" onResult={setCamText} />}
-
-        {/* ═════════════════════════════════════════════════════════════════════
-            5. ACCESSIBLE PLACES DIRECTORY TAB
-           ═════════════════════════════════════════════════════════════════════ */}
-        {activeTool === 'places_directory' && (
-          <section
-            aria-label={localize(profile.language, 'Places from OpenStreetMap', 'أماكن من OpenStreetMap')}
-            className="space-y-4"
-          >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-4">
-              <div>
-                <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                  <Building className="w-5 h-5 text-[#1769AA]" />
-                  <span>{localize(profile.language, 'Places around you (OpenStreetMap)', 'أماكن حواليك من OpenStreetMap')}</span>
-                </h2>
-                <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed">
-                  {localize(
-                    profile.language,
-                    'Real places from OpenStreetMap. Accessibility is shown only where someone recorded it there; an empty value means nobody has recorded it, not that the place is inaccessible.',
-                    'أماكن حقيقية من OpenStreetMap. الإتاحة بتظهر بس لو حد سجلها هناك؛ لو فاضية يعني محدش سجلها، مش معناها إن المكان مش مهيأ.'
-                  )}
-                </p>
-                <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
-                  {localize(
-                    profile.language,
-                    'Only your coordinates (or your search words) are sent to OpenStreetMap. Nothing else, and nothing is stored.',
-                    'إحداثياتك (أو كلمات البحث) بس هي اللي بتتبعت لـ OpenStreetMap. مفيش أي حاجة تانية، ومفيش حاجة بتتخزن.'
-                  )}
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-[#24476F]">
-                <button
-                  type="button"
-                  onClick={handleFindNearbyPlaces}
-                  disabled={placesStatus === 'loading'}
-                  data-testid="places-near-me"
-                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  <MapPin className="w-4 h-4" />
-                  <span>{localize(profile.language, 'Places near me', 'أماكن قريبة مني')}</span>
-                </button>
-                <div className="flex-1 flex gap-2 min-w-0">
-                  <input
-                    type="text"
-                    value={directorySearch}
-                    onChange={(e) => setDirectorySearch(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        void handleSearchPlaces();
-                      }
-                    }}
-                    placeholder={localize(profile.language, 'Search a place by name...', 'ابحث باسم مكان...')}
-                    aria-label={localize(profile.language, 'Search a place by name', 'ابحث باسم مكان')}
-                    className="flex-1 min-w-0 min-h-[48px] px-4 py-2 bg-[#0A2342] border border-[#24476F] rounded-xl text-sm text-[#F8FAFC]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleSearchPlaces()}
-                    disabled={placesStatus === 'loading'}
-                    className="min-h-[48px] min-w-[88px] px-4 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center cursor-pointer disabled:opacity-60"
-                  >
-                    {localize(profile.language, 'Search', 'بحث')}
-                  </button>
-                </div>
-              </div>
-
-              {placesNote && (
-                <p className="text-xs font-bold text-[#94A3B8] leading-relaxed" data-testid="places-note">{placesNote}</p>
-              )}
-
-              <div className="space-y-3">
-                {realPlaces.map((place, idx) => (
-                  <article key={`${place.name}-${idx}`} className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2">
-                    <h3 className="font-bold text-sm text-[#F8FAFC]">{place.name}</h3>
-                    <p className="text-xs text-[#94A3B8]">
-                      {localize(profile.language, 'Accessibility recorded on OSM:', 'الإتاحة المسجلة على OSM:')}{' '}
-                      {place.wheelchair
-                        ? (place.wheelchair === 'yes'
-                            ? localize(profile.language, 'wheelchair accessible', 'مهيأ لكرسي متحرك')
-                            : place.wheelchair === 'limited'
-                              ? localize(profile.language, 'partly accessible', 'مهيأ جزئياً')
-                              : place.wheelchair === 'no'
-                                ? localize(profile.language, 'marked not accessible', 'مسجل غير مهيأ')
-                                : place.wheelchair)
-                        : localize(profile.language, 'not recorded', 'غير مسجلة')}
-                    </p>
-                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2">
-                      {place.osmUrl && (
-                        <a
-                          href={place.osmUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[48px] px-4 py-2 rounded-xl bg-[#17355C] text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 text-center"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>{localize(profile.language, 'Open in OpenStreetMap', 'افتح على OpenStreetMap')}</span>
-                        </a>
-                      )}
-                      {place.lat !== null && place.lon !== null && (
-                        <a
-                          href={buildNavigationProviderUrl({ lat: place.lat, lng: place.lon, title: place.name }, selectedNavigationApp)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] text-white text-sm font-bold flex items-center justify-center gap-2 text-center"
-                        >
-                          <Navigation className="w-3.5 h-3.5" />
-                          <span>{localize(profile.language, 'Navigate', 'توجيه')}</span>
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* ═════════════════════════════════════════════════════════════════════
             6. NAVIGATION & EXTERNAL GPS TAB

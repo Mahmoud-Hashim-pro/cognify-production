@@ -56,7 +56,7 @@ export default function FollowUpAsk({
       <label htmlFor={inputId} className="text-xs font-bold text-[#94A3B8]">
         {loc('Ask a follow-up question about this', 'اسأل سؤال عن النتيجة دي')}
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2">
         <input
           id={inputId}
           aria-label={loc('Ask a follow-up question about this', 'اسأل سؤال عن النتيجة دي')}
@@ -64,13 +64,13 @@ export default function FollowUpAsk({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') ask(); }}
-          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
+          className="w-full min-h-[48px] min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
         />
         <button
           type="button"
           onClick={ask}
           disabled={busy || !question.trim()}
-          className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+          className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold cursor-pointer flex items-center justify-center"
         >
           {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : loc('Ask', 'اسأل')}
         </button>
