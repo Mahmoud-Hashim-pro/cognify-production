@@ -455,13 +455,16 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
  * Parses objects, decompresses FlateDecode streams, extracts BT...ET text,
  * detects scanned pages needing OCR, and handles malformed documents gracefully.
  */
-export async function extractTextFromPdf(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult> {
+export async function extractTextFromPdf(
+  buffer: ArrayBuffer | Uint8Array,
+  onProgress?: (done: number, total: number) => void
+): Promise<ExtractedPdfResult> {
   // In the browser, use the real PDF engine (pdf.js). The built-in reader below
   // only understands the simplest PDFs and reports almost every normal PDF
   // (Word, Google Docs, Chrome print) as "scanned" because those store text as
   // font glyph codes. If pdf.js is not available, fall back to the built-in one.
   if (typeof window !== 'undefined') {
-    const viaEngine = await extractTextWithPdfJs(buffer);
+    const viaEngine = await extractTextWithPdfJs(buffer, onProgress);
     if (viaEngine) return viaEngine;
   }
   return extractTextFromPdfBasic(buffer);
@@ -469,7 +472,10 @@ export async function extractTextFromPdf(buffer: ArrayBuffer | Uint8Array): Prom
 
 const PDFJS_MAX_PAGES = 300;
 
-async function extractTextWithPdfJs(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult | null> {
+async function extractTextWithPdfJs(
+  buffer: ArrayBuffer | Uint8Array,
+  onProgress?: (done: number, total: number) => void
+): Promise<ExtractedPdfResult | null> {
   try {
     const pdfjs: any = await import('pdfjs-dist');
     if (!pdfjs.GlobalWorkerOptions.workerSrc) {
@@ -519,6 +525,16 @@ async function extractTextWithPdfJs(buffer: ArrayBuffer | Uint8Array): Promise<E
       if (line.trim()) lines.push(line);
       const text = lines.map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
       pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
+      if (onProgress) {
+        try {
+          onProgress(n, limit);
+        } catch {
+          /* progress reporting must never break extraction */
+        }
+      }
+      // Hand the main thread back every few pages so the reader stays responsive
+      // instead of freezing for the whole document.
+      if (n % 5 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
     }
     try {
       await doc.destroy();
