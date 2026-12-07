@@ -3899,5 +3899,7 @@ export const FR_UI: Record<string, string> = {
  "Couldn't read": "Impossible de lire",
  "Sorry, an error occurred communicating with the server:": "Désolé, une erreur est survenue lors de la communication avec le serveur :",
  "Please verify connection and retry": "Veuillez vérifier la connexion et réessayer",
+ "Chat tools": "Outils de discussion",
+ "Attach an image or PDF": "Joindre une image ou un PDF",
 };
 
