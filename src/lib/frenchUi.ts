@@ -3861,5 +3861,7 @@ export const FR_UI: Record<string, string> = {
  "Text & Document OCR": "OCR de texte et de documents",
  "Question Bank": "Banque de questions",
  "Academic Profile": "Profil académique",
- "Subject": "Matière"
+ "Subject": "Matière",
+ "Previous page": "Page précédente",
+ "Next page": "Page suivante"
 };

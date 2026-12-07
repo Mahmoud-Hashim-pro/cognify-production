@@ -87,7 +87,7 @@ function extractTitle(html: string): string {
 }
 
 export default async function handler(req: any, res: any) {
-  if (applyCorsHeaders(req, res)) return;
+  if (!applyCorsHeaders(req, res)) return;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
