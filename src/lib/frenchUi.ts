@@ -4818,4 +4818,7 @@ export const FR_UI: Record<string, string> = {
  "Active Now": "Actif maintenant",
  "Basic": "Débutant",
  "Advanced": "Avancé",
+  // French gap sweep, batch 13: the dashboard's dialogs, toasts and presence tooltips.
+ "Status:": "Statut :",
+ "Change / Reset Password for": "Changer / réinitialiser le mot de passe pour",
 };

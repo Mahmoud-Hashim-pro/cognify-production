@@ -86,7 +86,16 @@ const sanitizeCsvCell = (val: unknown): string => {
 export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }: AdminDashboardProps) {
   const isAr = isArabicLocale(profile?.language);
   const t = (en: string, ar: string, fr?: string) => (isAr ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
-  const presenceLabel = (p: { label: string; labelAr: string }) => (isAr ? p.labelAr : p.label);
+  const presenceLabel = (p: { label: string; labelAr: string; minutesAgo?: number }) => {
+    if (isAr) return p.labelAr;
+    if (!isFrenchActive()) return p.label;
+    const fixed = frOf(p.label);
+    if (fixed !== p.label) return fixed;
+    const minutes = p.minutesAgo ?? 0;
+    if (minutes < 60) return `il y a ${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    return hours < 24 ? `il y a ${hours} h` : `il y a ${Math.floor(hours / 24)} j`;
+  };
   const roleLabel = (r?: string) => {
     if (!r) return t('Student', 'طالب');
     const map: Record<string, string> = { Student: 'طالب', Teacher: 'معلم', Parent: 'ولي أمر', Admin: 'مشرف', Organization: 'منظمة' };
@@ -396,8 +405,8 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     if (!canManageSuperAdmin(profile, u)) return;
     const label = u.name || u.email;
     if (!window.confirm(makeSuper
-      ? (isAr ? `ترقية "${label}" لمشرف عام؟\n\ن سيحصل على صلاحيات كاملة للبنية التحتية وإدارة المستخدمين والمراجعة.` : `Promote "${label}" to SUPER ADMIN USER?\n\nThey will receive full infrastructure, user administration, and audit permissions.`)
-      : (isAr ? `تخفيض "${label}" لمستخدم عادي؟\n\ن سيتم سحب صلاحياته الإدارية.` : `Demote "${label}" to USER?\n\nTheir administrative and elevated privileges will be revoked.`))) return;
+      ? (isAr ? `ترقية "${label}" لمشرف عام؟\n\ن سيحصل على صلاحيات كاملة للبنية التحتية وإدارة المستخدمين والمراجعة.` : isFrenchActive() ? `Promouvoir « ${label} » en super administrateur ?\n\nCette personne recevra les pleins droits sur l'infrastructure, l'administration des utilisateurs et l'audit.` : `Promote "${label}" to SUPER ADMIN USER?\n\nThey will receive full infrastructure, user administration, and audit permissions.`)
+      : (isAr ? `تخفيض "${label}" لمستخدم عادي؟\n\ن سيتم سحب صلاحياته الإدارية.` : isFrenchActive() ? `Rétrograder « ${label} » en utilisateur ?\n\nSes privilèges administratifs et élevés seront retirés.` : `Demote "${label}" to USER?\n\nTheir administrative and elevated privileges will be revoked.`))) return;
     setBusyUid(u.uid);
     try {
       await updateDoc(doc(db, "users", u.uid), {
@@ -405,7 +414,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
         isAdmin: makeSuper ? true : false,
       });
       toast.success(
-        isAr ? (makeSuper ? `${label} أصبح مشرفاً عاماً.` : `${label} أصبح مستخدماً عادياً.`) : (makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a User.`),
+        isAr ? (makeSuper ? `${label} أصبح مشرفاً عاماً.` : `${label} أصبح مستخدماً عادياً.`) : isFrenchActive() ? (makeSuper ? `${label} est maintenant super administrateur.` : `${label} est maintenant utilisateur.`) : (makeSuper ? `${label} is now a Super Admin User.` : `${label} is now a User.`),
         t('Role Updated', 'تم تحديث الدور')
       );
       if (selectedUserForModal && selectedUserForModal.uid === u.uid) {
@@ -451,7 +460,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
         // Silently continue if firestore write has non-fatal error
       }
       toast.success(
-        isAr ? `تم إرسال تعليمات ورابط إعادة التعيين إلى ${u.email}` : `Password reset instructions and link sent to ${u.email}`,
+        isAr ? `تم إرسال تعليمات ورابط إعادة التعيين إلى ${u.email}` : isFrenchActive() ? `Les instructions et le lien de réinitialisation ont été envoyés à ${u.email}` : `Password reset instructions and link sent to ${u.email}`,
         t('Password Reset Dispatched', 'تم إرسال إعادة التعيين')
       );
       setPasswordModalUser(null);
@@ -922,7 +931,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           )}
                           <span
                             className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${getUserPresenceStatus(a).dotCls}`}
-                            title={isAr ? `الحالة: ${presenceLabel(getUserPresenceStatus(a))}` : `Status: ${getUserPresenceStatus(a).label}`}
+                            title={isAr ? `الحالة: ${presenceLabel(getUserPresenceStatus(a))}` : `${t('Status:', 'الحالة:')} ${presenceLabel(getUserPresenceStatus(a))}`}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -940,7 +949,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           <button
                             onClick={() => setPasswordModalUser(a)}
                             disabled={busyUid === a.uid}
-                            title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${a.email}` : `Change / Reset Password for ${a.email}`}
+                            title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${a.email}` : `${t('Change / Reset Password for', 'تغيير / إعادة تعيين كلمة المرور لـ')} ${a.email}`}
                             className="p-1.5 rounded-xl text-sky-300 hover:bg-sky-500/20 transition-colors disabled:opacity-50 shrink-0"
                           >
                             <Key className="w-3.5 h-3.5" />
@@ -1122,7 +1131,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   )}
                                   <span
                                     className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-900 ${presence.dotCls}`}
-                                    title={isAr ? `الحالة: ${presenceLabel(presence)}` : `Status: ${presence.label}`}
+                                    title={isAr ? `الحالة: ${presenceLabel(presence)}` : `${t('Status:', 'الحالة:')} ${presenceLabel(presence)}`}
                                   />
                                 </div>
 
@@ -1203,7 +1212,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                   <button
                                     onClick={() => setPasswordModalUser(u)}
                                     disabled={busyUid === u.uid}
-                                    title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${u.name || u.email}` : `Change / Reset Password for ${u.name || u.email}`}
+                                    title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${u.name || u.email}` : `${t('Change / Reset Password for', 'تغيير / إعادة تعيين كلمة المرور لـ')} ${u.name || u.email}`}
                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
                                   >
                                     <Key className="w-3 h-3" /> {t('Reset Pass', 'إعادة كلمة السر')}
