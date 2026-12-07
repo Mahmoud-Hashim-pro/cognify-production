@@ -3864,7 +3864,6 @@ export const FR_UI: Record<string, string> = {
  "This browser cannot read aloud. Try Chrome.": "Ce navigateur ne peut pas lire à voix haute. Essayez Chrome.",
  "No sound started. Check the media volume and that a voice is installed in the phone Text-to-speech settings. The answer is written on screen.": "Aucun son n'a démarré. Vérifiez le volume des médias et qu'une voix est installée dans les réglages de synthèse vocale du téléphone. La réponse est écrite à l'écran.",
  "Speech recognition is not supported in this browser.": "La reconnaissance vocale n'est pas prise en charge par ce navigateur.",
- "\nDetail level: Summarize in 1 concise sentence focusing on safety and clear pathway.": "\nNiveau de détail : résumez en une seule phrase concise, centrée sur la sécurité et un chemin dégagé.",
  "\nDetail level: Provide a thorough 3-4 sentence description detailing space, colors, lighting, and relative clock positions.": "\nNiveau de détail : fournissez une description détaillée de 3 à 4 phrases précisant l'espace, les couleurs, l'éclairage et les positions relatives sur le cadran horaire.",
  "\nDetail level: Provide a comprehensive 3-4 sentence description detailing spatial layout, lighting, and relative clock positions.": "\nNiveau de détail : fournissez une description complète de 3 à 4 phrases décrivant la disposition de l'espace, l'éclairage et la position relative des éléments autour de vous.",
  "Close": "Fermer",
