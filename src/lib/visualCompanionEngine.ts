@@ -2532,7 +2532,7 @@ ${
 4. منع المسافات الوهمية: لا تخترع مسافات مترية رقمية وهمية (مثل "1.3 متر"). استخدم تعبيرات نسبية (في متناول اليد، أمامك مباشرة، في الخلفية).
 5. إن لم تجده: قل بوضوح: "لم أتمكن من رؤية ${itemTarget} في هذه الزاوية، جرب تحريك الكاميرا ببطء لليمين أو إمالتها لأسفل نحو الطاولة."`
     : `1. حدد موضع كل غرض بارز بنظام عقارب الساعة والاتجاه النسبي والمعالم المجاورة (مثلاً: المفاتيح عند الساعة 2 بجوار اللابتوب).
-2. وضح إذا كانت الأغراض متداخلة أو محجوبة جزئياً، واذكر ما إذا كان المسار سالكاً.`
+2. وضح إذا كانت الأغراض متداخلة أو محجوبة جزئياً.`
 }
 جملتان واضحتان بدون نجوم (**) وبدون مسافات مترية وهمية.`;
     } else {
@@ -2594,14 +2594,14 @@ Instructions for cluttered scenes:
   if (lang === 'ar') {
     basePrompt = `${langMandate}${uncertaintyInstruction}أنت رفيق ومساعد بصري ذكي يتحدث بصوته لشخص كفيف عبر الكاميرا.
 صف المشهد أمام الكاميرا الآن بدقة وأمانة بالترتيب التالي:
-1. السلامة والعوائق: ابدأ فوراً بتوضيح حالة المسار (إذا كان خالياً من العوائق قل: "المسار سالك أمامك"، وإذا كان هناك عائق أو درج نبه إليه فوراً مع تحديد مكانه).
+1. الوصف فقط: صف اللي ظاهر فعلاً. ممنوع تماماً تقول إن المسار أو الطريق آمن، أو إنه خالٍ من العوائق. لو فيه عائق أو درج واضح في الإطار اذكره وحدد مكانه، ولو الإطار مش بيوضح الأرض أو الطريق قول كده بصراحة.
 2. الأشخاص والأغراض البارزة: اذكر العناصر الأساسية ومواقعها النسبية (يسار، يمين، أمامك، بالساعة والمسافة النسبية).
 3. قراءة اللافتات: اقرأ أي نص بارز يحدد المكان.
 4. الإيجاز: تحدث بلغة عربية عامية سهلة وطبيعية وودودة، بدون أي نجوم ماركداون (**) أو عناوين روبوتية.
 ${safetyDisclaimer}`;
   } else if (lang === 'fr') {
     basePrompt = `${langMandate}${uncertaintyInstruction}Vous êtes un assistant visuel parlant pour une personne aveugle ou malvoyante via sa caméra.
-1. Sécurité : Indiquez si le passage est dégagé ou s'il y a un obstacle/escalier.
+1. Décrivez uniquement ce qui est visible : ne dites jamais que le passage est dégagé, sûr ou sans danger. Si un obstacle ou un escalier est clairement visible, nommez-le et situez-le. Si l'image ne montre pas le sol ou le passage, dites-le clairement.
 2. Éléments clés : Décrivez les personnes et objets avec leurs positions relatives (gauche, droite, heures d'horloge).
 3. Texte : Lisez les panneaux ou enseignes visibles.
 4. Concision : 2 à 3 phrases fluides sans astérisques markdown (**).
@@ -2609,7 +2609,7 @@ ${safetyDisclaimer}`;
   } else {
     basePrompt = `${langMandate}${uncertaintyInstruction}You are an expert visual companion speaking aloud to a blind or low-vision user through their camera.
 Describe what is visible right now with precision and natural warmth:
-1. Safety & Obstacles: State if the path ahead is clear ("Area in front of you is clear"), or immediately alert to hazards, stairs, or obstacles with their relative positions.
+1. Describe only what is visible: never say the path ahead is clear, safe or free of hazards. If a hazard, stair or obstacle is clearly visible in the frame, name it and its relative position. If the frame does not show the ground or the path, say so plainly.
 2. Key Objects & Spatial Layout: Name main objects and people with approximate relative positions (left, right, center, clock-face, relative proximity).
 3. Visible Signs: Read any prominent signs or labels.
 4. Tone & Brevity: Deliver 2-3 crisp, natural sentences without markdown asterisks (**) or robotic headings.
@@ -2620,7 +2620,7 @@ ${safetyDisclaimer}`;
   if (detailLevel === 'concise') {
     basePrompt +=
       lang === 'ar'
-        ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة تركز على المسار والأمان.'
+        ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة عن اللي ظاهر.'
         : L('\nDetail level: Summarize in 1 concise sentence focusing on safety and clear pathway.');
   } else if (detailLevel === 'detailed') {
     basePrompt +=

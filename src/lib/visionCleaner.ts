@@ -1,7 +1,8 @@
 /**
  * Sanitizes visual descriptions for both on-screen display and spoken output:
  * - Strips robotic labels like "**Hazards:** None", "**Visible Text:** None", "**Scene Description:**"
- * - Converts "Hazards: None" to "No hazards around you." / "مفيش أخطار حواليك."
+ * - Drops "Hazards: None" boilerplate instead of rewriting it: the app never tells
+ *   the user that an area is free of hazards (that is a safety claim it cannot make).
  * - Strips markdown formatting (asterisks, bullet dashes, backticks)
  * - Removes spoken symbol words (asterisk, star, استريك, نجمة)
  * - Preserves math operators (+, -, =), numbers, currency symbols, and programming terms
@@ -12,8 +13,8 @@ export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = '
   return raw
     .replace(/\[Signs:.*?\]/g, '')
     // English robotic boilerplate
-    .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')
-    .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')
+    .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, '')
+    .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, '')
     .replace(/\*\*Visible Text:\*\*\s*(None[^\n.]*|N\/A[^\n.]*)[.]?/gi, '')
     .replace(/Visible Text:\s*(None[^\n.]*|N\/A[^\n.]*)[.]?/gi, '')
     .replace(/\*\*(Scene Description|Description):\*\*/gi, '')
@@ -21,8 +22,8 @@ export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = '
     .replace(/\*\*(Lecture Summary|Summary|Key Points):\*\*/gi, '')
     .replace(/(Lecture Summary|Summary|Key Points):/gi, '')
     // Arabic robotic boilerplate
-    .replace(/\*\*المخاطر:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, 'مفيش أخطار حواليك.')
-    .replace(/المخاطر:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, 'مفيش أخطار حواليك.')
+    .replace(/\*\*المخاطر:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, '')
+    .replace(/المخاطر:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, '')
     .replace(/\*\*النصوص( المكتوبة)?:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, '')
     .replace(/النصوص( المكتوبة)?:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, '')
     .replace(/\*\*(وصف المشهد|الوصف):\*\*/gi, '')
@@ -30,8 +31,8 @@ export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = '
     .replace(/\*\*(ملخص المحاضرة|الملخص|النقاط الرئيسية):\*\*/gi, '')
     .replace(/(ملخص المحاضرة|الملخص|النقاط الرئيسية):/gi, '')
     // French robotic boilerplate
-    .replace(/\*\*Dangers?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, 'Aucun danger autour de vous.')
-    .replace(/Dangers?:\s*(Aucun[^\n.]*)[.]?/gi, 'Aucun danger autour de vous.')
+    .replace(/\*\*Dangers?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, '')
+    .replace(/Dangers?:\s*(Aucun[^\n.]*)[.]?/gi, '')
     .replace(/\*\*Textes?( visibles?)?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, '')
     .replace(/Textes?( visibles?)?:\s*(Aucun[^\n.]*)[.]?/gi, '')
     .replace(/\*\*(Description de la scène|Description):\*\*/gi, '')
