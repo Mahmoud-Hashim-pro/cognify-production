@@ -1,6 +1,8 @@
 /**
  * Sanitizes visual descriptions for both on-screen display and spoken output:
  * - Strips robotic labels like "**Hazards:** None", "**Visible Text:** None", "**Scene Description:**"
+ * - Drops Markdown images, links and bare URLs, so no image URL is ever shown or spoken
+ *   as a long line of percent-encoded pollinations prompt text
  * - Converts "Hazards: None" to "No hazards around you." / "مفيش أخطار حواليك."
  * - Strips markdown formatting (asterisks, bullet dashes, backticks)
  * - Removes spoken symbol words (asterisk, star, استريك, نجمة)
@@ -11,6 +13,12 @@ export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = '
   if (!raw) return '';
   return raw
     .replace(/\[Signs:.*?\]/g, '')
+    // Never let an image link or a bare URL reach the prose or the spoken output:
+    // a Markdown image in a vision answer would be read out as a long line of
+    // percent-encoded pollinations prompt text instead of being rendered.
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\(\s*https?:\/\/[^)]*\)/g, '$1')
+    .replace(/https?:\/\/[^\s]+/gi, '')
     // English robotic boilerplate
     .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')
     .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')

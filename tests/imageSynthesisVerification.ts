@@ -99,12 +99,16 @@ async function run() {
   const fulfilled = ensureImageInResponse(userPrompt, hallucinatedOutput, []);
 
   assert(
-    hasMarkdownImage(fulfilled.text),
-    'Enhanced response contains markdown image tag'
+    !hasMarkdownImage(fulfilled.text),
+    'Answer text carries no markdown image tag'
   );
   assert(
-    fulfilled.text.includes('https://image.pollinations.ai/prompt/'),
-    'Markdown image points to generated image'
+    !fulfilled.text.includes('http'),
+    'Answer text carries no image URL in the prose'
+  );
+  assert(
+    fulfilled.text === hallucinatedOutput,
+    'Answer text is left exactly as the model wrote it'
   );
   assert(
     fulfilled.attachment !== undefined,
@@ -119,8 +123,26 @@ async function run() {
     'Attachment URL matches generated image'
   );
 
+  console.log('\n--- 5. Vision Answer Hygiene (currency, colour, OCR) ---');
+  const { cleanVisionDescription } = await import('../src/lib/visionCleaner.js');
+  const visionAnswer =
+    'ميتين جنيه مصرية. ![بدقة بالغة واذكر فوراً](https://image.pollinations.ai/prompt/%D8%A8%D8%AF%D9%82%D8%A9%20high%20quality%20detailed%20masterpiece%20sharp%20focus?width=1024&height=1024&nologo=true)';
+  const cleanedVision = cleanVisionDescription(visionAnswer, 'ar');
+  assert(!cleanedVision.includes('pollinations'), 'Vision answer drops the image URL');
+  assert(!cleanedVision.includes('!['), 'Vision answer drops the markdown image tag');
+  assert(cleanedVision.includes('ميتين جنيه مصرية'), 'Vision answer keeps the spoken content');
+
+  console.log('\n--- 6. Spoken Name Hygiene ---');
+  const { safeDisplayName } = await import('../api/_lib/displayName.js');
+  assert(safeDisplayName({ name: 'guest.test', email: 'guest.test@rafiqi.local' }) === '', 'Account handle is never spoken');
+  assert(safeDisplayName({ name: '', email: 'esraa@example.com' }) === '', 'E-mail local part is never spoken');
+  assert(safeDisplayName({ name: 'user1234' }) === '', 'Id-shaped names are never spoken');
+  assert(safeDisplayName({ name: 'guest' }) === '', 'Generic guest label is never spoken');
+  assert(safeDisplayName({ name: 'Esraa Hosni' }) === 'Esraa Hosni', 'A real display name is spoken');
+  assert(safeDisplayName({ name: 'محمود' }) === 'محمود', 'An Arabic display name is spoken');
+
   console.log('\n============================================================');
-  console.log('🎉 IMAGE SYNTHESIS VERIFICATION: ALL 13 ASSERTIONS PASSED');
+  console.log('🎉 IMAGE SYNTHESIS & ANSWER HYGIENE: ALL ASSERTIONS PASSED');
   console.log('============================================================\n');
 }
 

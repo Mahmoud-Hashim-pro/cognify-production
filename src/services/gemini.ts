@@ -5,6 +5,7 @@ import { secureLoadKeySync } from "../lib/cryptoShield";
 import { isArabicLocale } from "../lib/translations";
 import { formatStudentStateBlock } from "../lib/studentStateScaffolding";
 import { ensureImageInResponse } from "../lib/imageSynthesis";
+import { safeDisplayName } from "../lib/displayName";
 import { isDeviceOffline, notifyOffline } from '../lib/offlineNotice';
 
 // SECURITY: provider keys are NEVER read in the browser any more.
@@ -215,7 +216,10 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
   const effectiveStudentState = explicitStudentState || (profile as any).studentState;
   const stateBlock = formatStudentStateBlock(effectiveStudentState);
 
-  const studentName = (profile.name || (profile as any).displayName || (profile.email ? profile.email.split('@')[0] : '') || '').trim();
+  // Only a real display name may be spoken. The profile can carry an account
+  // handle ("guest.test") or an e-mail local part, and the model is told below
+  // to greet the user by name, which would put that identifier in the answer.
+  const studentName = safeDisplayName(profile as any);
   const university = (profile.university || (profile as any).work || '').trim();
   const faculty = (profile.faculty || (profile as any).jobTitle || '').trim();
   const department = (profile.department || '').trim();
@@ -244,10 +248,11 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
   identityContext += `\n### STUDENT RECOGNITION & IDENTITY DIRECTIVES (CRITICAL):
 - You ARE this student's dedicated, long-term personal adaptive AI mentor and academic companion. You DO know who this student is.
 - When the student asks "Do you know my name?", "What is my name?", "Who am I?", "What college/faculty am I in?", "ما اسمي؟", "أنا مين؟", "عارف اسمي؟", "عارف أنا في كلية إيه؟", or greets you:
-  * ALWAYS explicitly confirm that you know them, greet them warmly by their name (${studentName || 'Student'}), and reference their college/faculty (${faculty || 'their college'}) and university (${university || 'their university'}).
+  * ALWAYS explicitly confirm that you know them and greet them warmly${studentName ? ` by their name (${studentName})` : ', without inventing a name'}, and reference their college/faculty (${faculty || 'their college'}) and university (${university || 'their university'}).
   * NEVER output generic AI canned privacy disclaimers like "As an AI, I do not store personal information" or "I do not know your name".
-  * When the student asks what their name is and their name is provided (${studentName || 'Student'}), state their name clearly, proudly, and warmly.
-  * Use their name naturally and respectfully when encouraging them or acknowledging academic milestones.\n`;
+  * When the student asks what their name is and a display name is on record (${studentName || 'none on record'}), state it clearly, proudly, and warmly. When none is on record, say warmly that you do not have their name yet and ask for it.
+  * Use their name naturally and respectfully when encouraging them or acknowledging academic milestones.
+  * NEVER speak, spell or read out an account identifier, e-mail address, username, handle or user id (for example "guest.test") in any answer, greeting or description. If no display name is on record, greet them without one.\n`;
 
   return `You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Answer the most correct, useful answer calibrated to THIS user.
 - Level: ${profile.level} | Role: ${profile.role} | Field: ${profile.field}
