@@ -132,6 +132,28 @@ async function run() {
   assert(!cleanedVision.includes('!['), 'Vision answer drops the markdown image tag');
   assert(cleanedVision.includes('ميتين جنيه مصرية'), 'Vision answer keeps the spoken content');
 
+  // The OCR tab renders lastDescription in the extracted-text panel and the copy
+  // button writes that same string to the clipboard, so this covers both.
+  const ocrAnswer = 'النصوص المكتوبة هي: فريش ميلك وان لتر. ![أمامه](https://image.pollinations.ai/prompt/x?width=1024&nologo=true)';
+  const copied = cleanVisionDescription(ocrAnswer, 'ar');
+  assert(!/https?:\/\//.test(copied), 'Copied OCR text carries no image URL');
+  assert(copied.includes('فريش ميلك وان لتر'), 'Copied OCR text keeps the page content');
+  assert(
+    cleanVisionDescription('زور الموقع https://rafiqi-ai.vercel.app/help للتفاصيل', 'ar').includes('rafiqi-ai.vercel.app'),
+    'A URL printed on the page survives OCR'
+  );
+  assert(
+    !cleanVisionDescription('صورة: https://image.pollinations.ai/prompt/abc?width=1024', 'ar').includes('pollinations'),
+    'A bare generated-image URL is dropped'
+  );
+
+  // Exact production OCR answer: the alt text and the URL both contain
+  // parentheses, which used to leave a percent-encoded tail behind.
+  const prodOcr = 'لا توجد مخاطر في الصورة. النصوص المكتوبة هي كالتالي: فريش ميلك وان لتر. بيست بي فور: 2027-03-14. كيب ريفريجيريتيد أت فور سي. ![أمامه (كتاب، ورقة، شاشة، لافتة، منتج، أو مستند)](https://image.pollinations.ai/prompt/%D8%A3%D9%85%D8%A7%D9%85%D9%87%20(%D9%83%D8%AA%D8%A7%D8%A8%D8%8C%20%D9%88%D8%B1%D9%82%D8%A9%D8%8C%20%D8%B4%D8%A7%D8%B4%D8%A9%D8%8C%20%D9%84%D8%A7%D9%81%D8%AA%D8%A9%D8%8C%20%D9%85%D9%86%D8%AA%D8%AC%D8%8C%20%D8%A3%D9%88%20%D9%85%D8%B3%D8%AA%D9%86%D8%AF)%20high%20quality%20detailed%20masterpiece%20sharp%20focus?width=1024&height=1024&nologo=true)';
+  const prodCopied = cleanVisionDescription(prodOcr, 'ar');
+  assert(!/https?:\/\/|pollinations|%20high/.test(prodCopied), 'Production OCR answer leaves no URL fragment behind');
+  assert(prodCopied.endsWith('كيب ريفريجيريتيد أت فور سي.'), 'Production OCR answer ends on its last real line');
+
   console.log('\n--- 6. Spoken Name Hygiene ---');
   const { safeDisplayName } = await import('../api/_lib/displayName.js');
   assert(safeDisplayName({ name: 'guest.test', email: 'guest.test@rafiqi.local' }) === '', 'Account handle is never spoken');
