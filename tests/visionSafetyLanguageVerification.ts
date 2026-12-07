@@ -123,6 +123,24 @@ for (const [file, forbidden] of promptSources) {
 const assistantView = fs.readFileSync('src/components/VisionCompanionView.tsx', 'utf8');
 check('scene tab tells the model to describe only what is visible', assistantView.includes('ممنوع تماماً تقول إن المسار'));
 
+// Both prompt builders (the component and the engine) had their own copy of the
+// concise sentence and of the reassurance instruction. Neither may keep the old
+// framing in any language.
+const PROMPT_FILES = [
+  'src/components/VisionCompanionView.tsx',
+  'src/lib/visualCompanionEngine.ts',
+  'src/services/gemini.ts',
+  'api/_lib/ai.ts',
+  'src/components/VoiceNavigationView.tsx',
+];
+const OLD_WORDING = ['focusing on safety', 'reassuring words', 'clear pathway', 'جملة تطمينية', 'خلو المسار'];
+for (const file of PROMPT_FILES) {
+  const source = fs.readFileSync(file, 'utf8');
+  const found = OLD_WORDING.filter((w) => source.includes(w));
+  check(`${file} carries no leftover safety framing`, found.length === 0);
+  if (found.length) console.log(`  -> still present: ${found.join(' | ')}`);
+}
+
 // The walking obstacle warner is the same kind of surface: it may name a hazard it
 // can see, and it must stay silent rather than certify that the way is safe.
 const navigationView = fs.readFileSync('src/components/VoiceNavigationView.tsx', 'utf8');

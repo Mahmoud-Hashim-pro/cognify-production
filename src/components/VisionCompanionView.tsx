@@ -1740,7 +1740,9 @@ Examine what is visible in front of the camera right now with utmost precision:
     if (detailLevel === 'concise') {
       prompt += targetLang === 'ar'
         ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة عن اللي ظاهر في الصورة.'
-        : L('\nDetail level: Summarize in 1 concise sentence about what is actually visible.');
+        : targetLang === 'fr'
+        ? '\nNiveau de détail : résumez en une seule phrase claire ce qui est réellement visible.'
+        : '\nDetail level: Summarize in 1 concise sentence about what is actually visible.';
     } else if (detailLevel === 'detailed') {
       prompt += targetLang === 'ar'
         ? '\nمستوى التفصيل: قدم وصفاً دقيقاً في 3 إلى 4 جمل تشمل توزيع المكان والألوان والإضاءة والمواقع النسبية بالساعة.'
