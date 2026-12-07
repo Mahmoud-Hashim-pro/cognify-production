@@ -68,6 +68,31 @@ check('English scene prompt asks for what the frame does not show', /does not sh
 const objectPromptAr = buildCompanionPrompt({ tool: 'object', queryType: 'object', detailLevel: 'standard', lang: 'ar' });
 check('object finder prompt asserts no path claim', assertingSafety(objectPromptAr).length === 0);
 
+// The concise modifier must not smuggle the safety framing back in: compare it with
+// the standard prompt of the same language and judge only the appended sentence.
+const CONCISE_SAFETY_WORDS: Array<[string, RegExp]> = [
+  ['safety (en)', /safety/i],
+  ['clear pathway (en)', /clear pathway/i],
+  ['sécurité (fr)', /sécurité/i],
+  ['dégagé (fr)', /dégagé/i],
+  ['sans danger (fr)', /sans danger/i],
+  ['السلامة (ar)', /السلامة/],
+  ['خلو المسار (ar)', /خلو المسار/],
+  ['آمن (ar)', /آمن/],
+];
+for (const lang of ['ar', 'en', 'fr'] as const) {
+  const base = buildCompanionPrompt({ tool: 'scene', queryType: 'scene', detailLevel: 'standard', lang });
+  const concise = buildCompanionPrompt({ tool: 'scene', queryType: 'scene', detailLevel: 'concise', lang });
+  const suffix = concise.startsWith(base) ? concise.slice(base.length) : concise;
+  const bad = CONCISE_SAFETY_WORDS.filter(([, re]) => re.test(suffix)).map(([name]) => name);
+  check(`concise modifier (${lang}) asks for no safety or clear-path wording`, bad.length === 0);
+  if (bad.length) console.log(`  -> found: ${bad.join(', ')}`);
+}
+const conciseFr = buildCompanionPrompt({ tool: 'scene', queryType: 'scene', detailLevel: 'concise', lang: 'fr' });
+check('French concise modifier is written in French', conciseFr.includes('Niveau de détail'));
+const conciseEn = buildCompanionPrompt({ tool: 'scene', queryType: 'scene', detailLevel: 'concise', lang: 'en' });
+check('English concise modifier asks about what is visible', /about what is actually visible/.test(conciseEn));
+
 // The cleaner used to rewrite "Hazards: None" into a hazard-freedom claim.
 const cleanedEn = cleanVisionDescription('**Hazards:** None detected. **Scene Description:** A stone wall.', 'en');
 check('cleaner drops "Hazards: None" instead of asserting safety', assertingSafety(cleanedEn).length === 0);

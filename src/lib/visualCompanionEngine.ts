@@ -2621,7 +2621,9 @@ ${safetyDisclaimer}`;
     basePrompt +=
       lang === 'ar'
         ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة عن اللي ظاهر.'
-        : L('\nDetail level: Summarize in 1 concise sentence focusing on safety and clear pathway.');
+        : lang === 'fr'
+        ? '\nNiveau de détail : résumez en une seule phrase claire ce qui est réellement visible.'
+        : '\nDetail level: Summarize in 1 concise sentence about what is actually visible.';
   } else if (detailLevel === 'detailed') {
     basePrompt +=
       lang === 'ar'
