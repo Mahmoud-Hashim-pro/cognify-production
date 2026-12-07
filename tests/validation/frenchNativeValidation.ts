@@ -259,7 +259,7 @@ Voici votre itinéraire : prenez le métro ligne 1.
 
   const cleanedFrenchSpeech = cleanForSpeech(rawFrenchSpeechText);
   assert(!cleanedFrenchSpeech.includes('**Dangers:**'), 'TTS cleaner stripped raw danger header');
-  assert(cleanedFrenchSpeech.includes('Aucun danger autour de vous.'), 'Replaced robotic hazard header with natural French');
+  assert(!cleanedFrenchSpeech.includes('Aucun danger'), 'Dropped the robotic hazard header instead of asserting no danger');
   assert(!cleanedFrenchSpeech.includes('**Description de la scène:**'), 'TTS cleaner stripped raw description header');
   assert(cleanedFrenchSpeech.includes('prenez le métro ligne 1'), 'Preserved navigation instructions');
 
