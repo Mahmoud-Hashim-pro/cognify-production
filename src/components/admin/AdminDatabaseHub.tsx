@@ -237,11 +237,11 @@ export default function AdminDatabaseHub({
     const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
     if (diffSec < 60) return t('Just now', 'الآن');
     const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) return isArabic ? `منذ ${diffMin} د` : `${diffMin}m ago`;
+    if (diffMin < 60) return isArabic ? `منذ ${diffMin} د` : isFrenchActive() ? `il y a ${diffMin} min` : `${diffMin}m ago`;
     const diffHours = Math.floor(diffMin / 60);
-    if (diffHours < 24) return isArabic ? `منذ ${diffHours} س` : `${diffHours}h ago`;
+    if (diffHours < 24) return isArabic ? `منذ ${diffHours} س` : isFrenchActive() ? `il y a ${diffHours} h` : `${diffHours}h ago`;
     const diffDays = Math.floor(diffHours / 24);
-    return isArabic ? `منذ ${diffDays} يوم` : `${diffDays}d ago`;
+    return isArabic ? `منذ ${diffDays} يوم` : isFrenchActive() ? `il y a ${diffDays} j` : `${diffDays}d ago`;
   };
 
   const displayedSentinelAudits = useMemo(() => {
@@ -1219,10 +1219,10 @@ export default function AdminDatabaseHub({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
-                        {isArabic ? (CATEGORY_AR[item.category] || item.category) : item.category.toUpperCase()} · {isArabic ? (PERIOD_AR[item.period] || item.period) : item.period}
+                        {isArabic ? (CATEGORY_AR[item.category] || item.category) : t(item.category, item.category).toUpperCase()} · {isArabic ? (PERIOD_AR[item.period] || item.period) : t(item.period, item.period)}
                       </span>
                       <h4 className="text-base font-black text-white group-hover:text-emerald-300 transition-colors">
-                        {isArabic ? (QUOTA_NAME_AR[item.id] || item.name) : item.name}
+                        {isArabic ? (QUOTA_NAME_AR[item.id] || item.name) : t(item.name, item.name)}
                       </h4>
                     </div>
                     <span className={`px-2 py-0.5 rounded-xl text-xs font-black uppercase tracking-wider border ${badgeCls}`}>
@@ -1254,7 +1254,7 @@ export default function AdminDatabaseHub({
                 </div>
 
                 <div className="pt-2 border-t border-slate-900 text-xs text-slate-400 leading-relaxed">
-                  {isArabic ? (QUOTA_DESC_AR[item.id] || item.description) : item.description}
+                  {isArabic ? (QUOTA_DESC_AR[item.id] || item.description) : t(item.description, item.description)}
                 </div>
               </div>
             );
@@ -1536,7 +1536,7 @@ export default function AdminDatabaseHub({
                                   <div className="min-w-0 flex-1">
                                     <div className="font-bold text-white text-xs flex items-center gap-2">
                                       <MessageSquare className="w-3.5 h-3.5 text-[#4B9FE1] shrink-0" />
-                                      <span className="truncate">{thread.title || (isArabic ? `جلسة #${tIdx + 1}` : `Session #${tIdx + 1}`)}</span>
+                                      <span className="truncate">{thread.title || (isArabic ? `جلسة #${tIdx + 1}` : isFrenchActive() ? `Session n° ${tIdx + 1}` : `Session #${tIdx + 1}`)}</span>
                                     </div>
                                     {thread.lastMessageSnippet && (
                                       <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
