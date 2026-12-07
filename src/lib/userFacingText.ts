@@ -37,3 +37,37 @@ export function conceptBadgeText(conceptId: string | undefined, isAr: boolean, i
   if (!node) return null;
   return isAr ? node.nameAr : isFr ? node.nameEn : L(node.nameEn);
 }
+
+/**
+ * The readable name of a concept we hold a node for, in the reader's language.
+ * Anything else returns null: an internal id is not a label, so the caller leaves
+ * it out rather than de-slugging it onto the screen.
+ */
+export function conceptDisplayName(conceptId: string | undefined, isAr: boolean, isFr: boolean): string | null {
+  return conceptBadgeText(conceptId, isAr, isFr);
+}
+
+/**
+ * The message the retention warm-up banner sends on the student's behalf when they
+ * tap the 30-second refresher. It used to name the concept by its internal key, so
+ * the student read "(asymptotic_complexity)" in their own message, a screen reader
+ * announced the underscore, and the model received the key and could echo it back.
+ * Name the concept only when we hold a readable name for it; otherwise ask for the
+ * refresher without naming it at all.
+ */
+export function retentionRefresherPrompt(conceptName: string | null | undefined, isAr: boolean, isFr: boolean): string {
+  const name = conceptName && conceptName.trim() ? conceptName.trim() : null;
+  if (isAr) {
+    return name
+      ? `أريد اختبار استرجاع سريع مدته 30 ثانية لتثبيت مفهوم "${name}". اختبرني بسؤال مباشر.`
+      : 'أريد اختبار استرجاع سريع مدته 30 ثانية لتثبيت هذا المفهوم. اختبرني بسؤال مباشر.';
+  }
+  if (isFr) {
+    return name
+      ? `Je souhaite faire une réactivation rapide de 30 secondes pour consolider le concept "${name}". Pose-moi une question.`
+      : 'Je souhaite faire une réactivation rapide de 30 secondes pour consolider ce concept. Pose-moi une question.';
+  }
+  return name
+    ? `I'd like a 30-second quick retrieval refresher to consolidate the concept "${name}". Give me a quick question.`
+    : `I'd like a 30-second quick retrieval refresher to consolidate this concept. Give me a quick question.`;
+}

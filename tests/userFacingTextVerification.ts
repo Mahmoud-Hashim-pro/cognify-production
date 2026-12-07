@@ -8,12 +8,14 @@
  * - the reply composer handed back a fill-in-the-blanks template instead of a
  *   drafted reply,
  * - the tutor's quiz card printed an internal concept id where a label belongs.
- * It also holds the same rule for the document block badge in the work section.
+ * It also holds the same rule for the document block badge in the work section,
+ * and for the retention warm-up banner, which sent the concept key inside the
+ * student's own message.
  */
 
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
-import { findPlaceholderBlanks, conceptBadgeText } from '../src/lib/userFacingText';
+import { findPlaceholderBlanks, conceptBadgeText, conceptDisplayName, retentionRefresherPrompt } from '../src/lib/userFacingText';
 
 let passed = 0;
 let failed = 0;
@@ -62,6 +64,22 @@ export function runUserFacingTextVerification(): { passed: number; failed: numbe
   // 4. The document block badge in the work section.
   assert(!/\{block\.type\}/.test(productivity), 'document block badge no longer prints the stored type key');
   assert(productivity.includes('BLOCK_TYPE_LABELS[block.type]'), 'document block badge maps the type to a readable label');
+
+  // 5. The retention warm-up banner names the concept, never the key it is stored under.
+  const chat = read('src/components/ChatInterface.tsx');
+  const warmup = read('src/components/chat/RetentionWarmupBanner.tsx');
+  assert(!chat.includes('(${conceptId})'), 'the refresher message no longer interpolates the concept key');
+  assert(chat.includes('retentionRefresherPrompt('), 'the refresher message is built by the shared helper');
+  assert(!warmup.includes("replace(/_/g, ' ')"), 'the warm-up banner no longer de-slugs a concept key into a label');
+  assert(warmup.includes('conceptDisplayName('), 'the warm-up banner uses the concept name helper');
+  const named = retentionRefresherPrompt(conceptDisplayName('pointers', false, false), false, false);
+  assert(named.includes('Pointers & Dereferencing') && !named.includes('pointers'), 'a known concept is named in the refresher message');
+  const unknown = retentionRefresherPrompt(conceptDisplayName('arabic_document_comprehension', false, false), false, false);
+  assert(!unknown.includes('arabic') && !unknown.includes('_') && unknown.includes('this concept'), 'an unknown concept leaves the key out of the refresher message');
+  const unknownAr = retentionRefresherPrompt(null, true, false);
+  assert(unknownAr.includes('\u0647\u0630\u0627 \u0627\u0644\u0645\u0641\u0647\u0648\u0645') && !unknownAr.includes('('), 'the Arabic refresher message drops the id too');
+  const unknownFr = retentionRefresherPrompt(null, false, true);
+  assert(unknownFr.includes('ce concept') && !unknownFr.includes('('), 'the French refresher message drops the id too');
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
   return { passed, failed };
