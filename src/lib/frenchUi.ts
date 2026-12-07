@@ -4769,4 +4769,10 @@ export const FR_UI: Record<string, string> = {
  // French gap sweep, batch 8b: the same counted noun in the database hub session list.
  "chat": "conversation",
  "chats": "conversations",
+  // French gap sweep, batch 9: the accessibility mode and disability labels.
+ "Visual": "Visuel",
+ "Speech": "Parole",
+ "Vocal-Deaf": "Sourd parlant",
+ "Sign-Only": "Langue des signes",
+ "Other": "Autre",
 };
