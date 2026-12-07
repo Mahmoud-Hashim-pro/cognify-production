@@ -98,7 +98,7 @@ export async function runFrenchNativeValidationSuite(): Promise<{ passed: number
 
   // 2.1 System Persona Prompt Assembly for French Student
   const frenchSystemPrompt = buildPersona(frenchProfile, '', mockStudentState);
-  assert(frenchSystemPrompt.includes('Configured Language: French'), 'System prompt embeds "Configured Language: French"');
+  assert(frenchSystemPrompt.includes('Interface Language: French'), 'System prompt embeds "Configured Language: French"');
   assert(
     frenchSystemPrompt.includes('French in → reply in natural, fluent, idiomatic French'),
     'Enforces natural French output directive'
