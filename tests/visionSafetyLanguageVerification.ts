@@ -86,6 +86,7 @@ const promptSources: Array<[string, string[]]> = [
   ['src/lib/visualCompanionEngine.ts', ['المسار سالك', 'Area in front of you is clear']],
   ['src/services/gemini.ts', ['Say FIRST if anything looks like a hazard']],
   ['api/_lib/ai.ts', ['Say FIRST if anything looks like a hazard']],
+  ['src/components/VoiceNavigationView.tsx', ['لو الطريق آمن ارد بكلمة واحدة فقط']],
 ];
 for (const [file, forbidden] of promptSources) {
   const source = fs.readFileSync(file, 'utf8');
@@ -96,6 +97,17 @@ for (const [file, forbidden] of promptSources) {
 
 const assistantView = fs.readFileSync('src/components/VisionCompanionView.tsx', 'utf8');
 check('scene tab tells the model to describe only what is visible', assistantView.includes('ممنوع تماماً تقول إن المسار'));
+
+// The walking obstacle warner is the same kind of surface: it may name a hazard it
+// can see, and it must stay silent rather than certify that the way is safe.
+const navigationView = fs.readFileSync('src/components/VoiceNavigationView.tsx', 'utf8');
+check(
+  'obstacle warner no longer asks the model for the word "آمن" / "safe"',
+  !navigationView.includes('لو الطريق آمن ارد') && !navigationView.includes('If the path is safe reply')
+);
+check('obstacle warner forbids certifying the way is safe (ar)', navigationView.includes('ممنوع تماماً تقول إن الطريق آمن'));
+check('obstacle warner forbids certifying the way is safe (en)', navigationView.includes('Never say the way is safe'));
+check('obstacle warner stays silent when the frame shows no hazard', navigationView.includes('nothingVisible'));
 
 // ---------------------------------------------------------------------------
 // Defect 2 — Ask-the-document across languages

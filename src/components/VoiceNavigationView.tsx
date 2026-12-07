@@ -251,8 +251,8 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
     const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
     const clean = dataUrl.replace(/^data:[^;]+;base64,/, '');
     const prompt = isArabic
-      ? 'أنت مُحذّر عوائق لشخص كفيف ماشي في الشارع. بص للصورة وحدد: هل فيه خطر أو عائق قريب في طريق المشي (حفرة، سلالم، عربية، عمود، حاجز، أشخاص قريبين جدا، حبل، ارتفاع مفاجئ)؟ لو فيه خطر: ارد بجملة واحدة قصيرة جدا بالعامية المصرية تبدأ بكلمة "خطر" أو "انتبه" وتحدد نوع الخطر واتجاهه (يمين/شمال/قدام). لو الطريق آمن ارد بكلمة واحدة فقط: آمن.'
-      : L('You are an obstacle warner for a blind pedestrian. Look at the image: is there a close hazard in the walking path (hole, stairs, vehicle, pole, barrier, very close people, rope, sudden drop)? If yes: reply with ONE very short sentence starting with "Warning" naming the hazard and its direction (left/right/ahead). If the path is safe reply with exactly one word: safe.');
+      ? 'أنت مُحذّر عوائق لشخص كفيف ماشي في الشارع. بص للصورة وحدد: هل فيه خطر أو عائق قريب ظاهر فعلاً في طريق المشي (حفرة، سلالم، عربية، عمود، حاجز، أشخاص قريبين جدا، حبل، ارتفاع مفاجئ)؟ لو فيه خطر ظاهر: ارد بجملة واحدة قصيرة جدا بالعامية المصرية تبدأ بكلمة "خطر" أو "انتبه" وتحدد نوع الخطر واتجاهه (يمين/شمال/قدام). لو مش شايف خطر، أو الطريق نفسه مش ظاهر في الصورة، ارد بكلمة واحدة فقط: NONE. ممنوع تماماً تقول إن الطريق آمن أو خالي من العوائق، وممنوع تطمّن المستخدم: إنت بتقول اللي شايفه في الصورة بس.'
+      : L('You are an obstacle warner for a blind pedestrian. Look at the image: is a hazard actually visible in the walking path (hole, stairs, vehicle, pole, barrier, very close people, rope, sudden drop)? If yes: reply with ONE very short sentence starting with "Warning" naming the hazard and its direction (left/right/ahead). If you see no hazard, or the path itself is not visible in the frame, reply with exactly one word: NONE. Never say the way is safe, clear or free of hazards, and never reassure the user: report only what you can see in the frame.');
     try {
       const res = await generateAdaptiveResponse(
         prompt,
@@ -262,8 +262,11 @@ const VoiceNavigationView: React.FC<VoiceNavigationViewProps> = ({ profile, isAr
       );
       const text = String(res || '').trim();
       if (!text) return;
-      const safe = /^(آمن|safe)/i.test(text);
-      if (safe) return;
+      // The warner speaks only a hazard it can actually see. "NONE" means the frame
+      // showed no hazard (or no path), and the app never turns that into a verdict
+      // that the way is safe.
+      const nothingVisible = /^(?:none|nothing|لا شيء|مفيش)\b/i.test(text);
+      if (nothingVisible) return;
       const severe = /(خطر|عربية|سيارة|حفرة|سلالم|vehicle|car|hole|stairs|drop)/i.test(text);
       triggerHapticAlert(severe ? 'danger' : 'warning');
       sayRef.current(text.slice(0, 160));
