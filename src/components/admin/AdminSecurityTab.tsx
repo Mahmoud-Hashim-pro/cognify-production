@@ -238,10 +238,10 @@ export default function AdminSecurityTab({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 min-w-0">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('By type', 'حسب النوع')}</div>
-              {securitySummary.types.map((t) => (
-                <div key={t.type} className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-slate-200 min-w-0">{t.label}</span>
-                  <span className="font-mono font-bold text-slate-300 shrink-0">{t.count}</span>
+              {securitySummary.types.map((row) => (
+                <div key={row.type} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="text-slate-200 min-w-0">{t(row.label, row.label)}</span>
+                  <span className="font-mono font-bold text-slate-300 shrink-0">{row.count}</span>
                 </div>
               ))}
             </div>
@@ -431,7 +431,7 @@ export default function AdminSecurityTab({
                         <button
                           onClick={() => setSecurityUserFilter(record.uid || record.email || 'anonymous')}
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#4B9FE1] hover:text-[#4B9FE1] transition-colors"
-                          title={isArabic ? `عرض كل أنشطة ${record.name || record.email}` : `Filter all activities for ${record.name || record.email}`}
+                          title={isArabic ? `عرض كل أنشطة ${record.name || record.email}` : isFrenchActive() ? `Filtrer toutes les activités de ${record.name || record.email}` : `Filter all activities for ${record.name || record.email}`}
                         >
                           <Filter className="w-2.5 h-2.5" /> {t('Filter User', 'فلترة المستخدم')}
                         </button>
@@ -441,7 +441,7 @@ export default function AdminSecurityTab({
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-xl text-emerald-400">
                         {record.ip}
                         <button
-                          onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : `IP ${record.ip} copied`)}
+                          onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : isFrenchActive() ? `IP ${record.ip} copiée` : `IP ${record.ip} copied`)}
                           className="text-slate-500 hover:text-white transition-colors"
                           title={t('Copy IP', 'نسخ IP')}
                         >
@@ -459,9 +459,9 @@ export default function AdminSecurityTab({
                     <td className="p-4">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider border ${badgeColor}`}>
                         {isArabic ? ({ devtools_inspect_shortcut: 'F12 / اختصار', contextmenu_inspect: 'زر أيمن', devtools_opened: 'أدوات المطور', debugger_probe: 'تتبع' }[record.eventType] || record.eventType) : (
-                         record.eventType === 'devtools_inspect_shortcut' ? 'F12 / Shortcut' :
-                         record.eventType === 'contextmenu_inspect' ? 'Right Click Inspect' :
-                         record.eventType === 'devtools_opened' ? 'DevTools Docked' :
+                         record.eventType === 'devtools_inspect_shortcut' ? t('F12 / Shortcut', 'F12 / اختصار') :
+                         record.eventType === 'contextmenu_inspect' ? t('Right Click Inspect', 'زر أيمن') :
+                         record.eventType === 'devtools_opened' ? t('DevTools Docked', 'أدوات المطور') :
                          record.eventType)}
                       </span>
                     </td>
@@ -469,7 +469,7 @@ export default function AdminSecurityTab({
                     <td className="p-4 text-xs text-slate-400 whitespace-nowrap">
                       <div>{formatDate(record.timestamp)}</div>
                       <div className="text-xs text-slate-500 font-mono">
-                        {isArabic ? `منذ ${Math.round((Date.now() - record.timestampMs) / 1000)} ث` : `${Math.round((Date.now() - record.timestampMs) / 1000)}s ago`}
+                        {isArabic ? `منذ ${Math.round((Date.now() - record.timestampMs) / 1000)} ث` : isFrenchActive() ? `il y a ${Math.round((Date.now() - record.timestampMs) / 1000)} s` : `${Math.round((Date.now() - record.timestampMs) / 1000)}s ago`}
                       </div>
                     </td>
                     <td className="p-4 text-xs text-slate-400 max-w-xs truncate" title={record.details || record.userAgent}>

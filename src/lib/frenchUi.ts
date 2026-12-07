@@ -4775,4 +4775,12 @@ export const FR_UI: Record<string, string> = {
  "Vocal-Deaf": "Sourd parlant",
  "Sign-Only": "Langue des signes",
  "Other": "Autre",
+  // French gap sweep, batch 10: the security event types and the relative timestamps.
+ "F12 / Shortcut": "F12 / Raccourci",
+ "Right Click Inspect": "Inspection par clic droit",
+ "DevTools Docked": "Outils de développement ouverts",
+ "Inspect shortcut (F12, Ctrl+Shift+I)": "Raccourci d'inspection (F12, Ctrl+Shift+I)",
+ "Developer tools opened": "Outils de développement ouverts",
+ "Right-click inspect": "Inspection par clic droit",
+ "Debugger probe": "Sonde du débogueur",
 };
