@@ -4813,4 +4813,9 @@ export const FR_UI: Record<string, string> = {
  "Vercel Hobby serverless function invocations & static request routing per day.": "Appels de fonctions sans serveur Vercel Hobby et routage des requêtes statiques par jour.",
  "Daily request budget for Gemini 2.5 Flash / Flash-Lite on the free tier.": "Budget quotidien de requêtes pour Gemini 2.5 Flash / Flash-Lite sur l'offre gratuite.",
  "Maximum burst rate of 15 Requests Per Minute allowed on free Google AI keys.": "Débit maximal de 15 requêtes par minute autorisé sur les clés Google AI gratuites.",
+  // French gap sweep, batch 12: presence labels and the detail modal's tabs and toasts.
+ "Never Active": "Jamais actif",
+ "Active Now": "Actif maintenant",
+ "Basic": "Débutant",
+ "Advanced": "Avancé",
 };
