@@ -77,7 +77,7 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
               return (
                 <div key={lvl} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-200">{isArabic ? (LEVEL_AR[lvl] || lvl) : lvl}</span>
+                    <span className="text-slate-200">{isArabic ? (LEVEL_AR[lvl] || lvl) : t(lvl, lvl)}</span>
                     <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
                   </div>
                   <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
