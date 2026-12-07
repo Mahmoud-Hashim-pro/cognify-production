@@ -1429,7 +1429,7 @@ export default function AdminDatabaseHub({
                     {chatsCount > 0 && (
                       <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-[#4B9FE1] bg-[#16395E]/30 border border-[#4B9FE1]/30 px-1.5 py-0.5 rounded-full">
                         <MessageSquare className="w-2.5 h-2.5" />
-                        {chatsCount} {isArabic ? 'محادثة' : (chatsCount === 1 ? 'chat' : 'chats')}
+                        {chatsCount} {chatsCount === 1 ? t('chat', 'محادثة') : t('chats', 'محادثة')}
                       </span>
                     )}
                   </div>

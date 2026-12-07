@@ -4766,4 +4766,7 @@ export const FR_UI: Record<string, string> = {
  "events": "événements",
  "activities": "activités",
  "more…": "autres…",
+ // French gap sweep, batch 8b: the same counted noun in the database hub session list.
+ "chat": "conversation",
+ "chats": "conversations",
 };
