@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { L } from '../../lib/translations';
 
 export interface DrawerProps {
   isOpen: boolean;
@@ -156,7 +157,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                   type="button"
                   onClick={onClose}
                   className="p-2 min-h-[44px] min-w-[44px] rounded-xl text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus"
-                  aria-label="Close drawer"
+                  aria-label={L('Close drawer')}
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
