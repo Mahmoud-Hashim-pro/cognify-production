@@ -2231,7 +2231,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-1.5 sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
                 <div className="w-full space-y-1.5">
 
                   {/* Selected Files Preview Chips */}
