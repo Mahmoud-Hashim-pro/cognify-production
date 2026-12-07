@@ -31,7 +31,7 @@ export async function runBlindAndLowVisionVerification(): Promise<{ passed: numb
   {
     const rawAr = '**المخاطر:** لا توجد أخطار.\n**وصف المشهد:** أمامك كوب شاي ومكتب عمل.\n**النصوص المكتوبة:** لا توجد نصوص.';
     const cleaned = cleanVisionDescription(rawAr, 'ar');
-    assert(cleaned.includes('مفيش أخطار حواليك.'), 'Arabic hazards boilerplate converted to reassuring statement');
+    assert(!cleaned.includes('أخطار'), 'Arabic hazards boilerplate dropped, never restated as a safety claim');
     assert(!cleaned.includes('**وصف المشهد:**'), 'Arabic bold scene description label stripped');
     assert(!cleaned.includes('المخاطر:'), 'Arabic robotic label stripped');
   }
@@ -40,7 +40,7 @@ export async function runBlindAndLowVisionVerification(): Promise<{ passed: numb
   {
     const rawEn = '**Hazards:** None detected.\n**Scene Description:** A laptop on the desk.\n**Visible Text:** None';
     const cleaned = cleanVisionDescription(rawEn, 'en');
-    assert(cleaned.includes('No hazards around you.'), 'English hazards boilerplate converted to reassuring statement');
+    assert(!/no hazards/i.test(cleaned), 'English hazards boilerplate dropped, never restated as a safety claim');
     assert(!cleaned.includes('**Scene Description:**'), 'English bold scene description label stripped');
     assert(!cleaned.includes('Visible Text:'), 'English visible text label stripped');
   }
@@ -49,7 +49,7 @@ export async function runBlindAndLowVisionVerification(): Promise<{ passed: numb
   {
     const rawFr = '**Dangers:** Aucun danger détecté.\n**Description de la scène:** Une table avec un livre.';
     const cleaned = cleanVisionDescription(rawFr, 'fr');
-    assert(cleaned.includes('Aucun danger autour de vous.'), 'French hazards boilerplate converted to reassuring statement');
+    assert(!cleaned.includes('Aucun danger'), 'French hazards boilerplate dropped, never restated as a safety claim');
     assert(!cleaned.includes('**Description de la scène:**'), 'French bold description label stripped');
   }
 
