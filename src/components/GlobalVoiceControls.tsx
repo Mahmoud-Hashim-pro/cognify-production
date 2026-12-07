@@ -119,18 +119,6 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
 
   const [showMediaConsent, setShowMediaConsent] = useState(false);
 
-  // One-time explainer for the floating voice-command button. It never comes back
-  // once dismissed, and it is dismissed by a real button so a screen reader or a
-  // keyboard can close it, not only a tap.
-  const VOICE_HINT_SEEN_KEY = 'rafiqi_voice_hint_seen';
-  const [showVoiceHint, setShowVoiceHint] = useState<boolean>(() => {
-    try { return localStorage.getItem(VOICE_HINT_SEEN_KEY) !== '1'; } catch { return true; }
-  });
-  const dismissVoiceHint = useCallback(() => {
-    setShowVoiceHint(false);
-    try { localStorage.setItem(VOICE_HINT_SEEN_KEY, '1'); } catch { /* noop */ }
-  }, []);
-
   const voice = useGlobalVoiceControl({ isArabic, speechRate, onIntent: handleIntent });
 
   const pressActiveRef = useRef(false);
@@ -232,38 +220,17 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
       )}
       {/* Small floating voice button in the screen corner: no bar behind it.
           It sits on the opposite side from the accessibility eye button, above the
-          phone's safe area. The written instructions live in the button's aria-label. */}
+          phone's safe area. On the chat screen the composer publishes its top edge
+          through --rafiqi-voice-bottom, so the button floats just above the composer
+          instead of sitting in a reserved band underneath it.
+          The written instructions live in the button's aria-label. */}
       <div
         role="region"
         aria-label={isArabic ? 'التحكم الصوتي' : L('Voice control')}
         data-voice-dock
         className="fixed end-3 z-[60] pointer-events-none"
-        style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
+        style={{ bottom: 'var(--rafiqi-voice-bottom, calc(12px + env(safe-area-inset-bottom, 0px)))' }}
       >
-      {/* One-time hint: what this button does, and how it differs from the mic in the composer */}
-      {showVoiceHint && (
-        <div
-          role="status"
-          aria-live="polite"
-          style={{ backgroundColor: '#0A2342', color: '#FFFFFF' }}
-          className="pointer-events-auto mb-2 w-60 rounded-2xl border-2 border-white/80 px-3 py-2 shadow-2xl"
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); dismissVoiceHint(); } }}
-        >
-          <p className="text-[11px] font-semibold leading-snug">
-            {isArabic
-              ? 'زر الأوامر الصوتية: اضغط مطولا واتكلم، ورفيقي ينفّذ الأمر (افتح الكاميرا، اقرأ الشاشة). المايك اللي جوه مربع الكتابة بيكتب رسالتك ويبعتها.'
-              : L('Voice-command button: hold it and speak and Rafiqi does the command (open the camera, read the screen). The mic inside the message box types your message and sends it.')}
-          </p>
-          <button
-            type="button"
-            onClick={dismissVoiceHint}
-            aria-label={isArabic ? 'إغلاق تلميح الأوامر الصوتية' : L('Dismiss the voice-command hint')}
-            className="mt-1.5 inline-flex items-center gap-1 rounded-xl border border-white/60 bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer"
-          >
-            <span>{isArabic ? 'تمام' : L('Got it')}</span>
-          </button>
-        </div>
-      )}
       <button
         type="button"
         aria-label={

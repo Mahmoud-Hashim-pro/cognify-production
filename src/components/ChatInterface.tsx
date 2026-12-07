@@ -514,6 +514,28 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   const [selectedFiles, setSelectedFiles] = useState<{ name: string, type: string, data: string, url?: string, localId?: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The global voice pill (GlobalVoiceControls, mounted by App) floats above the
+  // composer instead of sitting in a band reserved underneath it. Publish where the
+  // composer's top edge is so the pill can sit just above it, and re-publish when the
+  // composer grows or the viewport changes.
+  const composerDockRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = composerDockRef.current;
+    if (!el) return;
+    const publish = () => {
+      const clearance = Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 12;
+      document.documentElement.style.setProperty('--rafiqi-voice-bottom', `${clearance}px`);
+    };
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    window.addEventListener('resize', publish);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', publish);
+      document.documentElement.style.removeProperty('--rafiqi-voice-bottom');
+    };
+  }, []);
   const [previewFile, setPreviewFile] = useState<{ name: string, type: string, data?: string, url?: string } | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   // Which assistant message is currently being shown on the sign-language avatar
@@ -1803,7 +1825,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 ref={scrollRef} 
                 role="region" 
                 aria-label={getTranslation(profile.language, 'aiAssistant')} 
-                className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar"
+                className={`flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar ${profile.accessibilityMode === 'Visual' ? 'pb-[76px]' : ''}`}
               >
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center">
@@ -2209,8 +2231,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div className="shrink-0 p-2 sm:p-3 pb-[68px] sm:pb-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
-                <div className="w-full space-y-2">
+              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-1.5 sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+                <div className="w-full space-y-1.5">
 
                   {/* Selected Files Preview Chips */}
                   <AnimatePresence>
@@ -2265,7 +2287,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     />
 
                       {/* Lower Section: Compact Tools Bar Underneath the Input */}
-                      <div className="flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
+                      <div className="flex items-center justify-between gap-2 pb-1 px-1 flex-wrap [&_button]:min-h-[44px]">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {/* Step-by-Step / Pedagogy Mode Pill */}
                           <div className="relative">
@@ -2479,7 +2501,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                       </div>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
                       <div className="flex items-end gap-1.5 sm:gap-2">
@@ -2506,10 +2528,15 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onInput={(e) => {
                             // Grow with the text up to four lines, then scroll inside the box.
                             const el = e.currentTarget;
+                            const sc = scrollRef.current;
+                            // Growing the composer steals height from the conversation, so keep
+                            // the view pinned to the newest message when it already was.
+                            const wasPinned = !!sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40;
                             el.style.height = 'auto';
                             const next = Math.min(el.scrollHeight, 112);
                             el.style.height = next + 'px';
                             el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
+                            if (wasPinned && sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
                           }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
@@ -2518,7 +2545,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="order-1 flex-1 basis-0 w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-3 py-2.5 outline-none resize-none min-h-[44px] max-h-[112px] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="order-1 flex-1 basis-0 w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2.5 py-1.5 outline-none resize-none min-h-[40px] max-h-[112px] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}
@@ -2553,7 +2580,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             type="submit"
                             disabled={!input.trim() && selectedFiles.length === 0}
                             aria-label={localize(profile.language, "Send message", "إرسال")}
-                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-11 h-11 min-w-[44px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Send className="w-4 h-4" />
                           </button>
