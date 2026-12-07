@@ -2380,15 +2380,15 @@ Examine what is visible in front of the camera right now with utmost precision:
               );
             })}
           </div>
-          {openQuickReader === 'hand' && <HandwritingReader isAr={companionLang === 'ar'} />}
-          {openQuickReader === 'label' && <LabelReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'hand' && <HandwritingReader lang={companionLang} />}
+          {openQuickReader === 'label' && <LabelReader lang={companionLang} />}
           {openQuickReader === 'live' && (
             <LiveTextCamera
-              isAr={companionLang === 'ar'}
+              lang={companionLang}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          {openQuickReader === 'barcode' && <BarcodeReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'barcode' && <BarcodeReader lang={companionLang} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}

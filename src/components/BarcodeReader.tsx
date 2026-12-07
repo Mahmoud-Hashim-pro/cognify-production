@@ -7,6 +7,7 @@ import { speak, stopSpeaking } from '../lib/tts';
 import { getAuthHeaders } from '../services/gemini';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 import { detectBarcodeFromCanvasOrImage } from '../lib/visualCompanionEngine';
+import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 type Product = {
   found: boolean;
@@ -31,8 +32,9 @@ const loadImage = (src: string) =>
  * exists, otherwise asks the shared vision function to read the digits. Looks
  * the number up on Open Food Facts, which covers few Egyptian products.
  */
-export default function BarcodeReader({ isAr }: { isAr: boolean }) {
-  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+export default function BarcodeReader({ lang }: { lang: UiLang }) {
+  const loc = (en: string, ar: string, fr?: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr || frOf(en) : en);
+  const isAr = lang === 'ar';
   const [preview, setPreview] = useState<string | null>(null);
   const [manual, setManual] = useState('');
   const [code, setCode] = useState<string | null>(null);
@@ -77,7 +79,11 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
       if (!digits) {
         const res = await readImageWithPrompt(
           dataUrl,
-          'Find the product barcode in this photo and read the digits printed under it. Reply with ONLY the digits, no spaces. If you cannot read all the digits clearly, reply with the single word NONE. Never guess a digit.'
+          lang === 'ar'
+            ? 'لاقي الباركود في الصورة دي واقرأ الأرقام المكتوبة تحته. رد بالأرقام بس من غير مسافات. لو مش قادر تقرأ كل الأرقام بوضوح رد بكلمة واحدة: NONE. ماتخمنش أي رقم.'
+            : lang === 'fr'
+            ? "Trouvez le code-barres du produit sur cette photo et lisez les chiffres imprimés en dessous. Répondez UNIQUEMENT avec les chiffres, sans espaces. Si vous ne pouvez pas lire tous les chiffres clairement, répondez avec le seul mot NONE. Ne devinez jamais un chiffre."
+            : 'Find the product barcode in this photo and read the digits printed under it. Reply with ONLY the digits, no spaces. If you cannot read all the digits clearly, reply with the single word NONE. Never guess a digit.'
         );
         const m = res.ok && res.text ? res.text.replace(/\s+/g, '').match(/^\d{8,14}$/) : null;
         if (m) digits = m[0];
@@ -170,7 +176,7 @@ export default function BarcodeReader({ isAr }: { isAr: boolean }) {
             </div>
           )}
           {spoken && (
-            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, isAr ? 'ar-SA' : 'en-US'); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
+            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, speechLocaleOf(lang)); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع', 'Écouter')} />
           )}
         </div>
       )}

@@ -36,6 +36,8 @@ export interface GlobalHeaderProps {
   isDarkMode: boolean;
   toggleTheme: () => void;
   setProfile: (p: UserProfile) => void;
+  /** Saves the chosen UI language on the account, so it survives a reload. */
+  onLanguageChange?: (lang: string) => void;
   onLogout?: () => void;
 }
 
@@ -51,6 +53,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   isDarkMode,
   toggleTheme,
   setProfile,
+  onLanguageChange,
   onLogout,
 }) => {
   const isAr = isArabicLocale(profile.language);
@@ -286,7 +289,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   }, [profile.accessibilityMode, profile.onboardingComplete, isAr]);
 
   const handleLanguageChange = (newLang: string) => {
-    setProfile({ ...profile, language: newLang as any });
+    // Through the app when it can save the choice; local state alone was lost on reload.
+    if (onLanguageChange) onLanguageChange(newLang);
+    else setProfile({ ...profile, language: newLang as any });
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

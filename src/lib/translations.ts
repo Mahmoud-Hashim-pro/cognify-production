@@ -1679,3 +1679,17 @@ export function hasFrench(en: string): boolean {
 
 /** French lookup that does not depend on the active UI language (for tools with their own language switch). */
 export const frOf = (en: string): string => EXTRA.French?.[en] || en;
+
+/** The app's UI language as a plain code, for components that take a language value. */
+export type UiLang = 'ar' | 'en' | 'fr';
+
+export function uiLangOf(language: string | undefined | null): UiLang {
+  if (isArabicLocale(language)) return 'ar';
+  if (isFrenchLocale(language)) return 'fr';
+  return 'en';
+}
+
+/** The locale to hand the speech engine for a UI language. */
+export function speechLocaleOf(lang: UiLang): string {
+  return lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US';
+}

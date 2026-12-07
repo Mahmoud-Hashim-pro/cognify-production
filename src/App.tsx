@@ -1124,12 +1124,18 @@ export default function App() {
     }
   };
 
+  // The header's language switch used to change React state only, so the choice was lost on
+  // the next reload for every account. Save it here, the same way the accessibility settings
+  // page does, and put it back if the write fails so the screen never shows an unsaved choice.
   const updateLanguage = async (language: UserProfile['language']) => {
     if (!user || !profile) return;
     const path = `users/${user.uid}`;
+    const previous = profile.language;
+    setProfile((prev) => (prev ? { ...prev, language } : prev));
     try {
       await setDoc(doc(db, path), cleanDataForFirestore({ language }), { merge: true });
     } catch (error) {
+      setProfile((prev) => (prev ? { ...prev, language: previous } : prev));
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
   };
@@ -1644,6 +1650,7 @@ export default function App() {
             isDarkMode={isDarkMode}
             toggleTheme={toggleTheme}
             setProfile={setProfile}
+            onLanguageChange={(lang) => updateLanguage(lang as UserProfile['language'])}
             onLogout={handleLogout}
           />
 
