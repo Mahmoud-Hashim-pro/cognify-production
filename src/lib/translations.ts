@@ -1657,6 +1657,13 @@ export function localize(language: string | undefined, en: string, ar?: string):
 }
 
 Object.assign(EXTRA.French ?? (EXTRA.French = {}), FR_UI);
+// Some FR_UI entries are written with an escaped "\n" while the call site passes a real
+// newline, so an exact lookup never matched them and French fell back to English. Register
+// the real-newline form too; an entry already keyed by a real newline is left alone.
+for (const [frKey, frValue] of Object.entries(FR_UI)) {
+  const realNewlineKey = frKey.split('\\n').join('\n');
+  if (realNewlineKey !== frKey && !EXTRA.French[realNewlineKey]) EXTRA.French[realNewlineKey] = frValue.split('\\n').join('\n');
+}
 
 // ── Active UI language (module-level) so plain "isAr ? ar : en" call sites can ──
 // show French without every component being rewritten. App sets it on render.
