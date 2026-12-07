@@ -4821,4 +4821,8 @@ export const FR_UI: Record<string, string> = {
   // French gap sweep, batch 13: the dashboard's dialogs, toasts and presence tooltips.
  "Status:": "Statut :",
  "Change / Reset Password for": "Changer / réinitialiser le mot de passe pour",
+  // French gap sweep, batch 14: the directory's role and level names.
+ "Teacher": "Enseignant",
+ "Admin": "Administrateur",
+ "Beginner": "Débutant",
 };

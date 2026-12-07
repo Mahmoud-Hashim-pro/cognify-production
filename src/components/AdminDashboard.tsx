@@ -99,12 +99,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
   const roleLabel = (r?: string) => {
     if (!r) return t('Student', 'طالب');
     const map: Record<string, string> = { Student: 'طالب', Teacher: 'معلم', Parent: 'ولي أمر', Admin: 'مشرف', Organization: 'منظمة' };
-    return isAr ? (map[r] || r) : r;
+    return isAr ? (map[r] || r) : t(r, r);
   };
   const levelLabel = (l?: string) => {
     if (!l) return t('Intermediate', 'متوسط');
     const map: Record<string, string> = { Beginner: 'مبتدئ', Intermediate: 'متوسط', Advanced: 'متقدم' };
-    return isAr ? (map[l] || l) : l;
+    return isAr ? (map[l] || l) : t(l, l);
   };
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
