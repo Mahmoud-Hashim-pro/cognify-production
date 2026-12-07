@@ -2830,7 +2830,11 @@ export default function AudioDocumentIntelligenceView({
                         {qIdx + 1}. {q.question}
                       </p>
                       {q.options && q.type !== 'short_answer' && (
-                        <div className="space-y-1.5">
+                        <div
+                          role="radiogroup"
+                          aria-label={isAr ? `خيارات السؤال ${qIdx + 1}` : L(`Answer options for question ${qIdx + 1}`)}
+                          className="space-y-1.5"
+                        >
                           {q.options.map((opt, optIdx) => {
                             const isChosen = quizAnswers[q.id] === optIdx;
                             const isCorrect = q.correctOptionIndex === optIdx;
@@ -2838,6 +2842,8 @@ export default function AudioDocumentIntelligenceView({
                               <button
                                 key={optIdx}
                                 type="button"
+                                role="radio"
+                                aria-checked={isChosen}
                                 onClick={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
                                 className={`w-full p-2 rounded-xl text-start transition-all cursor-pointer ${
                                   isChosen

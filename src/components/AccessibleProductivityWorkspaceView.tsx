@@ -995,12 +995,6 @@ export default function AccessibleProductivityWorkspaceView({
                       className="p-4 rounded-xl bg-[#0A2342] border border-[#24476F] flex items-start justify-between gap-4 group hover:border-[#1769AA]/50 transition-all"
                     >
                       <div className="flex-1 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[#17355C] text-[#4B9FE1] border border-[#24476F]">
-                            {block.type}
-                          </span>
-                          <span className="text-xs text-[#64748B]">#{idx + 1}</span>
-                        </div>
                         {block.type === 'heading1' && (
                           <h3 className="text-xl font-black text-[#F8FAFC] tracking-tight">{block.text}</h3>
                         )}
@@ -1155,6 +1149,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </label>
                   <textarea
                     rows={4}
+                    aria-label={localize(profile.language, 'Key Talking Points (1 per line)', 'النقاط الرئيسية (نقطة لكل سطر)')}
                     value={emailInput.keyPoints.join('\n')}
                     onChange={(e) =>
                       setEmailInput({
@@ -1389,7 +1384,19 @@ export default function AccessibleProductivityWorkspaceView({
                     )}
                   </span>
                   <span className="text-xs text-[#94A3B8]">
-                    ({presentationModel.slides[currentSlideIndex]?.layout || 'content'})
+                    {localize(
+                      profile.language,
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'Title slide'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'Summary slide'
+                          : 'Content slide',
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'شريحة عنوان'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'شريحة ملخص'
+                          : 'شريحة محتوى'
+                    )}
                   </span>
                 </div>
 

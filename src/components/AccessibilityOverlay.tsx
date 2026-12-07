@@ -707,8 +707,8 @@ export default function AccessibilityOverlay({
     return (
       <button
         onClick={() => toggleControlsHidden(false)}
-        title="Show accessibility controls"
-        aria-label="Show accessibility controls"
+        title={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
+        aria-label={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
         className="fixed bottom-3 start-3 md:bottom-20 md:start-24 z-50 w-12 h-12 rounded-full bg-white/95 dark:bg-[#112C4F]/90 text-[#1769AA] dark:text-[#4B9FE1] shadow-md border border-[#CBD5E1] dark:border-[#24476F] backdrop-blur-md flex items-center justify-center hover:bg-[#EAF1FA] dark:hover:bg-[#24476F] active:scale-95 pointer-events-auto transition-all"
       >
         <Eye className="w-5 h-5" />
@@ -734,8 +734,8 @@ export default function AccessibilityOverlay({
       {/* Hide all accessibility controls */}
       <button
         onClick={() => toggleControlsHidden(true)}
-        title="Hide accessibility controls"
-        aria-label="Hide accessibility controls"
+        title={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
+        aria-label={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
         className="self-start pointer-events-auto w-9 h-9 rounded-full bg-[#112C4F]/90 backdrop-blur border border-[#24476F] text-slate-300 shadow flex items-center justify-center hover:text-white active:scale-95"
       >
         <EyeOff className="w-4 h-4" />

@@ -17,22 +17,26 @@ export interface ToastItem {
   action?: ToastAction;
 }
 
+// Default toast headings. They are resolved where the toast is rendered, not where
+// it is fired: the helper below runs from non-React code with no access to the
+// profile, so it leaves the title empty and ToastContainer fills it in the UI
+// language (Esraa 74947853: Arabic toasts led with the English "Success").
+const DEFAULT_TOAST_TITLES: Record<ToastItem["type"], { en: string; ar: string }> = {
+  success: { en: "Success", ar: "تم بنجاح" },
+  error: { en: "API Error", ar: "خطأ في الخدمة" },
+  warning: { en: "Warning", ar: "تنبيه" },
+  info: { en: "Information", ar: "معلومة" },
+};
+
 // Global helper to trigger toasts from any file (including non-component files)
 export const toast = {
   show: (type: ToastItem["type"], message: string, title?: string, duration = 6000, action?: ToastAction) => {
-    let fallbackTitle = "";
-    switch (type) {
-      case "success": fallbackTitle = "Success"; break;
-      case "error": fallbackTitle = "API Error"; break;
-      case "warning": fallbackTitle = "Warning"; break;
-      case "info": fallbackTitle = "Information"; break;
-    }
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
       const event = new CustomEvent("rafiqi-toast", {
         detail: {
           id: Math.random().toString(36).substring(2, 9),
           type,
-          title: title || fallbackTitle,
+          title: title || "",
           message,
           duration,
           action
@@ -180,7 +184,8 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                 
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm font-semibold text-text-main dark:text-slate-100 flex items-center gap-1.5">
-                    {item.title}
+                    {item.title ||
+                      (rtl ? DEFAULT_TOAST_TITLES[item.type].ar : L(DEFAULT_TOAST_TITLES[item.type].en))}
                   </h3>
                   <p className="mt-1 text-xs text-text-muted dark:text-faint break-words leading-relaxed">
                     {item.message}
