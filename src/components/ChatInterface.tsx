@@ -32,6 +32,7 @@ import { generateLearningInsights } from '../lib/learningInsightsEngine';
 import { explainPedagogyChoice, type PedagogyStrategy } from '../lib/explainabilityEngine';
 import { encryptThreadMessages, decryptThreadMessages } from '../lib/userCryptoEngine';
 import { smartNavigateBack } from '../lib/navigation';
+import { stripGeneratedImageLinks } from '../lib/visionCleaner';
 
 // Arabic labels for the academic field enum (Esraa, Dec 2026): the greeting showed "مجال General".
 const FIELD_LABELS_AR: Record<string, string> = {
@@ -2099,7 +2100,9 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    navigator.clipboard?.writeText(m.content).then(
+                                    // A generated image is delivered as an attachment and rendered in
+                                    // the bubble, so its URL must not be pasted into the clipboard.
+                                    navigator.clipboard?.writeText(stripGeneratedImageLinks(m.content)).then(
                                       () => toast.success(localize(profile.language, 'Copied', 'تم النسخ'))
                                     );
                                   }}

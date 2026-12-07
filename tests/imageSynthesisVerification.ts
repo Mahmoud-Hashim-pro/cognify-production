@@ -124,7 +124,7 @@ async function run() {
   );
 
   console.log('\n--- 5. Vision Answer Hygiene (currency, colour, OCR) ---');
-  const { cleanVisionDescription } = await import('../src/lib/visionCleaner.js');
+  const { cleanVisionDescription, stripGeneratedImageLinks } = await import('../src/lib/visionCleaner.js');
   const visionAnswer =
     'ميتين جنيه مصرية. ![بدقة بالغة واذكر فوراً](https://image.pollinations.ai/prompt/%D8%A8%D8%AF%D9%82%D8%A9%20high%20quality%20detailed%20masterpiece%20sharp%20focus?width=1024&height=1024&nologo=true)';
   const cleanedVision = cleanVisionDescription(visionAnswer, 'ar');
@@ -153,6 +153,15 @@ async function run() {
   const prodCopied = cleanVisionDescription(prodOcr, 'ar');
   assert(!/https?:\/\/|pollinations|%20high/.test(prodCopied), 'Production OCR answer leaves no URL fragment behind');
   assert(prodCopied.endsWith('كيب ريفريجيريتيد أت فور سي.'), 'Production OCR answer ends on its last real line');
+
+  // The chat answer copy button writes stripGeneratedImageLinks(m.content) to the
+  // clipboard: the generated-image URL goes, the answer's own words and markdown stay.
+  const chatAnswer = 'Here is an image of Naruto Uzumaki for you:\n\n**Bold** text stays.\n\n![Naruto Uzumaki](https://image.pollinations.ai/prompt/naruto%20uzumaki%20high%20quality%20detailed%20masterpiece%20sharp%20focus?width=1024&height=1024&nologo=true)';
+  const chatCopied = stripGeneratedImageLinks(chatAnswer);
+  assert(!/https?:\/\//.test(chatCopied), 'Copied chat answer carries no image URL');
+  assert(chatCopied.includes('**Bold** text stays.'), 'Copied chat answer keeps its markdown');
+  assert(chatCopied.includes('Here is an image of Naruto Uzumaki'), 'Copied chat answer keeps its words');
+  assert(stripGeneratedImageLinks('see [the docs](https://example.com/x)') === 'see the docs', 'A Markdown link is copied as its words');
 
   console.log('\n--- 6. Spoken Name Hygiene ---');
   const { safeDisplayName } = await import('../api/_lib/displayName.js');

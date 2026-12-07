@@ -9,20 +9,35 @@
  * - Preserves math operators (+, -, =), numbers, currency symbols, and programming terms
  */
 import { L } from './translations';
-export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = 'en'): string {
-  if (!raw) return '';
-  return raw
-    .replace(/\[Signs:.*?\]/g, '')
-    // Never let a generated-image link reach the prose, the extracted-text panel,
-    // the copied text or the spoken output: a Markdown image in a vision answer is
-    // read out as a long line of percent-encoded pollinations prompt text instead of
-    // being rendered, and it ends up pasted into whatever the user is writing.
-    // A URL printed on the page itself (OCR of a poster, a label, a document) is
-    // real content and is kept.
+
+/**
+ * Removes generated-image links from any answer text: whole Markdown images, the
+ * target of a Markdown link, pollinations prompt URLs and bare image-file links.
+ *
+ * The generated image is delivered as an attachment and rendered by the app, so
+ * its URL is noise in text that a person reads, hears or copies. A URL printed on
+ * the page itself (OCR of a poster, a label, a document) is real content and is
+ * left alone, which is why this does not drop every http(s) token.
+ *
+ * Shared by the vision cleaner (display, extracted text, clipboard) and the chat
+ * answer copy button, so there is one rule rather than two drifting copies.
+ */
+export function stripGeneratedImageLinks(text: string): string {
+  return (text || '')
+    // Markdown image. The alt text and the URL can both contain parentheses
+    // (the pollinations prompt is percent-encoded but keeps them), so the
+    // closing paren is matched with balanced nesting instead of the first ")".
     .replace(/!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)/g, '')
+    // Markdown link: keep the words, drop the target.
     .replace(/\[([^\]]*)\]\(\s*https?:\/\/[^)]*\)/g, '$1')
     .replace(/https?:\/\/(?:image\.)?pollinations\.ai\/\S*/gi, '')
-    .replace(/https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg)\b\S*/gi, '')
+    .replace(/https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg)\b\S*/gi, '');
+}
+
+export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = 'en'): string {
+  if (!raw) return '';
+  return stripGeneratedImageLinks(raw)
+    .replace(/\[Signs:.*?\]/g, '')
     // English robotic boilerplate
     .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')
     .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, 'No hazards around you.')
