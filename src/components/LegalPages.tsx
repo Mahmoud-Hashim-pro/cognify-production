@@ -80,6 +80,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ language, onBack }
     </>
   ) : isFr ? (
     <>
+      <p className="text-xs font-bold text-slate-600 dark:text-stone-400 mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
       <Section title="Photos et caméra">
         <p>Les photos prises avec le Compagnon visuel sont envoyées chiffrées (TLS) à l'IA Gemini de Google pour être décrites sur le moment. Nous ne stockons pas les photos sur nos serveurs et ne les écrivons dans aucune de nos bases de données. La conservation par Google dépend du niveau d'API et de la politique de Google ; cela échappe à notre contrôle et nous le précisons ici plutôt que d'affirmer le contraire.</p>
       </Section>
@@ -169,6 +170,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ language, onBack 
     </>
   ) : isFr ? (
     <>
+      <p className="text-xs font-bold text-slate-600 dark:text-stone-400 mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
       <Section title="Le service">
         <p>Rafiqi est un assistant d'accessibilité par IA : description de scènes, lecture de textes, de médicaments et de monnaie, commandes vocales, navigation et alertes d'urgence. Le service est une aide, et non un remplacement de la canne blanche, du chien guide ou d'un avis médical.</p>
       </Section>
