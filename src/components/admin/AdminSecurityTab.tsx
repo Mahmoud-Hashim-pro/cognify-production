@@ -253,14 +253,14 @@ export default function AdminSecurityTab({
                 securitySummary.repeated.map((r) => (
                   <div key={r.ip} className="flex items-start justify-between gap-3 text-xs">
                     <span className="text-slate-200 font-mono min-w-0 break-all">{r.ip}</span>
-                    <span className="text-rose-400 font-bold shrink-0">{r.burst} {t('events', 'حدث')}، {r.who.size} {isArabic ? 'حساب' : (r.who.size === 1 ? 'account' : 'accounts')}</span>
+                    <span className="text-rose-400 font-bold shrink-0">{r.burst} {isFrenchActive() ? t(r.burst === 1 ? 'event' : 'events', 'حدث') : t('events', 'حدث')}، {r.who.size} {r.who.size === 1 ? t('account', 'حساب') : t('accounts', 'حساب')}</span>
                   </div>
                 ))
               )}
             </div>
           </div>
         )}
-        <p className="text-xs text-slate-500">{t('Based on the', 'بناءً على آخر')} {securityAudits.length} {t('most recent records loaded (limit', 'سجل محمّل (حد')} {auditLimit}).</p>
+        <p className="text-xs text-slate-500">{isFrenchActive() ? `D'après les ${securityAudits.length} enregistrements les plus récents chargés (limite ${auditLimit})` : <>{t('Based on the', 'بناءً على آخر')} {securityAudits.length} {t('most recent records loaded (limit', 'سجل محمّل (حد')} {auditLimit}</>}.</p>
       </section>
 
       {/* Stream Controls: Live Beacon + Action Buttons */}
@@ -277,7 +277,7 @@ export default function AdminSecurityTab({
           </div>
 
           <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-[#16395E]/50">
-            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? t('activities', 'نشاط') : (isArabic ? `من ${securityAudits.length} نشاط` : `of ${securityAudits.length} activities`)}
+            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? t('activities', 'نشاط') : `${t('of', 'من')} ${securityAudits.length} ${t('activities', 'نشاط')}`}
           </span>
 
           {auditLimit > 50 && (
@@ -346,7 +346,7 @@ export default function AdminSecurityTab({
             <option value="all">{t('All Users', 'كل المستخدمين')} ({uniqueAuditUsers.length})</option>
             {uniqueAuditUsers.map((u) => (
               <option key={u.key} value={u.key}>
-                {u.name} ({u.count} {isArabic ? 'حدث' : (u.count === 1 ? 'event' : 'events')})
+                {u.name} ({u.count} {u.count === 1 ? t('event', 'حدث') : t('events', 'حدث')})
               </option>
             ))}
           </select>

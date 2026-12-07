@@ -4759,4 +4759,11 @@ export const FR_UI: Record<string, string> = {
  "Active in Last 24h": "Actifs ces dernières 24 h",
  "Cognitive Stages": "Étapes cognitives",
  "Language Preferences": "Préférences de langue",
+ // French gap sweep, batch 8: the counted nouns the admin security and accessibility tabs build inline.
+ "account": "compte",
+ "accounts": "comptes",
+ "event": "événement",
+ "events": "événements",
+ "activities": "activités",
+ "more…": "autres…",
 };
