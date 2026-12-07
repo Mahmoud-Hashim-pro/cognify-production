@@ -1969,7 +1969,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {m.role === 'user' ? (
                             <div className="space-y-2 max-w-[88%] sm:max-w-[78%]">
-                              <div className="bg-[#0D4564] border border-[#1769AA]/40 text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
+                              <div className="bg-white dark:bg-[#0D4564] border border-slate-300 dark:border-[#1769AA]/40 text-slate-900 dark:text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
                                 {(m.content || '').split('\n').filter((line) => !/^[Signs:\s*.*]$/i.test(line.trim())).map((line, i) => (
                                   <span key={i} className="block">{line}</span>
                                 ))}
@@ -2209,7 +2209,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div className="shrink-0 p-2 sm:p-3 pb-[80px] sm:pb-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+              <div className="shrink-0 p-2 sm:p-3 pb-[68px] sm:pb-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
                 <div className="w-full space-y-2">
 
                   {/* Selected Files Preview Chips */}

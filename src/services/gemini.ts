@@ -777,6 +777,7 @@ Always reply in the same language AND dialect as the user's LAST message:
 - مصري (علامات: "ازيك"، "عايز"، "ليه"، "ازاي") → رد بمصري طبيعي وودود ("تمام يا باشا"، "خليني أقولك على حاجة"...) مع الحفاظ على دقة المصطلحات التقنية — ممكن تكتب المصطلح الإنجليزي بين قوسين.
 - French → French (naturel, fluide et idiomatique).
 - Spanish / German / Italian / Portuguese / Russian / Chinese / Japanese → reply naturally in that language.
+- If the user's configured language is French ("French") and query language is ambiguous, reply in French.
 - If the user switches language mid-conversation, switch immediately.
 
 ## ANSWER STYLE
