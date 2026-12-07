@@ -26,6 +26,7 @@ import {
 import { UserProfile } from '../types';
 import { isSuperAdminUser } from './roles';
 import { toast } from '../components/Toast';
+import { isArabicActive } from './translations';
 
 export interface SecurityAuditRecord {
   id: string;
@@ -349,7 +350,7 @@ export function initSecurityTracker(
         try {
           toast.error(
             '🔒 DevTools & Element Inspection are prohibited in the Database Dashboard to protect sensitive infrastructure and database records.',
-            'Inspect Restricted'
+            isArabicActive() ? 'الفحص محظور' : 'Inspect Restricted'
           );
         } catch {}
 
@@ -390,7 +391,7 @@ export function initSecurityTracker(
       try {
         toast.error(
           '🔒 Right-click inspect is disabled in the Database Dashboard to protect database infrastructure.',
-          'Inspect Restricted'
+          isArabicActive() ? 'الفحص محظور' : 'Inspect Restricted'
         );
       } catch {}
 

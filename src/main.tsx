@@ -8,6 +8,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import './index.css';
 import {migrateCognifyStorageKeys} from './lib/storageKeyMigration';
+import {isArabicActive} from './lib/translations';
 
 // Rename legacy cognify_* storage keys to rafiqi_* before anything reads them.
 migrateCognifyStorageKeys();
@@ -61,7 +62,7 @@ function notifyGenericError() {
   if (now - lastErrorToast < 5000) return; // throttle to avoid spam
   lastErrorToast = now;
   try {
-    toast.error('Something went wrong. Please try again.', 'Error');
+    toast.error('Something went wrong. Please try again.', isArabicActive() ? 'خطأ' : 'Error');
   } catch {
     /* ignore */
   }

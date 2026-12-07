@@ -133,7 +133,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
   return (
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label={rtl ? 'الإشعارات' : L('Notifications')}
       aria-live="polite"
       aria-atomic="false"
       className={`fixed top-4 z-[9999] flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 ${
