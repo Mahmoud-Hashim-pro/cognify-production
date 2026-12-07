@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bookmark, X, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
-import { isArabicLocale, localize } from '../../lib/translations';
+import { L, isArabicLocale, localize } from '../../lib/translations';
 import { toast } from '../Toast';
 
 export interface BookmarkedInsight {
@@ -34,8 +34,8 @@ export default function ChatBookmarksDrawer({
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
     toast.success(
-      isAr ? 'تم نسخ الفكرة بنجاح' : 'Insight copied to clipboard',
-      isAr ? 'تم النسخ' : 'Copied'
+      isAr ? 'تم نسخ الفكرة بنجاح' : L('Insight copied to clipboard'),
+      isAr ? 'تم النسخ' : L('Copied')
     );
   };
 
@@ -126,7 +126,7 @@ export default function ChatBookmarksDrawer({
                           type="button"
                           onClick={() => handleCopy(b.content)}
                           className="p-1 rounded hover:text-[#0A96A5] hover:bg-[#16395E]/30 transition-colors text-xs flex items-center gap-1"
-                          title="Copy"
+                          title={localize(language, 'Copy', 'نسخ')}
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>{localize(language, 'Copy', 'نسخ')}</span>
@@ -139,7 +139,7 @@ export default function ChatBookmarksDrawer({
                               onClose();
                             }}
                             className="p-1 rounded hover:text-[#0A96A5] hover:bg-[#16395E]/30 transition-colors text-xs flex items-center gap-1"
-                            title="Jump to message"
+                            title={localize(language, 'Jump to message', 'الانتقال إلى الرسالة')}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>{localize(language, 'Jump', 'انتقال')}</span>
@@ -150,7 +150,7 @@ export default function ChatBookmarksDrawer({
                         type="button"
                         onClick={() => onRemoveBookmark(b.id)}
                         className="p-1 rounded hover:text-rose-400 hover:bg-rose-500/10 transition-colors text-slate-500"
-                        title="Delete"
+                        title={localize(language, 'Delete', 'حذف')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

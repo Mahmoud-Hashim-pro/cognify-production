@@ -60,7 +60,7 @@ export default function ChatErgonomicsBar({
           disabled={currentIndex === 0}
           className="p-1 rounded-xl text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
           title={localize(language, 'Decrease font size (A-)', 'تصغير حجم الخط (A-)')}
-          aria-label="Decrease font size"
+          aria-label={localize(language, 'Decrease font size', 'تصغير حجم الخط')}
         >
           <span className="text-xs font-black leading-none px-1">A-</span>
         </button>
@@ -78,7 +78,7 @@ export default function ChatErgonomicsBar({
           disabled={currentIndex === SCALE_ORDER.length - 1}
           className="p-1 rounded-xl text-slate-400 hover:text-[#4B9FE1] disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
           title={localize(language, 'Increase font size (A+)', 'تكبير حجم الخط (A+)')}
-          aria-label="Increase font size"
+          aria-label={localize(language, 'Increase font size', 'تكبير حجم الخط')}
         >
           <span className="text-xs font-black leading-none px-1">A+</span>
         </button>
@@ -113,7 +113,7 @@ export default function ChatErgonomicsBar({
         onClick={onOpenSearch}
         className="p-1.5 rounded-xl bg-[#112C4F] border border-[#24476F]/50 text-slate-400 hover:text-[#4B9FE1] hover:border-[#38BDF8]/40 transition-colors"
         title={localize(language, 'Search within this chat session', 'بحث داخل هذه المحادثة')}
-        aria-label="Search within chat"
+        aria-label={localize(language, 'Search within chat', 'بحث داخل المحادثة')}
       >
         <Search className="w-3.5 h-3.5" />
       </button>

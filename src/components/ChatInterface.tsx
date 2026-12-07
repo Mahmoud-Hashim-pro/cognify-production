@@ -1181,8 +1181,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     const hasStrain = strainKeywords.some(kw => (finalInput || '').toLowerCase().includes(kw));
     if (hasStrain) {
       toast.info(
-        isArSubmit ? 'تم استشعار الحيرة: سأقوم بتبسيط الشرح واستخدام تشبيه ملموس 🌿' : 'Cognitive strain detected: simplifying with a tangible analogy 🌿',
-        isArSubmit ? 'تكييف الشرح' : 'Adaptive Explanation'
+        isArSubmit ? 'تم استشعار الحيرة: سأقوم بتبسيط الشرح واستخدام تشبيه ملموس 🌿' : L('Cognitive strain detected: simplifying with a tangible analogy 🌿'),
+        isArSubmit ? 'تكييف الشرح' : L('Adaptive Explanation')
       );
     }
 
@@ -1243,7 +1243,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
         toast.warning(
           isAr
             ? 'الرد جه من مزوّد احتياطي نصّي مش بيشوف الصور/الملفات، فالمرفقات اتجاهلت. جرّب تاني بعد شوية عشان يتقري المرفق.'
-            : "The answer came from a text-only fallback that can't see images/files, so your attachment was ignored. Try again shortly to have it read.",
+            : L("The answer came from a text-only fallback that can't see images/files, so your attachment was ignored. Try again shortly to have it read."),
           isAr ? 'المرفق اتجاهل' : L('Attachment skipped'),
         );
       }
@@ -1535,7 +1535,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               {previewFile.data && (
                 <>
                   <button 
-                    title="Narrate Document" 
+                    title={getTranslation(profile.language, 'narrateDocument')} 
                     onClick={() => readDocument(previewFile)} 
                     className="text-[#F8FAFC] hover:text-white transition-colors bg-[#112C4F] hover:bg-[#0D4778] p-2.5 rounded-xl border border-[#24476F] flex items-center gap-2 px-3.5 shadow-lg text-xs font-semibold"
                   >
@@ -1543,7 +1543,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <span className="hidden sm:inline">{localize(profile.language, 'Hear Content', 'استماع للمحتوى')}</span>
                   </button>
                   <button 
-                    title="Download" 
+                    title={localize(profile.language, 'Download', 'تنزيل')} 
                     onClick={() => handleDownload(previewFile)} 
                     className="text-[#F8FAFC] hover:text-white transition-colors bg-[#112C4F] hover:bg-[#0D4778] p-2.5 rounded-xl border border-[#24476F] shadow-lg"
                   >
@@ -1552,7 +1552,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 </>
               )}
               <button 
-                title="Close" 
+                title={localize(profile.language, 'Close', 'إغلاق')} 
                 onClick={() => setPreviewFile(null)} 
                 className="text-[#94A3B8] hover:text-white transition-colors bg-[#112C4F] hover:bg-rose-600/80 p-2.5 rounded-xl border border-[#24476F] shadow-lg"
               >
@@ -1591,14 +1591,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <button 
                       onClick={() => handleDownload(previewFile)} 
                       className="p-1.5 bg-[#112C4F] hover:bg-[#0D4778] text-[#94A3B8] hover:text-white rounded-xl border border-[#24476F] transition-colors"
-                      title="Download"
+                      title={localize(profile.language, 'Download', 'تنزيل')}
                     >
                       <Download className="w-4 h-4" />
                     </button>
                     <button 
                       onClick={() => setPreviewFile(null)} 
                       className="p-1.5 bg-[#112C4F] hover:bg-rose-600/80 text-[#94A3B8] hover:text-white rounded-xl border border-[#24476F] transition-colors"
-                      title="Close"
+                      title={localize(profile.language, 'Close', 'إغلاق')}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2224,7 +2224,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           </div>
                         ) : (
                           <div className="flex items-center gap-3 p-4 bg-[#112C4F] rounded-2xl border border-[#24476F] text-[#94A3B8] text-xs font-semibold">
-                            <span className="flex items-center gap-1.5" aria-label="Assistant is typing">
+                            <span className="flex items-center gap-1.5" aria-label={localize(profile.language, 'Assistant is typing', 'المساعد يكتب')}>
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.3s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.15s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce" />
@@ -2284,7 +2284,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                       type="file"
                       id="chat-file-upload"
                       name="chat-file-upload"
-                      aria-label="Attach images or PDF files"
+                      aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
                       ref={fileInputRef}
                       onChange={handleFileChange}
                       className="hidden"
