@@ -84,6 +84,30 @@ export async function runFrenchNativeValidationSuite(): Promise<{ passed: number
   assert(getTranslation('French', 'primary') === 'École Primaire', 'Primary school translated as "École Primaire"');
   assert(getTranslation('French', 'university') === 'Université / Ens. Supérieur', 'University translated as "Université / Ens. Supérieur"');
 
+  // Chat screen strings a French user actually sees (PR 59). The cut-off notice is
+  // the regression guard for the newline bug: the call site passes a leading real
+  // newline, so a key written with an escaped backslash-n never matched it.
+  const frChatStrings: Array<[string, string]> = [
+    ['More answer actions', "Plus d'actions sur la réponse"],
+    ['More', 'Plus'],
+    ['Unhelpful', 'Pas utile'],
+    ['Second opinion', 'Deuxième avis'],
+    ['Reviewing…', 'Vérification…'],
+    ['Stop reading the last answer', 'Arrêter la lecture de la dernière réponse'],
+    ['Listen to the last answer', 'Écouter la dernière réponse'],
+    ['Stop', 'Arrêter'],
+    ['Helpful', 'Utile'],
+    ['Copy answer', 'Copier la réponse'],
+    ['Send message', 'Envoyer le message'],
+    ['Stop voice input', 'Arrêter la saisie vocale'],
+  ];
+  for (const [en, fr] of frChatStrings) {
+    assert(localize('French', en) === fr, `Chat screen string "${en}" is French for a French UI`);
+  }
+  const cutOffNoticeFr = localize('French', '\n\n⚠️ (response was cut off)');
+  assert(cutOffNoticeFr.startsWith('\n\n'), 'Cut-off notice keeps its leading newlines once translated');
+  assert(cutOffNoticeFr.includes('interrompue'), 'Cut-off notice resolves to French, not the English fallback');
+
   // ===========================================================================
   // 2. Requesting Technical Explanations in French (Zero Regression)
   // ===========================================================================

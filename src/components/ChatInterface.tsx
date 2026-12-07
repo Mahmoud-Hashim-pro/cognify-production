@@ -939,7 +939,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       // Limit file size to 10MB to accommodate multi-page PDFs and high-res study materials
       if (file.size > 10 * 1024 * 1024) {
         toast.warning(
-          isAr ? `الملف "${file.name}" كبير جداً، الحد الأقصى 10 ميجا.` : `"${file.name}" is too large — the max is 10 MB.`,
+          isAr ? `الملف "${file.name}" كبير جداً، الحد الأقصى 10 ميجا.` : `"${file.name}" ${L('is too large — the max is 10 MB.')}`,
           isAr ? 'ملف كبير' : L('File too large'),
         );
         continue;
@@ -959,7 +959,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       if (mimeType.startsWith('image/')) {
         const { data, type } = await compressImage(file);
         if (!data) {
-          toast.warning(isAr ? `تعذّر قراءة "${file.name}".` : `Couldn't read "${file.name}".`, isAr ? 'خطأ' : L('Error'));
+          toast.warning(isAr ? `تعذّر قراءة "${file.name}".` : `${L("Couldn't read")} "${file.name}".`, isAr ? 'خطأ' : L('Error'));
           continue;
         }
         newFiles.push({ name: file.name, type: type || 'image/jpeg', data, url: '', localId });
@@ -975,7 +975,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       });
       const dataStr = base64.split(',')[1];
       if (!dataStr) {
-        toast.warning(isAr ? `تعذّر قراءة الملف "${file.name}".` : `Couldn't read "${file.name}".`, isAr ? 'خطأ' : L('Error'));
+        toast.warning(isAr ? `تعذّر قراءة الملف "${file.name}".` : `${L("Couldn't read")} "${file.name}".`, isAr ? 'خطأ' : L('Error'));
         continue;
       }
 
@@ -1337,7 +1337,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       toast.error(
         isArabic
           ? `عذراً، حدث خطأ أثناء الاتصال بالخادم: ${error.message || 'يرجى مراجعة حالة الاتصال وإعادة المحاولة'}`
-          : `Sorry, an error occurred communicating with the server: ${error.message || 'Please verify connection and retry'}`,
+          : `${L('Sorry, an error occurred communicating with the server:')} ${error.message || L('Please verify connection and retry')}`,
         localize(profile.language, "AI Core Disconnection", "فشل الاتصال بالذكاء الاصطناعي"),
         8000,
         {
