@@ -3,7 +3,8 @@
  * - Strips robotic labels like "**Hazards:** None", "**Visible Text:** None", "**Scene Description:**"
  * - Drops Markdown images, Markdown link targets and generated-image URLs, so no image
  *   URL is ever shown, copied or spoken as a long line of percent-encoded prompt text
- * - Converts "Hazards: None" to "No hazards around you." / "مفيش أخطار حواليك."
+ * - Drops "Hazards: None" boilerplate instead of rewriting it: the app never tells
+ *   the user that an area is free of hazards (that is a safety claim it cannot make).
  * - Strips markdown formatting (asterisks, bullet dashes, backticks)
  * - Removes spoken symbol words (asterisk, star, استريك, نجمة)
  * - Preserves math operators (+, -, =), numbers, currency symbols, and programming terms
