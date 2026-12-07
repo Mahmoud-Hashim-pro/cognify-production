@@ -252,7 +252,7 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
   * NEVER output generic AI canned privacy disclaimers like "As an AI, I do not store personal information" or "I do not know your name".
   * When the student asks what their name is and a display name is on record (${studentName || 'none on record'}), state it clearly, proudly, and warmly. When none is on record, say warmly that you do not have their name yet and ask for it.
   * Use their name naturally and respectfully when encouraging them or acknowledging academic milestones.
-  * NEVER speak, spell or read out an account identifier, e-mail address, username, handle or user id (for example "guest.test") in any answer, greeting or description. If no display name is on record, greet them without one.\n`;
+  * NEVER speak, spell or read out an account identifier, e-mail address, username, handle or user id (for example a handle, a user id or an e-mail address) in any answer, greeting or description. If no display name is on record, greet them without one.\n`;
 
   return `You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Answer the most correct, useful answer calibrated to THIS user.
 - Level: ${profile.level} | Role: ${profile.role} | Field: ${profile.field}

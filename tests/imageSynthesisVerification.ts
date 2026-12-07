@@ -141,6 +141,13 @@ async function run() {
   assert(safeDisplayName({ name: 'Esraa Hosni' }) === 'Esraa Hosni', 'A real display name is spoken');
   assert(safeDisplayName({ name: 'محمود' }) === 'محمود', 'An Arabic display name is spoken');
 
+  const { buildPersona } = await import('../api/_lib/ai.js');
+  const baseProfile = { level: 'Basic', role: 'Student', field: 'General', language: 'Arabic', accessibilityMode: 'Visual' };
+  const guestPersona = buildPersona({ ...baseProfile, uid: 'guest-explorer', name: 'guest.test', email: 'guest.test@rafiqi.local' } as any, '', undefined, '');
+  assert(!guestPersona.includes('guest.test'), 'The persona never carries the account handle');
+  const namedPersona = buildPersona({ ...baseProfile, uid: 'u1', name: 'Esraa Hosni', email: 'esraa@example.com' } as any, '', undefined, '');
+  assert(namedPersona.includes('Esraa Hosni'), 'A real display name reaches the persona');
+
   console.log('\n============================================================');
   console.log('🎉 IMAGE SYNTHESIS & ANSWER HYGIENE: ALL ASSERTIONS PASSED');
   console.log('============================================================\n');
