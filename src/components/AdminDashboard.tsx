@@ -17,7 +17,7 @@ import {
   ArrowLeft, Database, Terminal, Key, Check, AlertCircle
 } from "lucide-react";
 import { sectionOf } from "../lib/access";
-import { isArabicLocale } from "../lib/translations";
+import { frOf, isArabicLocale, isFrenchActive } from "../lib/translations";
 import { USER_SUBCOLLECTIONS } from "../types/privacySecurity";
 import {
   DatabaseHealthReport,
@@ -85,7 +85,7 @@ const sanitizeCsvCell = (val: unknown): string => {
 
 export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }: AdminDashboardProps) {
   const isAr = isArabicLocale(profile?.language);
-  const t = (en: string, ar: string) => (isAr ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isAr ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const presenceLabel = (p: { label: string; labelAr: string }) => (isAr ? p.labelAr : p.label);
   const roleLabel = (r?: string) => {
     if (!r) return t('Student', 'طالب');

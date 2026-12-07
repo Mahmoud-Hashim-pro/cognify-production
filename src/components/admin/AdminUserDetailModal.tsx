@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, CognitiveLevel, LoginHistoryRecord } from "../../types";
 import {
   User as UserIcon, Eye, Copy, X, Globe, MessageSquare, ListTodo, FileJson,
@@ -57,7 +58,7 @@ export default function AdminUserDetailModal({
   onUpdateCountry,
   copyToClipboard,
 }: AdminUserDetailModalProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [modalTab, setModalTab] = useState<'profile' | 'chats' | 'tasks' | 'logins' | 'raw'>('profile');
   const [userLoginHistory, setUserLoginHistory] = useState<LoginHistoryRecord[]>([]);
   const [loadingLogins, setLoadingLogins] = useState(false);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, AccessibilityMode } from "../../types";
 import { toast } from "../Toast";
 import {
@@ -66,7 +67,7 @@ export default function AdminAccessibilityTab({
   copyToClipboard,
   isArabic = false,
 }: AdminAccessibilityTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [searchTerm, setSearchTerm] = useState("");
 
   const a11yAll = users.filter(isAccessibilityUser);

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, CognitiveLevel, AccountPath } from "../../types";
 import { Users, Sparkles, Activity, Heart, Brain, GraduationCap, BookOpen } from "lucide-react";
 import { sectionOf, isAccessibilityUser } from "../../lib/access";
@@ -29,7 +30,7 @@ const LEVEL_AR: Record<string, string> = { 'Basic': 'مبتدئ', 'Intermediate'
 const LANG_AR: Record<string, string> = { 'Egyptian Ammiya': 'عامية مصرية', 'Arabic': 'العربية', 'English': 'الإنجليزية', 'French': 'الفرنسية', 'Spanish': 'الإسبانية', 'Not set': 'غير محددة' };
 
 export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnalyticsTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const a11yCount = useMemo(() => users.filter(isAccessibilityUser).length, [users]);
 
   const sectionCounts = useMemo(() => {

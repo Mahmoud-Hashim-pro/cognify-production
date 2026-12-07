@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { toast } from "../Toast";
 import {
   Loader2, Search, Trash2, Copy, Filter, Layers, Globe, Terminal,
@@ -27,7 +28,7 @@ export default function AdminSecurityTab({
   isClearingAudits,
   copyToClipboard,
 }: AdminSecurityTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [securitySearchTerm, setSecuritySearchTerm] = useState<string>("");
   const [securityUserFilter, setSecurityUserFilter] = useState<string>("all");
   const [securityTriggerFilter, setSecurityTriggerFilter] = useState<string>("all");

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { UserProfile } from "../../types";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { toast } from "../Toast";
 import {
   Loader2, Search, Activity, Trash2, Crown, User as UserIcon, Copy, CheckCircle2,
@@ -51,7 +52,7 @@ export default function AdminDatabaseHub({
   copyToClipboard,
   exportAllCsv,
 }: AdminDatabaseHubProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const QUOTA_NAME_AR: Record<string, string> = {
     firestore_reads: 'قراءات Firestore',
     firestore_writes: 'كتابات Firestore',
