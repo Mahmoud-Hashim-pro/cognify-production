@@ -13,6 +13,7 @@ export interface PedagogyStyleMeta {
   id: PedagogyStyle;
   labelEn: string;
   labelAr: string;
+  labelFr: string;
   icon: string;
   descriptionEn: string;
   descriptionAr: string;
@@ -23,6 +24,7 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'simplified',
     labelEn: 'Simplified',
     labelAr: 'شرح مبسط',
+    labelFr: 'Simplifié',
     icon: 'Sparkles',
     descriptionEn: 'Clear, gentle, and straightforward explanation without cognitive friction.',
     descriptionAr: 'شرح ميسر ومباشر خالٍ من التعقيد والمصطلحات الصعبة.',
@@ -31,6 +33,7 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'scaffolded',
     labelEn: 'Step-by-Step',
     labelAr: 'خطوات متتابعة',
+    labelFr: 'Étape par étape',
     icon: 'Layers',
     descriptionEn: 'Deconstructed sequential micro-steps with active comprehension checks.',
     descriptionAr: 'تفكيك المسألة لخطوات متدرجة ومترابطة مع نقاط تحقق.',
@@ -39,6 +42,7 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'practical',
     labelEn: 'Worked Example',
     labelAr: 'مثال عملي',
+    labelFr: 'Exemple concret',
     icon: 'Code',
     descriptionEn: 'Applied end-to-end case study with concrete inputs, steps, and output.',
     descriptionAr: 'تطبيق عملي خطوة بخطوة مع مسألة محلولة ومدخلات ونتائج واضحة.',
@@ -47,6 +51,7 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'analogies',
     labelEn: 'Visual Analogy',
     labelAr: 'تشبيه بصري',
+    labelFr: 'Analogie visuelle',
     icon: 'Lightbulb',
     descriptionEn: 'Concrete mental models and real-world everyday analogies.',
     descriptionAr: 'أمثلة حياتية وتشبيهات بصرية ملموسة لتقريب المفهوم المجرد.',
@@ -55,6 +60,7 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'socratic',
     labelEn: 'Interactive Inquiry',
     labelAr: 'أسئلة تفاعلية',
+    labelFr: 'Questionnement guidé',
     icon: 'HelpCircle',
     descriptionEn: 'Guided reflective questions prompting you to derive the solution.',
     descriptionAr: 'حوار تفاعلي بأسئلة استكشافية تدفعك لاستنتاج الحل بنفسك.',
@@ -63,11 +69,27 @@ export const PEDAGOGY_STYLES: PedagogyStyleMeta[] = [
     id: 'technical',
     labelEn: 'Deep Technical',
     labelAr: 'تقني عميق',
+    labelFr: 'Approfondissement technique',
     icon: 'Cpu',
     descriptionEn: 'Formal specifications, algorithmic complexity, and academic rigor.',
     descriptionAr: 'شرح أكاديمي دقيق ومباشر ومواصفات تقنية دون مقدمات.',
   },
 ];
+
+/**
+ * User-facing label for a pedagogy style, in the reader's own language.
+ * Returns null when the style is unknown, so callers can leave the badge out
+ * instead of printing the raw id.
+ */
+export function pedagogyLabel(style: string | undefined, language?: string): string | null {
+  if (!style) return null;
+  const meta = PEDAGOGY_STYLES.find((s) => s.id === style);
+  if (!meta) return null;
+  const lang = (language || '').toLowerCase();
+  if (lang.startsWith('ar')) return meta.labelAr;
+  if (lang.startsWith('fr')) return meta.labelFr;
+  return meta.labelEn;
+}
 
 /**
  * Returns prompt directives tailored to the selected pedagogy style.
