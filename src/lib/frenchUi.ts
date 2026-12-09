@@ -3861,5 +3861,11 @@ export const FR_UI: Record<string, string> = {
  "Text & Document OCR": "OCR de texte et de documents",
  "Question Bank": "Banque de questions",
  "Academic Profile": "Profil académique",
- "Subject": "Matière"
+ "Subject": "Matière",
+ "Notifications": "Notifications",
+ "General & System": "Général et système",
+ "Reading & History": "Lecture et historique",
+ "Privacy": "Confidentialité",
+ "The text file is empty or unreadable. Try another file.": "Le fichier texte est vide ou illisible. Essayez un autre fichier.",
+ "We could not read this document. Try another file or check that it is not password protected.": "Nous n'avons pas pu lire ce document. Essayez un autre fichier ou vérifiez qu'il n'est pas protégé par un mot de passe.",
 };
