@@ -4877,6 +4877,7 @@ export const FR_UI: Record<string, string> = {
  "Disable Warm Reading Mode": "Désactiver le mode de lecture chaleureux",
  "Enable Eye-Comfort Warm Reading Mode (Anti-Blue Light)": "Activer le mode lecture confort (anti lumière bleue)",
  "Notifications": "Notifications",
+ "Theme mode selector": "Sélecteur de thème",
  "General & System": "Général et système",
  "Reading & History": "Lecture et historique",
  "Privacy": "Confidentialité",
