@@ -4825,4 +4825,6 @@ export const FR_UI: Record<string, string> = {
  "Teacher": "Enseignant",
  "Admin": "Administrateur",
  "Beginner": "Débutant",
- };
+ "Previous page": "Page précédente",
+ "Next page": "Page suivante",
+};

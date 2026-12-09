@@ -114,6 +114,7 @@ import { ocrScannedPdf, bookResumeKey, type OcrPageResult } from '../lib/onDevic
 import { saveScannedPage, getScannedPages, listScannedBooks, deleteScannedBook, type ScannedBookMeta } from '../lib/scannedBookStore';
 import { warmOfflineReader, checkOfflineReader, type OfflineReaderState } from '../lib/offlineReader';
 import { loadReaderDisplay, saveReaderDisplay, readerTextStyle, readerThemeColors, READER_FONT_SIZES, type ReaderDisplay, type ReaderTheme } from '../lib/readerDisplay';
+import { splitDirectionalLines, textDirection } from '../lib/textDirection';
 import { cleanScannedBook } from '../lib/scannedTextCleaner';
 import { saveDocumentFile, getDocumentFile, deleteDocumentFile, clearDocumentFiles } from '../lib/documentLibrary';
 
@@ -1559,6 +1560,13 @@ export default function AudioDocumentIntelligenceView({
     setBrailleOutput(converted);
   };
 
+  // The page text decides its own direction, per line, so English text is not
+  // laid out right to left when the app language is Arabic (and the reverse).
+  const readerPageText = docPages[currentPage - 1]?.text || '';
+  const readerPageDisplay = useMemo(() => foldForSpeech(readerPageText), [readerPageText]);
+  const readerPageDirection = useMemo(() => textDirection(readerPageDisplay), [readerPageDisplay]);
+  const readerPageLines = useMemo(() => splitDirectionalLines(readerPageDisplay), [readerPageDisplay]);
+
   return (
     <div
       className={`w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
@@ -2450,17 +2458,19 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      aria-label={isAr ? 'الصفحة السابقة' : L('Previous page')}
                       className="p-1.5 rounded-xl bg-[#112C4F] text-white disabled:opacity-40"
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       disabled={currentPage >= docPages.length}
                       onClick={() => setCurrentPage((p) => Math.min(docPages.length, p + 1))}
+                      aria-label={isAr ? 'الصفحة التالية' : L('Next page')}
                       className="p-1.5 rounded-xl bg-[#112C4F] text-white disabled:opacity-40"
                     >
-                      <ChevronLeft className="w-4 h-4" />
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -2574,24 +2584,37 @@ export default function AudioDocumentIntelligenceView({
                 >
                   <h4 className={`font-bold text-sm mb-3 break-words [overflow-wrap:anywhere] ${readerColors ? '' : 'text-white'}`} style={readerColors ? { color: readerColors.color } : undefined}>{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
                   {(docPages[currentPage - 1]?.text || '').trim() ? (
-                    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]" style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}>
-                      {(() => {
-                        const disp = foldForSpeech(docPages[currentPage - 1]?.text || '');
+                    <p
+                      dir={readerPageDirection}
+                      data-testid="reader-page-text"
+                      className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                      style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}
+                    >
+                      {readerPageLines.map((line, lineIndex) => {
                         const hl = isReadingDocAloud ? (spokenWord ?? spokenPiece) : null;
-                        if (!hl || hl.start >= disp.length) return disp;
+                        const highlightsLine = Boolean(hl && hl.start < line.end && hl.end > line.start);
+                        if (!hl || !highlightsLine) {
+                          return (
+                            <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
+                              {line.text || '\u00A0'}
+                            </span>
+                          );
+                        }
+                        const markStart = Math.max(0, hl.start - line.start);
+                        const markEnd = Math.min(line.text.length, hl.end - line.start);
                         return (
-                          <>
-                            {disp.slice(0, hl.start)}
+                          <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
+                            {line.text.slice(0, markStart)}
                             <mark
                               data-testid={spokenWord ? 'spoken-word-mark' : 'spoken-piece-mark'}
                               className={spokenWord
                                 ? 'bg-amber-300 text-slate-900 rounded-sm'
                                 : 'bg-sky-200/70 text-inherit dark:bg-sky-800/70 rounded-sm'}
-                            >{disp.slice(hl.start, hl.end)}</mark>
-                            {disp.slice(hl.end)}
-                          </>
+                            >{line.text.slice(markStart, markEnd)}</mark>
+                            {line.text.slice(markEnd)}
+                          </span>
                         );
-                      })()}
+                      })}
                     </p>
                   ) : (
                     <div className="space-y-3" data-testid="empty-page-state">
