@@ -1217,7 +1217,11 @@ export default function AudioDocumentIntelligenceView({
       }
     } else if (file.name.toLowerCase().endsWith('.pdf')) {
       setDocType('pdf');
-      const pdfRes = await extractTextFromPdf(arrayBuf);
+      const pdfRes = await extractTextFromPdf(arrayBuf, (done, total) => {
+        if (done % 5 === 0 || done === total) {
+          announce(isAr ? `بنقرا الصفحة ${done} من ${total}...` : L(`Reading page ${done} of ${total}...`));
+        }
+      });
       if (pdfRes.valid) {
         setDocText(pdfRes.text);
         setDocPages(pdfRes.pages);
@@ -1252,6 +1256,49 @@ export default function AudioDocumentIntelligenceView({
         } else {
           toast.success(isAr ? `تم فتح PDF بنجاح (${pdfRes.pages.length} صفحات).` : `PDF opened (${pdfRes.pages.length} pages).`);
         }
+      } else {
+        const unreadable = isAr
+          ? 'مقدرناش نقرا المستند ده. جرّب ملف تاني أو تأكد إنه مش محمي بكلمة سر.'
+          : L('We could not read this document. Try another file or check that it is not password protected.');
+        toast.error(unreadable);
+        announce(unreadable);
+      }
+    } else if (file.name.toLowerCase().endsWith('.txt') || file.name.toLowerCase().endsWith('.md')) {
+      setDocType('txt');
+      const txtRes = extractTextFromTxt(await file.text());
+      if (txtRes.valid && txtRes.text.trim().length > 0) {
+        setDocText(txtRes.text);
+        setDocPages([{ pageNum: 1, text: txtRes.text }]);
+        setCurrentPage(1);
+        setIsDocScanned(false);
+        docWordCountRef.current = txtRes.wordCount;
+
+        saveDocumentReadingProgress({
+          id: `doc-${Date.now()}`,
+          title: file.name,
+          fileType: 'txt',
+          lastPageNumber: 1,
+          lastParagraphIndex: 0,
+          lastOpenedTimestamp: Date.now(),
+          progressPercentage: 0,
+          wordCount: txtRes.wordCount,
+          fileKey: currentFileKeyRef.current || undefined,
+        }, readingConsent);
+        setReadingHistory(getDocumentReadingHistory());
+
+        const msg = isAr
+          ? `تم فتح الملف النصي بنجاح (${txtRes.wordCount} كلمة).`
+          : L(`Text file opened (${txtRes.wordCount} words).`);
+        toast.success(msg);
+        announce(msg);
+      } else {
+        const emptyMsg = isAr
+          ? 'الملف النصي فاضي أو مش مقروء. جرّب ملف تاني.'
+          : L('The text file is empty or unreadable. Try another file.');
+        toast.error(emptyMsg);
+        announce(emptyMsg);
+        setDocText('');
+        setDocPages([]);
       }
     }
   };
