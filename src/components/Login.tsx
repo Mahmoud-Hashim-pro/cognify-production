@@ -360,7 +360,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       </div>
 
       {/* ── TOP HEADER: Brand Identity + Language Switcher + Theme Selector ── */}
-      <header className="max-w-5xl mx-auto w-full flex items-center justify-between z-10 py-2 gap-1.5">
+      <header className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between z-10 py-2 gap-x-1.5 gap-y-2">
         {/* Brand Logo & Exact Alef Maqsura Typography: رفيقى */}
         <div className="flex items-center gap-2">
           {onBackToWelcome ? (
@@ -405,7 +405,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
         </div>
 
         {/* Header Controls: ThemeSelector & EN/AR Switcher */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 order-last w-full justify-between sm:order-none sm:w-auto sm:justify-end">
           <ThemeSelector
             variant="compact"
             language={isRtl ? 'Arabic' : 'English'}
@@ -415,13 +415,13 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
           <div
             role="group"
             aria-label={t('Language Selector', 'اختيار اللغة')}
-            className="flex items-center gap-0.5 p-0.5 bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-full shadow-xs"
+            className="flex flex-1 items-center gap-0.5 p-0.5 bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-full shadow-xs sm:flex-none"
           >
             <button
               type="button"
               onClick={() => setLang('ar')}
               aria-pressed={lang === 'ar'}
-              className={`px-2.5 py-1 rounded-full text-xs font-black transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'ar'
                   ? 'bg-[#1769AA] text-white shadow-xs'
                   : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -433,7 +433,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
-              className={`px-2.5 py-1 rounded-full text-xs font-black transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'en'
                   ? 'bg-[#1769AA] text-white shadow-xs'
                   : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -445,7 +445,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('fr')}
               aria-pressed={lang === 'fr'}
-              className={`px-2.5 py-1 rounded-full text-xs font-black transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'fr'
                   ? 'bg-[#1769AA] text-white shadow-xs'
                   : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
