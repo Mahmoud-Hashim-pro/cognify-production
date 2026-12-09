@@ -103,6 +103,17 @@ import {
   FORM_SECURITY_DISCLAIMER_EN,
 } from '../lib/productivityEngine';
 
+// The block badge names what the block is. The stored value is an internal key
+// ("heading1", "numbered"), so it is mapped to a readable label instead of being
+// printed at the user (Esraa, Dec 2026).
+const BLOCK_TYPE_LABELS: Record<VoiceBlockType, { en: string; ar: string }> = {
+  heading1: { en: 'Heading 1', ar: 'عنوان 1' },
+  heading2: { en: 'Heading 2', ar: 'عنوان 2' },
+  paragraph: { en: 'Paragraph', ar: 'فقرة' },
+  bullet: { en: 'Bullet', ar: 'نقطة' },
+  numbered: { en: 'Numbered list', ar: 'قائمة مرقمة' },
+};
+
 export type ProductivityToolId =
   | 'voice_doc'
   | 'writing_assistant'
@@ -997,7 +1008,7 @@ export default function AccessibleProductivityWorkspaceView({
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[#17355C] text-[#4B9FE1] border border-[#24476F]">
-                            {block.type}
+                            {localize(profile.language, BLOCK_TYPE_LABELS[block.type]?.en ?? '', BLOCK_TYPE_LABELS[block.type]?.ar ?? '')}
                           </span>
                           <span className="text-xs text-[#64748B]">#{idx + 1}</span>
                         </div>

@@ -72,6 +72,7 @@ import {
   PaymentGuidanceResult,
 } from '../lib/communicateEngine';
 import { downscaleImageFile, readImageWithPrompt, askTextWithPrompt } from '../lib/visionRead';
+import { findPlaceholderBlanks } from '../lib/userFacingText';
 import { transcribeAudioLecture, generateLectureSummary } from '../lib/audioTranscriptionEngine';
 
 export type CommunicateToolId =
@@ -92,7 +93,6 @@ export type CommunicateToolId =
 // live (no real connection exists), so the tab was removed at the user's request.
 // Its engine and screen stay in place, unreachable, so nothing that shared them breaks.
 const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['handwriting', 'voice_notes', 'social_assistant'];
-
 
 interface AccessibleCommunicateWorkspaceViewProps {
   profile: UserProfile;
@@ -199,12 +199,15 @@ export default function AccessibleCommunicateWorkspaceView({
     if (!incomingMessageText.trim()) return;
     setReplyStatus('working');
     const toneAr = tone === 'polite' ? 'مهذبة' : tone === 'casual' ? 'ودية' : 'رسمية';
+    // The button promises a reply, so ask for a complete message the user can send.
+    // A detail the incoming message does not give is written around, not left as a
+    // [..] blank for her to fill in (Esraa, Dec 2026).
     const prompt = isAr
-      ? `اكتب مسودة رد قصير ${toneAr} بالعربية على الرسالة التالية. لا تضف وعوداً أو مواعيد أو معلومات لم ترد في الرسالة، واترك [..] مكان أي معلومة ينقصها المستخدم. اكتب نص الرد فقط.
+      ? `اكتب رد ${toneAr} كامل وجاهز للإرسال على الرسالة التالية. استخدم فقط ما ورد في الرسالة: لا تضف وعوداً أو مواعيد أو أسماء أو مبالغ أو معلومات ليست فيها. إذا كان الرد يحتاج معلومة غير موجودة في الرسالة، فصِغ الجملة بحيث تستغني عنها بدلاً من ترك فراغ. لا تكتب أي أقواس مربعة ولا علامات مكان. اكتب نص الرد فقط.
 
 الرسالة:
 ${incomingMessageText}`
-      : `Write a short ${tone} draft reply to the message below. Do not add promises, times or facts that are not in the message; put [..] where the user must fill something in. Output the reply text only.
+      : `Write a complete ${tone} reply to the message below, ready to send as it stands. Use only what the message says: do not add promises, times, names, amounts or facts that are not in it. If the reply would normally mention something the message does not give you, word the sentence so it does not need it instead of leaving a blank. Do not write square-bracket placeholders. Output the reply text only.
 
 Message:
 ${incomingMessageText}`;
@@ -1091,6 +1094,15 @@ ${incomingMessageText}`;
                       aria-label={localize(profile.language, 'Draft reply, you can edit it', 'مسودة الرد، تقدر تعدلها')}
                       className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                     />
+                    {findPlaceholderBlanks(replyText).length > 0 && (
+                      <p role="status" className="p-3 rounded-xl bg-amber-950/30 border border-amber-400/70 text-amber-200 text-xs leading-relaxed">
+                        {localize(
+                          profile.language,
+                          `Still a template in ${findPlaceholderBlanks(replyText).length} place(s): ${findPlaceholderBlanks(replyText).join(' ')}. Fill those in before you send it.`,
+                          `لسه فيه ${findPlaceholderBlanks(replyText).length} مكان فاضي: ${findPlaceholderBlanks(replyText).join(' ')}. املأهم قبل ما تبعت.`
+                        )}
+                      </p>
+                    )}
                     <div className="p-3.5 rounded-xl bg-sky-950/20 border border-sky-400/70 text-sky-300 text-xs flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400" />
                       <span>{localize(profile.language, 'This is only a draft. Read it, edit it, then copy and send it yourself. Rafiqi never sends anything.', 'ده مجرد مسودة. اقرأها وعدلها وبعدين انسخها وابعتها انت. رفيقي مابيبعتش أي حاجة.')}</span>

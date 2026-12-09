@@ -20,6 +20,7 @@ import { speak as speakText, cancelSpeech } from "../lib/tts";
 import { useStudentState } from "../lib/useStudentState";
 import { eventBus } from "../lib/learningEvents";
 import { detectConceptFromText } from "../lib/conceptGraph";
+import { conceptDisplayName, retentionRefresherPrompt } from "../lib/userFacingText";
 import { getSpatialObjects } from "../lib/spatialMemoryEngine";
 import ChatWorkspacePanel, { StudySubject } from './chat/ChatWorkspacePanel';
 import ChatContextPanel, { ContextSource } from './chat/ChatContextPanel';
@@ -1920,12 +1921,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onStartRefresher={(conceptId) => {
                             const isAr = isArabicLocale(profile.language);
                             const isFr = profile.language === 'French';
-                            const refresherPrompt = isAr
-                              ? `أريد اختبار استرجاع سريع مدته 30 ثانية لتثبيت مفهوم (${conceptId}). اختبرني بسؤال مباشر.`
-                              : isFr
-                              ? `Je souhaite faire une réactivation rapide de 30 secondes pour consolider le concept (${conceptId}). Pose-moi une question.`
-                              : `I'd like a 30-second quick retrieval refresher to consolidate the concept (${conceptId}). Give me a quick question.`;
-                            handleSubmit(undefined, refresherPrompt);
+                            // This message is the student's own words, so it names the
+                            // concept the way a person would, and never by the key it is
+                            // stored under.
+                            handleSubmit(undefined, retentionRefresherPrompt(conceptDisplayName(conceptId, isAr, isFr), isAr, isFr));
                           }}
                         />
 
