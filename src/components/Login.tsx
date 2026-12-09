@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { ThemeSelector } from './ui/ThemeSelector';
 import { speak } from '../lib/tts';
-import { frOf, L } from '../lib/translations';
+import { frOf, L, setActiveUiLanguage } from '../lib/translations';
 
 interface LoginProps {
   onLoginSuccess?: () => void;
@@ -91,6 +91,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);
+
+  // L() follows the app-wide active language, which App.tsx sets from the signed-in
+  // profile. Before sign-in there is no profile, so the login screen sets it from its
+  // own switcher; without this the theme control kept English labels in French.
+  setActiveUiLanguage(lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English');
 
   const isMountedRef = useRef(true);
   const authTimeoutRef = useRef<any>(null);

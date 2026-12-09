@@ -3863,6 +3863,7 @@ export const FR_UI: Record<string, string> = {
  "Academic Profile": "Profil académique",
  "Subject": "Matière",
  "Notifications": "Notifications",
+ "Theme mode selector": "Sélecteur de thème",
  "General & System": "Général et système",
  "Reading & History": "Lecture et historique",
  "Privacy": "Confidentialité",
