@@ -96,8 +96,16 @@ export function hasMarkdownImage(text: string): boolean {
 }
 
 /**
- * Ensures that if an image was requested by the user or promised by the AI model,
- * the response is guaranteed to include a valid markdown image and a matching attachment.
+ * Ensures that an image the user asked for, or the model promised, is delivered
+ * as a message attachment.
+ *
+ * The image URL is never appended to the answer text. The answer is shown as
+ * plain prose and read aloud by TTS in the vision tools (currency reader,
+ * colour detector, OCR), where a Markdown image tag is not an image: it lands
+ * in the middle of the answer as a long line of percent-encoded pollinations
+ * prompt text. The chat renders the attachment itself, and an image the model
+ * already embedded is left untouched because the chat renderer turns that
+ * Markdown into a real image.
  */
 export function ensureImageInResponse(
   userMessage: string,
@@ -135,11 +143,8 @@ export function ensureImageInResponse(
   const imageUrl = buildImageUrl(subject);
   const safeName = subject.replace(/[^a-zA-Z0-9_\u0600-\u06FF-]/g, '_').slice(0, 30) || 'visual';
 
-  const markdownTag = `\n\n![${subject}](${imageUrl})\n`;
-  const enhancedText = `${fullText.trimEnd()}${markdownTag}`;
-
   return {
-    text: enhancedText,
+    text: fullText,
     attachment: {
       name: `${safeName}.jpg`,
       type: 'image/jpeg',
