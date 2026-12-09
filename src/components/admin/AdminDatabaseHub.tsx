@@ -287,7 +287,7 @@ export default function AdminDatabaseHub({
     a.download = `rafiqi-user-${userDoc.uid || 'record'}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    toast.success(`Exported user record & chat data (${userDoc.email || userDoc.uid}) to JSON.`, 'JSON Downloaded');
+    toast.success(`Exported user record & chat data (${userDoc.email || userDoc.uid}) to JSON.`, t('JSON Downloaded', 'تم تنزيل JSON'));
   };
 
   if (!isAdmin) {

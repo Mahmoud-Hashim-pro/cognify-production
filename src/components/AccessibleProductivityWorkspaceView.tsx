@@ -1166,6 +1166,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </label>
                   <textarea
                     rows={4}
+                    aria-label={localize(profile.language, 'Key Talking Points (1 per line)', 'النقاط الرئيسية (نقطة لكل سطر)')}
                     value={emailInput.keyPoints.join('\n')}
                     onChange={(e) =>
                       setEmailInput({
@@ -1400,7 +1401,19 @@ export default function AccessibleProductivityWorkspaceView({
                     )}
                   </span>
                   <span className="text-xs text-[#94A3B8]">
-                    ({presentationModel.slides[currentSlideIndex]?.layout || 'content'})
+                    {localize(
+                      profile.language,
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'Title slide'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'Summary slide'
+                          : 'Content slide',
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'شريحة عنوان'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'شريحة ملخص'
+                          : 'شريحة محتوى'
+                    )}
                   </span>
                 </div>
 

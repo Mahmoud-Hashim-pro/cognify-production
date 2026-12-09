@@ -383,20 +383,20 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   } else if (isAr) {
     switch (input.tone) {
       case 'formal':
-        salutation = `سعادة الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة وبعد،،`;
+        salutation = `سعادة الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة وبعد،`;
         break;
       case 'academic':
-        salutation = `سعادة الدكتور / ${input.recipient || 'الفاضل'}، الأستاذ الموقر،\nالسلام عليكم ورحمة الله وبركاته،،`;
+        salutation = `سعادة الدكتور / ${input.recipient || 'الفاضل'}، الأستاذ الموقر،\nالسلام عليكم ورحمة الله وبركاته،`;
         break;
       case 'friendly':
-        salutation = `أخي الكريم / ${input.recipient || 'العزيز'}،\nأتمنى أن تصلك رسالتي وأنت بأتم الصحة والعافية،،`;
+        salutation = `أخي الكريم / ${input.recipient || 'العزيز'}،\nأتمنى أن تصلك رسالتي وأنت بأتم الصحة والعافية،`;
         break;
       case 'empathetic':
-        salutation = `عزيزي / ${input.recipient || 'المحترم'}،\nتقبل خالص تقديري ومودتي، وأتمنى لك دوام التوفيق والسكينة،،`;
+        salutation = `عزيزي / ${input.recipient || 'المحترم'}،\nتقبل خالص تقديري ومودتي، وأتمنى لك دوام التوفيق والسكينة،`;
         break;
       case 'concise':
       default:
-        salutation = `الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة،،`;
+        salutation = `الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة،`;
         break;
     }
   } else {
@@ -424,13 +424,12 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   // 2. Subject Line
   let subject = '';
   if (isAr) {
-    subject = input.purpose
-      ? `${input.tone === 'formal' ? 'بشأن: ' : ''}${input.purpose}`
-      : 'بخصوص المتابعة والتنسيق المشترك';
+    // The draft header already prints "الموضوع:", so a tone prefix here produced
+    // "الموضوع: بشأن: ..." (Esraa 74947853).
+    subject = input.purpose ? input.purpose : 'بخصوص المتابعة والتنسيق المشترك';
   } else {
-    subject = input.purpose
-      ? `${input.tone === 'formal' ? 'Regarding: ' : ''}${input.purpose}`
-      : 'Regarding Follow-up and Coordination';
+    // Same reason as the Arabic branch: the header already prints "Subject:".
+    subject = input.purpose ? input.purpose : 'Regarding Follow-up and Coordination';
   }
 
   // 3. Body paragraphs
@@ -490,7 +489,7 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   if (isEgyptian) {
     signOff = 'مع خالص الود والشكر لحضرتك،\nفريق العمل';
   } else if (isAr) {
-    signOff = 'وتفضلوا بقبول فائق الاحترام والتقدير،،\nالمرسل';
+    signOff = 'وتفضلوا بقبول فائق الاحترام والتقدير،\nالمرسل';
   } else {
     signOff = input.tone === 'formal' || input.tone === 'academic' ? 'Sincerely,\nSender' : 'Best regards,\nSender';
   }

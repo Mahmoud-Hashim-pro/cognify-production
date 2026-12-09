@@ -374,7 +374,7 @@ ${incomingMessageText}`;
       {/* Screen reader live announcements */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isSpeaking ? (isAr ? 'جاري القراءة الصوتية للإرشادات...' : L('Speaking communication guidance...')) : ''}
-        {session.sharingNoticeAr}
+        {isAr ? session.sharingNoticeAr : session.sharingNoticeEn}
       </div>
 
       {/* ── HEADER ── */}
@@ -589,7 +589,7 @@ ${incomingMessageText}`;
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 text-red-400 font-bold text-sm">
                       <Camera className="w-5 h-5 animate-pulse" />
-                      <span>{session.sharingNoticeAr}</span>
+                      <span>{isAr ? session.sharingNoticeAr : session.sharingNoticeEn}</span>
                     </div>
                     <button
                       type="button"

@@ -1667,6 +1667,8 @@ export function setActiveUiLanguage(lang: string | undefined | null): void {
 export const isFrenchLocale = (lang: string | undefined | null): boolean =>
   lang === 'French' || lang === 'fr' || lang === 'fr-FR';
 export const isFrenchActive = (): boolean => isFrenchLocale(activeUiLanguage);
+/** True when the active UI language is Arabic — for call sites outside React (lib, bootstrap). */
+export const isArabicActive = (): boolean => isArabicLocale(activeUiLanguage);
 /** English fallback text -> French when the UI is French (EXTRA.French lookup). Arabic is chosen by the caller. */
 export function L(en: string): string {
   if (!isFrenchLocale(activeUiLanguage)) return en;
