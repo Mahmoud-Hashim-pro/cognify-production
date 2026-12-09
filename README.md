@@ -1,7 +1,7 @@
 # Rafiqi 2.0 (رفيقي)
 *An Adaptive AI Mentor, Pedagogical Diagnostic Engine & Assistive Platform*
 
-[![Vercel Deployment](https://img.shields.io/badge/Vercel-Deployed-000000?logo=vercel&logoColor=white)](https://my-cognify-app.vercel.app)
+[![Vercel Deployment](https://img.shields.io/badge/Vercel-Deployed-000000?logo=vercel&logoColor=white)](https://rafiqi-ai.vercel.app)
 [![Automated Verification](https://img.shields.io/badge/Automated%20Verification-3500%2B%20Cases-10B981?logo=githubactions&logoColor=white)](.github/workflows/quality-gate.yml)
 [![TypeScript Validated](https://img.shields.io/badge/TypeScript-Validated%20(Zero%20Errors)-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Security Standard](https://img.shields.io/badge/Security-OWASP%20Top%2010%20Hardened-8B5CF6?logo=googlecloud&logoColor=white)](ARCHITECTURE.md)
@@ -149,8 +149,8 @@ VITE_SENTRY_DSN=https://examplePublicKey@o0.ingest.sentry.io/0
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Mahmoud-Hashim-pro/cognify-production.git
-cd cognify-production
+git clone https://github.com/esraahosni/Rafiqi.git
+cd Rafiqi
 
 # 2. Install dependencies
 npm install

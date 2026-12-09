@@ -14,7 +14,7 @@ export interface BlindHomeViewProps {
 }
 
 /**
- * Blind-first home: one voice-first screen with four huge buttons and spoken
+ * Blind-first home: one voice-first screen with three huge buttons and spoken
  * guidance from the first moment. No visual navigation required at all.
  */
 const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavigate }) => {
@@ -31,11 +31,11 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
     const name = (profile?.name || '').split(' ')[0];
     const msg = isArabic
       ? alreadyWelcomed
-        ? 'رجعت للشاشة الرئيسية. قول الأمر اللي تحبه أو اختار من الأزرار الأربعة.'
-        : `أهلاً بيك${name ? ' يا ' + name : ''} في رفيقي. أربع اختيارات كبيرة: وصف المشهد، قراءة نص، تنقل، وطوارئ. وفي أي شاشة، دوس مطولا على زر الميكروفون الأخضر واتكلم.`
+        ? 'رجعت للشاشة الرئيسية. قول الأمر اللي تحبه أو اختار من الأزرار الثلاثة.'
+        : `أهلاً بيك${name ? ' يا ' + name : ''} في رفيقي. ثلاث اختيارات كبيرة: وصف المشهد، قراءة نص، وتنقل. وفي أي شاشة، دوس مطولا على زر الميكروفون الأخضر واتكلم.`
       : alreadyWelcomed
-        ? 'Back to the home screen. Say a command or pick one of the four buttons.'
-        : `Welcome to Rafiqi${name ? ', ' + name : ''}. Four big choices: describe scene, read text, navigate, and emergency. On any screen, press and hold the green microphone button and talk.`;
+        ? 'Back to the home screen. Say a command or pick one of the three buttons.'
+        : `Welcome to Rafiqi${name ? ', ' + name : ''}. Three big choices: describe scene, read text, and navigate. On any screen, press and hold the green microphone button and talk.`;
     const timer = window.setTimeout(() => {
       speak(msg, isArabic ? 'Arabic' : 'English');
     }, 400);
@@ -99,7 +99,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
           <p className="text-xl text-slate-300" aria-live="polite">
             {isArabic
               ? 'دوس مطولا على زر الميكروفون الأخضر تحت واتكلم، أو اختار زر من الثلاثة.'
-              : L('Press and hold the green microphone button below and talk, or pick one of the four buttons.')}
+              : L('Press and hold the green microphone button below and talk, or pick one of the three buttons.')}
           </p>
         </header>
 
