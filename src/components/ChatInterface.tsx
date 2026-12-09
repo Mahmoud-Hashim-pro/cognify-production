@@ -5,7 +5,7 @@ import { Message, UserProfile, Task, PedagogyStyle } from "../types";
 import { generateAdaptiveResponseStream, generateBenchmarkComparison, generateProactiveInsights, generateChatTitle } from "../services/gemini";
 import { geminiService } from "../services/geminiService";
 import { PEDAGOGY_STYLES } from "../lib/adaptiveLearning";
-import { Send, Bot, User, Loader2, Sparkles, BrainCircuit, Paperclip, ImageIcon, FileText, X, Accessibility, Download, Mic, MicOff, RefreshCw, Volume2, ListTodo, Plus, Trash2, CheckCircle2, Circle, Scale, Lightbulb, ThumbsUp, ThumbsDown, Copy, Square, FolderGit2, Compass, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Layers, ArrowLeft, RotateCcw, Zap, Bookmark, Search, Eye, HelpCircle, Cpu, Code } from "lucide-react";
+import { Send, Bot, User, Loader2, Sparkles, BrainCircuit, Paperclip, ImageIcon, FileText, X, Accessibility, Download, Mic, MicOff, RefreshCw, Volume2, ListTodo, Plus, Trash2, CheckCircle2, Circle, Scale, Lightbulb, ThumbsUp, ThumbsDown, Copy, Square, FolderGit2, Compass, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Layers, ArrowLeft, RotateCcw, Zap, Bookmark, Search, Eye, HelpCircle, Cpu, Code, MoreHorizontal } from "lucide-react";
 
 import ChatBookmarksDrawer, { BookmarkedInsight } from "./chat/ChatBookmarksDrawer";
 import ChatErgonomicsBar, { FontScale } from "./chat/ChatErgonomicsBar";
@@ -46,7 +46,6 @@ const FIELD_LABELS_AR: Record<string, string> = {
 
 
 // Three.js is heavy — only load the sign avatar when a deaf-mode user opens it.
-const FrenchTravelVoiceAssistant = React.lazy(() => import("./FrenchTravelVoiceAssistant"));
 
 // Strip markdown/sign markers and split into words for the sign avatar.
 const wordsForSigning = (text: string): string[] =>
@@ -197,8 +196,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
   // Compact Single-Rectangle Composer & Mouse-collapsible tools
   const [isToolsExpanded, setIsToolsExpanded] = useState(false);
-  const [showPedagogyPopover, setShowPedagogyPopover] = useState(false);
-  const [showQuickActionsPopover, setShowQuickActionsPopover] = useState(false);
+  const [showToolsPanel, setShowToolsPanel] = useState(false);
+  const toolsButtonRef = useRef<HTMLButtonElement>(null);
+  const toolsPanelRef = useRef<HTMLDivElement>(null);
+  // Which answer's overflow menu is open (one at a time).
+  const [openActionsId, setOpenActionsId] = useState<string | null>(null);
   const [expandedExplainMessageId, setExpandedExplainMessageId] = useState<string | null>(null);
 
   // Live timer for study session metrics
@@ -215,7 +217,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     if (isArabicLocale(profile.language)) return 'ar-EG';
     return 'en-US';
   });
-  const [showFrenchTravelAssistant, setShowFrenchTravelAssistant] = useState(false);
 
   // Dynamic visual ergonomics & accessibility states
   const [fontScale, setFontScale] = useState<FontScale>(() => {
@@ -512,10 +513,40 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       document.documentElement.style.removeProperty('--app-h');
     };
   }, []);
+
+  // Opening the tools panel moves focus to its first item so a keyboard or screen
+  // reader lands inside it; Escape closes it and returns focus to the button.
+  useEffect(() => {
+    if (!showToolsPanel) return;
+    const first = toolsPanelRef.current?.querySelector<HTMLElement>('button:not([disabled])');
+    first?.focus();
+  }, [showToolsPanel]);
   const [streamingText, setStreamingText] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<{ name: string, type: string, data: string, url?: string, localId?: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The global voice pill (GlobalVoiceControls, mounted by App) floats above the
+  // composer instead of sitting in a band reserved underneath it. Publish where the
+  // composer's top edge is so the pill can sit just above it, and re-publish when the
+  // composer grows or the viewport changes.
+  const composerDockRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = composerDockRef.current;
+    if (!el) return;
+    const publish = () => {
+      const clearance = Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 12;
+      document.documentElement.style.setProperty('--rafiqi-voice-bottom', `${clearance}px`);
+    };
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    window.addEventListener('resize', publish);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', publish);
+      document.documentElement.style.removeProperty('--rafiqi-voice-bottom');
+    };
+  }, []);
   const [previewFile, setPreviewFile] = useState<{ name: string, type: string, data?: string, url?: string } | null>(null);
   const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   // Which assistant message is currently being shown on the sign-language avatar
@@ -941,7 +972,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       // Limit file size to 10MB to accommodate multi-page PDFs and high-res study materials
       if (file.size > 10 * 1024 * 1024) {
         toast.warning(
-          isAr ? `الملف "${file.name}" كبير جداً، الحد الأقصى 10 ميجا.` : `"${file.name}" is too large — the max is 10 MB.`,
+          isAr ? `الملف "${file.name}" كبير جداً، الحد الأقصى 10 ميجا.` : `"${file.name}" ${L('is too large — the max is 10 MB.')}`,
           isAr ? 'ملف كبير' : L('File too large'),
         );
         continue;
@@ -961,7 +992,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       if (mimeType.startsWith('image/')) {
         const { data, type } = await compressImage(file);
         if (!data) {
-          toast.warning(isAr ? `تعذّر قراءة "${file.name}".` : `Couldn't read "${file.name}".`, isAr ? 'خطأ' : L('Error'));
+          toast.warning(isAr ? `تعذّر قراءة "${file.name}".` : `${L("Couldn't read")} "${file.name}".`, isAr ? 'خطأ' : L('Error'));
           continue;
         }
         newFiles.push({ name: file.name, type: type || 'image/jpeg', data, url: '', localId });
@@ -977,7 +1008,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       });
       const dataStr = base64.split(',')[1];
       if (!dataStr) {
-        toast.warning(isAr ? `تعذّر قراءة الملف "${file.name}".` : `Couldn't read "${file.name}".`, isAr ? 'خطأ' : L('Error'));
+        toast.warning(isAr ? `تعذّر قراءة الملف "${file.name}".` : `${L("Couldn't read")} "${file.name}".`, isAr ? 'خطأ' : L('Error'));
         continue;
       }
 
@@ -1152,8 +1183,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     const hasStrain = strainKeywords.some(kw => (finalInput || '').toLowerCase().includes(kw));
     if (hasStrain) {
       toast.info(
-        isArSubmit ? 'تم استشعار الحيرة: سأقوم بتبسيط الشرح واستخدام تشبيه ملموس 🌿' : 'Cognitive strain detected: simplifying with a tangible analogy 🌿',
-        isArSubmit ? 'تكييف الشرح' : 'Adaptive Explanation'
+        isArSubmit ? 'تم استشعار الحيرة: سأقوم بتبسيط الشرح واستخدام تشبيه ملموس 🌿' : L('Cognitive strain detected: simplifying with a tangible analogy 🌿'),
+        isArSubmit ? 'تكييف الشرح' : L('Adaptive Explanation')
       );
     }
 
@@ -1214,7 +1245,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
         toast.warning(
           isAr
             ? 'الرد جه من مزوّد احتياطي نصّي مش بيشوف الصور/الملفات، فالمرفقات اتجاهلت. جرّب تاني بعد شوية عشان يتقري المرفق.'
-            : "The answer came from a text-only fallback that can't see images/files, so your attachment was ignored. Try again shortly to have it read.",
+            : L("The answer came from a text-only fallback that can't see images/files, so your attachment was ignored. Try again shortly to have it read."),
           isAr ? 'المرفق اتجاهل' : L('Attachment skipped'),
         );
       }
@@ -1339,7 +1370,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       toast.error(
         isArabic
           ? `عذراً، حدث خطأ أثناء الاتصال بالخادم: ${error.message || 'يرجى مراجعة حالة الاتصال وإعادة المحاولة'}`
-          : `Sorry, an error occurred communicating with the server: ${error.message || 'Please verify connection and retry'}`,
+          : `${L('Sorry, an error occurred communicating with the server:')} ${error.message || L('Please verify connection and retry')}`,
         localize(profile.language, "AI Core Disconnection", "فشل الاتصال بالذكاء الاصطناعي"),
         8000,
         {
@@ -1506,7 +1537,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               {previewFile.data && (
                 <>
                   <button 
-                    title="Narrate Document" 
+                    title={getTranslation(profile.language, 'narrateDocument')} 
                     onClick={() => readDocument(previewFile)} 
                     className="text-[#F8FAFC] hover:text-white transition-colors bg-[#112C4F] hover:bg-[#0D4778] p-2.5 rounded-xl border border-[#24476F] flex items-center gap-2 px-3.5 shadow-lg text-xs font-semibold"
                   >
@@ -1514,7 +1545,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <span className="hidden sm:inline">{localize(profile.language, 'Hear Content', 'استماع للمحتوى')}</span>
                   </button>
                   <button 
-                    title="Download" 
+                    title={localize(profile.language, 'Download', 'تنزيل')} 
                     onClick={() => handleDownload(previewFile)} 
                     className="text-[#F8FAFC] hover:text-white transition-colors bg-[#112C4F] hover:bg-[#0D4778] p-2.5 rounded-xl border border-[#24476F] shadow-lg"
                   >
@@ -1523,7 +1554,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 </>
               )}
               <button 
-                title="Close" 
+                title={localize(profile.language, 'Close', 'إغلاق')} 
                 onClick={() => setPreviewFile(null)} 
                 className="text-[#94A3B8] hover:text-white transition-colors bg-[#112C4F] hover:bg-rose-600/80 p-2.5 rounded-xl border border-[#24476F] shadow-lg"
               >
@@ -1562,14 +1593,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <button 
                       onClick={() => handleDownload(previewFile)} 
                       className="p-1.5 bg-[#112C4F] hover:bg-[#0D4778] text-[#94A3B8] hover:text-white rounded-xl border border-[#24476F] transition-colors"
-                      title="Download"
+                      title={localize(profile.language, 'Download', 'تنزيل')}
                     >
                       <Download className="w-4 h-4" />
                     </button>
                     <button 
                       onClick={() => setPreviewFile(null)} 
                       className="p-1.5 bg-[#112C4F] hover:bg-rose-600/80 text-[#94A3B8] hover:text-white rounded-xl border border-[#24476F] transition-colors"
-                      title="Close"
+                      title={localize(profile.language, 'Close', 'إغلاق')}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1635,10 +1666,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2">
               <Bot className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-              <h1 className="font-bold text-sm sm:text-base text-[#F8FAFC] leading-none truncate">
+              <h1 className="font-bold text-sm sm:text-base text-[#1769AA] dark:text-[#4B9FE1] leading-none truncate">
                 {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
               </h1>
-              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#0D4778] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
+              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
                 Rafiqi
               </span>
             </div>
@@ -1805,7 +1836,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 ref={scrollRef} 
                 role="region" 
                 aria-label={getTranslation(profile.language, 'aiAssistant')} 
-                className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar"
+                className={`flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar ${profile.accessibilityMode === 'Visual' ? 'pb-[76px]' : ''}`}
               >
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center">
@@ -1969,7 +2000,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {m.role === 'user' ? (
                             <div className="space-y-2 max-w-[88%] sm:max-w-[78%]">
-                              <div className="bg-[#0D4564] border border-[#1769AA]/40 text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
+                              <div className="bg-white dark:bg-[#0D4564] border border-slate-300 dark:border-[#1769AA]/40 text-slate-900 dark:text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
                                 {(m.content || '').split('\n').filter((line) => !/^[Signs:\s*.*]$/i.test(line.trim())).map((line, i) => (
                                   <span key={i} className="block">{line}</span>
                                 ))}
@@ -2085,19 +2116,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleReactToMessage(m.id, 'down')}
-                                  className={`text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
-                                    m.reaction === 'down'
-                                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
-                                      : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
-                                  }`}
-                                  title={localize(profile.language, 'Unhelpful', 'غير مفيد')}
-                                >
-                                  <ThumbsDown className="w-3.5 h-3.5" />
-                                  <span>{localize(profile.language, 'Unhelpful', 'غير مفيد')}</span>
-                                </button>
-                                <button
-                                  type="button"
                                   onClick={() => {
                                     // A generated image is delivered as an attachment and rendered in
                                     // the bubble, so its URL must not be pasted into the clipboard.
@@ -2111,37 +2129,85 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   <Copy className="w-3.5 h-3.5" />
                                   <span>{localize(profile.language, 'Copy', 'نسخ')}</span>
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSimplify(m)}
-                                  className="text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#4B9FE1] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
-                                  title={localize(profile.language, 'Explain this in simpler terms (ELI5)', 'شرح مبسط بدون أي تعقيد')}
+                                {/* One labelled overflow control holds the rarer actions.
+                                    It is a real button (never hover or long-press) so a screen
+                                    reader can name it, open it and read the items. */}
+                                <div
+                                  className="relative"
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Escape' && openActionsId === m.id) {
+                                      setOpenActionsId(null);
+                                      (e.currentTarget.querySelector('button') as HTMLButtonElement | null)?.focus();
+                                    }
+                                  }}
                                 >
-                                  <Zap className="w-3.5 h-3.5 text-[#4B9FE1]" />
-                                  <span>{localize(profile.language, 'Simplify', 'بسّط')}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleBookmark(m)}
-                                  className={`text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
-                                    bookmarkedInsights.some((b) => b.messageId === m.id)
-                                      ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
-                                      : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#4B9FE1] hover:border-[#1769AA]'
-                                  }`}
-                                  title={localize(profile.language, 'Pin to saved insights', 'تثبيت في بنك الأفكار')}
-                                >
-                                  <Bookmark className={`w-3.5 h-3.5 ${bookmarkedInsights.some((b) => b.messageId === m.id) ? 'fill-current text-[#4B9FE1]' : ''}`} />
-                                  <span>{localize(profile.language, 'Pin', 'تثبيت')}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleCompareAI(m)}
-                                  disabled={comparingId === m.id}
-                                  className="text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] disabled:opacity-50"
-                                >
-                                  <Scale className="w-3.5 h-3.5" />
-                                  <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تانٍ')}</span>
-                                </button>
+                                  <button
+                                    type="button"
+                                    aria-expanded={openActionsId === m.id}
+                                    aria-controls={`answer-actions-${m.id}`}
+                                    aria-label={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
+                                    title={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
+                                    onClick={() => setOpenActionsId(openActionsId === m.id ? null : m.id)}
+                                    className={`text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                      openActionsId === m.id
+                                        ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
+                                        : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
+                                    }`}
+                                  >
+                                    <MoreHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>{localize(profile.language, 'More', 'المزيد')}</span>
+                                  </button>
+                                  {openActionsId === m.id && (
+                                    <>
+                                      <div className="fixed inset-0 z-30" onClick={() => setOpenActionsId(null)} />
+                                      <div
+                                        id={`answer-actions-${m.id}`}
+                                        role="group"
+                                        aria-label={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
+                                        className="absolute bottom-full mb-2 end-0 w-56 bg-[#112C4F] border border-[#24476F] rounded-2xl p-1.5 shadow-2xl z-40 space-y-1"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => { setOpenActionsId(null); handleReactToMessage(m.id, 'down'); }}
+                                          className={`w-full text-start px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                            m.reaction === 'down'
+                                              ? 'bg-rose-500/20 text-rose-300'
+                                              : 'text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC]'
+                                          }`}
+                                        >
+                                          <ThumbsDown className="w-3.5 h-3.5" aria-hidden="true" />
+                                          <span>{localize(profile.language, 'Unhelpful', 'غير مفيد')}</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => { setOpenActionsId(null); handleSimplify(m); }}
+                                          className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-bold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                        >
+                                          <Zap className="w-3.5 h-3.5 text-[#4B9FE1]" aria-hidden="true" />
+                                          <span>{localize(profile.language, 'Simplify', 'بسّط')}</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => { setOpenActionsId(null); handleToggleBookmark(m); }}
+                                          className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-bold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                        >
+                                          <Bookmark className={`w-3.5 h-3.5 text-[#4B9FE1] ${bookmarkedInsights.some((b) => b.messageId === m.id) ? 'fill-current' : ''}`} aria-hidden="true" />
+                                          <span>{localize(profile.language, 'Pin', 'تثبيت')}</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={comparingId === m.id}
+                                          onClick={() => { setOpenActionsId(null); handleCompareAI(m); }}
+                                          className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-bold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] disabled:opacity-50"
+                                        >
+                                          <Scale className="w-3.5 h-3.5 text-[#4B9FE1]" aria-hidden="true" />
+                                          <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تانٍ')}</span>
+                                        </button>
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+
                               </div>
                               )}
 
@@ -2160,7 +2226,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           </div>
                         ) : (
                           <div className="flex items-center gap-3 p-4 bg-[#112C4F] rounded-2xl border border-[#24476F] text-[#94A3B8] text-xs font-semibold">
-                            <span className="flex items-center gap-1.5" aria-label="Assistant is typing">
+                            <span className="flex items-center gap-1.5" aria-label={localize(profile.language, 'Assistant is typing', 'المساعد يكتب')}>
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.3s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.15s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce" />
@@ -2176,8 +2242,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div className="shrink-0 p-2 sm:p-3 pb-[80px] sm:pb-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
-                <div className="w-full space-y-2">
+              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+                <div className="w-full space-y-1.5">
 
                   {/* Selected Files Preview Chips */}
                   <AnimatePresence>
@@ -2206,14 +2272,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     )}
                   </AnimatePresence>
 
-                  {/* Popovers backdrop */}
-                  {(showPedagogyPopover || showQuickActionsPopover) && (
-                    <div 
-                      className="fixed inset-0 z-30" 
-                      onClick={() => {
-                        setShowPedagogyPopover(false);
-                        setShowQuickActionsPopover(false);
-                      }} 
+                  {/* Tools panel backdrop */}
+                  {showToolsPanel && (
+                    <div
+                      className="fixed inset-0 z-30"
+                      onClick={() => setShowToolsPanel(false)}
                     />
                   )}
 
@@ -2223,7 +2286,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                       type="file"
                       id="chat-file-upload"
                       name="chat-file-upload"
-                      aria-label="Attach images or PDF files"
+                      aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
                       ref={fileInputRef}
                       onChange={handleFileChange}
                       className="hidden"
@@ -2231,212 +2294,183 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                       accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.txt"
                     />
 
-                      {/* Lower Section: Compact Tools Bar Underneath the Input */}
-                      <div className="flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {/* Step-by-Step / Pedagogy Mode Pill */}
-                          <div className="relative">
+                      {/* Tools panel: one button in the composer row opens everything the old
+                          tools bar exposed — attach, listen to the last answer, teaching
+                          style, quick tools and the study workspace. */}
+                      <AnimatePresence>
+                        {showToolsPanel && (
+                          <motion.div
+                            ref={toolsPanelRef}
+                            id="chat-tools-panel"
+                            role="group"
+                            aria-label={localize(profile.language, 'Chat tools', 'أدوات المحادثة')}
+                            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                            transition={{ duration: 0.15 }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                e.stopPropagation();
+                                setShowToolsPanel(false);
+                                toolsButtonRef.current?.focus();
+                              }
+                            }}
+                            className="absolute bottom-full mb-2 start-0 z-[70] w-[min(20rem,calc(100vw-1.5rem))] max-h-[70vh] overflow-y-auto custom-scrollbar rounded-2xl border border-[#24476F] bg-[#112C4F] p-2 shadow-2xl space-y-1"
+                          >
+                            <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-[#4B9FE1] border-b border-[#24476F] pb-1 mb-1">
+                              {localize(profile.language, 'Chat tools', 'أدوات المحادثة')}
+                            </div>
+
+                            {/* Attach */}
+                            <button
+                              type="button"
+                              onClick={() => { setShowToolsPanel(false); fileInputRef.current?.click(); }}
+                              className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
+                            >
+                              <Paperclip className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Attach an image or PDF', 'إرفاق صورة أو مستند PDF')}</span>
+                            </button>
+
+                            {/* Listen to the last answer */}
+                            {'speechSynthesis' in window && (() => {
+                              const lastAnswer = [...messages].reverse().find(
+                                (m) => m.role !== 'user' && m.id !== 'welcome' && !!m.content
+                              );
+                              const isSpeaking = !!lastAnswer && speakingMessageId === lastAnswer.id;
+                              return (
+                                <button
+                                  type="button"
+                                  disabled={!lastAnswer}
+                                  onClick={() => { if (lastAnswer) handleSpeak(lastAnswer); setShowToolsPanel(false); }}
+                                  className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                  {isSpeaking
+                                    ? <Square className="w-4 h-4 text-rose-300 shrink-0" />
+                                    : <Volume2 className="w-4 h-4 text-[#4B9FE1] shrink-0" />}
+                                  <span>
+                                    {isSpeaking
+                                      ? localize(profile.language, 'Stop reading the last answer', 'إيقاف قراءة آخر إجابة')
+                                      : localize(profile.language, 'Listen to the last answer', 'استماع لآخر إجابة')}
+                                  </span>
+                                </button>
+                              );
+                            })()}
+
+                            {/* Teaching style */}
+                            <div className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-[#4B9FE1] border-b border-[#24476F] pb-1 mb-1">
+                              {localize(profile.language, 'Pedagogy Style', 'أسلوب الشرح')}
+                            </div>
+                            <div className="flex flex-wrap gap-1 px-1 pb-1">
+                              {PEDAGOGY_STYLES.map((st) => {
+                                const isSelected = activePedagogyStyle === st.id;
+                                return (
+                                  <button
+                                    key={st.id}
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    title={localize(profile.language, st.descriptionEn, st.descriptionAr)}
+                                    onClick={() => { handleSelectPedagogy(st.id); setShowToolsPanel(false); }}
+                                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                                      isSelected
+                                        ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#4B9FE1]'
+                                        : 'bg-[#17355C] border-[#24476F] text-[#94A3B8] hover:text-[#F8FAFC]'
+                                    }`}
+                                  >
+                                    {isSelected ? '✓ ' : ''}{localize(profile.language, st.labelEn, st.labelAr)}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {/* Quick tools */}
+                            <div className="px-2 pt-1 text-xs font-bold uppercase tracking-wider text-[#4B9FE1] border-b border-[#24476F] pb-1 mb-1">
+                              {localize(profile.language, 'Quick AI Tools', 'أدوات الذكاء الاصطناعي')}
+                            </div>
+                            <div className="grid grid-cols-2 gap-1 px-1 pb-1">
                             <button
                               type="button"
                               onClick={() => {
-                                setShowPedagogyPopover(!showPedagogyPopover);
-                                setShowQuickActionsPopover(false);
+                                handleSubmit(undefined, isArabic ? 'أنشئ بطاقات استذكار تفاعلية (Flashcards) مع أسئلة وإجابات مركزة تلخص أهم المفاهيم التي شرحتها لي الآن.' : L('Generate active recall flashcards with clear questions and answers summarizing the key concepts we just discussed.'));
+                                setShowToolsPanel(false);
                               }}
-                              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
-                                showPedagogyPopover
-                                  ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]'
-                                  : 'bg-[#17355C] border-[#24476F] hover:border-[#1769AA] text-[#94A3B8]'
-                              }`}
-                              title={localize(profile.language, "Change teaching style", "تغيير أسلوب الشرح")}
+                              className="text-start px-2 py-1.5 rounded-xl text-xs font-semibold leading-tight text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-1.5 transition-all cursor-pointer"
                             >
-                              <span>{activePedagogyMeta.id === 'scaffolded' ? '🪜' : activePedagogyMeta.id === 'analogies' ? '💡' : '⚡'}</span>
-                              <span className="truncate max-w-[100px] sm:max-w-[130px]">
-                                {localize(profile.language, activePedagogyMeta.labelEn, activePedagogyMeta.labelAr)}
-                              </span>
-                              <ChevronDown className={`w-2.5 h-2.5 text-[#64748B] transition-transform ${showPedagogyPopover ? 'rotate-180 text-[#4B9FE1]' : ''}`} />
+                              <Layers className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Generate Flashcards', 'إنشاء بطاقات استذكار')}</span>
                             </button>
-
-                            {/* Floating Pedagogy Popover Menu */}
-                            <AnimatePresence>
-                              {showPedagogyPopover && (
-                                <motion.div
-                                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                                  transition={{ duration: 0.15 }}
-                                  className="absolute bottom-full mb-2 start-0 w-64 bg-[#112C4F] border border-[#24476F] rounded-2xl p-2 shadow-2xl z-40 space-y-1"
-                                >
-                                  <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-[#4B9FE1] border-b border-[#24476F] pb-1 mb-1">
-                                    {localize(profile.language, 'Pedagogy Style', 'أسلوب الشرح')}
-                                  </div>
-                                  {PEDAGOGY_STYLES.map((st) => {
-                                    const isSelected = activePedagogyStyle === st.id;
-                                    return (
-                                      <button
-                                        key={st.id}
-                                        type="button"
-                                        onClick={() => {
-                                          handleSelectPedagogy(st.id);
-                                          setShowPedagogyPopover(false);
-                                        }}
-                                        className={`w-full text-start px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex flex-col gap-0.5 cursor-pointer ${
-                                          isSelected
-                                            ? 'bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40'
-                                            : 'text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC]'
-                                        }`}
-                                      >
-                                        <div className="flex items-center justify-between">
-                                          <span>{localize(profile.language, st.labelEn, st.labelAr)}</span>
-                                          {isSelected && <span className="text-[#4B9FE1] text-xs">✓</span>}
-                                        </div>
-                                        <span className="text-xs text-[#64748B] font-normal leading-tight">
-                                          {localize(profile.language, st.descriptionEn, st.descriptionAr)}
-                                        </span>
-                                      </button>
-                                    );
-                                  })}
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-
-                          {/* Quick Tools Popover Pill */}
-                          <div className="relative">
                             <button
                               type="button"
                               onClick={() => {
-                                setShowQuickActionsPopover(!showQuickActionsPopover);
-                                setShowPedagogyPopover(false);
+                                handleSubmit(undefined, isArabic ? 'أعطني 3 مسائل تدريبية متدرجة الصعوبة لاختبار فهمي لما تعلمته للتو، مع تلميحات توجيهية لحل كل مسألة.' : L('Give me 3 progressive practice exercises/problems based on this topic, with guided hints for solving each one.'));
+                                setShowToolsPanel(false);
                               }}
-                              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
-                                showQuickActionsPopover
-                                  ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]'
-                                  : 'bg-[#17355C] border-[#24476F] hover:border-[#1769AA] text-[#94A3B8]'
-                              }`}
-                              title={localize(profile.language, "Quick study tools", "أدوات دراسية سريعة")}
+                              className="text-start px-2 py-1.5 rounded-xl text-xs font-semibold leading-tight text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-1.5 transition-all cursor-pointer"
                             >
-                              <Sparkles className="w-3 h-3 text-[#4B9FE1]" />
-                              <span>{localize(profile.language, 'Tools', 'الأدوات')}</span>
-                              <ChevronDown className={`w-2.5 h-2.5 text-[#64748B] transition-transform ${showQuickActionsPopover ? 'rotate-180 text-[#4B9FE1]' : ''}`} />
+                              <BrainCircuit className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Practice Problems', 'مسائل تدريبية')}</span>
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleSubmit(undefined, isArabic ? 'أعد شرح الفكرة الأخيرة بأسلوب مبسط جداً ومن زاوية مختلفة، واستخدم تشبيهاً واقعياً من الحياة اليومية.' : L('Please re-explain the last concept using a fresh perspective and an intuitive, real-world analogy.'));
+                                setShowToolsPanel(false);
+                              }}
+                              className="text-start px-2 py-1.5 rounded-xl text-xs font-semibold leading-tight text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-1.5 transition-all cursor-pointer"
+                            >
+                              <RotateCcw className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Re-explain', 'إعادة الشرح بأسلوب آخر')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                handleSubmit(undefined, isArabic ? 'لخص لي هذا الموضوع في 3 نقاط جوهرية مركزة وواضحة جداً (Key Takeaways).' : L('Summarize the core takeaways of this topic into 3 crisp, essential bullet points.'));
+                                setShowToolsPanel(false);
+                              }}
+                              className="text-start px-2 py-1.5 rounded-xl text-xs font-semibold leading-tight text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-1.5 transition-all cursor-pointer"
+                            >
+                              <Lightbulb className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Key Takeaways', 'الخلاصة وأهم النقاط')}</span>
+                            </button>
+                            </div>
 
-                            {/* Floating Quick Tools Popover Menu */}
-                            <AnimatePresence>
-                              {showQuickActionsPopover && (
-                                <motion.div
-                                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                                  transition={{ duration: 0.15 }}
-                                  className="absolute bottom-full mb-2 start-0 w-64 bg-[#112C4F] border border-[#24476F] rounded-2xl p-2 shadow-2xl z-40 space-y-1"
-                                >
-                                  <div className="px-2 py-1 text-xs font-bold uppercase tracking-wider text-[#4B9FE1] border-b border-[#24476F] pb-1 mb-1">
-                                    {localize(profile.language, 'Quick AI Tools', 'أدوات الذكاء الاصطناعي')}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      fileInputRef.current?.click();
-                                      setShowQuickActionsPopover(false);
-                                    }}
-                                    className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
-                                  >
-                                    <FileText className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-                                    <span>{localize(profile.language, 'Analyze Document / PDF', 'تحليل مستند / PDF')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleSubmit(undefined, isArabic ? 'أنشئ بطاقات استذكار تفاعلية (Flashcards) مع أسئلة وإجابات مركزة تلخص أهم المفاهيم التي شرحتها لي الآن.' : L('Generate active recall flashcards with clear questions and answers summarizing the key concepts we just discussed.'));
-                                      setShowQuickActionsPopover(false);
-                                    }}
-                                    className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
-                                  >
-                                    <Layers className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-                                    <span>{localize(profile.language, 'Generate Flashcards', 'إنشاء بطاقات استذكار')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleSubmit(undefined, isArabic ? 'أعطني 3 مسائل تدريبية متدرجة الصعوبة لاختبار فهمي لما تعلمته للتو، مع تلميحات توجيهية لحل كل مسألة.' : L('Give me 3 progressive practice exercises/problems based on this topic, with guided hints for solving each one.'));
-                                      setShowQuickActionsPopover(false);
-                                    }}
-                                    className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
-                                  >
-                                    <BrainCircuit className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-                                    <span>{localize(profile.language, 'Practice Problems', 'مسائل تدريبية')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleSubmit(undefined, isArabic ? 'أعد شرح الفكرة الأخيرة بأسلوب مبسط جداً ومن زاوية مختلفة، واستخدم تشبيهاً واقعياً من الحياة اليومية.' : L('Please re-explain the last concept using a fresh perspective and an intuitive, real-world analogy.'));
-                                      setShowQuickActionsPopover(false);
-                                    }}
-                                    className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
-                                  >
-                                    <RotateCcw className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-                                    <span>{localize(profile.language, 'Re-explain', 'إعادة الشرح بأسلوب آخر')}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      handleSubmit(undefined, isArabic ? 'لخص لي هذا الموضوع في 3 نقاط جوهرية مركزة وواضحة جداً (Key Takeaways).' : L('Summarize the core takeaways of this topic into 3 crisp, essential bullet points.'));
-                                      setShowQuickActionsPopover(false);
-                                    }}
-                                    className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer"
-                                  >
-                                    <Lightbulb className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-                                    <span>{localize(profile.language, 'Key Takeaways', 'الخلاصة وأهم النقاط')}</span>
-                                  </button>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
+                            {/* Study workspace (desktop only, as before) */}
+                            <button
+                              type="button"
+                              onClick={() => { setShowWorkspace(!showWorkspace); setShowToolsPanel(false); }}
+                              className={`hidden sm:flex w-full text-start px-2.5 py-2 rounded-xl text-xs font-semibold items-center gap-2 transition-all cursor-pointer ${
+                                showWorkspace
+                                  ? 'bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40'
+                                  : 'text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC]'
+                              }`}
+                            >
+                              <FolderGit2 className="w-4 h-4 text-[#4B9FE1] shrink-0" />
+                              <span>{localize(profile.language, 'Workspace', 'مساحة العمل')}</span>
+                              {showWorkspace && <span className="ms-auto text-[#4B9FE1] text-xs">✓</span>}
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
-                          {/* Study Workspace Toggle Button */}
-                          <button
-                            type="button"
-                            onClick={() => setShowWorkspace(!showWorkspace)}
-                            className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-                              showWorkspace
-                                ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]'
-                                : 'bg-[#17355C] border-[#24476F] text-[#64748B] hover:text-[#94A3B8]'
-                            }`}
-                            title={localize(profile.language, 'Open Study Workspace', 'فتح مساحة الدراسة')}
-                          >
-                            <FolderGit2 className="w-3 h-3 text-[#4B9FE1]" />
-                            <span>{localize(profile.language, 'Workspace', 'مساحة العمل')}</span>
-                          </button>
-                        </div>
-
-                        {/* Right secondary actions */}
-                        <div className="flex items-center gap-1.5 ms-auto">
-                          {/* France Guide Button */}
-                          <button
-                            type="button"
-                            onClick={() => setShowFrenchTravelAssistant(true)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl text-xs font-bold bg-[#17355C] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
-                            title={localize(profile.language, 'Open France Travel Assistant', 'دليل ومترجم فرنسا')}
-                          >
-                            <span>🇫🇷</span>
-                            <span className="hidden sm:inline">{localize(profile.language, 'France Guide', 'دليل فرنسا')}</span>
-                          </button>
-                        </div>
-                      </div>
-
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        {/* Attachment Button (min 44x44px target) */}
+                      <div className="flex items-end gap-1.5 sm:gap-2">
+                        {/* Tools button: opens the panel that holds attach, listen to the
+                            last answer, teaching style, quick tools and the workspace
+                            (min 44x44px target) */}
                         <button
+                          ref={toolsButtonRef}
                           type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
-                          title={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
-                          className="order-2 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                          onClick={() => setShowToolsPanel(!showToolsPanel)}
+                          aria-expanded={showToolsPanel}
+                          aria-controls="chat-tools-panel"
+                          aria-label={localize(profile.language, 'Chat tools', 'أدوات المحادثة')}
+                          title={localize(profile.language, 'Chat tools', 'أدوات المحادثة')}
+                          className={`order-2 w-11 h-11 min-w-[44px] rounded-full flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                            showToolsPanel ? 'bg-[#1769AA]/20 text-[#4B9FE1]' : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
+                          }`}
                         >
-                          <Paperclip className="w-4 h-4" />
+                          <Sparkles className="w-4 h-4" />
                         </button>
 
                         {/* Message Input Textarea */}
@@ -2449,9 +2483,17 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           value={input + (interimTranscript ? (input ? " " : "") + interimTranscript : "")}
                           onChange={(e) => setInput(e.target.value)}
                           onInput={(e) => {
+                            // Grow with the text up to four lines, then scroll inside the box.
                             const el = e.currentTarget;
+                            const sc = scrollRef.current;
+                            // Growing the composer steals height from the conversation, so keep
+                            // the view pinned to the newest message when it already was.
+                            const wasPinned = !!sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40;
                             el.style.height = 'auto';
-                            el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+                            const next = Math.min(el.scrollHeight, 112);
+                            el.style.height = next + 'px';
+                            el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
+                            if (wasPinned && sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
                           }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
@@ -2460,7 +2502,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="order-1 basis-full w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-3 py-3 outline-none resize-none min-h-[48px] max-h-32 text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="order-1 flex-1 basis-0 w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2.5 py-1.5 outline-none resize-none min-h-[40px] max-h-[112px] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}
@@ -2469,7 +2511,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onClick={toggleListening}
                           aria-label={isListening ? localize(profile.language, "Stop voice input", "إيقاف الإدخال الصوتي") : localize(profile.language, "Start voice input", "بدء الإدخال الصوتي")}
                           title={isListening ? "Listening... (Tap to stop)" : "Tap to Speak (Voice Input)"}
-                          className={`order-3 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                          className={`order-3 w-11 h-11 min-w-[44px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
                             isListening 
                               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
                               : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
@@ -2478,37 +2520,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                         </button>
 
-                        {/* Listen to the latest answer (icon only, beside the input) */}
-                        {'speechSynthesis' in window && (() => {
-                          const lastAnswer = [...messages].reverse().find(
-                            (m) => m.role !== 'user' && m.id !== 'welcome' && !!m.content
-                          );
-                          const isSpeaking = !!lastAnswer && speakingMessageId === lastAnswer.id;
-                          return (
-                            <button
-                              type="button"
-                              disabled={!lastAnswer}
-                              onClick={() => lastAnswer && handleSpeak(lastAnswer)}
-                              aria-label={
-                                isSpeaking
-                                  ? localize(profile.language, 'Stop reading the last answer', 'إيقاف قراءة آخر إجابة')
-                                  : localize(profile.language, 'Listen to the last answer', 'استماع لآخر إجابة')
-                              }
-                              title={
-                                isSpeaking
-                                  ? localize(profile.language, 'Stop', 'إيقاف')
-                                  : localize(profile.language, 'Listen', 'استماع')
-                              }
-                              className={`order-4 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                                isSpeaking
-                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
-                                  : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
-                              }`}
-                            >
-                              {isSpeaking ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
-                            </button>
-                          );
-                        })()}
 
                         {/* Send or Stop Generation Button */}
                         {isLoading ? (
@@ -2517,7 +2528,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             onClick={() => { stopRef.current = true; abortRef.current?.abort(); }}
                             title={localize(profile.language, "Stop generating", "إيقاف التوليد")}
                             aria-label={localize(profile.language, "Stop generating", "إيقاف التوليد")}
-                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-11 h-11 min-w-[44px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Square className="w-3.5 h-3.5 fill-current" />
                           </button>
@@ -2526,7 +2537,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             type="submit"
                             disabled={!input.trim() && selectedFiles.length === 0}
                             aria-label={localize(profile.language, "Send message", "إرسال")}
-                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-11 h-11 min-w-[44px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Send className="w-4 h-4" />
                           </button>
@@ -2575,20 +2586,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
         onJumpToMessage={handleJumpToMessage}
         language={profile.language}
       />
-
-      {/* French Travel & Voice Assistant Modal */}
-      {showFrenchTravelAssistant && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6 animate-fadeIn">
-          <div className="bg-[#112C4F] rounded-2xl border border-[#24476F] shadow-2xl ring-1 ring-[#1685B5]/20 w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden relative">
-            <React.Suspense fallback={<div className="p-8 text-center text-[#4B9FE1]">Chargement...</div>}>
-              <FrenchTravelVoiceAssistant
-                profile={profile}
-                onNavigateBack={() => setShowFrenchTravelAssistant(false)}
-              />
-            </React.Suspense>
-          </div>
-        </div>
-      )}
 
     </div>
   );

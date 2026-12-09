@@ -140,7 +140,7 @@ export default function ChatWorkspacePanel({
 
   return (
     <aside 
-      aria-label="Workspace & Study Intelligence"
+      aria-label={localize(profile.language, 'Workspace & Study Intelligence', 'مساحة العمل وذكاء الدراسة')}
       className="w-72 lg:w-80 shrink-0 h-full bg-[#0D2542] border-r border-[rgba(72,139,190,0.22)] backdrop-blur-2xl flex flex-col justify-between p-4 z-20 transition-all select-none overflow-y-auto custom-scrollbar relative"
     >
       {/* Collapsible Edge Arrow Button Pinned to Border */}
@@ -148,7 +148,7 @@ export default function ChatWorkspacePanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Collapse Workspace"
+          aria-label={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
           title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
           className="hidden xl:flex absolute -end-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[#0A203A] border border-[#16395E]/70 hover:border-[#0A96A5]/50 rounded-e-xl items-center justify-center text-slate-400 hover:text-[#0A96A5] shadow-xl transition-all active:scale-95 group cursor-pointer"
         >
@@ -184,7 +184,7 @@ export default function ChatWorkspacePanel({
             {onClose && (
               <button
                 onClick={onClose}
-                aria-label="Collapse Workspace"
+                aria-label={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
                 title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
                 className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
               >
@@ -267,7 +267,7 @@ export default function ChatWorkspacePanel({
                       <button
                         type="button"
                         onClick={(e) => handleDeleteSubject(sub.id, e)}
-                        title="Remove subject"
+                        title={localize(profile.language, 'Remove subject', 'حذف المادة')}
                         className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 transition-opacity"
                       >
                         <Trash2 className="w-3 h-3" />

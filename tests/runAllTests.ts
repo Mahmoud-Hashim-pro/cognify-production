@@ -911,11 +911,11 @@ async function run() {
     // AI persona incorporates configured user language
     const profileSpanish = { level: 'Advanced', language: 'Spanish', accessibilityMode: 'None' };
     const personaSpanish = buildPersona(profileSpanish as any);
-    assert(personaSpanish.includes('Configured Language: Spanish'), 'Persona includes Configured Language for Spanish');
+    assert(personaSpanish.includes('Interface Language: Spanish'), 'Persona includes Configured Language for Spanish');
 
     const profileFrench = { level: 'Advanced', language: 'French', accessibilityMode: 'None' };
     const personaFrench = buildPersona(profileFrench as any);
-    assert(personaFrench.includes('Configured Language: French'), 'Persona includes Configured Language for French');
+    assert(personaFrench.includes('Interface Language: French'), 'Persona includes Configured Language for French');
   }
 
   // 15. Super Admin Database Hub & Security Inspect Tracker

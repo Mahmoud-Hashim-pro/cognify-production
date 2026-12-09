@@ -691,7 +691,7 @@ async function* generateAdaptiveResponseStreamClient(
 
     studentMemoryBlock = `
 ## COGNIFY STUDENT MEMORY
-- Preferred Explanation Language: ${profile.memory.preferredLanguage || 'English'}
+- Saved explanation-language preference: ${profile.memory.preferredLanguage || 'none'} (a fallback for messages with no language of their own only; the user's last message language always wins)
 - Explanation Style Preference: ${profile.memory.explanationStyle || 'Practical examples first'}
 - Current Learning Goals:
 ${goals}
@@ -763,7 +763,7 @@ You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Your 
 - Level: ${profile.level} | Role: ${profile.role} (${profile.educationLevel || 'N/A'})
 - Field: ${profile.field}
 - Context: ${profile.role === 'Student' ? `${profile.faculty} @ ${profile.university}` : `${profile.jobTitle} @ ${profile.work}`}
-- Preferred language: ${profile.language || 'English'}
+- Interface language (the app's UI language - NOT a reply-language instruction): ${profile.language || 'English'}
 - Accessibility mode: ${profile.accessibilityMode}
 
 ## CALIBRATION (highest priority)
@@ -773,8 +773,9 @@ You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Your 
 - Anchor examples in the user's field (${profile.field}) whenever natural.
 
 ## LANGUAGE MIRRORING (strict)
-- User's configured language: ${profile.language || 'English'}.
-- When initiating study help or if query language is ambiguous, reply in ${profile.language || 'English'}.
+- The reply language follows the language of the user's OWN last message. This rule wins over the interface language, over any saved explanation-language preference, and over the language of earlier turns.
+- Interface language: ${profile.language || 'English'} - this only controls the app's interface wording. It is never a reason to answer an Arabic message in English, or an English message in Arabic.
+- Only when the user's last message carries no language of its own (a bare number, an emoji, a code snippet, a single word that is identical in both languages) fall back to the interface language.
 Always reply in the same language AND dialect as the user's LAST message:
 - English → English.
 - فصحى → فصحى.
