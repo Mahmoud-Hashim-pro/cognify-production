@@ -7,6 +7,8 @@
  * - Audio & Image format validation
  */
 
+import bidiFactory from 'bidi-js';
+
 export interface DocumentValidationResult {
   valid: boolean;
   category: 'pdf' | 'docx' | 'epub' | 'txt' | 'image' | 'audio' | 'unsupported';
@@ -472,6 +474,114 @@ export async function extractTextFromPdf(
 
 const PDFJS_MAX_PAGES = 300;
 
+/**
+ * Text runs, lines and reading order.
+ *
+ * pdf.js reports text runs in the order the producer drew them, and for a
+ * right-to-left script that is the visual order on the page: Arabic is drawn
+ * from the right edge, so its runs arrive back to front. Producers that draw
+ * one run per glyph (Chrome print exports, Skia, Wikipedia's PDF endpoint)
+ * therefore arrive as single letters in reverse, and producers that never mark
+ * end-of-line arrive with every line of the page run together.
+ *
+ * Reading order is rebuilt from the runs' coordinates with the Unicode
+ * Bidirectional Algorithm (bidi-js) instead of guessing a direction, and word
+ * breaks come from the horizontal gap between runs instead of an unconditional
+ * space after every run. Left-to-right documents come out unchanged.
+ */
+interface PdfTextRun {
+  str: string;
+  x: number;
+  endX: number;
+  y: number;
+  size: number;
+  hasEOL: boolean;
+}
+
+/** Scripts written right to left. */
+const PDF_RTL_SCRIPT = /[\u0591-\u07FF\u08A0-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+/** Arabic positional glyph forms, which Chrome and Skia write instead of letters. */
+const PDF_ARABIC_PRESENTATION_FORM = /[\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+/** Gap between runs, in ems, that stands for a word break. */
+const PDF_SPACE_GAP_EM = 0.15;
+/** Gap between runs, in ems, that stands for a column gutter rather than a space. */
+const PDF_COLUMN_GAP_EM = 2.5;
+
+const pdfBidi = bidiFactory();
+
+function toPdfTextRuns(items: any[]): PdfTextRun[] {
+  const runs: PdfTextRun[] = [];
+  for (const item of items) {
+    if (typeof item?.str !== 'string' || item.str.length === 0) continue;
+    const x = Number(item.transform?.[4]) || 0;
+    const y = Number(item.transform?.[5]) || 0;
+    const size = Math.abs(Number(item.height) || Number(item.transform?.[3]) || 0) || 10;
+    runs.push({
+      str: item.str,
+      x,
+      endX: x + Math.abs(Number(item.width) || 0),
+      y,
+      size,
+      hasEOL: Boolean(item.hasEOL),
+    });
+  }
+  return runs;
+}
+
+/** Group runs that share a baseline, keeping the end-of-line marks producers do send. */
+function pdfRunsToLines(runs: PdfTextRun[]): PdfTextRun[][] {
+  const lines: PdfTextRun[][] = [];
+  let line: PdfTextRun[] = [];
+  let baseline = 0;
+  let lineSize = 10;
+  for (const run of runs) {
+    if (line.length > 0 && Math.abs(run.y - baseline) > Math.max(1, lineSize * 0.5)) {
+      lines.push(line);
+      line = [];
+    }
+    if (line.length === 0) {
+      baseline = run.y;
+      lineSize = run.size;
+    }
+    line.push(run);
+    if (run.hasEOL) {
+      lines.push(line);
+      line = [];
+    }
+  }
+  if (line.length > 0) lines.push(line);
+  return lines;
+}
+
+/** Lay one line out as it appears on the page, then read it back in logical order. */
+function pdfLineToLogicalText(runs: PdfTextRun[]): string {
+  const ordered = runs.slice().sort((a, b) => a.x - b.x);
+  let visual = '';
+  let previousEnd: number | null = null;
+  let previousSize = 10;
+  for (const run of ordered) {
+    // A run holding right-to-left text stores its characters in reading order,
+    // so mirror it to get the order it is actually drawn in.
+    const text = PDF_RTL_SCRIPT.test(run.str) ? Array.from(run.str).reverse().join('') : run.str;
+    if (previousEnd !== null) {
+      const em = Math.max(previousSize, run.size);
+      const gap = run.x - previousEnd;
+      if (gap > em * PDF_COLUMN_GAP_EM) visual += '\n';
+      else if (gap > em * PDF_SPACE_GAP_EM && !/\s$/.test(visual) && !/^\s/.test(text)) visual += ' ';
+    }
+    visual += text;
+    previousEnd = run.endX;
+    previousSize = run.size;
+  }
+  // Chrome and Skia write Arabic as positional glyph forms. Fold them back to
+  // the letters they stand for so the text stays searchable and readable for
+  // the quiz and speech paths.
+  const normalized = visual.replace(PDF_ARABIC_PRESENTATION_FORM, (glyph) => glyph.normalize('NFKC'));
+  if (!normalized) return '';
+  const levels = pdfBidi.getEmbeddingLevels(normalized, 'auto');
+  return pdfBidi.getReorderedString(normalized, levels);
+}
+
 async function extractTextWithPdfJs(
   buffer: ArrayBuffer | Uint8Array,
   onProgress?: (done: number, total: number) => void
@@ -510,20 +620,11 @@ async function extractTextWithPdfJs(
     for (let n = 1; n <= limit; n++) {
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
-      let line = '';
-      const lines: string[] = [];
-      for (const item of content.items as any[]) {
-        if (typeof item.str !== 'string') continue;
-        line += item.str;
-        if (item.hasEOL) {
-          lines.push(line);
-          line = '';
-        } else if (item.str && !/\s$/.test(item.str)) {
-          line += ' ';
-        }
-      }
-      if (line.trim()) lines.push(line);
-      const text = lines.map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+      const text = pdfRunsToLines(toPdfTextRuns(content.items as any[]))
+        .map(pdfLineToLogicalText)
+        .map((l) => l.replace(/[ \t]+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n');
       pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
       if (onProgress) {
         try {
