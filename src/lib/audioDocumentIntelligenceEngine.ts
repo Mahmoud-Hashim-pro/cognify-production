@@ -810,6 +810,17 @@ export interface DocumentGroundedAnswer {
   citationSnippet?: string;
 }
 
+const ARABIC_LETTER = /[\u0600-\u06FF]/;
+
+/**
+ * True when the question and the document are written in different scripts.
+ * Letter-for-letter matching cannot decide anything in that case, so the model
+ * gets the full text instead of an early "not found".
+ */
+function isCrossScriptQuestion(question: string, documentText: string): boolean {
+  return ARABIC_LETTER.test(question) !== ARABIC_LETTER.test(documentText);
+}
+
 /**
  * Answers questions grounded in document text with exact page citations
  */
@@ -842,10 +853,14 @@ export async function askDocumentContent(
     }
   }
 
-  // If query tokens have zero matches anywhere in document text, concept is absent
+  // A lexical miss only proves the concept is absent when the question and the
+  // document are written in the same script. An Arabic question about an English
+  // document matches nothing letter for letter, and that is the normal case for a
+  // student reading a textbook, so cross-script questions always reach the model.
   const docLower = documentText.toLowerCase();
   const hasAnyMatchInDoc = qTokens.some((tok) => docLower.includes(tok));
-  if (qTokens.length > 0 && !hasAnyMatchInDoc && highestPageScore === 0) {
+  const crossScript = isCrossScriptQuestion(question, documentText);
+  if (!crossScript && qTokens.length > 0 && !hasAnyMatchInDoc && highestPageScore === 0) {
     return {
       question,
       answer: isAr
@@ -855,30 +870,37 @@ export async function askDocumentContent(
     };
   }
 
+  // Page markers let the model cite a page whether it answers in Arabic or English.
+  const numberedText = pages.length > 0
+    ? pages.map((p) => `[[page ${p.pageNum}]]\n${p.text}`).join('\n\n').slice(0, 24000)
+    : documentText.slice(0, 24000);
+
   const prompt = isAr
     ? `أنت مساعد أكاديمي لخدمة الطلاب المكفوفين.
-المحتوى أدناه مستخرج من مستند دراسي:
+المحتوى أدناه مستخرج من مستند دراسي، والصفحات معلَّمة بـ [[page رقم]]:
 """
-${documentText.slice(0, 24000)}
+${numberedText}
 """
 
 السؤال: "${question}"
 
 قواعد صارمة:
 1. استخرج الإجابة حصرياً من النص أعلاه واذكر رقم الصفحة أو القسم إن أمكن.
-2. إذا كانت الإجابة غير موجودة تماماً في المستند، قل بوضوح: "هذه المعلومة غير موجودة في المستند المرفق." ولا تؤلف إجابات من خارج النص.
-3. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.`
-    : `You are an academic assistive AI answering questions from this study document:
+2. المستند ممكن يكون مكتوب بلغة تانية غير لغة السؤال (مثلاً مستند إنجليزي وسؤال بالعربي): افهم المستند وترجم الإجابة للغة السؤال، والاختلاف في اللغة مش سبب تقول إن المعلومة غير موجودة.
+3. لو الإجابة مش موجودة فعلاً في المستند، قل بوضوح: "هذه المعلومة غير موجودة في المستند المرفق." ومتألفش إجابات من خارج النص.
+4. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.`
+    : `You are an academic assistive AI answering questions from this study document (pages are marked [[page N]]):
 """
-${documentText.slice(0, 24000)}
+${numberedText}
 """
 
 Question: "${question}"
 
 Strict Rules:
 1. Answer ONLY using explicit facts in the document text above. Include page/section citations.
-2. If the answer cannot be found in the document, state clearly: "This information cannot be found in the provided document." NEVER fabricate facts.
-3. Format cleanly for screen-reader TTS.`;
+2. The document may be written in a different language from the question (for example an English textbook and an Arabic question): understand the document and answer in the language of the question. A language difference is never a reason to say the information is missing.
+3. If the answer truly cannot be found in the document, state clearly: "This information cannot be found in the provided document." NEVER fabricate facts.
+4. Format cleanly for screen-reader TTS.`;
 
   const rawAns = await generateAdaptiveResponse(
     prompt,
@@ -907,12 +929,22 @@ Strict Rules:
   ];
   const isNotFound = notFoundPatterns.some((p) => cleanAns.toLowerCase().includes(p.toLowerCase()));
 
+  // A cross-language answer carries no lexical match, so take the page it cites.
+  const citedPageNumber = (() => {
+    if (matchingPage) return matchingPage.pageNum;
+    const cited = cleanAns.match(/(?:صفحة|صفحه|page)\s*[#:：]?\s*([0-9\u0660-\u0669]+)/i);
+    if (!cited) return undefined;
+    const digits = cited[1].replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+    return Number(digits);
+  })();
+  const citedPage = pages.find((p) => p.pageNum === citedPageNumber);
+
   return {
     question,
     answer: cleanAns,
     isFound: !isNotFound,
-    citationPage: matchingPage?.pageNum,
-    citationSnippet: matchingPage ? matchingPage.text.slice(0, 150) + '...' : undefined,
+    citationPage: citedPageNumber,
+    citationSnippet: citedPage ? citedPage.text.slice(0, 150) + '...' : undefined,
   };
 }
 

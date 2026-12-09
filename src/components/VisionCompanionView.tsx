@@ -1724,20 +1724,20 @@ If no clear text is visible, say "No clear text detected, try moving closer". Do
       if (targetLang === 'ar') {
         prompt = `${langMandate}أنت رفيق ومساعد بصري ذكي يتحدث بصوته لشخص كفيف أو ضعيف البصر عبر الكاميرا.
 انظر بدقة متناهية إلى ما يظهر أمام الكاميرا الآن، وقدم وصفاً مكانياً دقيقاً ومفيداً عملياً بالترتيب التالي:
-1. الأمان والمخاطر: ابدأ مباشرة بجملة تطمينية سلسة إذا لم تكن هناك مخاطر ("المسار مفتوح وآمن أمامك").
+1. الوصف فقط: صف اللي ظاهر فعلاً في الصورة. ممنوع تماماً تقول إن المسار أو الطريق أو المكان آمن، أو إن مفيش مخاطر أو عوائق حواليك. لو فيه عائق واضح في الإطار اذكره في مكانه، ولو الإطار مش بيوضح الأرض أو الطريق أو اللي حواليك قول كده بصراحة.
 2. العناصر الأساسية: ثم صف الأشخاص والأشياء البارزة ومواقعها النسبية.
 3. قراءة النصوص واللافتات: اقرأ أي نصوص أو عناوين ظاهرة بدقة.
 4. الإيجاز والوضوح: تحدث بلغة عربية عامية سهلة وطبيعية وودودة، بدون أي نجوم ماركداون (**) أو شرطات أو عناوين روبوتية لكي يُنطق الشرح صوتياً بسلاسة.`;
       } else if (targetLang === 'fr') {
         prompt = `${langMandate}Vous êtes un assistant visuel expert parlant à voix haute pour une personne aveugle ou malvoyante via sa caméra.
-1. Sécurité et dangers : S'il n'y a aucun danger, commencez directement par rassurer la personne ("Aucun danger devant vous").
+1. Décrivez uniquement ce qui est visible : ne dites jamais que le passage, la zone ou la voie est sûre, dégagée ou sans danger. Si un danger est clairement visible sur l'image, nommez-le et situez-le. Si l'image ne montre pas le sol, le passage ou les alentours, dites-le clairement.
 2. Objets et agencement : Décrivez les personnes, objets clés et leurs positions relatives.
 3. Texte visible : Lisez fidèlement les panneaux, étiquettes ou textes visibles.
 4. Concision et ton : Fournissez 2 à 3 phrases claires, naturelles et fluides, sans astérisques markdown (**) ni titres robotiques pour une synthèse vocale limpide.`;
       } else {
         prompt = `${langMandate}You are an expert visual companion speaking aloud to a blind or low-vision user through their camera.
 Examine what is visible in front of the camera right now with utmost precision:
-1. Safety & Hazards: If there are no hazards, start directly with reassuring words ("Area in front of you is clear").
+1. Describe only what is visible: never say the path, area or way ahead is safe, clear or free of hazards. If a hazard is clearly visible in the frame, name it and where it is. If the frame does not show the ground, the path or the surroundings, say so plainly.
 2. Main Objects & Layout: Describe people, objects, and their relative positions.
 3. Visible Text: Read any signs, labels, or visible text word-for-word.
 4. Brevity & Tone: Deliver 2-3 crisp, natural, conversational sentences without markdown asterisks (**) or robotic headings so speech is smooth.`;
@@ -1746,8 +1746,10 @@ Examine what is visible in front of the camera right now with utmost precision:
 
     if (detailLevel === 'concise') {
       prompt += targetLang === 'ar'
-        ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة تركز على السلامة وخلو المسار.'
-        : L('\nDetail level: Summarize in 1 concise sentence focusing on safety and clear pathway.');
+        ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة عن اللي ظاهر في الصورة.'
+        : targetLang === 'fr'
+        ? '\nNiveau de détail : résumez en une seule phrase claire ce qui est réellement visible.'
+        : '\nDetail level: Summarize in 1 concise sentence about what is actually visible.';
     } else if (detailLevel === 'detailed') {
       prompt += targetLang === 'ar'
         ? '\nمستوى التفصيل: قدم وصفاً دقيقاً في 3 إلى 4 جمل تشمل توزيع المكان والألوان والإضاءة والمواقع النسبية بالساعة.'

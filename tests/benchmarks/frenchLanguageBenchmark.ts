@@ -521,8 +521,8 @@ async function runBenchmarkSuite() {
     // Verify language-specific hazard headers converted or removed
     if (lang === 'fr') {
       assert(
-        cleaned.includes('Aucun danger autour de vous.') && !cleaned.includes('**Dangers:**'),
-        '[Speech TTS: FR] Converted French hazard header to natural speech: "Aucun danger autour de vous."'
+        !cleaned.includes('Aucun danger') && !cleaned.includes('**Dangers:**'),
+        '[Speech TTS: FR] Dropped the French hazard header without claiming no danger'
       );
       assert(
         cleaned.includes('C plus plus') && cleaned.includes('C sharp'),
@@ -530,14 +530,14 @@ async function runBenchmarkSuite() {
       );
     } else if (lang === 'ar') {
       assert(
-        cleaned.includes('مفيش أخطار حواليك.') && !cleaned.includes('**المخاطر:**'),
-        '[Speech TTS: AR] Converted Arabic hazard header to natural speech: "مفيش أخطار حواليك."'
+        !cleaned.includes('مفيش أخطار') && !cleaned.includes('**المخاطر:**'),
+        '[Speech TTS: AR] Dropped the Arabic hazard header without claiming safety'
       );
       assert(!cleaned.includes('استريك'), '[Speech TTS: AR] Stripped spoken asterisk artifact "استريك"');
     } else if (lang === 'en') {
       assert(
-        cleaned.includes('No hazards around you.') && !cleaned.includes('**Hazards:**'),
-        '[Speech TTS: EN] Converted English hazard header to natural speech: "No hazards around you."'
+        !/no hazards/i.test(cleaned) && !cleaned.includes('**Hazards:**'),
+        '[Speech TTS: EN] Dropped the English hazard header without claiming safety'
       );
     }
   }

@@ -1030,7 +1030,7 @@ async function run() {
     assert(!cleanedEnglish.includes('Hazards:'), 'Strips robotic Hazards: header');
     assert(!cleanedEnglish.includes('Visible Text:'), 'Strips robotic Visible Text: header');
     assert(!cleanedEnglish.includes('Scene Description:'), 'Strips robotic Scene Description: header');
-    assert(cleanedEnglish.startsWith('No hazards around you.'), 'Replaces Hazards: None with natural reassuring sentence');
+    assert(!/no hazards/i.test(cleanedEnglish), 'Drops Hazards: None instead of claiming the area is free of hazards');
     assert(cleanedEnglish.includes('A man in a blue polo shirt'), 'Preserves actual scene description');
 
     const rawArabic = '**المخاطر:** لا توجد أخطار واضحة في محيطك. **النصوص المكتوبة:** لا توجد. **وصف المشهد:** - شخص جالس يرتدي قميصاً أزرق.';
@@ -1039,7 +1039,7 @@ async function run() {
     assert(!cleanedArabic.includes('المخاطر:'), 'Strips Arabic المخاطر: header');
     assert(!cleanedArabic.includes('النصوص'), 'Strips Arabic النصوص header');
     assert(!cleanedArabic.includes('وصف المشهد'), 'Strips Arabic وصف المشهد header');
-    assert(cleanedArabic.startsWith('مفيش أخطار حواليك.'), 'Replaces Arabic hazards none with friendly Egyptian greeting');
+    assert(!cleanedArabic.includes('أخطار'), 'Drops the Arabic no-hazards line instead of claiming safety');
     assert(cleanedArabic.includes('شخص جالس'), 'Preserves actual Arabic content');
 
     const symbolArtifacts = 'Notice * this word and asterisk symbol نجمة and استريك';

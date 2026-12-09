@@ -94,6 +94,7 @@ import {
   ChartDataPoint,
   ChartModel,
   describeChartData,
+  formatChartValue,
   ChartAnalysisResult,
   FormFieldDefinition,
   FormSchema,
@@ -363,7 +364,7 @@ export default function AccessibleProductivityWorkspaceView({
       .map((line) => line.trim())
       .filter(Boolean)
       .map((line) => {
-        const parts = line.split(/[,;\t]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
+        const parts = line.split(/[,;\t،]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
         const value = Number((parts[parts.length - 1] || '').replace(/[^0-9.\-]/g, ''));
         return { label: parts.slice(0, -1).join(' ') || parts[0] || '', value };
       })
@@ -404,6 +405,9 @@ export default function AccessibleProductivityWorkspaceView({
           'Read the chart in this image.',
           'Reply with JSON only, in this exact shape:',
           '{"title":string,"chartType":"column|bar|line|pie|other","xAxisTitle":string,"yAxisTitle":string,"units":string,"dataPoints":[{"label":string,"value":number}],"description":string}',
+          isAr
+            ? 'اكتب قيم title و xAxisTitle و yAxisTitle و units و description بالعربي، وخلي units كلمة عربية بسيطة زي "ألف" أو "مليون" أو "جنيه".'
+            : 'Write the values of title, xAxisTitle, yAxisTitle, units and description in English.',
           'Rules: include only data points you can actually read from the image.',
           'If you cannot read the chart, reply exactly {"error":"cannot_read"}.',
           'Never invent numbers, labels or titles.',
@@ -1874,7 +1878,7 @@ export default function AccessibleProductivityWorkspaceView({
                     rows={3}
                     value={chartNumbersInput}
                     onChange={(e) => setChartNumbersInput(e.target.value)}
-                    placeholder={'Fall 2024, 74\nSpring 2025, 82'}
+                    placeholder={isAr ? 'خريف 2024، 74\nربيع 2025، 82' : 'Fall 2024, 74\nSpring 2025, 82'}
                     aria-label={localize(profile.language, 'Chart numbers, one point per line', 'أرقام الرسم البياني، نقطة في كل سطر')}
                     className="w-full p-3 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC] font-mono"
                   />
@@ -1955,7 +1959,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Total Sum', 'المجموع الكلي')}
                   </span>
                   <span className="text-lg font-black text-[#F8FAFC]">
-                    {chartAnalysis.comparisons.total} {chartModel.units || ''}
+                    {formatChartValue(chartAnalysis.comparisons.total, chartModel.units, isAr)}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1963,7 +1967,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Arithmetic Average', 'المتوسط الحسابي')}
                   </span>
                   <span className="text-lg font-black text-[#4B9FE1]">
-                    {chartAnalysis.comparisons.average} {chartModel.units || ''}
+                    {formatChartValue(chartAnalysis.comparisons.average, chartModel.units, isAr)}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1971,7 +1975,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Peak Observation', 'أعلى قيمة مسجلة')}
                   </span>
                   <span className="text-lg font-black text-emerald-400">
-                    {chartAnalysis.comparisons.highest.value} ({chartAnalysis.comparisons.highest.label})
+                    {formatChartValue(chartAnalysis.comparisons.highest.value, chartModel.units, isAr)} ({chartAnalysis.comparisons.highest.label})
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1979,7 +1983,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Lowest Observation', 'أدنى قيمة مسجلة')}
                   </span>
                   <span className="text-lg font-black text-sky-400">
-                    {chartAnalysis.comparisons.lowest.value} ({chartAnalysis.comparisons.lowest.label})
+                    {formatChartValue(chartAnalysis.comparisons.lowest.value, chartModel.units, isAr)} ({chartAnalysis.comparisons.lowest.label})
                   </span>
                 </div>
               </div>
@@ -2010,7 +2014,7 @@ export default function AccessibleProductivityWorkspaceView({
                     <tr key={idx} className="border-b border-[#24476F]/40 hover:bg-[#17355C]/50">
                       <td className="p-3 font-semibold text-[#F8FAFC]">{row.label}</td>
                       <td className="p-3 font-mono font-bold text-[#4B9FE1]">
-                        {row.value} {chartModel.units || ''}
+                        {formatChartValue(row.value, chartModel.units, isAr)}
                       </td>
                       <td className="p-3 font-mono text-emerald-400">{row.percentage}</td>
                     </tr>
