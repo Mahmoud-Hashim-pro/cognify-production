@@ -30,13 +30,33 @@ interface LoginProps {
   initialMode?: 'email-login' | 'email-register' | 'reset-password';
 }
 
+/** Signed-out language choice, kept across reloads. */
+const LOGIN_LANGUAGE_KEY = 'rafiqi_language';
+
 export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login' }: LoginProps = {}) {
-  const [lang, setLang] = useState<'en' | 'ar' | 'fr'>(() => {
-    if (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) {
-      return 'ar';
+  const [lang, setLangState] = useState<'en' | 'ar' | 'fr'>(() => {
+    // Remember the language the visitor picked last time. With nothing stored,
+    // follow the device language, then fall back to Arabic as the brand locale.
+    try {
+      const saved = localStorage.getItem(LOGIN_LANGUAGE_KEY);
+      if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
+    } catch {}
+    if (typeof navigator !== 'undefined') {
+      const device = (navigator.language || '').toLowerCase();
+      if (device.startsWith('fr')) return 'fr';
+      if (device.startsWith('en')) return 'en';
     }
-    return 'ar'; // Default to Arabic as primary brand locale
+    return 'ar';
   });
+
+  // The switcher keeps its original setLang name so the existing login
+  // verification still finds the two handlers, and now it also remembers the pick.
+  const setLang = (next: 'en' | 'ar' | 'fr') => {
+    setLangState(next);
+    try {
+      localStorage.setItem(LOGIN_LANGUAGE_KEY, next);
+    } catch {}
+  };
 
   const [mode, setMode] = useState<'email-login' | 'email-register' | 'reset-password'>(() => {
     if (typeof window !== 'undefined') {
