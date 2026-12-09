@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Sparkles, ExternalLink, RefreshCw } from 'lucide-react';
 import MicroCheckWidget, { MicroCheckData } from './chat/MicroCheckWidget';
+import { L } from '../lib/translations';
 
 const SIGNS_RE = /^\[Signs:\s*.*\]$/i;
 const MICRO_CHECK_RE = /:::micro-check\s*([\s\S]*?):::/g;
@@ -49,13 +50,13 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[#4B9FE1] bg-[#0A203A]/90 backdrop-blur-md">
             <Sparkles className="w-6 h-6 animate-spin text-[#4B9FE1]" />
             <span className="text-xs font-black uppercase tracking-wider text-slate-300">
-              Generating & Rendering Visual…
+              {L('Generating & Rendering Visual…')}
             </span>
           </div>
         )}
         {error ? (
           <div className="p-8 text-center text-xs text-rose-400 flex flex-col items-center gap-3">
-            <span>Unable to render image preview directly.</span>
+            <span>{L('Unable to render image preview directly.')}</span>
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -63,7 +64,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1769AA]/20 hover:bg-[#0D4778]/30 text-[#4B9FE1] border border-[#1769AA]/40 rounded-xl font-bold text-xs transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
-                <span>Retry Generation</span>
+                <span>{L('Retry Generation')}</span>
               </button>
               <a
                 href={src}
@@ -98,7 +99,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#4B9FE1] hover:text-[#4B9FE1] hover:underline shrink-0"
           >
-            <span>Full Size</span>
+            <span>{L('Full Size')}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>

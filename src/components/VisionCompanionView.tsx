@@ -58,7 +58,7 @@ import { triggerHapticAlert, parseNavGuidance } from '../lib/hapticNavEngine';
 import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
-import { localize, isArabicLocale, frOf } from '../lib/translations';
+import { localize, isArabicLocale, isFrenchLocale, frOf } from '../lib/translations';
 import { generateAdaptiveResponse } from '../services/gemini';
 import { WordTracker, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
@@ -364,8 +364,6 @@ type Status = 'idle' | 'starting-camera' | 'ready' | 'analyzing' | 'camera-denie
 
 const isArabicLang = (lang?: string) => isArabicLocale(lang);
 
-const COMPANION_LANG_STORAGE_KEY = 'rafiqi_vision_companion_lang';
-
 export { cleanVisionDescription } from '../lib/visionCleaner';
 import { cleanVisionDescription } from '../lib/visionCleaner';
 import HandwritingReader from './HandwritingReader';
@@ -509,15 +507,19 @@ export default function VisionCompanionView({
 
   // Supported languages: Arabic, English, French (Declared early for child callbacks)
   const [pageReaderOpen, setPageReaderOpen] = useState(false);
-  const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem(COMPANION_LANG_STORAGE_KEY);
-      if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
-    }
-    if (isArabicLang(profile?.language)) return 'ar';
-    if (profile?.language === 'French' || (profile?.language as unknown as string) === 'fr') return 'fr';
-    return 'ar';
-  });
+  // The section is read, written and spoken in the app's selected UI language, like every
+  // other section. It used to keep a language of its own, guessed once when the section
+  // mounted and saved in localStorage, so switching the app to English or French left the
+  // whole section - tabs, headings, buttons, safety notice and answers - in Arabic.
+  const uiLang: 'ar' | 'en' | 'fr' = isArabicLang(profile?.language)
+    ? 'ar'
+    : isFrenchLocale(profile?.language)
+    ? 'fr'
+    : 'en';
+  const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(uiLang);
+  useEffect(() => {
+    setCompanionLang(uiLang);
+  }, [uiLang]);
 
   const isAr = companionLang === 'ar';
 
@@ -1162,10 +1164,15 @@ export default function VisionCompanionView({
     speak(msg, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
   };
 
+  // One language setting for the app and the section: choosing it here is the same choice
+  // as choosing it in the header, so the two switches can never disagree.
   const handleSelectLang = (lang: 'ar' | 'en' | 'fr') => {
     setCompanionLang(lang);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(COMPANION_LANG_STORAGE_KEY, lang);
+    if (setProfile) {
+      setProfile({
+        ...profile,
+        language: (lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English') as UserProfile['language'],
+      });
     }
     const msg = lang === 'ar' ? 'تم ضبط اللغة على العربية.' : lang === 'fr' ? 'Langue définie sur le français.' : 'Language set to English.';
     setAnnounce(msg);
@@ -2373,15 +2380,15 @@ Examine what is visible in front of the camera right now with utmost precision:
               );
             })}
           </div>
-          {openQuickReader === 'hand' && <HandwritingReader isAr={companionLang === 'ar'} />}
-          {openQuickReader === 'label' && <LabelReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'hand' && <HandwritingReader lang={companionLang} />}
+          {openQuickReader === 'label' && <LabelReader lang={companionLang} />}
           {openQuickReader === 'live' && (
             <LiveTextCamera
-              isAr={companionLang === 'ar'}
+              lang={companionLang}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          {openQuickReader === 'barcode' && <BarcodeReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'barcode' && <BarcodeReader lang={companionLang} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { toast } from "../Toast";
 import {
   Loader2, Search, Trash2, Copy, Filter, Layers, Globe, Terminal,
@@ -27,7 +28,7 @@ export default function AdminSecurityTab({
   isClearingAudits,
   copyToClipboard,
 }: AdminSecurityTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [securitySearchTerm, setSecuritySearchTerm] = useState<string>("");
   const [securityUserFilter, setSecurityUserFilter] = useState<string>("all");
   const [securityTriggerFilter, setSecurityTriggerFilter] = useState<string>("all");
@@ -237,10 +238,10 @@ export default function AdminSecurityTab({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 min-w-0">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('By type', 'حسب النوع')}</div>
-              {securitySummary.types.map((t) => (
-                <div key={t.type} className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-slate-200 min-w-0">{t.label}</span>
-                  <span className="font-mono font-bold text-slate-300 shrink-0">{t.count}</span>
+              {securitySummary.types.map((row) => (
+                <div key={row.type} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="text-slate-200 min-w-0">{t(row.label, row.label)}</span>
+                  <span className="font-mono font-bold text-slate-300 shrink-0">{row.count}</span>
                 </div>
               ))}
             </div>
@@ -252,14 +253,14 @@ export default function AdminSecurityTab({
                 securitySummary.repeated.map((r) => (
                   <div key={r.ip} className="flex items-start justify-between gap-3 text-xs">
                     <span className="text-slate-200 font-mono min-w-0 break-all">{r.ip}</span>
-                    <span className="text-rose-400 font-bold shrink-0">{r.burst} {t('events', 'حدث')}، {r.who.size} {isArabic ? 'حساب' : (r.who.size === 1 ? 'account' : 'accounts')}</span>
+                    <span className="text-rose-400 font-bold shrink-0">{r.burst} {isFrenchActive() ? t(r.burst === 1 ? 'event' : 'events', 'حدث') : t('events', 'حدث')}، {r.who.size} {r.who.size === 1 ? t('account', 'حساب') : t('accounts', 'حساب')}</span>
                   </div>
                 ))
               )}
             </div>
           </div>
         )}
-        <p className="text-xs text-slate-500">{t('Based on the', 'بناءً على آخر')} {securityAudits.length} {t('most recent records loaded (limit', 'سجل محمّل (حد')} {auditLimit}).</p>
+        <p className="text-xs text-slate-500">{isFrenchActive() ? `D'après les ${securityAudits.length} enregistrements les plus récents chargés (limite ${auditLimit})` : <>{t('Based on the', 'بناءً على آخر')} {securityAudits.length} {t('most recent records loaded (limit', 'سجل محمّل (حد')} {auditLimit}</>}.</p>
       </section>
 
       {/* Stream Controls: Live Beacon + Action Buttons */}
@@ -276,7 +277,7 @@ export default function AdminSecurityTab({
           </div>
 
           <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-[#16395E]/50">
-            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? t('activities', 'نشاط') : (isArabic ? `من ${securityAudits.length} نشاط` : `of ${securityAudits.length} activities`)}
+            {filteredAudits.length} {filteredAudits.length === securityAudits.length ? t('activities', 'نشاط') : `${t('of', 'من')} ${securityAudits.length} ${t('activities', 'نشاط')}`}
           </span>
 
           {auditLimit > 50 && (
@@ -345,7 +346,7 @@ export default function AdminSecurityTab({
             <option value="all">{t('All Users', 'كل المستخدمين')} ({uniqueAuditUsers.length})</option>
             {uniqueAuditUsers.map((u) => (
               <option key={u.key} value={u.key}>
-                {u.name} ({u.count} {isArabic ? 'حدث' : (u.count === 1 ? 'event' : 'events')})
+                {u.name} ({u.count} {u.count === 1 ? t('event', 'حدث') : t('events', 'حدث')})
               </option>
             ))}
           </select>
@@ -430,7 +431,7 @@ export default function AdminSecurityTab({
                         <button
                           onClick={() => setSecurityUserFilter(record.uid || record.email || 'anonymous')}
                           className="inline-flex items-center gap-1 text-xs font-bold text-[#4B9FE1] hover:text-[#4B9FE1] transition-colors"
-                          title={isArabic ? `عرض كل أنشطة ${record.name || record.email}` : `Filter all activities for ${record.name || record.email}`}
+                          title={isArabic ? `عرض كل أنشطة ${record.name || record.email}` : isFrenchActive() ? `Filtrer toutes les activités de ${record.name || record.email}` : `Filter all activities for ${record.name || record.email}`}
                         >
                           <Filter className="w-2.5 h-2.5" /> {t('Filter User', 'فلترة المستخدم')}
                         </button>
@@ -440,7 +441,7 @@ export default function AdminSecurityTab({
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-xl text-emerald-400">
                         {record.ip}
                         <button
-                          onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : `IP ${record.ip} copied`)}
+                          onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : isFrenchActive() ? `IP ${record.ip} copiée` : `IP ${record.ip} copied`)}
                           className="text-slate-500 hover:text-white transition-colors"
                           title={t('Copy IP', 'نسخ IP')}
                         >
@@ -458,9 +459,9 @@ export default function AdminSecurityTab({
                     <td className="p-4">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider border ${badgeColor}`}>
                         {isArabic ? ({ devtools_inspect_shortcut: 'F12 / اختصار', contextmenu_inspect: 'زر أيمن', devtools_opened: 'أدوات المطور', debugger_probe: 'تتبع' }[record.eventType] || record.eventType) : (
-                         record.eventType === 'devtools_inspect_shortcut' ? 'F12 / Shortcut' :
-                         record.eventType === 'contextmenu_inspect' ? 'Right Click Inspect' :
-                         record.eventType === 'devtools_opened' ? 'DevTools Docked' :
+                         record.eventType === 'devtools_inspect_shortcut' ? t('F12 / Shortcut', 'F12 / اختصار') :
+                         record.eventType === 'contextmenu_inspect' ? t('Right Click Inspect', 'زر أيمن') :
+                         record.eventType === 'devtools_opened' ? t('DevTools Docked', 'أدوات المطور') :
                          record.eventType)}
                       </span>
                     </td>
@@ -468,7 +469,7 @@ export default function AdminSecurityTab({
                     <td className="p-4 text-xs text-slate-400 whitespace-nowrap">
                       <div>{formatDate(record.timestamp)}</div>
                       <div className="text-xs text-slate-500 font-mono">
-                        {isArabic ? `منذ ${Math.round((Date.now() - record.timestampMs) / 1000)} ث` : `${Math.round((Date.now() - record.timestampMs) / 1000)}s ago`}
+                        {isArabic ? `منذ ${Math.round((Date.now() - record.timestampMs) / 1000)} ث` : isFrenchActive() ? `il y a ${Math.round((Date.now() - record.timestampMs) / 1000)} s` : `${Math.round((Date.now() - record.timestampMs) / 1000)}s ago`}
                       </div>
                     </td>
                     <td className="p-4 text-xs text-slate-400 max-w-xs truncate" title={record.details || record.userAgent}>

@@ -781,7 +781,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       <div className="sr-only" aria-hidden="true">
         <span>رفيقك في الحياة، والتعلم، والعمل</span>
         <span>العالم أقرب إليك، خطوة بخطوة.</span>
-        <span>Your Everyday Accessibility Companion</span>
+        <span>{L('Your Everyday Accessibility Companion')}</span>
         <span>Rafiqi empowers people of all abilities with assistive AI across seeing, reading, creating, moving, and communicating (الرؤية، القراءة، العمل، التنقل، والتواصل).</span>
         <span>Accessible by Design · تصميم ميسر للجميع</span>
         <span>Multimodal AI · ذكاء اصطناعي متعدد الوسائط</span>

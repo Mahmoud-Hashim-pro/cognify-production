@@ -4,6 +4,7 @@ import { RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { askTextWithPrompt, readImageWithPrompt } from '../lib/visionRead';
+import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 /**
  * Ask a follow-up question about a scan the user just made. Sends the question
@@ -11,14 +12,17 @@ import { askTextWithPrompt, readImageWithPrompt } from '../lib/visionRead';
  */
 export default function FollowUpAsk({
   isAr,
+  lang,
   imageDataUrl,
   contextText,
 }: {
-  isAr: boolean;
+  isAr?: boolean;
+  lang?: UiLang;
   imageDataUrl?: string | null;
   contextText: string;
 }) {
-  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+  const uiLang: UiLang = lang ?? (isAr ? 'ar' : 'en');
+  const loc = (en: string, ar: string, fr?: string) => (uiLang === 'ar' ? ar : uiLang === 'fr' ? fr || frOf(en) : en);
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState<{ q: string; a: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -31,8 +35,10 @@ export default function FollowUpAsk({
     setError(null);
     const history = turns.map((t) => `Q: ${t.q}\nA: ${t.a}`).join('\n');
     const prompt =
-      (isAr
+      (uiLang === 'ar'
         ? 'أنت بتساعد شخص كفيف. جاوب على سؤاله عن الصورة أو النص ده بالعربية المصرية البسيطة وباختصار. لو الإجابة مش ظاهرة قل إنك مش متأكد ولا تخمن. ماتدّيش نصيحة طبية ولا تقول إن حاجة آمنة.'
+        : uiLang === 'fr'
+        ? "Vous aidez une personne aveugle. Répondez à sa question sur cette image ou ce texte en français simple et court. Si la réponse n'est pas visible, dites que vous n'êtes pas sûr et ne devinez pas. Ne donnez aucun conseil médical et ne dites jamais qu'une chose est sans danger."
         : 'You are helping a blind person. Answer their question about this image or text in plain, short language. If the answer is not visible, say you are not sure and do not guess. Give no medical advice and never say something is safe.') +
       `\n\nEarlier result:\n${contextText}\n` +
       (history ? `\nEarlier questions:\n${history}\n` : '') +
@@ -82,7 +88,7 @@ export default function FollowUpAsk({
           <div key={i} className="p-3 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1">
             <p className="text-xs text-[#94A3B8]">{t.q}</p>
             <p className="text-sm text-[#F8FAFC] whitespace-pre-wrap">{t.a}</p>
-            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(t.a, isAr ? 'ar-SA' : 'en-US'); }} className="text-xs font-bold text-[#4B9FE1] hover:text-white flex items-center gap-1 cursor-pointer" iconClassName="w-3.5 h-3.5" label={loc('Listen', 'استمع')} />
+            <ListenButton isAr={uiLang === 'ar'} lang={uiLang} onSpeak={() => { stopSpeaking(); speak(t.a, speechLocaleOf(uiLang)); }} className="text-xs font-bold text-[#4B9FE1] hover:text-white flex items-center gap-1 cursor-pointer" iconClassName="w-3.5 h-3.5" label={loc('Listen', 'استمع', 'Écouter')} />
           </div>
         ))}
       </div>

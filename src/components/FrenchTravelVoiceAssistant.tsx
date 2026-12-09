@@ -25,7 +25,7 @@ import {
   Info
 } from 'lucide-react';
 import { speak as speakText, cancelSpeech, hasFrenchVoice } from '../lib/tts';
-import { localize, isArabicLocale } from '../lib/translations';
+import { L, localize, isArabicLocale } from '../lib/translations';
 import { UserProfile } from '../types';
 import { geminiService } from '../services/geminiService';
 import { toast } from './Toast';
@@ -840,7 +840,7 @@ Return STRICT JSON:
                       speakText("Pouvez-vous parler plus lentement s'il vous plaît ?", 'French');
                     }}
                     className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
-                    title="Ask them to speak slower"
+                    title={L('Ask them to speak slower')}
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
                     <span>🗣️ {localize(profile.language, 'Speak Slower', 'تحدث ببطء')}</span>
@@ -851,7 +851,7 @@ Return STRICT JSON:
                       speakText("Excusez-moi, je ne parle pas bien français", 'French');
                     }}
                     className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
-                    title="Say: I don't speak French well"
+                    title={L("Say: I don't speak French well")}
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
                     <span>🇫🇷 {localize(profile.language, "I don't speak French", 'لا أتحدث الفرنسية')}</span>
@@ -889,7 +889,7 @@ Return STRICT JSON:
                         })
                       }
                       className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#38BDF8] hover:border-[#4A1224]/50 transition-all flex items-center gap-1.5 text-xs font-bold active:scale-95 shadow-inner"
-                      title="Show Giant Fullscreen Card to French person"
+                      title={L('Show Giant Fullscreen Card to French person')}
                     >
                       <Maximize2 className="w-4 h-4" />
                       <span className="hidden sm:inline">
@@ -1001,14 +1001,14 @@ Return STRICT JSON:
                               ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                               : 'bg-[#080409] border border-[#4A1224]/60 hover:border-[#38BDF8]/40 hover:text-[#38BDF8] text-slate-400'
                           }`}
-                          title="Listen in French"
+                          title={L('Listen in French')}
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setFullscreenCard(phrase)}
                           className="p-2.5 rounded-xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-400 hover:text-white transition-all active:scale-95"
-                          title="Show Fullscreen Card"
+                          title={L('Show Fullscreen Card')}
                         >
                           <Maximize2 className="w-4 h-4" />
                         </button>

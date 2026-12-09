@@ -19,7 +19,7 @@ import { toast, ToastContainer } from "./components/Toast";
 import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
-import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
+import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage } from "./lib/translations";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -1124,12 +1124,18 @@ export default function App() {
     }
   };
 
+  // The header's language switch used to change React state only, so the choice was lost on
+  // the next reload for every account. Save it here, the same way the accessibility settings
+  // page does, and put it back if the write fails so the screen never shows an unsaved choice.
   const updateLanguage = async (language: UserProfile['language']) => {
     if (!user || !profile) return;
     const path = `users/${user.uid}`;
+    const previous = profile.language;
+    setProfile((prev) => (prev ? { ...prev, language } : prev));
     try {
       await setDoc(doc(db, path), cleanDataForFirestore({ language }), { merge: true });
     } catch (error) {
+      setProfile((prev) => (prev ? { ...prev, language: previous } : prev));
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
   };
@@ -1173,7 +1179,7 @@ export default function App() {
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
           <AlertCircle className="w-10 h-10 text-sky-400" />
           <p className="text-slate-300 text-sm leading-relaxed">
-            Couldn't reach your profile. Check your connection and try again — your data is safe.
+            {L("Couldn't reach your profile. Check your connection and try again — your data is safe.")}
             <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
           </p>
           <button
@@ -1644,6 +1650,7 @@ export default function App() {
             isDarkMode={isDarkMode}
             toggleTheme={toggleTheme}
             setProfile={setProfile}
+            onLanguageChange={(lang) => updateLanguage(lang as UserProfile['language'])}
             onLogout={handleLogout}
           />
 
@@ -1656,7 +1663,7 @@ export default function App() {
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">
                   <Loader2 className="w-8 h-8 text-teal-400 animate-spin" aria-hidden="true" />
-                  <span className="sr-only">Loading view...</span>
+                  <span className="sr-only">{L('Loading view...')}</span>
                 </div>
               }
             >

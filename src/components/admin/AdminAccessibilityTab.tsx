@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, AccessibilityMode } from "../../types";
 import { toast } from "../Toast";
 import {
@@ -66,7 +67,7 @@ export default function AdminAccessibilityTab({
   copyToClipboard,
   isArabic = false,
 }: AdminAccessibilityTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [searchTerm, setSearchTerm] = useState("");
 
   const a11yAll = users.filter(isAccessibilityUser);
@@ -85,7 +86,11 @@ export default function AdminAccessibilityTab({
 
   const copyA11yEmails = async () => {
     const emails = a11yAll.map(u => u.email).filter(Boolean).join(', ');
-    await copyToClipboard(emails, isArabic ? `تم نسخ ${a11yAll.length} بريد إلكتروني.` : `${a11yAll.length} email(s) copied to clipboard.`);
+    await copyToClipboard(emails, isArabic
+      ? `تم نسخ ${a11yAll.length} بريد إلكتروني.`
+      : isFrenchActive()
+        ? `${a11yAll.length} e-mail${a11yAll.length === 1 ? '' : 's'} copié${a11yAll.length === 1 ? '' : 's'} dans le presse-papiers.`
+        : `${a11yAll.length} email(s) copied to clipboard.`);
   };
 
   const seenIdle = new Set<string>();
@@ -224,7 +229,9 @@ export default function AdminAccessibilityTab({
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-tight">{t('Requires Follow-up', 'يحتاجون متابعة')}</h3>
               <p className="text-xs font-medium text-slate-400">
-                {isArabic ? `${idleUsers.length} مستخدم غير نشط منذ أكثر من 14 يوم. تواصلي معهم للاطمئنان على وسائل الوصول.` : `${idleUsers.length} user${idleUsers.length === 1 ? '' : 's'} inactive for 14+ days. Reach out to verify accessibility accommodations.`}
+                {isArabic ? `${idleUsers.length} مستخدم غير نشط منذ أكثر من 14 يوم. تواصلي معهم للاطمئنان على وسائل الوصول.` : isFrenchActive()
+                  ? `${idleUsers.length} utilisateur${idleUsers.length === 1 ? '' : 's'} inactif${idleUsers.length === 1 ? '' : 's'} depuis plus de 14 jours. Contactez-les pour vérifier les aménagements d'accessibilité.`
+                  : `${idleUsers.length} user${idleUsers.length === 1 ? '' : 's'} inactive for 14+ days. Reach out to verify accessibility accommodations.`}
               </p>
             </div>
           </div>
@@ -259,7 +266,7 @@ export default function AdminAccessibilityTab({
               return (
                 <div key={key} className="flex items-center gap-3">
                   <meta.Icon className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span className="w-28 text-xs font-bold text-slate-200 shrink-0">{isArabic ? 'بصري' : meta.label}</span>
+                  <span className="w-28 text-xs font-bold text-slate-200 shrink-0">{isArabic ? 'بصري' : t(meta.label, 'بصري')}</span>
                   <div className="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
                     <div className={`h-full ${meta.bar} rounded-full transition-all`} style={{ width: `${(count / maxDisability) * 100}%` }} />
                   </div>
@@ -275,7 +282,7 @@ export default function AdminAccessibilityTab({
           <div className="flex flex-wrap gap-2.5">
             {modeCounts.map(({ mode, label, cls, count }) => (
               <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${cls}`}>
-                {isArabic ? 'بصري' : label}
+                {isArabic ? 'بصري' : t(label, 'بصري')}
                 <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-xl font-mono text-white">{count}</span>
               </span>
             ))}

@@ -51,7 +51,7 @@ import {
   Info,
 } from 'lucide-react';
 import { UserProfile } from '../types';
-import { localize, isArabicLocale, L } from '../lib/translations';
+import { localize, isArabicLocale, L, uiLangOf } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { toast } from './Toast';
 import HandwritingReader from './HandwritingReader';
@@ -689,7 +689,7 @@ ${incomingMessageText}`;
                 </div>
               </div>
 
-              <HandwritingReader isAr={isAr} />
+              <HandwritingReader lang={uiLangOf(profile.language)} />
             </div>
           </div>
         )}

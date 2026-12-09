@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, CognitiveLevel, AccountPath } from "../../types";
 import { Users, Sparkles, Activity, Heart, Brain, GraduationCap, BookOpen } from "lucide-react";
 import { sectionOf, isAccessibilityUser } from "../../lib/access";
@@ -29,7 +30,7 @@ const LEVEL_AR: Record<string, string> = { 'Basic': 'مبتدئ', 'Intermediate'
 const LANG_AR: Record<string, string> = { 'Egyptian Ammiya': 'عامية مصرية', 'Arabic': 'العربية', 'English': 'الإنجليزية', 'French': 'الفرنسية', 'Spanish': 'الإسبانية', 'Not set': 'غير محددة' };
 
 export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnalyticsTabProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const a11yCount = useMemo(() => users.filter(isAccessibilityUser).length, [users]);
 
   const sectionCounts = useMemo(() => {
@@ -76,7 +77,7 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
               return (
                 <div key={lvl} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-200">{isArabic ? (LEVEL_AR[lvl] || lvl) : lvl}</span>
+                    <span className="text-slate-200">{isArabic ? (LEVEL_AR[lvl] || lvl) : t(lvl, lvl)}</span>
                     <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
                   </div>
                   <div className="h-2 bg-slate-800 rounded-full overflow-hidden">

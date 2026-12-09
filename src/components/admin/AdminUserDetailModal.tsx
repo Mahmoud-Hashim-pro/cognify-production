@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { UserProfile, CognitiveLevel, LoginHistoryRecord } from "../../types";
 import {
   User as UserIcon, Eye, Copy, X, Globe, MessageSquare, ListTodo, FileJson,
@@ -57,7 +58,7 @@ export default function AdminUserDetailModal({
   onUpdateCountry,
   copyToClipboard,
 }: AdminUserDetailModalProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   const [modalTab, setModalTab] = useState<'profile' | 'chats' | 'tasks' | 'logins' | 'raw'>('profile');
   const [userLoginHistory, setUserLoginHistory] = useState<LoginHistoryRecord[]>([]);
   const [loadingLogins, setLoadingLogins] = useState(false);
@@ -85,7 +86,18 @@ export default function AdminUserDetailModal({
   }, [user.uid]);
 
   const modalPresence = getUserPresenceStatus(user);
-  const presenceText = isArabic ? (modalPresence.labelAr || modalPresence.label) : modalPresence.label;
+  const frPresenceLabel = (label: string, minutesAgo: number) => {
+    const fixed = frOf(label);
+    if (fixed !== label) return fixed;
+    if (minutesAgo < 60) return `il y a ${minutesAgo} min`;
+    const hours = Math.floor(minutesAgo / 60);
+    return hours < 24 ? `il y a ${hours} h` : `il y a ${Math.floor(hours / 24)} j`;
+  };
+  const presenceText = isArabic
+    ? (modalPresence.labelAr || modalPresence.label)
+    : isFrenchActive()
+      ? frPresenceLabel(modalPresence.label, modalPresence.minutesAgo)
+      : modalPresence.label;
   const isSuperAdmin = isSuperAdminUser(callerProfile);
 
   return (
@@ -127,7 +139,7 @@ export default function AdminUserDetailModal({
               )}
               <span
                 className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-slate-900 ${modalPresence.dotCls}`}
-                title={isArabic ? `الحالة المباشرة: ${presenceText}` : `Live Status: ${modalPresence.label}`}
+                title={isArabic ? `الحالة المباشرة: ${presenceText}` : isFrenchActive() ? `Statut en direct : ${presenceText}` : `Live Status: ${modalPresence.label}`}
               />
             </div>
             <div className="min-w-0">
@@ -138,7 +150,7 @@ export default function AdminUserDetailModal({
                 <span className="text-xs font-medium text-slate-400 truncate">{user.email}</span>
                 <button
                   type="button"
-                  onClick={() => copyToClipboard(user.uid, isArabic ? `تم نسخ معرّف Firebase: ${user.uid}` : `Firebase UID copied: ${user.uid}`)}
+                  onClick={() => copyToClipboard(user.uid, isArabic ? `تم نسخ معرّف Firebase: ${user.uid}` : isFrenchActive() ? `Identifiant Firebase copié : ${user.uid}` : `Firebase UID copied: ${user.uid}`)}
                   className="inline-flex items-center gap-1 font-mono text-xs text-slate-400 hover:text-[#4B9FE1] bg-slate-800/80 px-2 py-0.5 rounded transition-colors"
                   title={t('Copy Firebase UID', 'نسخ معرّف Firebase')}
                 >
@@ -162,9 +174,9 @@ export default function AdminUserDetailModal({
         <div className="flex border-b border-[#16395E]/60 bg-[#082344]/95 px-6 gap-2">
           {[
             { id: 'profile', label: t('Overview & Details', 'نظرة عامة والتفاصيل'), icon: UserIcon },
-            { id: 'logins', label: userLoginHistory.length > 0 ? (isArabic ? `تسجيلات الدخول (${userLoginHistory.length})` : `Logins (${userLoginHistory.length})`) : t('Login History', 'سجل الدخول'), icon: Globe },
-            { id: 'chats', label: isArabic ? `المحادثات (${user.chatThreads?.length || 0})` : `Chats (${user.chatThreads?.length || 0})`, icon: MessageSquare },
-            { id: 'tasks', label: isArabic ? `المهام (${user.tasks?.length || 0})` : `Tasks (${user.tasks?.length || 0})`, icon: ListTodo },
+            { id: 'logins', label: userLoginHistory.length > 0 ? (isArabic ? `تسجيلات الدخول (${userLoginHistory.length})` : isFrenchActive() ? `Connexions (${userLoginHistory.length})` : `Logins (${userLoginHistory.length})`) : t('Login History', 'سجل الدخول'), icon: Globe },
+            { id: 'chats', label: isArabic ? `المحادثات (${user.chatThreads?.length || 0})` : isFrenchActive() ? `Conversations (${user.chatThreads?.length || 0})` : `Chats (${user.chatThreads?.length || 0})`, icon: MessageSquare },
+            { id: 'tasks', label: isArabic ? `المهام (${user.tasks?.length || 0})` : isFrenchActive() ? `Tâches (${user.tasks?.length || 0})` : `Tasks (${user.tasks?.length || 0})`, icon: ListTodo },
             { id: 'raw', label: 'Raw JSON', icon: FileJson },
           ].map(({ id, label, icon: Icon }) => (
             <button
@@ -200,7 +212,7 @@ export default function AdminUserDetailModal({
                       {modalPresence.status === 'online'
                         ? t('User is actively on Rafiqi right now.', 'المستخدم متصل برفيقي الآن.')
                         : modalPresence.status === 'away'
-                        ? (isArabic ? `آخر تفاعل مسجل منذ ~${modalPresence.minutesAgo} دقيقة.` : `Last recorded interaction was ~${modalPresence.minutesAgo} minutes ago.`)
+                        ? (isArabic ? `آخر تفاعل مسجل منذ ~${modalPresence.minutesAgo} دقيقة.` : isFrenchActive() ? `Dernière interaction enregistrée il y a ~${modalPresence.minutesAgo} minutes.` : `Last recorded interaction was ~${modalPresence.minutesAgo} minutes ago.`)
                         : t('User is currently offline.', 'المستخدم غير متصل حالياً.')}
                     </span>
                   </div>
@@ -227,7 +239,7 @@ export default function AdminUserDetailModal({
                 </div>
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
                   <div className="text-xs font-bold text-slate-400 uppercase">{t('Cognitive Level', 'المستوى المعرفي')}</div>
-                  <div className="text-sm font-black text-white mt-1.5 uppercase">{isArabic ? ({ Basic: 'أساسي', Intermediate: 'متوسط', Advanced: 'متقدم' }[(user.level || 'Intermediate') as string] || user.level) : (user.level || 'Intermediate')}</div>
+                  <div className="text-sm font-black text-white mt-1.5 uppercase">{isArabic ? ({ Basic: 'أساسي', Intermediate: 'متوسط', Advanced: 'متقدم' }[(user.level || 'Intermediate') as string] || user.level) : t(user.level || 'Intermediate', user.level || 'Intermediate')}</div>
                 </div>
                 <div className="bg-[#0A2342] p-4 rounded-2xl border border-[#16395E]/60">
                   <div className="text-xs font-bold text-slate-400 uppercase">{t('Section', 'القسم')}</div>
@@ -385,7 +397,7 @@ export default function AdminUserDetailModal({
                     ))}
                   </select>
                   <a
-                    href={`mailto:${user.email}?subject=${isArabic ? 'رسالة من إدارة رفيقي' : 'Message from Rafiqi Admin'}`}
+                    href={`mailto:${user.email}?subject=${isArabic ? 'رسالة من إدارة رفيقي' : isFrenchActive() ? "Message de l'administration Rafiqi" : 'Message from Rafiqi Admin'}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-xl hover:bg-slate-700 transition-colors border border-[#16395E]/50"
                   >
                     <Mail className="w-3.5 h-3.5" /> {t('Send Email', 'إرسال إيميل')}

@@ -406,7 +406,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
               <div className="text-xs text-rose-200 leading-relaxed">
                 {isArabic
                   ? <><strong>تحذير نهائي:</strong> تنفيذ هذا الإجراء يبدأ محواً شاملاً في كل قواعد بيانات التعلم. سجلات المحادثات والمرحلة المعرفية وملفات الإتقان والذاكرة المكانية هتمسح نهائياً وميرجعوش.</>
-                  : <><strong>Permanent Cascade Warning:</strong> Initiating this action triggers cascade erasure across all learning databases. Chat logs, cognitive stage vectors, mastery profiles, and personal spatial memory files will be permanently purged.</>}
+                  : <><strong>{L('Permanent Cascade Warning:')}</strong> {L('Initiating this action triggers cascade erasure across all learning databases. Chat logs, cognitive stage vectors, mastery profiles, and personal spatial memory files will be permanently purged.')}</>}
               </div>
             </div>
 
@@ -423,7 +423,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   <span>
                     {isArabic
                       ? <>أؤكد إني عايز أمسح كل بيانات الطالب <code className="text-white font-mono">{activeStudent.uid}</code> نهائياً بلا رجعة.</>
-                      : <>I confirm that I want to irrevocably erase all data for student <code className="text-white font-mono">{activeStudent.uid}</code>.</>}
+                      : <>{L('I confirm that I want to irrevocably erase all data for student')} <code className="text-white font-mono">{activeStudent.uid}</code>.</>}
                   </span>
                 </label>
 
@@ -489,7 +489,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Every security action is cryptographically chained to previous entries via SHA-256 block hashing.
+                  {L('Every security action is cryptographically chained to previous entries via SHA-256 block hashing.')}
                 </p>
               </div>
 

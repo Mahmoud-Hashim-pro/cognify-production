@@ -3,7 +3,7 @@ import { prepareArabicForSpeech } from "../lib/tts";
 import { createPortal } from "react-dom";
 import { AccessibilityMode, UserProfile } from "../types";
 import { toast } from "./Toast";
-import { localize } from "../lib/translations";
+import { L, localize } from "../lib/translations";
 import {
   Mic,
   MicOff,
@@ -792,8 +792,8 @@ export default function AccessibilityOverlay({
                     setIsSpeaking(false);
                   }}
                   className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 bg-danger-soft border-danger/20 text-danger hover:bg-danger-soft"
-                  title="Stop AI Voice"
-                  aria-label="Stop AI Voice"
+                  title={L('Stop AI Voice')}
+                  aria-label={L('Stop AI Voice')}
                 >
                   <VolumeX className="w-6 h-6" />
                 </button>

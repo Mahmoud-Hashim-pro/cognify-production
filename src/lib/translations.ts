@@ -1657,6 +1657,13 @@ export function localize(language: string | undefined, en: string, ar?: string):
 }
 
 Object.assign(EXTRA.French ?? (EXTRA.French = {}), FR_UI);
+// Some FR_UI entries are written with an escaped "\n" while the call site passes a real
+// newline, so an exact lookup never matched them and French fell back to English. Register
+// the real-newline form too; an entry already keyed by a real newline is left alone.
+for (const [frKey, frValue] of Object.entries(FR_UI)) {
+  const realNewlineKey = frKey.split('\\n').join('\n');
+  if (realNewlineKey !== frKey && !EXTRA.French[realNewlineKey]) EXTRA.French[realNewlineKey] = frValue.split('\\n').join('\n');
+}
 
 // ── Active UI language (module-level) so plain "isAr ? ar : en" call sites can ──
 // show French without every component being rewritten. App sets it on render.
@@ -1681,3 +1688,17 @@ export function hasFrench(en: string): boolean {
 
 /** French lookup that does not depend on the active UI language (for tools with their own language switch). */
 export const frOf = (en: string): string => EXTRA.French?.[en] || en;
+
+/** The app's UI language as a plain code, for components that take a language value. */
+export type UiLang = 'ar' | 'en' | 'fr';
+
+export function uiLangOf(language: string | undefined | null): UiLang {
+  if (isArabicLocale(language)) return 'ar';
+  if (isFrenchLocale(language)) return 'fr';
+  return 'en';
+}
+
+/** The locale to hand the speech engine for a UI language. */
+export function speechLocaleOf(lang: UiLang): string {
+  return lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US';
+}
