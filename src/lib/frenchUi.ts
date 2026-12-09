@@ -789,7 +789,7 @@ export const FR_UI: Record<string, string> = {
  "Create Your Account": "Créez votre compte",
  "Direct Google Sign-In (No Pop-ups)": "Connexion Google directe (sans fenêtre)",
  "Email Address": "Adresse e-mail",
- "Enter password (min 8 chars)": "Saisissez le mot de passe (8 caractères min.)",
+ "8 characters minimum": "8 caractères minimum",
  "Enter your registered email to receive a recovery link.": "Saisissez votre e-mail enregistré pour recevoir un lien de récupération.",
  "Forgot password?": "Mot de passe oublié ?",
  "Google Login requires an authorized domain. Please use Email & Password below.": "La connexion Google exige un domaine autorisé. Utilisez l'e-mail et le mot de passe ci-dessous.",
