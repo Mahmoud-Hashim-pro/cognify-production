@@ -402,10 +402,14 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
  */
 export function getRouteAnnouncement(route: RouteState, lang?: string): string {
   const isAr = lang === 'Arabic' || lang === 'Egyptian Ammiya' || lang === 'ar';
+  const isFr = lang === 'French' || lang === 'fr' || lang === 'fr-FR';
   const title = getRouteTitle(route, lang);
 
   if (isAr) {
     return `تم الانتقال إلى ${title}.`;
+  }
+  if (isFr) {
+    return `Navigation vers ${title}.`;
   }
   return `Navigated to ${title}.`;
 }
