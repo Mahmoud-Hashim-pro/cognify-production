@@ -1419,7 +1419,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           // app — this review comes from the SAME provider chain that wrote the
           // answer (Gemini → Groq → xAI), so calling it a "ChatGPT Assessment"
           // attributed our own output to a competitor's product.
-          comparisons: [...existing, { modelName: localize(profile.language, "Second Opinion", "رأي تانٍ"), content: comparisonText }]
+          comparisons: [...existing, { modelName: localize(profile.language, "Second Opinion", "رأي تاني"), content: comparisonText }]
         };
       }
       return m;
@@ -2201,13 +2201,12 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                           className="w-full text-start px-2.5 py-2 rounded-xl text-xs font-bold text-[#94A3B8] hover:bg-[#17355C] hover:text-[#F8FAFC] flex items-center gap-2 transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] disabled:opacity-50"
                                         >
                                           <Scale className="w-3.5 h-3.5 text-[#4B9FE1]" aria-hidden="true" />
-                                          <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تانٍ')}</span>
+                                          <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تاني')}</span>
                                         </button>
                                       </div>
                                     </>
                                   )}
                                 </div>
-
                               </div>
                               )}
 

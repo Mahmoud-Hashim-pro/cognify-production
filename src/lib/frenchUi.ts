@@ -4876,5 +4876,11 @@ export const FR_UI: Record<string, string> = {
  "Large (20px)": "Grand (20px)",
  "Disable Warm Reading Mode": "Désactiver le mode de lecture chaleureux",
  "Enable Eye-Comfort Warm Reading Mode (Anti-Blue Light)": "Activer le mode lecture confort (anti lumière bleue)",
+ "Notifications": "Notifications",
+ "General & System": "Général et système",
+ "Reading & History": "Lecture et historique",
+ "Privacy": "Confidentialité",
+ "The text file is empty or unreadable. Try another file.": "Le fichier texte est vide ou illisible. Essayez un autre fichier.",
+ "We could not read this document. Try another file or check that it is not password protected.": "Nous n'avons pas pu lire ce document. Essayez un autre fichier ou vérifiez qu'il n'est pas protégé par un mot de passe.",
 };
 

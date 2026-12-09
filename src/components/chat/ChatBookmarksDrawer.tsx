@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Bookmark, X, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
 import { L, isArabicLocale, localize } from '../../lib/translations';
 import { toast } from '../Toast';
+import { pedagogyLabel } from '../../lib/adaptiveLearning';
 
 export interface BookmarkedInsight {
   id: string;
@@ -111,9 +112,9 @@ export default function ChatBookmarksDrawer({
                         <Sparkles className="w-3 h-3 text-[#0A96A5]" />
                         {new Date(b.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
-                      {b.pedagogyStyle && (
+                      {pedagogyLabel(b.pedagogyStyle, language) && (
                         <span className="px-1.5 py-0.5 rounded bg-[#2D0B16] text-[#0A96A5] border border-[#16395E]/60 font-semibold text-xs">
-                          {b.pedagogyStyle}
+                          {pedagogyLabel(b.pedagogyStyle, language)}
                         </span>
                       )}
                     </div>
