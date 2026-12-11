@@ -3841,6 +3841,7 @@ export const FR_UI: Record<string, string> = {
  "Reading document \"{name}\"...": "Lecture du document « {name} »…",
  "Reading page {done} of {total}...": "Lecture de la page {done} sur {total}…",
  "Page {page} of {total}": "Page {page} sur {total}",
+ "🔒 Message history was encrypted in another session or on a different device. You can sync your device vault recovery key in Settings to view this conversation.": "🔒 L'historique des messages a été chiffré dans une autre session ou sur un autre appareil. Vous pouvez synchroniser la clé de récupération de votre coffre d'appareil depuis les Paramètres pour afficher cette conversation.",
  "Document Reader": "Lecteur de documents",
  "Verbatim": "Mot à mot",
  "Parent": "Parent",
