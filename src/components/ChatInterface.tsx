@@ -1415,7 +1415,12 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
     let comparisonText = '';
     try {
-      comparisonText = await generateBenchmarkComparison(message.content, userPrompt, profile);
+      // The provider chain can hang without rejecting, which is what made this
+      // look like a dead button. Cap the wait so the user always gets an answer.
+      comparisonText = await Promise.race([
+        generateBenchmarkComparison(message.content, userPrompt, profile),
+        new Promise<string>((_, reject) => setTimeout(() => reject(new Error('timeout')), 45000)),
+      ]);
     } catch (err) {
       // Without this the button stayed on "Reviewing…" for good and the failure was invisible.
       console.warn('[ChatInterface] second opinion failed:', err);
@@ -2126,6 +2131,16 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   >
                                     {speakingMessageId === m.id ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
                                   </button>
+                                )}
+                                {comparingId === m.id && (
+                                  <span
+                                    role="status"
+                                    aria-live="polite"
+                                    className="text-xs font-bold px-2.5 py-1 min-h-[44px] rounded-xl border border-[#24476F] bg-[#17355C] text-[#94A3B8] flex items-center gap-1"
+                                  >
+                                    <Scale className="w-3.5 h-3.5 animate-pulse" aria-hidden="true" />
+                                    {localize(profile.language, 'Getting a second opinion…', 'بنجيب رأي تاني…')}
+                                  </span>
                                 )}
                                 <button
                                   type="button"
