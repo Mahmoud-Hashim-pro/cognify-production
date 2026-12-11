@@ -3840,6 +3840,7 @@ export const FR_UI: Record<string, string> = {
  "Product, Barcode & Expiry": "Produit, code-barres et péremption",
  "All": "Tous",
  "People": "Personnes",
+ "Reader": "Lecteur",
  "Document Reader": "Lecteur de documents",
  "Verbatim": "Mot à mot",
  "Parent": "Parent",
