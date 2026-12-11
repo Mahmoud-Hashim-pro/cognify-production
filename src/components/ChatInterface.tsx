@@ -1395,7 +1395,12 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   const [comparingId, setComparingId] = useState<string | null>(null);
 
   const handleCompareAI = async (message: Message) => {
-    if (!profile.uid || !profile.activeThreadId) return;
+    // A missing thread used to make this a silent no-op: the menu closed and
+    // nothing happened, which reads as a broken button.
+    if (!profile.uid || !profile.activeThreadId) {
+      toast.info(localize(profile.language, 'Send a message first, then ask for a second opinion.', 'ابعت رسالة الأول، وبعدين اطلب رأي تاني.'));
+      return;
+    }
     setComparingId(message.id);
 
     // Find the previous user message
@@ -1408,8 +1413,22 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
       }
     }
 
-    const comparisonText = await generateBenchmarkComparison(message.content, userPrompt, profile);
-    
+    let comparisonText = '';
+    try {
+      comparisonText = await generateBenchmarkComparison(message.content, userPrompt, profile);
+    } catch (err) {
+      // Without this the button stayed on "Reviewing…" for good and the failure was invisible.
+      console.warn('[ChatInterface] second opinion failed:', err);
+      setComparingId(null);
+      toast.error(localize(profile.language, 'The second opinion did not come back. Try again in a moment.', 'رأي تاني مجاش. جرّب تاني بعد شوية.'));
+      return;
+    }
+    if (!comparisonText || !comparisonText.trim()) {
+      setComparingId(null);
+      toast.error(localize(profile.language, 'The second opinion came back empty. Try again.', 'رأي تاني رجع فاضي. جرّب تاني.'));
+      return;
+    }
+
     const updatedMessages = messages.map(m => {
       if (m.id === message.id) {
         const existing = m.comparisons || [];
@@ -1437,7 +1456,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   const handleReactToMessage = async (messageId: string, reactionType: 'up' | 'down') => {
-    if (!profile.uid || !profile.activeThreadId) return;
+    if (!profile.uid || !profile.activeThreadId) {
+      toast.info(localize(profile.language, 'Send a message first, then rate the answer.', 'ابعت رسالة الأول، وبعدين قيّم الإجابة.'));
+      return;
+    }
 
     let appliedReaction: 'up' | 'down' | undefined = undefined;
     const updatedMessages = messages.map(m => {
@@ -1700,7 +1722,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
             type="button"
             onClick={() => setIsBookmarksOpen(true)}
             className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-            aria-label={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
+            aria-label={
+              bookmarkedInsights.length > 0
+                ? localize(profile.language, `Saved insights, ${bookmarkedInsights.length} pinned`, `بنك الأفكار المحفوظة، ${bookmarkedInsights.length} مثبتة`)
+                : localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')
+            }
             title={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
           >
             <Bookmark className="w-4 h-4" />
@@ -2092,7 +2118,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                         ? localize(profile.language, 'Stop', 'إيقاف')
                                         : localize(profile.language, 'Listen', 'استماع')
                                     }
-                                    className={`w-9 h-9 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                    className={`w-11 h-11 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                       speakingMessageId === m.id
                                         ? 'bg-rose-600 text-white border-rose-500 shadow-sm animate-pulse'
                                         : 'text-[#94A3B8] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
@@ -2104,7 +2130,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 <button
                                   type="button"
                                   onClick={() => handleReactToMessage(m.id, 'up')}
-                                  className={`text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                  className={`text-xs font-bold px-2.5 py-1 min-h-[44px] rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                     m.reaction === 'up'
                                       ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
                                       : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
@@ -2119,11 +2145,35 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   onClick={() => {
                                     // A generated image is delivered as an attachment and rendered in
                                     // the bubble, so its URL must not be pasted into the clipboard.
-                                    navigator.clipboard?.writeText(stripGeneratedImageLinks(m.content)).then(
-                                      () => toast.success(localize(profile.language, 'Copied', 'تم النسخ'))
-                                    );
+                                    // Clipboard access is missing in some webviews and rejects in others,
+                                    // and this used to fail silently: the button said Copy and nothing
+                                    // reached the clipboard with no word to the user.
+                                    const text = stripGeneratedImageLinks(m.content);
+                                    const done = () => toast.success(localize(profile.language, 'Copied', 'تم النسخ'));
+                                    const failed = () => toast.error(localize(profile.language, 'Could not copy. Select the answer text and copy it manually.', 'مقدرناش ننسخ. حدد نص الإجابة وانسخه بنفسك.'));
+                                    const fallback = () => {
+                                      try {
+                                        const area = document.createElement('textarea');
+                                        area.value = text;
+                                        area.setAttribute('readonly', '');
+                                        area.style.position = 'fixed';
+                                        area.style.opacity = '0';
+                                        document.body.appendChild(area);
+                                        area.select();
+                                        const ok = document.execCommand('copy');
+                                        document.body.removeChild(area);
+                                        if (ok) done(); else failed();
+                                      } catch {
+                                        failed();
+                                      }
+                                    };
+                                    if (navigator.clipboard?.writeText) {
+                                      navigator.clipboard.writeText(text).then(done).catch(fallback);
+                                    } else {
+                                      fallback();
+                                    }
                                   }}
-                                  className="text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="text-xs font-bold px-2.5 py-1 min-h-[44px] rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                   title={localize(profile.language, 'Copy answer', 'نسخ الإجابة')}
                                 >
                                   <Copy className="w-3.5 h-3.5" />
@@ -2148,7 +2198,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                     aria-label={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
                                     title={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
                                     onClick={() => setOpenActionsId(openActionsId === m.id ? null : m.id)}
-                                    className={`text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                    className={`text-xs font-bold px-2.5 py-1 min-h-[44px] rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                       openActionsId === m.id
                                         ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
                                         : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
