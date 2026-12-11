@@ -1157,10 +1157,24 @@ export default function AudioDocumentIntelligenceView({
       const epubRes = await extractTextFromEpub(arrayBuf);
       if (epubRes.valid) {
         setDocText(epubRes.fullText);
-        const pages = epubRes.chapters.map((ch, idx) => ({
-          pageNum: idx + 1,
-          text: ch.content,
-        }));
+        const pages = epubRes.chapters.map((ch, idx) => {
+          // A chapter's heading is often repeated as the first line of its own text,
+          // and the reader already announces the chapter title, so drop the repeat.
+          let text = ch.content || '';
+          const lines = text.split('\n');
+          let first = -1;
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].trim()) { first = i; break; }
+          }
+          if (first >= 0) {
+            const head = lines[first].trim();
+            const next = lines.slice(first + 1).find((l) => l.trim());
+            if (next && next.trim() === head) {
+              text = lines.filter((_, i) => i !== first).join('\n');
+            }
+          }
+          return { pageNum: idx + 1, text };
+        });
         setDocPages(pages);
         setCurrentPage(1);
         setIsDocScanned(false);
