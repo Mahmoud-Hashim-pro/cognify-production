@@ -60,7 +60,7 @@ import {
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
-import { localize, isArabicLocale, L, LF } from '../lib/translations';
+import { localize, isArabicLocale, isFrenchLocale, L, LF } from '../lib/translations';
 import { WordTracker, normalizeWsWithMap, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, whenVoicesReady, splitTextForSpeech } from '../lib/tts';
 import { toast } from './Toast';
@@ -99,6 +99,7 @@ import {
   StructuredStudyNotes,
   CLOUD_PROCESSING_PRIVACY_NOTICE_AR,
   CLOUD_PROCESSING_PRIVACY_NOTICE_EN,
+  canDecodeAudioFile,
 } from '../lib/audioDocumentIntelligenceEngine';
 import {
   validateUploadFile,
@@ -662,7 +663,14 @@ export default function AudioDocumentIntelligenceView({
   const acceptLectureAudioFile = (file: File) => {
     const validation = validateLectureAudioFile(file);
     if (!validation.valid) {
-      const err = isAr ? validation.errorMessageAr : L(validation.errorMessageEn);
+      // A rejection has to arrive in the language the app is in. The English
+      // sentence carries the file name, so the French dictionary could never
+      // match it and the message stayed English inside the French UI.
+      const err = isAr
+        ? validation.errorMessageAr
+        : isFrenchLocale(profile.language)
+        ? validation.errorMessageFr || L(validation.errorMessageEn)
+        : L(validation.errorMessageEn);
       toast.error(err || 'Invalid audio file');
       announce(err || 'Invalid audio file');
       return;
@@ -795,6 +803,21 @@ export default function AudioDocumentIntelligenceView({
   const startTranscription = async () => {
     if (!audioFile) {
       toast.warning(isAr ? 'يرجى اختيار ملف صوتي أولاً' : L('Please select an audio file first'));
+      return;
+    }
+
+    // The extension passing is not the same as the bytes being audio. Check that
+    // the file decodes before spending a transcription run on it, so a renamed
+    // text file gets a clear refusal instead of a "Transcription complete!".
+    const decodable = await canDecodeAudioFile(audioFile);
+    if (!decodable) {
+      const msg = isAr
+        ? 'الملف ده مش ملف صوتي نقدر نقراه. اختار تسجيل MP3 أو WAV أو M4A بيشتغل على جهازك.'
+        : isFrenchLocale(profile.language)
+        ? "Ce fichier n'est pas un audio lisible. Choisissez un enregistrement MP3, WAV ou M4A qui se lit sur votre appareil."
+        : 'That file is not audio we can read. Choose an MP3, WAV or M4A recording that plays on your device.';
+      toast.error(msg);
+      announce(msg);
       return;
     }
 
@@ -1196,7 +1219,9 @@ export default function AudioDocumentIntelligenceView({
 
         const msg = isAr
           ? `تم فتح كتاب EPUB بنجاح: ${epubRes.chapterCount} فصول و ${epubRes.wordCount} كلمة.`
-          : `EPUB opened successfully: ${epubRes.chapterCount} chapters, ${epubRes.wordCount} words.`;
+          : isFrenchLocale(profile.language)
+          ? `Livre EPUB ouvert : ${epubRes.chapterCount} ${epubRes.chapterCount === 1 ? 'chapitre' : 'chapitres'} et ${epubRes.wordCount} ${epubRes.wordCount === 1 ? 'mot' : 'mots'}.`
+          : `EPUB opened successfully: ${epubRes.chapterCount} ${epubRes.chapterCount === 1 ? 'chapter' : 'chapters'}, ${epubRes.wordCount} ${epubRes.wordCount === 1 ? 'word' : 'words'}.`;
         toast.success(msg);
         announce(msg);
       } else {

@@ -2105,6 +2105,27 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 </div>
                               )}
 
+                              {/* Second opinions asked for from the actions menu. They were
+                                  stored on the message and never drawn, so the button looked
+                                  dead even when a comparison came back. */}
+                              {Array.isArray(m.comparisons) && m.comparisons.length > 0 && (
+                                <div className="mt-3 space-y-2">
+                                  {m.comparisons.map((cmp: any, cmpIdx: number) => (
+                                    <div
+                                      key={`${m.id}-comparison-${cmpIdx}`}
+                                      className="rounded-2xl border border-[#24476F] bg-[#112C4F] p-3"
+                                    >
+                                      <p className="text-[11px] font-black tracking-wide uppercase text-[#4B9FE1] mb-1">
+                                        {cmp.modelName || localize(profile.language, 'Second opinion', 'رأي تاني')}
+                                      </p>
+                                      <p className="text-sm leading-relaxed text-[#F8FAFC] whitespace-pre-wrap" dir="auto">
+                                        {cmp.content}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
                               {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
                               {m.id !== 'welcome' && (
                               <div className="flex items-center gap-1.5 flex-wrap pt-1">
@@ -2229,7 +2250,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                         id={`answer-actions-${m.id}`}
                                         role="group"
                                         aria-label={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
-                                        className="absolute bottom-full mb-2 end-0 w-56 bg-[#112C4F] border border-[#24476F] rounded-2xl p-1.5 shadow-2xl z-40 space-y-1"
+                                        className="absolute bottom-full mb-2 start-0 w-56 max-w-[calc(100vw-2rem)] bg-[#112C4F] border border-[#24476F] rounded-2xl p-1.5 shadow-2xl z-40 space-y-1"
                                       >
                                         <button
                                           type="button"

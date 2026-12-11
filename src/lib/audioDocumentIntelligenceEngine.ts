@@ -33,6 +33,7 @@ export interface AudioValidationDetails {
   error?: string;
   errorMessageAr?: string;
   errorMessageEn?: string;
+  errorMessageFr?: string;
 }
 
 const SUPPORTED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.m4a', '.webm', '.ogg', '.aac', '.flac'];
@@ -63,6 +64,7 @@ export function validateLectureAudioFile(file: {
       error: 'EMPTY_FILE',
       errorMessageAr: 'الملف الصوتي فارغ (0 بايت). يرجى اختيار تسجيل صوتي يحتوي على بيانات.',
       errorMessageEn: 'The audio file is empty (0 bytes). Please select a valid recording with content.',
+      errorMessageFr: "Le fichier audio est vide (0 octet). Choisissez un enregistrement qui contient du son.",
     };
   }
 
@@ -75,6 +77,7 @@ export function validateLectureAudioFile(file: {
       error: 'FILE_TOO_LARGE',
       errorMessageAr: `حجم الملف الصوتي كبير جداً (${sizeFormatted}). الحد الأقصى المسموح به هو 50 ميجابايت.`,
       errorMessageEn: `Audio file is too large (${sizeFormatted}). Maximum allowed limit is 50 MB.`,
+      errorMessageFr: `Le fichier audio est trop volumineux (${sizeFormatted}). La limite est de 50 Mo.`,
     };
   }
 
@@ -90,6 +93,7 @@ export function validateLectureAudioFile(file: {
       error: 'UNSUPPORTED_FORMAT',
       errorMessageAr: `صيغة الملف "${file.name}" غير مدعومة. الصيغ الصوتية المدعومة هي: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
       errorMessageEn: `Audio format "${file.name}" is not supported. Supported formats: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
+      errorMessageFr: `Le format audio de « ${file.name} » n'est pas pris en charge. Formats acceptés : MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
     };
   }
 
@@ -105,6 +109,37 @@ export function validateLectureAudioFile(file: {
     sizeFormatted,
     durationEstimateSeconds: estimatedSeconds,
   };
+}
+
+/**
+ * Decides whether the browser can actually decode this file as audio.
+ *
+ * validateLectureAudioFile only reads the name and the MIME type, so a text
+ * file renamed .mp3 sailed through and the app then announced a finished
+ * transcription of it. Here the bytes have to load as real media.
+ */
+export async function canDecodeAudioFile(file: File): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return true;
+  const url = URL.createObjectURL(file);
+  return await new Promise<boolean>((resolve) => {
+    const el = new Audio();
+    let settled = false;
+    let timer: number | undefined;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      el.removeAttribute('src');
+      try { el.load(); } catch { /* nothing to release */ }
+      URL.revokeObjectURL(url);
+      resolve(ok);
+    };
+    timer = window.setTimeout(() => finish(false), 8000);
+    el.preload = 'metadata';
+    el.addEventListener('loadedmetadata', () => finish(true), { once: true });
+    el.addEventListener('error', () => finish(false), { once: true });
+    el.src = url;
+  });
 }
 
 export interface LectureChapter {
@@ -657,6 +692,11 @@ export async function extractTextFromEpub(
 
       // Strip HTML tags and extract readable paragraphs
       const cleanText = rawHtml
+        // The document head carries the chapter title too. Leaving it in meant
+        // every chapter's text began with its own title, and the reader printed
+        // the name twice: once as the chapter heading, once as the first line.
+        .replace(/<head[\s\S]*?<\/head>/gi, '')
+        .replace(/<title[\s\S]*?<\/title>/gi, '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
         .replace(/<br\s*[\/]?>/gi, '\n')
@@ -672,25 +712,38 @@ export async function extractTextFromEpub(
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
-      if (cleanText.length > 20) {
-        const paragraphs = cleanText
+      const chapterNumber = chapters.length + 1;
+      const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
+      const rawTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+      const chapterTitle = rawTitle || `Chapter ${chapterNumber}`;
+
+      // The heading the title came from is still part of the body text, so the
+      // reader printed the chapter name twice ("Chapter One Chapter One"). When
+      // the first line repeats the title, drop that one copy from the content.
+      let bodyText = cleanText;
+      if (rawTitle) {
+        const norm = (v: string) => v.replace(/\s+/g, ' ').trim().toLowerCase();
+        const lines = bodyText.split('\n');
+        if (lines.length > 0 && norm(lines[0]) === norm(rawTitle)) {
+          bodyText = lines.slice(1).join('\n').trim();
+        }
+      }
+
+      if (bodyText.length > 20) {
+        const paragraphs = bodyText
           .split(/\n\s*\n/)
           .map((p) => p.trim())
           .filter((p) => p.length > 0);
 
-        const chapterNumber = chapters.length + 1;
-        const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
-        const chapterTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : `Chapter ${chapterNumber}`;
-
         chapters.push({
           id: `epub-chap-${chapterNumber}`,
           chapterNumber,
-          title: chapterTitle || `Chapter ${chapterNumber}`,
-          content: cleanText,
-          paragraphs: paragraphs.length > 0 ? paragraphs : [cleanText],
+          title: chapterTitle,
+          content: bodyText,
+          paragraphs: paragraphs.length > 0 ? paragraphs : [bodyText],
         });
 
-        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + cleanText;
+        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + bodyText;
       }
     }
 

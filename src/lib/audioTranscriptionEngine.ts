@@ -12,6 +12,7 @@
 import { L } from './translations';
 
 import { generateAdaptiveResponse } from '../services/gemini';
+import { readImageWithPrompt } from './visionRead';
 import { parseAudioSegments, AudioTranscriptSegment, formatBytes, MAX_AUDIO_SIZE_BYTES, MAX_DIRECT_ATTACHMENT_BYTES } from './documentExtractor';
 import { generateNativeDocxBlob } from './docxExport';
 import { cleanVisionDescription } from './visionCleaner';
@@ -150,17 +151,28 @@ Strict transcription rules:
 3. NEVER fabricate missing speech. If a section is unclear, write [inaudible].
 4. Provide the complete faithful transcript word for word without summarization.`;
 
-  const aiResult = await generateAdaptiveResponse(
-    prompt,
-    {
-      ...profile,
-      language: isAr ? 'Egyptian Ammiya' : isFr ? 'French' : 'English',
-    },
-    [],
-    [{ name: fileName, type: mimeType, data: base64Data }],
-    undefined,
-    signal
+  // This used to go through generateAdaptiveResponse, which is the chat call: it
+  // carries the tutor persona and answers the learner. Given a recording it wrote
+  // a greeting reply and the app showed that as the transcript. Transcription is a
+  // content call with no persona, the same one the vision reader uses, so the only
+  // instruction the model sees is "write down what is said".
+  const read = await readImageWithPrompt(
+    `data:${mimeType};base64,${base64Data}`,
+    `${prompt}
+
+5. Reply with the transcript and nothing else: no greeting, no answer to what is said, no introduction, no closing line.`,
+    mimeType
   );
+  if (!read.ok || !read.text?.trim()) {
+    throw new Error(
+      isAr
+        ? 'تعذّر تفريغ التسجيل دلوقتي. جرّب تاني بعد شوية.'
+        : isFr
+        ? 'La transcription a échoué. Réessayez dans un instant.'
+        : 'Could not transcribe that recording right now. Please try again in a moment.'
+    );
+  }
+  const aiResult = read.text;
 
   onProgress?.(85, isAr ? 'معالجة الطوابع الزمنية وتقسيم الفقرات...' : L('Parsing timestamped segments...'));
 
