@@ -2229,7 +2229,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                         id={`answer-actions-${m.id}`}
                                         role="group"
                                         aria-label={localize(profile.language, 'More answer actions', 'المزيد من إجراءات الإجابة')}
-                                        className="absolute bottom-full mb-2 end-0 w-56 bg-[#112C4F] border border-[#24476F] rounded-2xl p-1.5 shadow-2xl z-40 space-y-1"
+                                        className="absolute bottom-full mb-2 start-0 w-56 max-w-[calc(100vw-2rem)] bg-[#112C4F] border border-[#24476F] rounded-2xl p-1.5 shadow-2xl z-40 space-y-1"
                                       >
                                         <button
                                           type="button"
