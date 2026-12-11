@@ -6,7 +6,7 @@ import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { getAuthHeaders } from '../services/gemini';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
-import { detectBarcodeFromCanvasOrImage } from '../lib/visualCompanionEngine';
+import { detectBarcodeFromCanvasOrImage, findBarcodeRegion } from '../lib/visualCompanionEngine';
 import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 type Product = {
@@ -75,7 +75,51 @@ export default function BarcodeReader({ lang }: { lang: UiLang }) {
       let digits: string | null = null;
       const img = await loadImage(dataUrl);
       const hit = await detectBarcodeFromCanvasOrImage(img);
-      if (hit?.value && /^\d{8,14}$/.test(hit.value)) digits = hit.value;
+      // A decoder can return letters (Code 128, Code 39) or short numbers
+      // (Codabar, PostNet). Only a product number can be looked up, but any read
+      // barcode is worth showing, so the value is kept either way.
+      const scanned = hit?.value?.trim() || '';
+      if (scanned) digits = scanned;
+
+      // The decoder needs the barcode to be the subject of the frame. When the
+      // photo is a whole can or a whole poster, ask the model where the barcode
+      // is, crop generously around that box, enlarge it, and decode the crop.
+      let sawBarcode = false;
+      if (!digits) {
+        const box = await findBarcodeRegion(dataUrl, lang);
+        if (box) {
+          sawBarcode = true;
+          const margin = 0.35;
+          const cx = Math.max(0, box.x - box.w * margin);
+          const cy = Math.max(0, box.y - box.h * margin);
+          const cw = Math.min(1 - cx, box.w * (1 + margin * 2));
+          const ch = Math.min(1 - cy, box.h * (1 + margin * 2));
+          // Enlarging the crop is what makes the bars separable, but a nearest
+          // neighbour blow-up turns them into blocks the decoder cannot read, so
+          // the crop is smoothed. Two sizes are tried because the right scale
+          // depends on how many pixels the barcode started with.
+          for (const scale of [4, 2]) {
+            if (digits) break;
+            const crop = document.createElement('canvas');
+            crop.width = Math.max(1, Math.round(img.naturalWidth * cw * scale));
+            crop.height = Math.max(1, Math.round(img.naturalHeight * ch * scale));
+            const cctx = crop.getContext('2d')!;
+            cctx.imageSmoothingEnabled = true;
+            cctx.imageSmoothingQuality = 'high';
+            cctx.drawImage(
+              img,
+              Math.round(img.naturalWidth * cx),
+              Math.round(img.naturalHeight * cy),
+              Math.round(img.naturalWidth * cw),
+              Math.round(img.naturalHeight * ch),
+              0, 0, crop.width, crop.height
+            );
+            const cropped = await detectBarcodeFromCanvasOrImage(crop);
+            const croppedValue = cropped?.value?.trim() || '';
+            if (croppedValue) digits = croppedValue;
+          }
+        }
+      }
       if (!digits) {
         const res = await readImageWithPrompt(
           dataUrl,
@@ -90,10 +134,37 @@ export default function BarcodeReader({ lang }: { lang: UiLang }) {
       }
       if (!digits) {
         setStatus('error');
-        setError(loc('Could not read a barcode number from that photo. Try again closer and steady, or type the number below.', 'مقدرناش نقرأ رقم الباركود من الصورة. جرّب تاني أقرب وثابت، أو اكتب الرقم تحت.'));
+        // Say what actually happened: a barcode the camera could see but not
+        // read is a different problem from a photo with no barcode in it, and
+        // only the first is worth retrying the same way.
+        setError(
+          sawBarcode
+            ? loc(
+                'A barcode is visible in that photo, but the bars were too small or too blurred to read. Fill the frame with just the barcode and try again, or type the number below.',
+                'الباركود ظاهر في الصورة، بس الخطوط صغيرة أو مش واضحة كفاية عشان تتقرأ. قرّب الكاميرا لحد ما الباركود يملأ الصورة وجرّب تاني، أو اكتب الرقم تحت.',
+                "Un code-barres est visible sur cette photo, mais les barres sont trop petites ou trop floues pour être lues. Cadrez uniquement le code-barres et réessayez, ou saisissez le numéro ci-dessous."
+              )
+            : loc(
+                'No barcode could be read in that photo. Move closer so the barcode fills the frame, hold steady, or type the number below.',
+                'مقدرناش نلاقي باركود في الصورة دي. قرّب الكاميرا لحد ما الباركود يملأ الصورة وثبّت إيدك، أو اكتب الرقم تحت.',
+                "Aucun code-barres n'a pu être lu sur cette photo. Rapprochez-vous pour que le code-barres remplisse le cadre, restez stable, ou saisissez le numéro ci-dessous."
+              )
+        );
         return;
       }
-      await lookup(digits);
+      if (/^\d{8,14}$/.test(digits)) {
+        await lookup(digits);
+      } else {
+        setCode(digits);
+        setStatus('done');
+        setError(
+          loc(
+            'That is a valid barcode, but it is not a product number, so there is nothing to look up.',
+            'ده باركود سليم، بس مش رقم منتج، فمفيش حاجة ندور عليها.',
+            "C'est un code-barres valide, mais ce n'est pas un numéro de produit : il n'y a rien à rechercher."
+          )
+        );
+      }
     } catch {
       setStatus('error');
       setError(isAr ? 'مقدرتش أفتح الصورة دي.' : L('Could not open that image.'));
