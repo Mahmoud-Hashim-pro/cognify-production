@@ -170,7 +170,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       const secDef = getProductSection(currentSection);
       if (secDef) {
         return {
-          sectionTitle: isAr ? `${secDef.numericOrder}. ${secDef.titleAr}` : `${secDef.numericOrder}. ${secDef.titleEn}`,
+          sectionTitle: isAr ? `${secDef.numericOrder}. ${secDef.titleAr}` : `${secDef.numericOrder}. ${L(secDef.titleEn)}`,
           subTab: null,
         };
       }

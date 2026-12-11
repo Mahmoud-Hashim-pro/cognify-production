@@ -149,7 +149,7 @@ export default function Sidebar({
   const primarySectionItems = PRODUCT_SECTIONS.map((sec) => ({
     id: sec.id,
     numericOrder: sec.numericOrder,
-    label: isAr ? `${sec.numericOrder}. ${sec.titleAr}` : `${sec.numericOrder}. ${sec.titleEn}`,
+    label: isAr ? `${sec.numericOrder}. ${sec.titleAr}` : `${sec.numericOrder}. ${L(sec.titleEn)}`,
     shortTitle: isAr ? sec.titleAr : L(sec.titleEn),
     icon: getSectionIconComponent(sec.iconName),
     action: () => {

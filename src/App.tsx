@@ -19,7 +19,7 @@ import { toast, ToastContainer } from "./components/Toast";
 import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
-import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage } from "./lib/translations";
+import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage, initialUiLanguage } from "./lib/translations";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -142,6 +142,16 @@ export default function App() {
   const [currentView, setCurrentView] = useState<AppView>(initialRouteRef.current.view);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  // A returning user's profile arrives a beat after the auth snapshot that says
+  // "no profile yet", which used to flash the setup wizard. Hold the wizard back
+  // for a moment and show the loading state instead; a genuinely new account just
+  // sees the spinner a little longer before the wizard opens.
+  const [onboardingGraceElapsed, setOnboardingGraceElapsed] = useState(false);
+  useEffect(() => {
+    if (!user || profile?.onboardingComplete) { setOnboardingGraceElapsed(false); return; }
+    const t = setTimeout(() => setOnboardingGraceElapsed(true), 3000);
+    return () => clearTimeout(t);
+  }, [user, profile]);
   // True once a profile snapshot has actually been applied for the current user.
   // Guards the "ignore our own pending writes" rule so it can only skip AFTER we
   // have real data — otherwise the very first snapshot can be skipped and the
@@ -891,6 +901,8 @@ export default function App() {
             organization: preLoginOrgCode || '',
             questionScore: 0,
             onboardingComplete: true,
+            // A new account opens in the language the visitor was already using.
+            language: initialUiLanguage(),
             lastActiveDate: new Date().toISOString(),
             country: visitorCountry,
           };
@@ -1140,7 +1152,10 @@ export default function App() {
     }
   };
 
-  if (loading || profileLoading) {
+  // Also wait for the first profile snapshot before rendering anything behind it.
+  // Without this a returning user sees the five-step setup wizard flash (and, before
+  // the language fix, in the wrong language) while the profile is still loading.
+  if (loading || profileLoading || (user && !profileAppliedRef.current && !profileSyncFailed) || (user && !profile?.onboardingComplete && !profileSyncFailed && !onboardingGraceElapsed)) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-4">

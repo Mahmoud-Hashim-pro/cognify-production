@@ -1681,6 +1681,11 @@ export function L(en: string): string {
   if (!isFrenchLocale(activeUiLanguage)) return en;
   return EXTRA.French?.[en] || en;
 }
+/** Dictionary lookup for sentences that carry a name or a number: {placeholder} tokens are filled in. */
+export function LF(en: string, vars: Record<string, string | number>): string {
+  return L(en).replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+}
+
 /** Which strings still have no French translation (used by the coverage test). */
 export function hasFrench(en: string): boolean {
   return !!EXTRA.French?.[en];
@@ -1688,6 +1693,35 @@ export function hasFrench(en: string): boolean {
 
 /** French lookup that does not depend on the active UI language (for tools with their own language switch). */
 export const frOf = (en: string): string => EXTRA.French?.[en] || en;
+
+/**
+ * The language a brand-new account should open in, before anyone has chosen one.
+ * Order: the login screen's saved choice, then the device/browser language, then Arabic.
+ * Regional forms are mapped by their base language, so fr-CA and fr-FR both give French
+ * and an Arabic device never overrides a French or English one.
+ */
+export function initialUiLanguage(): 'Arabic' | 'English' | 'French' {
+  try {
+    const saved = localStorage.getItem('rafiqi_language');
+    if (saved === 'ar') return 'Arabic';
+    if (saved === 'fr') return 'French';
+    if (saved === 'en') return 'English';
+  } catch {}
+  const tags: string[] = [];
+  try {
+    if (typeof navigator !== 'undefined') {
+      if (Array.isArray(navigator.languages)) tags.push(...navigator.languages);
+      if (navigator.language) tags.push(navigator.language);
+    }
+  } catch {}
+  for (const tag of tags) {
+    const base = String(tag).toLowerCase().split('-')[0];
+    if (base === 'ar') return 'Arabic';
+    if (base === 'fr') return 'French';
+    if (base === 'en') return 'English';
+  }
+  return 'Arabic';
+}
 
 /** The app's UI language as a plain code, for components that take a language value. */
 export type UiLang = 'ar' | 'en' | 'fr';

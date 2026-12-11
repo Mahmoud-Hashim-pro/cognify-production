@@ -16,6 +16,9 @@ interface PwaInstallPromptProps {
 }
 
 const STORAGE_KEY = 'rafiqi_pwa_dismissed';
+// A visitor who has seen the app once should not be asked to install it on the very
+// first screen; the prompt waits for the second visit and never returns after a dismissal.
+const VISITS_KEY = 'rafiqi_pwa_visits';
 
 export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -35,7 +38,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
     // If previously dismissed in this browser session, do not prompt again
     try {
-      if (typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_KEY) === 'true') {
+      if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY) === 'true') {
         return;
       }
     } catch {
@@ -44,8 +47,16 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
     // Check if iOS Safari
     const isIos = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    // Count visits so the first visit is never interrupted by an install prompt.
+    let visits = 0;
+    try {
+      visits = Number(localStorage.getItem(VISITS_KEY) || '0') + 1;
+      localStorage.setItem(VISITS_KEY, String(visits));
+    } catch {}
+
     if (isIos) {
       setIsIosDevice(true);
+      if (visits < 2) return;
       // Show on iOS after a brief delay so page renders first
       const timer = setTimeout(() => setIsVisible(true), 2500);
       return () => clearTimeout(timer);
@@ -55,14 +66,14 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
       // Prevent automatic mini-infobar or default banner
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setIsVisible(true);
+      if (visits >= 2) setIsVisible(true);
     };
 
     const handleAppInstalled = () => {
       setIsVisible(false);
       setDeferredPrompt(null);
       try {
-        sessionStorage.setItem(STORAGE_KEY, 'true');
+        localStorage.setItem(STORAGE_KEY, 'true');
       } catch {}
     };
 
@@ -84,7 +95,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
       const choiceResult = await deferredPrompt.userChoice;
       if (choiceResult.outcome === 'accepted') {
         try {
-          sessionStorage.setItem(STORAGE_KEY, 'true');
+          localStorage.setItem(STORAGE_KEY, 'true');
         } catch {}
       }
     } catch (err) {
@@ -98,7 +109,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
   const handleDismiss = () => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, 'true');
+      localStorage.setItem(STORAGE_KEY, 'true');
     } catch {}
     setIsVisible(false);
   };

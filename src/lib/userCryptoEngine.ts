@@ -32,6 +32,7 @@
  */
 
 import type { Message, SpatialObjectRecord, VisionMemory } from '../types';
+import { L, isArabicActive } from './translations';
 
 export interface EncryptedPayload {
   encrypted: true;
@@ -603,7 +604,9 @@ export async function decryptThreadMessages(
         {
           id: 'decrypt_error',
           role: 'assistant',
-          content: '🔒 Message history was encrypted in another session or on a different device. You can sync your device vault recovery key in Settings to view this conversation.',
+          content: isArabicActive()
+            ? '🔒 تم تشفير سجل هذه المحادثة في جلسة أخرى أو على جهاز آخر. يمكنك مزامنة مفتاح استرداد خزنة جهازك من الإعدادات لعرض هذه المحادثة.'
+            : L('🔒 Message history was encrypted in another session or on a different device. You can sync your device vault recovery key in Settings to view this conversation.'),
           timestamp: rawDocData.updatedAt || new Date().toISOString(),
         },
       ];

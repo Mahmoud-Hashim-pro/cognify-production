@@ -60,7 +60,7 @@ import {
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
-import { localize, isArabicLocale, L } from '../lib/translations';
+import { localize, isArabicLocale, L, LF } from '../lib/translations';
 import { WordTracker, normalizeWsWithMap, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, whenVoicesReady, splitTextForSpeech } from '../lib/tts';
 import { toast } from './Toast';
@@ -1139,7 +1139,7 @@ export default function AudioDocumentIntelligenceView({
 
     setDocFile(file);
     setDocTitle(file.name);
-    announce(isAr ? `جارٍ قراءة المستند "${file.name}"...` : `Reading document "${file.name}"...`);
+    announce(isAr ? `جارٍ قراءة المستند "${file.name}"...` : LF('Reading document "{name}"...', { name: file.name }));
 
     // Keep a local copy of the file (this device only) so the reading-history
     // entry can reopen it later, but only when the user allowed remembering.
@@ -1157,10 +1157,24 @@ export default function AudioDocumentIntelligenceView({
       const epubRes = await extractTextFromEpub(arrayBuf);
       if (epubRes.valid) {
         setDocText(epubRes.fullText);
-        const pages = epubRes.chapters.map((ch, idx) => ({
-          pageNum: idx + 1,
-          text: ch.content,
-        }));
+        const pages = epubRes.chapters.map((ch, idx) => {
+          // A chapter's heading is often repeated as the first line of its own text,
+          // and the reader already announces the chapter title, so drop the repeat.
+          let text = ch.content || '';
+          const lines = text.split('\n');
+          let first = -1;
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].trim()) { first = i; break; }
+          }
+          if (first >= 0) {
+            const head = lines[first].trim();
+            const next = lines.slice(first + 1).find((l) => l.trim());
+            if (next && next.trim() === head) {
+              text = lines.filter((_, i) => i !== first).join('\n');
+            }
+          }
+          return { pageNum: idx + 1, text };
+        });
         setDocPages(pages);
         setCurrentPage(1);
         setIsDocScanned(false);
@@ -1220,7 +1234,7 @@ export default function AudioDocumentIntelligenceView({
       setDocType('pdf');
       const pdfRes = await extractTextFromPdf(arrayBuf, (done, total) => {
         if (done % 5 === 0 || done === total) {
-          announce(isAr ? `بنقرا الصفحة ${done} من ${total}...` : L(`Reading page ${done} of ${total}...`));
+          announce(isAr ? `بنقرا الصفحة ${done} من ${total}...` : LF('Reading page {done} of {total}...', { done, total }));
         }
       });
       if (pdfRes.valid) {
@@ -2452,7 +2466,7 @@ export default function AudioDocumentIntelligenceView({
                 <div data-testid="reading-controls" className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-white">
-                      {isAr ? `الصفحة ${currentPage} من ${docPages.length}` : `Page ${currentPage} of ${docPages.length}`}
+                      {isAr ? `الصفحة ${currentPage} من ${docPages.length}` : LF('Page {page} of {total}', { page: currentPage, total: docPages.length })}
                     </span>
                     <button
                       type="button"

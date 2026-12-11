@@ -33,7 +33,7 @@ import {
   Check
 } from "lucide-react";
 import { auth, logout } from "../lib/firebase";
-import { getTranslation, isRTL, localize, isArabicLocale, frOf, L } from "../lib/translations";
+import { getTranslation, isRTL, localize, isArabicLocale, frOf, L, initialUiLanguage } from "../lib/translations";
 import { speak } from "../lib/tts";
 import { PRODUCT_SECTIONS, getSectionIconComponent } from "../lib/sections";
 import { ThemeSelector, ThemeMode } from "./ui/ThemeSelector";
@@ -48,7 +48,8 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Preference states
-  const [language, setLanguage] = useState<LanguagePreference>('Arabic');
+  // Start from the language the visitor was already reading, not from Arabic.
+  const [language, setLanguage] = useState<LanguagePreference>(() => initialUiLanguage());
   const [dialect, setDialect] = useState<'ar-EG' | 'ar-MSA' | 'en-US'>('ar-EG');
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
   const [highContrast, setHighContrast] = useState(false);
@@ -80,6 +81,13 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
     root.classList.toggle('high-contrast', highContrast);
     root.classList.toggle('reduce-motion', reduceMotion);
   }, [fontSizeScale, highContrast, reduceMotion]);
+
+  // The first screen after sign-up should already declare the right language and direction.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = language === 'Arabic' || language === 'Egyptian Ammiya' ? 'ar' : language === 'French' ? 'fr' : 'en';
+    root.dir = isArabicLocale(language) ? 'rtl' : 'ltr';
+  }, [language]);
 
   const handleNextStep = () => {
     setStep((prev) => Math.min(5, prev + 1));
