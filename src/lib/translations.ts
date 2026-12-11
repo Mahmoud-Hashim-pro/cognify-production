@@ -1681,6 +1681,11 @@ export function L(en: string): string {
   if (!isFrenchLocale(activeUiLanguage)) return en;
   return EXTRA.French?.[en] || en;
 }
+/** Dictionary lookup for sentences that carry a name or a number: {placeholder} tokens are filled in. */
+export function LF(en: string, vars: Record<string, string | number>): string {
+  return L(en).replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+}
+
 /** Which strings still have no French translation (used by the coverage test). */
 export function hasFrench(en: string): boolean {
   return !!EXTRA.French?.[en];
