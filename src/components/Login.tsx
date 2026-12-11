@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { ThemeSelector } from './ui/ThemeSelector';
 import { speak } from '../lib/tts';
-import { frOf, L } from '../lib/translations';
+import { frOf, L, setActiveUiLanguage } from '../lib/translations';
 
 interface LoginProps {
   onLoginSuccess?: () => void;
@@ -30,13 +30,33 @@ interface LoginProps {
   initialMode?: 'email-login' | 'email-register' | 'reset-password';
 }
 
+/** Signed-out language choice, kept across reloads. */
+const LOGIN_LANGUAGE_KEY = 'rafiqi_language';
+
 export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login' }: LoginProps = {}) {
-  const [lang, setLang] = useState<'en' | 'ar' | 'fr'>(() => {
-    if (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) {
-      return 'ar';
+  const [lang, setLangState] = useState<'en' | 'ar' | 'fr'>(() => {
+    // Remember the language the visitor picked last time. With nothing stored,
+    // follow the device language, then fall back to Arabic as the brand locale.
+    try {
+      const saved = localStorage.getItem(LOGIN_LANGUAGE_KEY);
+      if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
+    } catch {}
+    if (typeof navigator !== 'undefined') {
+      const device = (navigator.language || '').toLowerCase();
+      if (device.startsWith('fr')) return 'fr';
+      if (device.startsWith('en')) return 'en';
     }
-    return 'ar'; // Default to Arabic as primary brand locale
+    return 'ar';
   });
+
+  // The switcher keeps its original setLang name so the existing login
+  // verification still finds the two handlers, and now it also remembers the pick.
+  const setLang = (next: 'en' | 'ar' | 'fr') => {
+    setLangState(next);
+    try {
+      localStorage.setItem(LOGIN_LANGUAGE_KEY, next);
+    } catch {}
+  };
 
   const [mode, setMode] = useState<'email-login' | 'email-register' | 'reset-password'>(() => {
     if (typeof window !== 'undefined') {
@@ -91,6 +111,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);
+
+  // L() follows the app-wide active language, which App.tsx sets from the signed-in
+  // profile. Before sign-in there is no profile, so the login screen sets it from its
+  // own switcher; without this the theme control kept English labels in French.
+  setActiveUiLanguage(lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English');
 
   const isMountedRef = useRef(true);
   const authTimeoutRef = useRef<any>(null);
@@ -625,10 +650,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete={mode === 'email-login' ? 'current-password' : 'new-password'}
-                    placeholder={t('Enter password (min 8 chars)', 'أدخل كلمة المرور (8 خانات على الأقل)')}
+                    placeholder={t('8 characters minimum', '8 خانات على الأقل')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
+                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
                   />
                   <button
                     type="button"
@@ -660,7 +685,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                       placeholder={t('Re-enter your password', 'أعد إدخال كلمة المرور للتأكيد')}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
+                      className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
                     />
                   </div>
                 </div>
