@@ -99,6 +99,7 @@ import {
   StructuredStudyNotes,
   CLOUD_PROCESSING_PRIVACY_NOTICE_AR,
   CLOUD_PROCESSING_PRIVACY_NOTICE_EN,
+  canDecodeAudioFile,
 } from '../lib/audioDocumentIntelligenceEngine';
 import {
   validateUploadFile,
@@ -802,6 +803,21 @@ export default function AudioDocumentIntelligenceView({
   const startTranscription = async () => {
     if (!audioFile) {
       toast.warning(isAr ? 'يرجى اختيار ملف صوتي أولاً' : L('Please select an audio file first'));
+      return;
+    }
+
+    // The extension passing is not the same as the bytes being audio. Check that
+    // the file decodes before spending a transcription run on it, so a renamed
+    // text file gets a clear refusal instead of a "Transcription complete!".
+    const decodable = await canDecodeAudioFile(audioFile);
+    if (!decodable) {
+      const msg = isAr
+        ? 'الملف ده مش ملف صوتي نقدر نقراه. اختار تسجيل MP3 أو WAV أو M4A بيشتغل على جهازك.'
+        : isFrenchLocale(profile.language)
+        ? "Ce fichier n'est pas un audio lisible. Choisissez un enregistrement MP3, WAV ou M4A qui se lit sur votre appareil."
+        : 'That file is not audio we can read. Choose an MP3, WAV or M4A recording that plays on your device.';
+      toast.error(msg);
+      announce(msg);
       return;
     }
 

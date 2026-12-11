@@ -111,6 +111,37 @@ export function validateLectureAudioFile(file: {
   };
 }
 
+/**
+ * Decides whether the browser can actually decode this file as audio.
+ *
+ * validateLectureAudioFile only reads the name and the MIME type, so a text
+ * file renamed .mp3 sailed through and the app then announced a finished
+ * transcription of it. Here the bytes have to load as real media.
+ */
+export async function canDecodeAudioFile(file: File): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return true;
+  const url = URL.createObjectURL(file);
+  return await new Promise<boolean>((resolve) => {
+    const el = new Audio();
+    let settled = false;
+    let timer: number | undefined;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      el.removeAttribute('src');
+      try { el.load(); } catch { /* nothing to release */ }
+      URL.revokeObjectURL(url);
+      resolve(ok);
+    };
+    timer = window.setTimeout(() => finish(false), 8000);
+    el.preload = 'metadata';
+    el.addEventListener('loadedmetadata', () => finish(true), { once: true });
+    el.addEventListener('error', () => finish(false), { once: true });
+    el.src = url;
+  });
+}
+
 export interface LectureChapter {
   id: string;
   chapterNumber: number;
