@@ -1220,8 +1220,8 @@ export default function AudioDocumentIntelligenceView({
         const msg = isAr
           ? `تم فتح كتاب EPUB بنجاح: ${epubRes.chapterCount} فصول و ${epubRes.wordCount} كلمة.`
           : isFrenchLocale(profile.language)
-          ? `Livre EPUB ouvert : ${epubRes.chapterCount} chapitres et ${epubRes.wordCount} mots.`
-          : `EPUB opened successfully: ${epubRes.chapterCount} chapters, ${epubRes.wordCount} words.`;
+          ? `Livre EPUB ouvert : ${epubRes.chapterCount} ${epubRes.chapterCount === 1 ? 'chapitre' : 'chapitres'} et ${epubRes.wordCount} ${epubRes.wordCount === 1 ? 'mot' : 'mots'}.`
+          : `EPUB opened successfully: ${epubRes.chapterCount} ${epubRes.chapterCount === 1 ? 'chapter' : 'chapters'}, ${epubRes.wordCount} ${epubRes.wordCount === 1 ? 'word' : 'words'}.`;
         toast.success(msg);
         announce(msg);
       } else {
