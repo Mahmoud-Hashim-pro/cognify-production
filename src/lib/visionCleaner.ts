@@ -38,6 +38,11 @@ export function stripGeneratedImageLinks(text: string): string {
 export function cleanVisionDescription(raw: string, lang: 'ar' | 'en' | 'fr' = 'en'): string {
   if (!raw) return '';
   return stripGeneratedImageLinks(raw)
+    // The chat prompt asks the model to end with a :::micro-check directive for
+    // the chat UI to render. A vision answer is spoken and printed as plain text,
+    // so the raw block reached the user: a screen reader read the JSON out loud.
+    .replace(/:::\s*micro-check[\s\S]*?:::/gi, '')
+    .replace(/:::\s*[a-z-]+[\s\S]*?:::/gi, '')
     .replace(/\[Signs:.*?\]/g, '')
     // English robotic boilerplate
     .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, '')
