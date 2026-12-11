@@ -692,6 +692,11 @@ export async function extractTextFromEpub(
 
       // Strip HTML tags and extract readable paragraphs
       const cleanText = rawHtml
+        // The document head carries the chapter title too. Leaving it in meant
+        // every chapter's text began with its own title, and the reader printed
+        // the name twice: once as the chapter heading, once as the first line.
+        .replace(/<head[\s\S]*?<\/head>/gi, '')
+        .replace(/<title[\s\S]*?<\/title>/gi, '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
         .replace(/<br\s*[\/]?>/gi, '\n')
