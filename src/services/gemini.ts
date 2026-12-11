@@ -399,30 +399,32 @@ export async function generateBenchmarkComparison(
   profile: UserProfile
 ): Promise<string> {
   const isAr = isArabicLocale(profile.language);
-  const prompt = `You are an evaluation assistant. Compare two answers to the same question and explain, briefly and concretely, how they differ in correctness, depth and clarity for a ${profile.level} ${profile.field} learner.
+  const prompt = `You are giving a second opinion to a ${profile.level} ${profile.field} learner.
 
-Question / original answer:
+The learner asked: ${userMessage}
+
+The app's first answer was:
 ${originalMessage}
 
-Alternative answer:
-${userMessage}
+Write a second answer to the same question, in ${profile.language || 'English'}. Then add two or three short bullets saying how your answer differs from the first one. No preamble.`;
 
-Write a short markdown comparison (bullets are fine) in ${profile.language || 'English'}. Be specific; no preamble.`;
-
-  // 1) Optional backend (skipped on static deploys where backendUp === false).
+  // 1) The same endpoint the chat answer itself comes from. The old
+  // /api/gemini/generateBenchmarkComparison route does not exist on the deploy,
+  // so every request 404'd and this button never produced a comparison.
   if (backendUp !== false) {
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/gemini/generateBenchmarkComparison', {
+      const res = await fetch('/api/gemini/generateAdaptiveResponse', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ originalMessage, userMessage, profile })
+        body: JSON.stringify({ message: prompt, profile, history: [], attachments: [] }),
       });
       const isHtml = res.headers.get('Content-Type')?.includes('text/html');
       if (res.ok && !isHtml) {
         const data = await res.json();
-        if (data.result) return data.result;
+        if (data?.result) return data.result;
       }
+      if (isHtml || res.status === 404) backendUp = false;
     } catch { /* fall through to direct providers */ }
   }
 
