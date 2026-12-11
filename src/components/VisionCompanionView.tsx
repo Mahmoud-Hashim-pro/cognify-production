@@ -1763,6 +1763,19 @@ Examine what is visible in front of the camera right now with utmost precision:
     }
 
     try {
+      // A dense Arabic poster came back as "Arabic text throughout the
+      // advertisement includes..." because the prompt asks for two or three
+      // sentences and the model summarises the text to fit. Where text is the
+      // point, transcribing it comes first and the sentence budget does not apply.
+      if (effectiveTool === 'scene' || effectiveTool === 'object' || effectiveTool === 'color') {
+        prompt +=
+          targetLang === 'ar'
+            ? '\nقاعدة النص: لو في أي كتابة في الصورة، انسخها الأول كلمة بكلمة في فقرة مستقلة وبلغتها الأصلية، وبعد كده اوصف المشهد. لو النص موجود، ممنوع تلخصه وممنوع تلتزم بحد جملتين أو تلاتة.'
+            : targetLang === 'fr'
+            ? "\nRègle du texte : s'il y a des écritures dans l'image, transcrivez-les d'abord mot pour mot, dans leur langue d'origine, puis décrivez la scène. Si du texte est présent, ne le résumez pas et ne respectez pas la limite de deux ou trois phrases."
+            : '\nText rule: if there is any writing in the frame, transcribe it first, word for word, in its own paragraph and in the language it is written in, and only then describe the scene. When text is present, do not summarise it and do not keep to the two or three sentence limit.';
+      }
+
       const cleanData = frame.replace(/^data:[^;]+;base64,/, '');
       const result = await generateAdaptiveResponse(
         prompt,
