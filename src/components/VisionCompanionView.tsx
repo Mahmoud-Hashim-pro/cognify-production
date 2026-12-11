@@ -3,7 +3,6 @@
  * Life-assistant camera tool for blind and visually impaired users.
  * Reference-matched UI implementation with dark navy palette and teal primary action.
  */
-import { readImageWithPrompt } from '../lib/visionRead';
 import { L } from '../lib/translations';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -1764,24 +1763,18 @@ Examine what is visible in front of the camera right now with utmost precision:
     }
 
     try {
-      // The chat call carries the tutor persona, and it wins over the task
-      // instruction: asked to read an Arabic sign it answered with a description
-      // of where the Arabic was. The content call has no persona, so the mode
-      // prompt is the only instruction the model sees.
-      const read = await readImageWithPrompt(frame, prompt);
-      if (!isMountedRef.current || currentReqId !== activeRequestIdRef.current || abortController.signal.aborted) return;
-      if (!read.ok || !read.text) {
-        setStatus('ready');
-        setLastDescription(
-          targetLang === 'ar'
-            ? '⚠️ مقدرناش نقرأ الصورة دلوقتي. جرّب تاني بعد لحظة.'
-            : targetLang === 'fr'
-            ? "⚠️ Impossible de lire l'image pour le moment. Réessayez dans un instant."
-            : '⚠️ Could not read the image right now. Please try again in a moment.'
-        );
-        return;
-      }
-      const result = read.text;
+      const cleanData = frame.replace(/^data:[^;]+;base64,/, '');
+      const result = await generateAdaptiveResponse(
+        prompt,
+        {
+          ...profile,
+          language: targetLang === 'ar' ? 'Egyptian Ammiya' : targetLang === 'fr' ? 'French' : 'English',
+        },
+        [],
+        [{ name: `scene_${captureTimestamp}_${currentReqId}.jpg`, type: 'image/jpeg', data: cleanData }],
+        undefined,
+        abortController.signal
+      );
 
       if (!isMountedRef.current || currentReqId !== activeRequestIdRef.current || abortController.signal.aborted) return;
 
