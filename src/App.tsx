@@ -1142,7 +1142,10 @@ export default function App() {
     }
   };
 
-  if (loading || profileLoading) {
+  // Also wait for the first profile snapshot before rendering anything behind it.
+  // Without this a returning user sees the five-step setup wizard flash (and, before
+  // the language fix, in the wrong language) while the profile is still loading.
+  if (loading || profileLoading || (user && !profileAppliedRef.current && !profileSyncFailed)) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-4">
