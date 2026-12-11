@@ -19,7 +19,7 @@ import { toast, ToastContainer } from "./components/Toast";
 import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
-import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage } from "./lib/translations";
+import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage, initialUiLanguage } from "./lib/translations";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -891,6 +891,8 @@ export default function App() {
             organization: preLoginOrgCode || '',
             questionScore: 0,
             onboardingComplete: true,
+            // A new account opens in the language the visitor was already using.
+            language: initialUiLanguage(),
             lastActiveDate: new Date().toISOString(),
             country: visitorCountry,
           };
