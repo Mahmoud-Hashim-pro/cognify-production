@@ -1774,6 +1774,16 @@ Examine what is visible in front of the camera right now with utmost precision:
             : targetLang === 'fr'
             ? "\nRègle du texte : s'il y a des écritures dans l'image, transcrivez-les d'abord mot pour mot, dans leur langue d'origine, puis décrivez la scène. Si du texte est présent, ne le résumez pas et ne respectez pas la limite de deux ou trois phrases."
             : '\nText rule: if there is any writing in the frame, transcribe it first, word for word, in its own paragraph and in the language it is written in, and only then describe the scene. When text is present, do not summarise it and do not keep to the two or three sentence limit.';
+        // A poster's offer date came back as 15 February when it printed 10, and
+        // a crossed-out price was replaced with one that made the saving add up.
+        // For a blind user acting on an offer, a wrong digit is worse than an
+        // honest "cannot read".
+        prompt +=
+          targetLang === 'ar'
+            ? '\nقاعدة الأرقام: أي سعر أو تاريخ أو كمية أو وزن أو رقم، انقله رقم برقم زي ما هو مطبوع بالظبط. لو أي رقم مش واضح أو الخط باهت، قول إن الرقم مش مقروء بوضوح وماتدّيش رقم. ممنوع تستنتج أو تحسب رقم من السياق، وممنوع تبدّل رقم عشان الحساب يطلع مظبوط. لو في سعر مشطوب، انقل السعر المشطوب زي ما هو مكتوب.'
+            : targetLang === 'fr'
+            ? "\nRègle des nombres : tout prix, date, quantité, poids ou nombre doit être transcrit chiffre par chiffre, exactement comme imprimé. Si un chiffre est flou ou peu contrasté, dites que le nombre n'est pas lisible au lieu de donner un chiffre. N'inférez jamais un nombre à partir du contexte et ne le remplacez pas par un chiffre qui ferait tomber le calcul juste. Si un prix est barré, transcrivez le prix barré tel qu'il est imprimé."
+            : '\nNumber rule: every price, date, quantity, weight or number must be transcribed digit by digit exactly as printed. If any digit is unclear or low contrast, say that the number cannot be read clearly instead of giving one. Never infer a number from context and never substitute a number that makes the arithmetic look right. If a price is crossed out, read the crossed-out price as printed.';
       }
 
       const cleanData = frame.replace(/^data:[^;]+;base64,/, '');
