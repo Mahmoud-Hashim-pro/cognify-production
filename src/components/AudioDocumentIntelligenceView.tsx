@@ -60,7 +60,7 @@ import {
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
-import { localize, isArabicLocale, L, LF } from '../lib/translations';
+import { localize, isArabicLocale, isFrenchLocale, L, LF } from '../lib/translations';
 import { WordTracker, normalizeWsWithMap, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, whenVoicesReady, splitTextForSpeech } from '../lib/tts';
 import { toast } from './Toast';
@@ -1196,6 +1196,8 @@ export default function AudioDocumentIntelligenceView({
 
         const msg = isAr
           ? `تم فتح كتاب EPUB بنجاح: ${epubRes.chapterCount} فصول و ${epubRes.wordCount} كلمة.`
+          : isFrenchLocale(profile.language)
+          ? `Livre EPUB ouvert : ${epubRes.chapterCount} chapitres et ${epubRes.wordCount} mots.`
           : `EPUB opened successfully: ${epubRes.chapterCount} chapters, ${epubRes.wordCount} words.`;
         toast.success(msg);
         announce(msg);
