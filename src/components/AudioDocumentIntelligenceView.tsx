@@ -662,7 +662,14 @@ export default function AudioDocumentIntelligenceView({
   const acceptLectureAudioFile = (file: File) => {
     const validation = validateLectureAudioFile(file);
     if (!validation.valid) {
-      const err = isAr ? validation.errorMessageAr : L(validation.errorMessageEn);
+      // A rejection has to arrive in the language the app is in. The English
+      // sentence carries the file name, so the French dictionary could never
+      // match it and the message stayed English inside the French UI.
+      const err = isAr
+        ? validation.errorMessageAr
+        : isFrenchLocale(profile.language)
+        ? validation.errorMessageFr || L(validation.errorMessageEn)
+        : L(validation.errorMessageEn);
       toast.error(err || 'Invalid audio file');
       announce(err || 'Invalid audio file');
       return;

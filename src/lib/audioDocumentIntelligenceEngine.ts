@@ -33,6 +33,7 @@ export interface AudioValidationDetails {
   error?: string;
   errorMessageAr?: string;
   errorMessageEn?: string;
+  errorMessageFr?: string;
 }
 
 const SUPPORTED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.m4a', '.webm', '.ogg', '.aac', '.flac'];
@@ -63,6 +64,7 @@ export function validateLectureAudioFile(file: {
       error: 'EMPTY_FILE',
       errorMessageAr: 'الملف الصوتي فارغ (0 بايت). يرجى اختيار تسجيل صوتي يحتوي على بيانات.',
       errorMessageEn: 'The audio file is empty (0 bytes). Please select a valid recording with content.',
+      errorMessageFr: "Le fichier audio est vide (0 octet). Choisissez un enregistrement qui contient du son.",
     };
   }
 
@@ -75,6 +77,7 @@ export function validateLectureAudioFile(file: {
       error: 'FILE_TOO_LARGE',
       errorMessageAr: `حجم الملف الصوتي كبير جداً (${sizeFormatted}). الحد الأقصى المسموح به هو 50 ميجابايت.`,
       errorMessageEn: `Audio file is too large (${sizeFormatted}). Maximum allowed limit is 50 MB.`,
+      errorMessageFr: `Le fichier audio est trop volumineux (${sizeFormatted}). La limite est de 50 Mo.`,
     };
   }
 
@@ -90,6 +93,7 @@ export function validateLectureAudioFile(file: {
       error: 'UNSUPPORTED_FORMAT',
       errorMessageAr: `صيغة الملف "${file.name}" غير مدعومة. الصيغ الصوتية المدعومة هي: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
       errorMessageEn: `Audio format "${file.name}" is not supported. Supported formats: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
+      errorMessageFr: `Le format audio de « ${file.name} » n'est pas pris en charge. Formats acceptés : MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
     };
   }
 
