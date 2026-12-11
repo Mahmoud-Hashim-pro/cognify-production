@@ -371,6 +371,8 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       return isAr ? 'مساعد الحركة واستكشاف الأماكن' : L('Mobility & Place Assistant');
     case 'productivity':
       return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : L('Productivity Workspace & Assistant');
+    case 'audio_document_intelligence':
+      return isAr ? 'الصوت والمستندات' : L('Audio & Documents');
     case 'book_studio':
       return isAr ? 'استوديو الكتب والمستندات' : L('Accessible Book Studio');
     case 'chat':
