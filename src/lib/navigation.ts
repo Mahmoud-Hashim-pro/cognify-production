@@ -340,7 +340,8 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
   if (sectionId) {
     const sec = getProductSection(sectionId);
     if (sec) {
-      return isArLang ? `${sec.numericOrder}. ${sec.titleAr}` : `${sec.numericOrder}. ${sec.titleEn}`;
+      // The announcement names the screen, not the section index: the drawer keeps the number.
+      return isArLang ? sec.titleAr : L(sec.titleEn);
     }
   }
   const isAr = lang === 'Arabic' || lang === 'Egyptian Ammiya' || lang === 'ar';
