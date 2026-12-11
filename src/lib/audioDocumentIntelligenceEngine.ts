@@ -672,25 +672,38 @@ export async function extractTextFromEpub(
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
-      if (cleanText.length > 20) {
-        const paragraphs = cleanText
+      const chapterNumber = chapters.length + 1;
+      const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
+      const rawTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+      const chapterTitle = rawTitle || `Chapter ${chapterNumber}`;
+
+      // The heading the title came from is still part of the body text, so the
+      // reader printed the chapter name twice ("Chapter One Chapter One"). When
+      // the first line repeats the title, drop that one copy from the content.
+      let bodyText = cleanText;
+      if (rawTitle) {
+        const norm = (v: string) => v.replace(/\s+/g, ' ').trim().toLowerCase();
+        const lines = bodyText.split('\n');
+        if (lines.length > 0 && norm(lines[0]) === norm(rawTitle)) {
+          bodyText = lines.slice(1).join('\n').trim();
+        }
+      }
+
+      if (bodyText.length > 20) {
+        const paragraphs = bodyText
           .split(/\n\s*\n/)
           .map((p) => p.trim())
           .filter((p) => p.length > 0);
 
-        const chapterNumber = chapters.length + 1;
-        const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
-        const chapterTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : `Chapter ${chapterNumber}`;
-
         chapters.push({
           id: `epub-chap-${chapterNumber}`,
           chapterNumber,
-          title: chapterTitle || `Chapter ${chapterNumber}`,
-          content: cleanText,
-          paragraphs: paragraphs.length > 0 ? paragraphs : [cleanText],
+          title: chapterTitle,
+          content: bodyText,
+          paragraphs: paragraphs.length > 0 ? paragraphs : [bodyText],
         });
 
-        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + cleanText;
+        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + bodyText;
       }
     }
 
