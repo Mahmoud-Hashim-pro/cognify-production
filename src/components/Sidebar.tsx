@@ -550,17 +550,6 @@ export default function Sidebar({
                 <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'} truncate`}>
                   {profile.name || profile.email?.split('@')[0] || 'User'}
                 </div>
-                <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'} truncate`}>
-                  {(() => {
-                    const raw = profile.disabilityType || profile.accessibilityMode || '';
-                    if (!raw || raw === 'None') return t('Assistive Learning', 'التعلم الميسر');
-                    const key = raw.trim().toLowerCase();
-                    if (/visual|بصري/.test(key)) return t('Visual', 'إعاقة بصرية');
-                    if (/motor|حركي/.test(key)) return t('Motor', 'إعاقة حركية');
-                    if (/cognit|ذهني/.test(key)) return t('Cognitive', 'إعاقة ذهنية');
-                    return raw;
-                  })()}
-                </div>
               </div>
             )}
           </button>
