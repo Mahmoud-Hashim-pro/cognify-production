@@ -50,7 +50,7 @@ import { localize, isArabicLocale, L } from '../lib/translations';
 import { getAuthHeaders } from '../services/gemini';
 import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
-import MobilityCameraTool from './MobilityCameraTool';
+import MobilityCameraTool, { MobilityCameraKind } from './MobilityCameraTool';
 import { AdaptiveEnvironmentPanel } from './AdaptiveEnvironmentPanel';
 import {
   getMobilitySafetyAdvisory,
@@ -102,9 +102,17 @@ export default function AccessibleMobilityWorkspaceView({
   const isAr = isArabicLocale(profile.language);
   const langKey = isAr ? 'ar' : 'en';
 
-  const [activeTool, setActiveTool] = useState<MobilityToolId>(() =>
-    VALID_MOBILITY_TOOLS.includes(initialTool) ? initialTool : 'place_desc'
-  );
+  const legacyKindFor = (tool: MobilityToolId): MobilityCameraKind =>
+    tool === 'sign_reader' ? 'sign'
+      : tool === 'entrance_door' ? 'entrance'
+        : tool === 'transit_assistant' ? 'transit'
+          : 'place';
+  const [activeTool, setActiveTool] = useState<MobilityToolId>(() => {
+    if (!VALID_MOBILITY_TOOLS.includes(initialTool)) return 'place_desc';
+    // The four camera tabs are one screen now; old deep links keep working.
+    return ['sign_reader', 'entrance_door', 'transit_assistant'].includes(initialTool) ? 'place_desc' : initialTool;
+  });
+  const [camKind, setCamKind] = useState<MobilityCameraKind>(() => legacyKindFor(initialTool));
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSafetyModal, setShowSafetyModal] = useState(false);
 
@@ -390,10 +398,9 @@ export default function AccessibleMobilityWorkspaceView({
 
   // Tools definition
   const tools: Array<{ id: MobilityToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
-    { id: 'place_desc', titleAr: 'وصف المكان والمعالم', titleEn: 'Place & Landmarks', descAr: 'صوّر واسمع وصف المكان', descEn: 'Photo to place description', icon: Compass },
-    { id: 'sign_reader', titleAr: 'قارئ اللافتات واللوحات', titleEn: 'Sign Reader', descAr: 'قراءة اللافتات بصوت', descEn: 'Reads signs aloud', icon: Signpost },
-    { id: 'entrance_door', titleAr: 'مرشد المداخل والأبواب', titleEn: 'Entrances & Doors', descAr: 'إرشاد حتى الباب', descEn: 'Guides you to the door', icon: DoorOpen },
-    { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', descAr: 'مساعدة في المواصلات', descEn: 'Public transit help', icon: Bus },
+    // One camera screen with a purpose switch. The four separate tabs that used to
+    // sit here rendered the same screen with a different button label.
+    { id: 'place_desc', titleAr: 'قراءة المكان', titleEn: 'Read the place', descAr: 'وصف المكان، اللافتات، الأبواب، والمواصلات', descEn: 'Places, signs, doors, transit', icon: Compass },
     { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', descAr: 'اتجاهات وملاحة صوتية', descEn: 'Voice navigation', icon: Navigation },
     // بيت مساعد البيئة الجديد بعد إزالة صفحة الأدوات المكررة (الإضاءة والضجيج)
     { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', descAr: 'إضاءة وضجيج المكان', descEn: 'Light & noise levels', icon: Leaf },
@@ -575,10 +582,31 @@ export default function AccessibleMobilityWorkspaceView({
             />
           </div>
         )}
-        {activeTool === 'place_desc' && <MobilityCameraTool isAr={isAr} kind="place" onResult={setCamText} />}
-        {activeTool === 'sign_reader' && <MobilityCameraTool isAr={isAr} kind="sign" onResult={setCamText} />}
-        {activeTool === 'entrance_door' && <MobilityCameraTool isAr={isAr} kind="entrance" onResult={setCamText} />}
-        {activeTool === 'transit_assistant' && <MobilityCameraTool isAr={isAr} kind="transit" onResult={setCamText} />}
+        {activeTool === 'place_desc' && (
+          <div className="space-y-3">
+            <div role="group" aria-label={localize(profile.language, 'What are you photographing?', 'بتصوّر إيه؟')} className="flex flex-wrap gap-2 px-1">
+              {([
+                { id: 'place', ar: 'مكان', en: 'Place' },
+                { id: 'sign', ar: 'لافتة', en: 'Sign' },
+                { id: 'entrance', ar: 'باب أو مدخل', en: 'Door or entrance' },
+                { id: 'transit', ar: 'مواصلات', en: 'Transit' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setCamKind(opt.id)}
+                  aria-pressed={camKind === opt.id}
+                  className={`min-h-[44px] px-4 rounded-xl border text-xs font-bold transition-colors ${camKind === opt.id
+                    ? 'bg-[#1769AA] text-white border-[#1769AA]'
+                    : isDarkMode ? 'bg-[#112C4F] text-slate-200 border-[#24476F]' : 'bg-white text-slate-800 border-slate-300'}`}
+                >
+                  {isAr ? opt.ar : L(opt.en)}
+                </button>
+              ))}
+            </div>
+            <MobilityCameraTool isAr={isAr} kind={camKind} onResult={setCamText} />
+          </div>
+        )}
 
         {/* ═════════════════════════════════════════════════════════════════════
             6. NAVIGATION & EXTERNAL GPS TAB

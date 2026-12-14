@@ -43,6 +43,7 @@ export interface HomeDashboardProps {
   onSelectSection: (sectionId: ProductSectionId) => void;
   onSelectTab: (tab: any) => void;
   onNavigate?: (view: string, tab?: string) => void;
+  onOpenThread?: (threadId: string) => void;
   onOpenPassport: () => void;
   isDarkMode: boolean;
 }
@@ -52,6 +53,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectSection,
   onSelectTab,
   onNavigate,
+  onOpenThread,
   onOpenPassport,
   isDarkMode,
 }) => {
@@ -147,14 +149,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         category: 'chat',
         categoryLabel: t('Conversation', 'محادثة'),
         desc: th.lastMessageSnippet || t('Active discussion', 'جلسة حوارية'),
-        action: () => onNavigate?.('chat'),
+        action: () => {
+          // Open the conversation the card names, not just the chat view.
+          if (onOpenThread && th.id) onOpenThread(String(th.id));
+          else onNavigate?.('chat');
+        },
         actionLabel: t('Open Chat', 'فتح المحادثة'),
         icon: MessageSquare,
       });
     });
 
     return combined.slice(0, 3);
-  }, [recentReadingItems, recentTasks, recentThreads, isAr, onSelectSection, onNavigate]);
+  }, [recentReadingItems, recentTasks, recentThreads, isAr, onSelectSection, onNavigate, onOpenThread]);
 
   // Search results across all 6 sections and constituent features
   const searchResults = useMemo(() => {
