@@ -198,7 +198,6 @@ export default function AudioDocumentIntelligenceView({
   const [docPages, setDocPages] = useState<{ pageNum: number; text: string; isScanned?: boolean }[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [currentParagraph, setCurrentParagraph] = useState<number>(0);
-  const [readingMode, setReadingMode] = useState<'verbatim' | 'concise' | 'detailed' | 'summary'>('verbatim');
   const [isDocScanned, setIsDocScanned] = useState<boolean>(false);
   // Scanned pages: the PDF bytes are kept in memory so the page images can be
   // read by the model when the user asks for it. Nothing is sent automatically.
@@ -1496,11 +1495,6 @@ export default function AudioDocumentIntelligenceView({
     speakPiece(0);
   };
 
-  const testVoice = () => {
-    const phrase = isAr ? 'ده اختبار للصوت. لو سامعني يبقى الصوت شغال.' : 'This is a voice test. If you can hear this, speech works.';
-    runSpeechPieces([phrase], '', isAr ? 'اختبار الصوت' : 'Voice test');
-  };
-
   // ─────────────────────────────────────────────────────────────
   // Phase 6.3 Handlers: Ask Your Content & Quizzes
   // ─────────────────────────────────────────────────────────────
@@ -2261,6 +2255,29 @@ export default function AudioDocumentIntelligenceView({
                   <span>{isAr ? 'رفع مستند' : L('Upload Document')}</span>
                 </button>
               </div>
+              {/* Consent sits with the upload, because this is the moment a file
+                  would start being kept on the device. It used to live in a
+                  "reading mode" card, where it had nothing to do with the
+                  reading-mode buttons around it. */}
+              <label className="flex items-start gap-3 pt-4 border-t border-[#24476F] text-xs leading-relaxed text-[#94A3B8] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={readingConsent}
+                  aria-label={isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
+                  onChange={(e) => {
+                    setReadingConsent(e.target.checked);
+                    announce(
+                      e.target.checked
+                        ? (isAr ? 'تم تفعيل حفظ موضع القراءة ونسخة الملف على هذا الجهاز بموافقتك.' : L('Reading progress and an on-device copy of the file will be kept, with your consent.'))
+                        : (isAr ? 'تم إيقاف حفظ موضع القراءة ونسخة الملف. الملف مش هيتخزن على الجهاز.' : L('Reading progress and the on-device file copy are off. The file will not be stored.'))
+                    );
+                  }}
+                  className="mt-0.5 w-5 h-5 shrink-0 rounded text-[#1769AA] focus:ring-[#1769AA]"
+                />
+                <span>
+                  {isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
+                </span>
+              </label>
               </section>
 
               {/* Scanned OCR Notice */}
@@ -2339,6 +2356,210 @@ export default function AudioDocumentIntelligenceView({
                   </section>
                 )}
 
+              {/* Reading the open document: controls first, then how it looks,
+                  then the page itself. These sit above "other ways to read" so
+                  that once a document is open, reading it comes first. */}
+              {docPages.length > 0 && (
+                <div data-testid="reading-controls" className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-white">
+                      {isAr ? `الصفحة ${currentPage} من ${docPages.length}` : LF('Page {page} of {total}', { page: currentPage, total: docPages.length })}
+                    </span>
+                    {docPages.length > 1 && (
+                      <>
+                    <button
+                      type="button"
+                      disabled={currentPage <= 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      aria-label={isAr ? 'الصفحة السابقة' : L('Previous page')}
+                      className="min-h-[44px] min-w-[44px] p-1.5 rounded-xl bg-[#112C4F] text-white flex items-center justify-center cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >
+                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={currentPage >= docPages.length}
+                      onClick={() => setCurrentPage((p) => Math.min(docPages.length, p + 1))}
+                      aria-label={isAr ? 'الصفحة التالية' : L('Next page')}
+                      className="min-h-[44px] min-w-[44px] p-1.5 rounded-xl bg-[#112C4F] text-white flex items-center justify-center cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >
+                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
+                    <button
+                      type="button"
+                      onClick={pauseOrStopAudio}
+                      disabled={!isReadingDocAloud}
+                      aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
+                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 flex items-center gap-1.5 font-bold cursor-pointer disabled:opacity-40 disabled:cursor-default focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                      title={isAr ? 'إيقاف' : L('Stop')}
+                    >
+                      <VolumeX className="w-4 h-4" />
+                      <span>{isAr ? 'إيقاف' : L('Stop')}</span>
+                    </button>
+                    {isReadingDocAloud && (
+                      <span role="status" aria-live="polite" data-testid="read-aloud-state" className="w-full text-xs font-bold text-white">
+                        {isAr ? 'جارٍ القراءة بصوت عالٍ...' : L('Reading aloud...')}
+                      </span>
+                    )}
+                    {isReadingDocAloud && highlightMode === 'piece' && (
+                      <span data-testid="highlight-mode-note" className="w-full text-xs text-[#94A3B8]">
+                        {isAr
+                          ? 'بنعلّم على الجملة اللي بتتقرا. صوت جهازك مش بيدعم التتبع كلمة بكلمة.'
+                          : L('Marking the sentence being read. This voice does not support word-by-word tracking.')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {readAloudError && (
+                <div role="alert" data-testid="read-aloud-error" className="p-3 rounded-xl bg-[#E8F4FD] dark:bg-[#0D4778]/40 border border-[#1769AA] text-xs text-[#0C4A6E] dark:text-white leading-relaxed">
+                  {readAloudError}
+                </div>
+              )}
+
+              {/* Page Content Display */}
+              {docPages.length > 0 && (
+                <>
+                <details className="rounded-2xl bg-white text-slate-900 border border-slate-300 shadow-sm dark:bg-[#112C4F] dark:text-white dark:border-[#24476F] text-xs" data-testid="reader-display-controls">
+                  <summary className="min-h-[48px] px-4 flex items-center font-bold text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 rounded-xl">{isAr ? 'خيارات العرض: الخط والألوان والمسافات' : L('Display options: text, colours, spacing')}</summary>
+                  <div className="px-4 pb-4 pt-1 space-y-4" role="group" aria-label={isAr ? 'خيارات عرض القراءة' : L('Reading display options')}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'حجم الخط' : L('Text size')}</span>
+                    <button
+                      type="button"
+                      onClick={() => { const n = Math.max(0, readerDisplay.sizeStep - 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
+                      disabled={readerDisplay.sizeStep === 0}
+                      aria-label={isAr ? 'تصغير الخط' : L('Smaller text')}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >A-</button>
+                    <span className="font-bold tabular-nums" aria-live="polite">{READER_FONT_SIZES[readerDisplay.sizeStep]}</span>
+                    <button
+                      type="button"
+                      onClick={() => { const n = Math.min(READER_FONT_SIZES.length - 1, readerDisplay.sizeStep + 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
+                      disabled={readerDisplay.sizeStep === READER_FONT_SIZES.length - 1}
+                      aria-label={isAr ? 'تكبير الخط' : L('Larger text')}
+                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+                    >A+</button>
+                  </div>
+                  <div role="radiogroup" aria-label={isAr ? 'الألوان' : L('Colours')} className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'الألوان' : L('Colours')}</span>
+                    {([
+                      ['default', isAr ? 'عادي' : L('Normal')],
+                      ['white-on-black', isAr ? 'أبيض على أسود' : L('White on black')],
+                      ['yellow-on-black', isAr ? 'أصفر على أسود' : L('Yellow on black')],
+                      ['black-on-white', isAr ? 'أسود على أبيض' : L('Black on white')],
+                    ] as Array<[ReaderTheme, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={readerDisplay.theme === id}
+                        onClick={() => { updateReaderDisplay({ ...readerDisplay, theme: id }); announce(label); }}
+                        className={`min-h-[48px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.theme === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
+                      >{label}</button>
+                    ))}
+                  </div>
+                  <div role="radiogroup" aria-label={isAr ? 'المسافات' : L('Spacing')} className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{isAr ? 'المسافات' : L('Spacing')}</span>
+                    {([
+                      [0, isAr ? 'عادية' : L('Normal')],
+                      [1, isAr ? 'واسعة' : L('Wide')],
+                      [2, isAr ? 'أوسع' : L('Widest')],
+                    ] as Array<[0 | 1 | 2, string]>).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={readerDisplay.spacing === id}
+                        onClick={() => { updateReaderDisplay({ ...readerDisplay, spacing: id }); announce(label); }}
+                        className={`min-h-[48px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.spacing === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
+                      >{label}</button>
+                    ))}
+                  </div>
+                  </div>
+                </details>
+                <div
+                  className={`p-5 rounded-2xl border text-xs leading-relaxed select-text ${readerColors ? '' : 'bg-[#0A2342] border-[#24476F] text-[#94A3B8]'}`}
+                  data-testid="reader-page-box"
+                  style={readerColors ? { background: readerColors.background, color: readerColors.color, borderColor: readerColors.border } : undefined}
+                >
+                  <h4 className={`font-bold text-sm mb-3 break-words [overflow-wrap:anywhere] ${readerColors ? '' : 'text-white'}`} style={readerColors ? { color: readerColors.color } : undefined}>{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
+                  {(docPages[currentPage - 1]?.text || '').trim() ? (
+                    <p
+                      dir={readerPageDirection}
+                      data-testid="reader-page-text"
+                      className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                      style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}
+                    >
+                      {readerPageLines.map((line, lineIndex) => {
+                        const hl = isReadingDocAloud ? (spokenWord ?? spokenPiece) : null;
+                        const highlightsLine = Boolean(hl && hl.start < line.end && hl.end > line.start);
+                        if (!hl || !highlightsLine) {
+                          return (
+                            <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
+                              {line.text || '\u00A0'}
+                            </span>
+                          );
+                        }
+                        const markStart = Math.max(0, hl.start - line.start);
+                        const markEnd = Math.min(line.text.length, hl.end - line.start);
+                        return (
+                          <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
+                            {line.text.slice(0, markStart)}
+                            <mark
+                              data-testid={spokenWord ? 'spoken-word-mark' : 'spoken-piece-mark'}
+                              className={spokenWord
+                                ? 'bg-amber-300 text-slate-900 rounded-sm'
+                                : 'bg-sky-200/70 text-inherit dark:bg-sky-800/70 rounded-sm'}
+                            >{line.text.slice(markStart, markEnd)}</mark>
+                            {line.text.slice(markEnd)}
+                          </span>
+                        );
+                      })}
+                    </p>
+                  ) : (
+                    <div className="space-y-3" data-testid="empty-page-state">
+                      <p className="text-[#F8FAFC] font-bold">
+                        {isDocScanned
+                          ? (isAr ? 'الصفحة دي صورة ممسوحة، ومفيش نص متقري منها لسه.' : L('This page is a scanned image and no text has been read from it yet.'))
+                          : (isAr ? 'مفيش نص في الصفحة دي.' : L('There is no text on this page.'))}
+                      </p>
+                      {isDocScanned && (
+                        <>
+                          <p>
+                            {isAr
+                              ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للذكاء الاصطناعي عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
+                              : L('Pressing the button sends the document pages (first 20 at most) to the AI to be read. Do not send a document with private data.')}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={runPdfOcr}
+                            disabled={pdfOcrStatus === 'running'}
+                            className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                          >
+                            <FileText className="w-4 h-4" />
+                            <span>
+                              {pdfOcrStatus === 'running'
+                                ? (isAr ? 'جاري القراءة...' : L('Reading...'))
+                                : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
+                            </span>
+                          </button>
+                          {pdfOcrNote && <p className="font-bold" role="status">{pdfOcrNote}</p>}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+                </>
+              )}
+            </div>
                 {/* Other ways to read: one clear card per way */}
                 <section aria-labelledby="other-ways-title" className="p-5 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4">
                   <h3 id="other-ways-title" className="text-sm font-bold text-white">{isAr ? 'طرق تانية للقراءة' : L('Other ways to read')}</h3>
@@ -2435,262 +2656,6 @@ export default function AudioDocumentIntelligenceView({
                   )}
                 </section>
 
-              {/* Reading Modes & Consent Controls */}
-              <div className="p-4 rounded-2xl bg-[#112C4F] border border-[#24476F] space-y-4 text-xs">
-                <div className="space-y-2 min-w-0" role="group" aria-label={isAr ? 'نمط القراءة' : L('Reading Mode')}>
-                  <h3 className="text-sm font-bold text-white">{isAr ? 'نمط القراءة' : L('Reading Mode')}</h3>
-                  <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { id: 'verbatim' as const, labelAr: 'حرفي', labelEn: 'Verbatim' },
-                    { id: 'concise' as const, labelAr: 'موجز', labelEn: 'Concise' },
-                    { id: 'detailed' as const, labelAr: 'مفصل', labelEn: 'Detailed' },
-                    { id: 'summary' as const, labelAr: 'خلاصة', labelEn: 'Summary' },
-                  ].map((mode) => (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => {
-                        setReadingMode(mode.id);
-                        announce(isAr ? `تم تفعيل نمط القراءة: ${mode.labelAr}` : `Reading mode set to: ${mode.labelEn}`);
-                      }}
-                      className={`min-h-[48px] px-1 rounded-xl text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
-                        readingMode === mode.id
-                          ? 'bg-[#1769AA] text-white shadow-sm'
-                          : 'bg-[#0A2342] border border-[#24476F] text-[#94A3B8] hover:text-white'
-                      }`}
-                    >
-                      {isAr ? mode.labelAr : L(mode.labelEn)}
-                    </button>
-                  ))}
-                  </div>
-                </div>
-
-                <label className="flex items-start gap-3 pt-4 border-t border-[#24476F] text-xs leading-relaxed text-[#94A3B8] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={readingConsent}
-                    aria-label={isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
-                    onChange={(e) => {
-                      setReadingConsent(e.target.checked);
-                      announce(
-                        e.target.checked
-                          ? (isAr ? 'تم تفعيل حفظ موضع القراءة ونسخة الملف على هذا الجهاز بموافقتك.' : L('Reading progress and an on-device copy of the file will be kept, with your consent.'))
-                          : (isAr ? 'تم إيقاف حفظ موضع القراءة ونسخة الملف. الملف مش هيتخزن على الجهاز.' : L('Reading progress and the on-device file copy are off. The file will not be stored.'))
-                      );
-                    }}
-                    className="mt-0.5 w-5 h-5 shrink-0 rounded text-[#1769AA] focus:ring-[#1769AA]"
-                  />
-                  <span>
-                    {isAr ? 'تذكر موضع القراءة والاحتفاظ بنسخة من الملف على هذا الجهاز بموافقتي' : L('Remember reading position and keep a copy of this file on this device, with my consent')}
-                  </span>
-                </label>
-              </div>
-
-              {/* Reading Controls Bar */}
-              {docPages.length > 0 && (
-                <div data-testid="reading-controls" className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-white">
-                      {isAr ? `الصفحة ${currentPage} من ${docPages.length}` : LF('Page {page} of {total}', { page: currentPage, total: docPages.length })}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={currentPage <= 1}
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      aria-label={isAr ? 'الصفحة السابقة' : L('Previous page')}
-                      className="p-1.5 rounded-xl bg-[#112C4F] text-white disabled:opacity-40"
-                    >
-                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={currentPage >= docPages.length}
-                      onClick={() => setCurrentPage((p) => Math.min(docPages.length, p + 1))}
-                      aria-label={isAr ? 'الصفحة التالية' : L('Next page')}
-                      className="p-1.5 rounded-xl bg-[#112C4F] text-white disabled:opacity-40"
-                    >
-                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
-                    <button
-                      type="button"
-                      onClick={pauseOrStopAudio}
-                      aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
-                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer flex items-center gap-1.5 font-bold"
-                      title={isAr ? 'إيقاف' : L('Stop')}
-                    >
-                      <VolumeX className="w-4 h-4" />
-                      <span>{isAr ? 'إيقاف' : L('Stop')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={testVoice}
-                      data-testid="voice-test"
-                      className="px-3 py-2 rounded-xl bg-[#112C4F] text-white border border-[#24476F] cursor-pointer font-bold"
-                    >
-                      {isAr ? 'جرّب الصوت' : L('Test voice')}
-                    </button>
-                    <span role="status" aria-live="polite" data-testid="read-aloud-state" className="w-full text-xs font-bold text-white">
-                      {isReadingDocAloud
-                        ? (isAr ? 'جارٍ القراءة بصوت عالٍ...' : L('Reading aloud...'))
-                        : ''}
-                    </span>
-                    {isReadingDocAloud && highlightMode === 'piece' && (
-                      <span data-testid="highlight-mode-note" className="w-full text-xs text-[#94A3B8]">
-                        {isAr
-                          ? 'بنعلّم على الجملة اللي بتتقرا. صوت جهازك مش بيدعم التتبع كلمة بكلمة.'
-                          : L('Marking the sentence being read. This voice does not support word-by-word tracking.')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {readAloudError && (
-                <div role="alert" data-testid="read-aloud-error" className="p-3 rounded-xl bg-[#E8F4FD] dark:bg-[#0D4778]/40 border border-[#1769AA] text-xs text-[#0C4A6E] dark:text-white leading-relaxed">
-                  {readAloudError}
-                </div>
-              )}
-
-              {/* Page Content Display */}
-              {docPages.length > 0 && (
-                <>
-                <details className="rounded-2xl bg-white text-slate-900 border border-slate-300 shadow-sm dark:bg-[#112C4F] dark:text-white dark:border-[#24476F] text-xs" data-testid="reader-display-controls">
-                  <summary className="min-h-[48px] px-4 flex items-center font-bold text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 rounded-xl">{isAr ? 'خيارات العرض: الخط والألوان والمسافات' : L('Display options: text, colours, spacing')}</summary>
-                  <div className="px-4 pb-4 pt-1 space-y-4" role="group" aria-label={isAr ? 'خيارات عرض القراءة' : L('Reading display options')}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{isAr ? 'حجم الخط' : L('Text size')}</span>
-                    <button
-                      type="button"
-                      onClick={() => { const n = Math.max(0, readerDisplay.sizeStep - 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
-                      disabled={readerDisplay.sizeStep === 0}
-                      aria-label={isAr ? 'تصغير الخط' : L('Smaller text')}
-                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
-                    >A-</button>
-                    <span className="font-bold tabular-nums" aria-live="polite">{READER_FONT_SIZES[readerDisplay.sizeStep]}</span>
-                    <button
-                      type="button"
-                      onClick={() => { const n = Math.min(READER_FONT_SIZES.length - 1, readerDisplay.sizeStep + 1); updateReaderDisplay({ ...readerDisplay, sizeStep: n }); announce(isAr ? `حجم الخط ${READER_FONT_SIZES[n]}` : L(`Text size ${READER_FONT_SIZES[n]}`)); }}
-                      disabled={readerDisplay.sizeStep === READER_FONT_SIZES.length - 1}
-                      aria-label={isAr ? 'تكبير الخط' : L('Larger text')}
-                      className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white font-black disabled:opacity-40 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
-                    >A+</button>
-                  </div>
-                  <div role="radiogroup" aria-label={isAr ? 'الألوان' : L('Colours')} className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{isAr ? 'الألوان' : L('Colours')}</span>
-                    {([
-                      ['default', isAr ? 'عادي' : L('Normal')],
-                      ['white-on-black', isAr ? 'أبيض على أسود' : L('White on black')],
-                      ['yellow-on-black', isAr ? 'أصفر على أسود' : L('Yellow on black')],
-                      ['black-on-white', isAr ? 'أسود على أبيض' : L('Black on white')],
-                    ] as Array<[ReaderTheme, string]>).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="radio"
-                        aria-checked={readerDisplay.theme === id}
-                        onClick={() => { updateReaderDisplay({ ...readerDisplay, theme: id }); announce(label); }}
-                        className={`min-h-[48px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.theme === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
-                      >{label}</button>
-                    ))}
-                  </div>
-                  <div role="radiogroup" aria-label={isAr ? 'المسافات' : L('Spacing')} className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">{isAr ? 'المسافات' : L('Spacing')}</span>
-                    {([
-                      [0, isAr ? 'عادية' : L('Normal')],
-                      [1, isAr ? 'واسعة' : L('Wide')],
-                      [2, isAr ? 'أوسع' : L('Widest')],
-                    ] as Array<[0 | 1 | 2, string]>).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        role="radio"
-                        aria-checked={readerDisplay.spacing === id}
-                        onClick={() => { updateReaderDisplay({ ...readerDisplay, spacing: id }); announce(label); }}
-                        className={`min-h-[48px] px-3 rounded-xl font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${readerDisplay.spacing === id ? 'bg-blue-800 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'}`}
-                      >{label}</button>
-                    ))}
-                  </div>
-                  </div>
-                </details>
-                <div
-                  className={`p-5 rounded-2xl border text-xs leading-relaxed max-h-96 overflow-y-auto custom-scrollbar select-text ${readerColors ? '' : 'bg-[#0A2342] border-[#24476F] text-[#94A3B8]'}`}
-                  data-testid="reader-page-box"
-                  style={readerColors ? { background: readerColors.background, color: readerColors.color, borderColor: readerColors.border } : undefined}
-                >
-                  <h4 className={`font-bold text-sm mb-3 break-words [overflow-wrap:anywhere] ${readerColors ? '' : 'text-white'}`} style={readerColors ? { color: readerColors.color } : undefined}>{docTitle} — {isAr ? `صفحة ${currentPage}` : `Page ${currentPage}`}</h4>
-                  {(docPages[currentPage - 1]?.text || '').trim() ? (
-                    <p
-                      dir={readerPageDirection}
-                      data-testid="reader-page-text"
-                      className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
-                      style={{ ...readerTextStyle(readerDisplay), ...(readerColors ? { color: readerColors.color } : {}) }}
-                    >
-                      {readerPageLines.map((line, lineIndex) => {
-                        const hl = isReadingDocAloud ? (spokenWord ?? spokenPiece) : null;
-                        const highlightsLine = Boolean(hl && hl.start < line.end && hl.end > line.start);
-                        if (!hl || !highlightsLine) {
-                          return (
-                            <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
-                              {line.text || '\u00A0'}
-                            </span>
-                          );
-                        }
-                        const markStart = Math.max(0, hl.start - line.start);
-                        const markEnd = Math.min(line.text.length, hl.end - line.start);
-                        return (
-                          <span key={lineIndex} dir={line.dir} data-testid="reader-line" className="block">
-                            {line.text.slice(0, markStart)}
-                            <mark
-                              data-testid={spokenWord ? 'spoken-word-mark' : 'spoken-piece-mark'}
-                              className={spokenWord
-                                ? 'bg-amber-300 text-slate-900 rounded-sm'
-                                : 'bg-sky-200/70 text-inherit dark:bg-sky-800/70 rounded-sm'}
-                            >{line.text.slice(markStart, markEnd)}</mark>
-                            {line.text.slice(markEnd)}
-                          </span>
-                        );
-                      })}
-                    </p>
-                  ) : (
-                    <div className="space-y-3" data-testid="empty-page-state">
-                      <p className="text-[#F8FAFC] font-bold">
-                        {isDocScanned
-                          ? (isAr ? 'الصفحة دي صورة ممسوحة، ومفيش نص متقري منها لسه.' : L('This page is a scanned image and no text has been read from it yet.'))
-                          : (isAr ? 'مفيش نص في الصفحة دي.' : L('There is no text on this page.'))}
-                      </p>
-                      {isDocScanned && (
-                        <>
-                          <p>
-                            {isAr
-                              ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للذكاء الاصطناعي عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
-                              : L('Pressing the button sends the document pages (first 20 at most) to the AI to be read. Do not send a document with private data.')}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={runPdfOcr}
-                            disabled={pdfOcrStatus === 'running'}
-                            className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
-                          >
-                            <FileText className="w-4 h-4" />
-                            <span>
-                              {pdfOcrStatus === 'running'
-                                ? (isAr ? 'جاري القراءة...' : L('Reading...'))
-                                : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
-                            </span>
-                          </button>
-                          {pdfOcrNote && <p className="font-bold" role="status">{pdfOcrNote}</p>}
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-                </>
-              )}
-            </div>
 
             {/* Reading History */}
             {readingHistory.length > 0 && (
