@@ -328,6 +328,47 @@ async function decompressZlib(data: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
+ * The visible text of one Word XML fragment: its <w:t> runs joined in order.
+ *
+ * The tag name has to be exactly w:t. A looser /<w:t[^>]*>/ also matches
+ * <w:tblPr>, <w:tbl>, <w:tr>, <w:tc> and <w:tcPr>, and that is how raw
+ * WordprocessingML used to be dumped into the reader as if it were the table's
+ * text: the match ran from <w:tblPr> to the next </w:t> and kept every tag in
+ * between.
+ */
+function docxRunText(fragment: string): string {
+  const runs = fragment.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g);
+  if (!runs || runs.length === 0) return '';
+  const joined = runs
+    .map((run) => run.replace(/^<w:t(?:\s[^>]*)?>/, '').replace(/<\/w:t>$/, ''))
+    .join('');
+  return joined
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .trim();
+}
+
+/**
+ * One line per table row, cells separated so they never run together.
+ * The table reader finds a table by its separated cells, so a row written as
+ * "أحمد | الرياضيات | 18" is both readable and navigable cell by cell.
+ */
+function docxTableRows(tableXml: string): string[] {
+  const rows: string[] = [];
+  for (const rowXml of tableXml.split(/<\/w:tr>/)) {
+    const cells = rowXml.split(/<\/w:tc>/).map((cellXml) => docxRunText(cellXml));
+    // The piece after the last cell is the row or table close, not a cell.
+    while (cells.length > 0 && cells[cells.length - 1] === '') cells.pop();
+    while (cells.length > 0 && cells[0] === '') cells.shift();
+    if (cells.length > 0) rows.push(cells.join(' | '));
+  }
+  return rows;
+}
+
+/**
  * Extract structured text from Word (.docx) package
  * Unpacks PKZip archive and parses word/document.xml with paragraphs, tables, and lists
  */
@@ -399,35 +440,27 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
     const xmlBytes = isCompressed ? await decompressDeflateRaw(documentXmlData) : documentXmlData;
     const xmlText = new TextDecoder('utf-8').decode(xmlBytes);
 
-    // Extract text from XML nodes
+    // Extract text from XML nodes, in document order: body paragraphs as they
+    // are, and each table row as one line with its cells separated.
     const hasTables = xmlText.includes('<w:tbl') || xmlText.includes('<w:tr');
 
-    // Split paragraphs by </w:p>
-    const pMatches = xmlText.split(/<\/w:p>/);
     const paragraphs: string[] = [];
-
-    for (const p of pMatches) {
-      // Find all text runs <w:t>...</w:t>
-      const textMatches = p.match(/<w:t[^>]*>(.*?)<\/w:t>/g);
-      if (textMatches && textMatches.length > 0) {
-        let pText = textMatches
-          .map((t) => t.replace(/<w:t[^>]*>/, '').replace(/<\/w:t>/, ''))
-          .join('');
-
-        // Decode XML entities
-        pText = pText
-          .replace(/&amp;/g, '&')
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>')
-          .replace(/&quot;/g, '"')
-          .replace(/&apos;/g, "'")
-          .trim();
-
-        if (pText.length > 0) {
-          paragraphs.push(pText);
-        }
+    const appendParagraphs = (fragment: string) => {
+      for (const p of fragment.split(/<\/w:p>/)) {
+        const pText = docxRunText(p);
+        if (pText.length > 0) paragraphs.push(pText);
       }
+    };
+
+    const tablePattern = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>/g;
+    let lastIndex = 0;
+    let tableMatch: RegExpExecArray | null;
+    while ((tableMatch = tablePattern.exec(xmlText)) !== null) {
+      appendParagraphs(xmlText.slice(lastIndex, tableMatch.index));
+      for (const row of docxTableRows(tableMatch[0])) paragraphs.push(row);
+      lastIndex = tableMatch.index + tableMatch[0].length;
     }
+    appendParagraphs(xmlText.slice(lastIndex));
 
     const fullText = paragraphs.join('\n\n');
     const words = fullText.split(/\s+/).filter(Boolean);
@@ -453,6 +486,32 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
 }
 
 /**
+ * A PDF starts with %PDF- and ends with %%EOF. A download that stopped early,
+ * or a file that was never a PDF, has no end marker: reading it produced a
+ * handful of junk words and the reader accepted the file silently.
+ */
+export function isCompletePdf(bytes: Uint8Array): boolean {
+  if (bytes.length < 64) return false;
+  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+  if (!head.includes('%PDF-')) return false;
+  const tail = new TextDecoder('latin1').decode(bytes.subarray(Math.max(0, bytes.length - 4096)));
+  return tail.includes('%%EOF');
+}
+
+const PDF_CORRUPTED_RESULT = (): ExtractedPdfResult => ({
+  valid: false,
+  text: '',
+  pages: [],
+  pageCount: 0,
+  isScanned: false,
+  needsOcr: false,
+  selectableTextRatio: 0,
+  error: 'PDF_CORRUPTED',
+  errorMessage:
+    'الملف ده مش PDF سليم: ناقص أو تالف، ومقدرناش نقراه. جرّب تنزّله تاني أو تجيب نسخة تانية منه.',
+});
+
+/**
  * Extract selectable text from PDF documents
  * Parses objects, decompresses FlateDecode streams, extracts BT...ET text,
  * detects scanned pages needing OCR, and handles malformed documents gracefully.
@@ -461,6 +520,27 @@ export async function extractTextFromPdf(
   buffer: ArrayBuffer | Uint8Array,
   onProgress?: (done: number, total: number) => void
 ): Promise<ExtractedPdfResult> {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+
+  const header = new TextDecoder('ascii').decode(bytes.subarray(0, 10));
+  if (!header.startsWith('%PDF-')) {
+    return {
+      valid: false,
+      text: '',
+      pages: [],
+      pageCount: 0,
+      isScanned: false,
+      needsOcr: false,
+      selectableTextRatio: 0,
+      error: 'INVALID_PDF_HEADER',
+      errorMessage: 'الملف ليس مستند PDF صالحاً (توقيع %PDF- مفقود).',
+    };
+  }
+
+  // Say it plainly instead of reading a broken file and showing whatever
+  // scraps of text happened to survive.
+  if (!isCompletePdf(bytes)) return PDF_CORRUPTED_RESULT();
+
   // In the browser, use the real PDF engine (pdf.js). The built-in reader below
   // only understands the simplest PDFs and reports almost every normal PDF
   // (Word, Google Docs, Chrome print) as "scanned" because those store text as
@@ -586,8 +666,14 @@ async function extractTextWithPdfJs(
   buffer: ArrayBuffer | Uint8Array,
   onProgress?: (done: number, total: number) => void
 ): Promise<ExtractedPdfResult | null> {
+  let pdfjs: any;
   try {
-    const pdfjs: any = await import('pdfjs-dist');
+    pdfjs = await import('pdfjs-dist');
+  } catch {
+    // No engine in this environment: the built-in reader is the only option.
+    return null;
+  }
+  try {
     if (!pdfjs.GlobalWorkerOptions.workerSrc) {
       pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
     }
@@ -611,10 +697,13 @@ async function extractTextWithPdfJs(
           errorMessage: 'مستند PDF محمي بكلمة مرور. يرجى إزالة الحماية لتتمكن من قراءته.',
         };
       }
-      return null;
+      // The engine refused the file. Report that instead of dropping to the
+      // scraper below, which used to accept a broken file with a few junk words.
+      return PDF_CORRUPTED_RESULT();
     }
 
     const pageCount: number = doc.numPages;
+    if (!pageCount || pageCount < 1) return PDF_CORRUPTED_RESULT();
     const limit = Math.min(pageCount, PDFJS_MAX_PAGES);
     const pagesInfo: { pageNum: number; text: string; isScanned: boolean }[] = [];
     for (let n = 1; n <= limit; n++) {
@@ -656,7 +745,9 @@ async function extractTextWithPdfJs(
       selectableTextRatio: totalChars > 200 ? 1.0 : totalChars > 50 ? 0.5 : 0.0,
     };
   } catch {
-    return null;
+    // Anything the engine threw while walking the pages is a broken file, not a
+    // reason to hand the bytes to the naive scraper.
+    return PDF_CORRUPTED_RESULT();
   }
 }
 
