@@ -439,21 +439,10 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     themeColor: '#1769AA',
     accentBg: 'rgba(23, 105, 170, 0.12)',
     features: [
-      {
-        id: 'feat_mobility_workspace',
-        titleEn: 'Mobility, Places & Public Transport Assistant',
-        titleAr: 'مساعد الحركة واستكشاف الأماكن والنقل الميسر',
-        descEn: 'Comprehensive orientation suite: place descriptions, sign reader, door assistance, bus transit identifier, accessible places directory, and navigation integration.',
-        descAr: 'منظومة الحركة والتوجه الشاملة: وصف الأماكن، قراءة اللافتات، مرشد الأبواب، تمييز الحافلات، دليل الأماكن الميسرة، وتكامل خرائط الملاحة المعتمدة.',
-        iconName: 'Compass',
-        status: 'ready',
-        statusLabelEn: 'Ready',
-        statusLabelAr: 'جاهز للاستخدام',
-        tagsEn: ['Orientation', 'Signs', 'Transit', 'Doors', 'Places Directory', 'Navigation'],
-        tagsAr: ['التوجه المكاني', 'اللافتات', 'المواصلات', 'الأبواب', 'دليل الأماكن', 'الملاحة'],
-        targetView: 'mobility',
-        isPrimaryAction: true,
-      },
+      // Removed (Esraa, Dec 2026): the umbrella door card opened the same workspace as
+      // the six tools below it, and it was counted in the section badge. The badge said
+      // «سبع أدوات» on a card that opens six, which is the padding she objected to. The
+      // section's primary action is now the first real tool, so the number is what ships.
       {
         id: 'feat_place_description',
         titleEn: 'Place & Landmark Description',
@@ -468,6 +457,7 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         tagsAr: ['ساعة الاتجاهات', 'معالم المكان', 'تنبيه حجب الرؤية'],
         targetView: 'mobility',
         targetTab: 'place_desc',
+        isPrimaryAction: true,
       },
       {
         id: 'feat_sign_direction_reader',

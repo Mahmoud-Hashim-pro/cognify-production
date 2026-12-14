@@ -261,7 +261,7 @@ export default function SectionLandingView({
             descEn: 'Qualitative clock-face directions for rooms, counters, and doors without metric hallucination.',
             descAr: 'توجيهات اتجاهية بساعة الاتجاهات للمداخل والأروقة دون افتعال مسافات رقمية وهمية.',
             icon: Compass,
-            featureIds: ['feat_mobility_workspace', 'feat_place_description', 'feat_entrance_door_assistant'],
+            featureIds: ['feat_place_description', 'feat_entrance_door_assistant'],
           },
           {
             id: 'grp_signs_indoor',

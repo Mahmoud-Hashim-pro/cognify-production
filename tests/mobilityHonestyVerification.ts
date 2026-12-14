@@ -73,6 +73,9 @@ check('the section card no longer promises haptic obstacle detection', !moveSect
 check('the section card no longer promises a sound radar', !moveSection.includes('رادار'));
 check('the section card names the tools that exist', moveSection.includes('مرشد الأبواب') && moveSection.includes('دليل الأماكن الميسرة') && moveSection.includes('فحص إضاءة المكان'));
 check('the hazard/radar landing group is gone', !landing.includes('grp_hazard_radar') && !landing.includes('رادار الأصوات المحيطة'));
+check('the umbrella door card is not counted as a tool', !moveSection.includes('feat_mobility_workspace'));
+check('the section lists exactly the six tools that ship', (moveSection.match(/id: 'feat_/g) || []).length === 6);
+check('the landing group no longer points at the removed card', landing.includes("'feat_place_description', 'feat_entrance_door_assistant'"));
 
 if (failed > 0) {
   console.error(`\n${failed} check(s) failed.`);
