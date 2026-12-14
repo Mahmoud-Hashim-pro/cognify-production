@@ -475,6 +475,15 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       className="min-h-screen bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] flex flex-col items-center justify-between p-3 sm:p-6 font-sans relative selection:bg-[#1769AA]/50 selection:text-white"
       dir={isRtl ? 'rtl' : 'ltr'}
     >
+      {/* WCAG 2.4.1 Skip to main content link. The app has one; this screen did not,
+          so a keyboard or switch user started at the artwork on every sign-in. */}
+      <a
+        href="#auth-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
+      >
+        {t('Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
+      </a>
+
       {/* Chosen full-page sign-in artwork behind everything, with a readability scrim.
           Mobile crops to the woman (her face, phone and the sonar waves); from md up the
           frame centers, so wide screens show the full scene including the bus. */}
@@ -597,7 +606,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       </header>
 
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
-      <main className="w-full max-w-md my-auto z-10 py-2 sm:py-8">
+      <main id="auth-main" tabIndex={-1} className="w-full max-w-md my-auto z-10 py-2 sm:py-8 outline-none">
         <LiveAnnouncer />
 
         {/* A deep link that needs an account used to land here with no explanation.
@@ -1001,7 +1010,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       <footer className="max-w-5xl mx-auto w-full z-10 py-2 text-center px-2">
         <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#112C4F]/80 border border-slate-200 dark:border-[#24476F] text-xs sm:text-xs text-slate-500 dark:text-[#94A3B8] shadow-xs max-w-full">
           <Accessibility className="w-3.5 h-3.5 text-[#1769AA] shrink-0" aria-hidden="true" />
-          <span className="truncate sm:whitespace-normal">
+          <span className="whitespace-normal break-words">
             {t(
               'Rafiqi Universal Access: built toward WCAG 2.2 AA conformance and screen-reader ready.',
               'رفيقى للإتاحة الشاملة: بنسعى للتوافق مع WCAG 2.2 AA ومتوافق مع قارئات الشاشة.'
