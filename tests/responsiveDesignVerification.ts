@@ -96,8 +96,8 @@ test('Mobile Inputs: Prevents unexpected iOS Safari auto-zoom on input focus (< 
 test('Dashboard: Home Dashboard and Feature Cards scale cleanly across mobile, tablet, and desktop', () => {
   const homeCode = fs.readFileSync(path.join(rootDir, 'src/components/HomeDashboard.tsx'), 'utf-8');
   assert.ok(homeCode.includes('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'), 'Home sections must scale from 1 col on mobile to 2 on tablet and 3 on desktop');
-  assert.ok(homeCode.includes('grid grid-cols-1 sm:grid-cols-3'), 'Home quick actions must stack on mobile and arrange across desktop');
-  assert.ok(homeCode.includes('min-h-[44px]'), 'Home quick action controls must maintain accessible touch target height');
+  assert.ok(homeCode.includes('sm:col-span-2'), 'The featured section card spans the wide layout without leaving a gap');
+  assert.ok(homeCode.includes('min-h-[48px]'), 'Home controls must keep the 48px touch target');
 });
 
 test('Feature Cards: Adapt cleanly from 1 column on mobile to 3 columns on desktop', () => {
