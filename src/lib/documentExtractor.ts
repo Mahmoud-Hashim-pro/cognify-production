@@ -743,9 +743,13 @@ async function extractTextWithPdfJs(
           errorMessage: 'مستند PDF محمي بكلمة مرور. يرجى إزالة الحماية لتتمكن من قراءته.',
         };
       }
-      // The engine refused the file. Report that instead of dropping to the
-      // scraper below, which used to accept a broken file with a few junk words.
-      return PDF_CORRUPTED_RESULT();
+      // Only a real parse failure means the file is broken. If the engine itself
+      // could not start (no worker in this environment), say nothing about her
+      // file and let the built-in reader try instead.
+      if (err?.name === 'InvalidPDFException' || err?.name === 'MissingPDFException') {
+        return PDF_CORRUPTED_RESULT();
+      }
+      return null;
     }
 
     const pageCount: number = doc.numPages;
@@ -786,10 +790,13 @@ async function extractTextWithPdfJs(
       needsOcr: isFullyScanned || pagesInfo.some((p) => p.isScanned),
       selectableTextRatio: totalChars > 200 ? 1.0 : totalChars > 50 ? 0.5 : 0.0,
     };
-  } catch {
-    // Anything the engine threw while walking the pages is a broken file, not a
-    // reason to hand the bytes to the naive scraper.
-    return PDF_CORRUPTED_RESULT();
+  } catch (err: any) {
+    // A page that will not read is a broken file; an engine that will not start
+    // is not, so fall back to the built-in reader in that case.
+    if (err?.name === 'InvalidPDFException' || err?.name === 'MissingPDFException') {
+      return PDF_CORRUPTED_RESULT();
+    }
+    return null;
   }
 }
 
