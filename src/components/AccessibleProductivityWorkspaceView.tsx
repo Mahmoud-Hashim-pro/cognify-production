@@ -595,7 +595,20 @@ export default function AccessibleProductivityWorkspaceView({
       recognition.continuous = false;
       recognition.interimResults = false;
 
+      let started = false;
+      // If the microphone never opens, say so. Silence here reads as "working".
+      const watchdog = window.setTimeout(() => {
+        if (started) return;
+        try { recognition.abort(); } catch { /* noop */ }
+        recognitionRef.current = null;
+        setIsListening(false);
+        toast.error(localize(profile.language, 'No microphone available on this device', 'مفيش ميكروفون متاح على الجهاز ده'));
+        speakText(isAr ? 'مفيش ميكروفون متاح على الجهاز ده.' : L('No microphone is available on this device.'));
+      }, 6000);
+
       recognition.onstart = () => {
+        started = true;
+        window.clearTimeout(watchdog);
         setIsListening(true);
         toast.info(localize(profile.language, 'Listening...', 'جارٍ الاستماع لإملائك الصوتي...'));
       };
@@ -607,11 +620,31 @@ export default function AccessibleProductivityWorkspaceView({
         }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event: any) => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
+        const code = event?.error || '';
+        if (code === 'aborted') return;
+        const msgAr = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'الميكروفون محتاج إذن من إعدادات المتصفح.'
+          : code === 'audio-capture'
+            ? 'مفيش ميكروفون متاح على الجهاز ده.'
+            : code === 'no-speech'
+              ? 'مسمعتش حاجة، اتكلم بوضوح وجرب تاني.'
+              : 'حصل خطأ في الإملاء الصوتي، جرب تاني.';
+        const msgEn = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'The microphone needs permission from the browser settings.'
+          : code === 'audio-capture'
+            ? 'No microphone is available on this device.'
+            : code === 'no-speech'
+              ? 'I heard nothing. Please speak clearly and try again.'
+              : 'Dictation failed, please try again.';
+        toast.error(localize(profile.language, msgEn, msgAr));
+        speakText(isAr ? msgAr : L(msgEn));
       };
 
       recognition.onend = () => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
       };
 
