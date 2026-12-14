@@ -60,6 +60,7 @@ import {
   getDocumentReadingHistory,
   removeDocumentReadingHistoryItem,
   clearDocumentReadingHistory,
+  DOCUMENT_READING_HISTORY_KEY,
 } from '../lib/audioDocumentIntelligenceEngine';
 
 // Esraa (Dec 2026): 8 tabs consolidated to 4 - العام والنظام (general+shortcuts+offline),
@@ -359,6 +360,13 @@ export default function StudentSettingsView({
     return merged;
   });
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState<boolean>(false);
+  const [historyUndo, setHistoryUndo] = useState<{ reading: string | null; documents: string | null; items: any[] } | null>(null);
+
+  useEffect(() => {
+    if (!historyUndo) return;
+    const timer = window.setTimeout(() => setHistoryUndo(null), 15000);
+    return () => window.clearTimeout(timer);
+  }, [historyUndo]);
 
   // ── Assistant Memory & Privacy (Phase 12 Domain 7) ──
   const [memoryOptIn, setMemoryOptIn] = useState<boolean>(() => {
@@ -611,11 +619,30 @@ export default function StudentSettingsView({
   };
 
   const handleClearAllHistory = () => {
+    // Keep the raw stored value so the clear can be undone for a short while.
+    let readingRaw: string | null = null;
+    let documentsRaw: string | null = null;
+    try { readingRaw = localStorage.getItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY); } catch { /* ignore */ }
+    try { documentsRaw = localStorage.getItem(DOCUMENT_READING_HISTORY_KEY); } catch { /* ignore */ }
+    setHistoryUndo({ reading: readingRaw, documents: documentsRaw, items: readingHistory });
     clearAllReadingHistory();
     clearDocumentReadingHistory();
     setReadingHistory([]);
     setShowClearHistoryConfirm(false);
-    toast.info(isAr ? 'تم مسح سجل القراءة كاملاً' : L('Reading history cleared'));
+    toast.info(isAr ? 'تم مسح سجل القراءة كاملاً. تقدر ترجعه خلال 15 ثانية.' : L('Reading history cleared. You can undo this for 15 seconds.'));
+  };
+
+  const undoClearAllHistory = () => {
+    if (!historyUndo) return;
+    try {
+      if (historyUndo.reading !== null) localStorage.setItem(PERSONALIZE_STORAGE_KEYS.READING_HISTORY, historyUndo.reading);
+    } catch { /* ignore */ }
+    try {
+      if (historyUndo.documents !== null) localStorage.setItem(DOCUMENT_READING_HISTORY_KEY, historyUndo.documents);
+    } catch { /* ignore */ }
+    setReadingHistory(historyUndo.items);
+    setHistoryUndo(null);
+    toast.success(isAr ? 'تمت استعادة سجل القراءة' : L('Reading history restored'));
   };
 
   // ── Shortcuts Handlers ──
@@ -1624,6 +1651,20 @@ export default function StudentSettingsView({
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{localize(profile.language, 'Clear All History', 'مسح كامل السجل')}</span>
                   </button>
+                )}
+                {historyUndo && (
+                  <div role="status" aria-live="polite" className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#33404E] bg-slate-50 dark:bg-[#1A232E]">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-[#F4F7FB]">
+                      {localize(profile.language, 'Reading history cleared', 'تم مسح سجل القراءة')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={undoClearAllHistory}
+                      className="min-h-[44px] px-3 rounded-lg bg-[#1769AA] text-white text-xs font-bold"
+                    >
+                      {localize(profile.language, 'Undo', 'تراجع')}
+                    </button>
+                  </div>
                 )}
               </div>
 
