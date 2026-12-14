@@ -376,7 +376,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
           {PRODUCT_SECTIONS.map((sec, index) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
             const title = isAr ? sec.titleAr : L(sec.titleEn);
@@ -384,66 +384,118 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             const rows = sectionToolButtons(sec.id);
             const isFeatured = index === 0;
             const isWide = sec.id === 'personalize';
+            const featuredCta = isFeatured && rows.length === 1 ? rows[0] : null;
 
-            // One decision for surface and text (Esraa, Dec 2026). The featured card is
-            // navy in both themes, and .home-featured-surface is what guarantees it: the
-            // app's light-theme adapter rewrites bg-[#0A2342] to #F8FAFC with !important,
-            // which turned this card white under its white text.
+            // Desktop composition (Esraa, Dec 2026: «المقاسات زي الزفت»). The featured card
+            // is a full-width band whose text and action sit side by side, so it is never a
+            // tall block with a hole in the middle; every other card stretches to its row
+            // and pins its tool rows to the bottom, so the baselines line up across the
+            // grid. The phone keeps the stacked card it already had.
+            //
+            // One decision for surface and text: .home-featured-surface is what keeps this
+            // card navy. The app's light-theme adapter rewrites bg-[#0A2342] to #F8FAFC with
+            // !important, which once turned this card white underneath its white text.
             const cardClass = isFeatured
-              ? 'sm:col-span-2 rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
+              ? 'sm:col-span-2 lg:col-span-3 rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
               : `rounded-[20px] border overflow-hidden flex flex-col ${cardSurface} ${
-                  isWide ? 'sm:col-span-2 lg:col-span-3' : ''
+                  isWide ? 'sm:col-span-2 lg:col-span-2' : ''
                 }`;
 
             const cardTitleColor = isFeatured ? 'text-white' : titleColor;
             const cardBodyColor = isFeatured ? 'text-[#C7DBEE]' : bodyColor;
 
+            const toolLabel = (f: (typeof rows)[number]) => {
+              const short = FEATURE_SHORT_NAMES[f.id];
+              return short ? (isAr ? short[1] : L(short[0])) : isAr ? f.titleAr : L(f.titleEn);
+            };
+
             return (
               <article key={sec.id} id={`section-card-${sec.id}`} className={cardClass}>
-                <div className="p-4 sm:p-5 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base sm:text-lg font-black leading-tight">
-                        <button
-                          type="button"
-                          onClick={() => onSelectSection(sec.id)}
-                          className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${cardTitleColor} hover:underline`}
-                        >
-                          {title}
-                        </button>
-                      </h3>
-                      <p className={`text-xs font-semibold ${isFeatured ? 'text-[#A8CDF0]' : bodyColor}`}>
-                        {toolsWord(sec.features.length)}
-                      </p>
+                <div
+                  className={`p-4 sm:p-5 flex-1 flex flex-col ${
+                    isFeatured ? 'lg:flex-row lg:items-center lg:gap-6' : ''
+                  }`}
+                >
+                  <div className="min-w-0 lg:flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base sm:text-lg font-black leading-tight">
+                          <button
+                            type="button"
+                            onClick={() => onSelectSection(sec.id)}
+                            className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${cardTitleColor} hover:underline`}
+                          >
+                            {title}
+                          </button>
+                        </h3>
+                        <p className={`text-xs font-semibold ${isFeatured ? 'text-[#A8CDF0]' : bodyColor}`}>
+                          {toolsWord(sec.features.length)}
+                        </p>
+                      </div>
+                      <span
+                        className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                          isFeatured
+                            ? 'bg-white/10 text-white'
+                            : isDarkMode
+                              ? 'bg-[#1769AA]/25 text-[#8CC6F2]'
+                              : 'bg-[#EAF4FC] text-[#1769AA]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <SecIcon className="w-5 h-5" />
+                      </span>
                     </div>
-                    <span
-                      className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
-                        isFeatured ? 'bg-white/10 text-white' : isDarkMode ? 'bg-[#1769AA]/25 text-[#8CC6F2]' : 'bg-[#EAF4FC] text-[#1769AA]'
-                      }`}
-                      aria-hidden="true"
+                    <p
+                      className={`mt-2.5 text-sm leading-relaxed lg:line-clamp-2 lg:min-h-[3.25em] ${cardBodyColor}`}
                     >
-                      <SecIcon className="w-5 h-5" />
-                    </span>
+                      {description}
+                    </p>
                   </div>
-                  <p className={`mt-2.5 text-sm leading-relaxed ${cardBodyColor}`}>{description}</p>
+
+                  {/* The featured section's one tool is the band's action: full width on the
+                      phone, a fixed pill beside the text from lg up. One button, one link —
+                      never a second copy for the wide layout. */}
+                  {featuredCta && (
+                    <div className="mt-4 lg:mt-0 lg:shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate?.(
+                            featuredCta.targetView === 'communicate'
+                              ? 'communication'
+                              : featuredCta.targetView,
+                            featuredCta.targetTab
+                          )
+                        }
+                        className={`w-full lg:w-auto lg:min-w-[280px] min-h-[56px] px-5 rounded-xl flex items-center justify-between gap-3 text-start cursor-pointer transition-colors bg-white text-[#0A2342] hover:bg-[#EAF4FC] ${focusRing}`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          {React.createElement(getSectionIconComponent(featuredCta.iconName), {
+                            className: 'w-4 h-4 shrink-0 text-[#1769AA]',
+                            'aria-hidden': true,
+                          })}
+                          <span className="text-sm font-black truncate">{toolLabel(featuredCta)}</span>
+                        </span>
+                        <Chevron className="w-4 h-4 shrink-0 text-[#0D4778]" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                {rows.length > 0 &&
-                  (isFeatured && rows.length === 1 ? (
-                    <div className="px-4 pb-4">
-                      {rows.map((f) => {
-                        const FIcon = getSectionIconComponent(f.iconName);
-                        const short = FEATURE_SHORT_NAMES[f.id];
-                        const label = short
-                          ? isAr
-                            ? short[1]
-                            : L(short[0])
-                          : isAr
-                            ? f.titleAr
-                            : L(f.titleEn);
-                        return (
+                {rows.length > 0 && !featuredCta && (
+                  <ul
+                    className={`mt-auto border-t ${isFeatured ? 'border-white/15' : rowDivider} ${
+                      rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''
+                    }`}
+                  >
+                    {rows.map((f) => {
+                      const FIcon = getSectionIconComponent(f.iconName);
+                      return (
+                        <li
+                          key={f.id}
+                          className={`border-b last:border-b-0 ${isFeatured ? 'border-white/15' : rowDivider}`}
+                        >
                           <button
-                            key={f.id}
                             type="button"
                             onClick={() =>
                               onNavigate?.(
@@ -451,77 +503,33 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                                 f.targetTab
                               )
                             }
-                            className={`w-full min-h-[56px] px-4 rounded-xl flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${
-                              isDarkMode
-                                ? 'bg-white text-[#0A2342] hover:bg-[#EAF4FC]'
-                                : 'bg-white text-[#0A2342] hover:bg-[#EAF4FC]'
-                            } ${focusRing}`}
-                          >
-                            <span className="flex items-center gap-2.5 min-w-0">
-                              <FIcon className="w-4 h-4 shrink-0 text-[#1769AA]" aria-hidden="true" />
-                              <span className="text-sm font-black truncate">{label}</span>
-                            </span>
-                            <Chevron className="w-4 h-4 shrink-0 text-[#0D4778]" aria-hidden="true" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <ul
-                      className={`border-t ${isFeatured ? 'border-white/15' : rowDivider} ${
-                        rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''
-                      }`}
-                    >
-                      {rows.map((f) => {
-                        const FIcon = getSectionIconComponent(f.iconName);
-                        const short = FEATURE_SHORT_NAMES[f.id];
-                        const label = short
-                          ? isAr
-                            ? short[1]
-                            : L(short[0])
-                          : isAr
-                            ? f.titleAr
-                            : L(f.titleEn);
-                        return (
-                          <li
-                            key={f.id}
-                            className={`border-b last:border-b-0 ${
-                              isFeatured ? 'border-white/15' : rowDivider
+                            className={`w-full min-h-[52px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
+                              isFeatured
+                                ? 'text-white hover:bg-white/10'
+                                : isDarkMode
+                                  ? 'hover:bg-[#17355C]'
+                                  : 'hover:bg-[#F5F9FD]'
                             }`}
                           >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onNavigate?.(
-                                  f.targetView === 'communicate' ? 'communication' : f.targetView,
-                                  f.targetTab
-                                )
-                              }
-                              className={`w-full min-h-[52px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
-                                isFeatured
-                                  ? 'text-white hover:bg-white/10'
-                                  : isDarkMode
-                                    ? 'hover:bg-[#17355C]'
-                                    : 'hover:bg-[#F5F9FD]'
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5 min-w-0">
-                                <FIcon
-                                  className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#A8CDF0]' : 'text-[#1769AA]'}`}
-                                  aria-hidden="true"
-                                />
-                                <span className={`text-sm font-bold truncate ${cardTitleColor}`}>{label}</span>
-                              </span>
-                              <Chevron
-                                className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#C7DBEE]' : accentText}`}
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <FIcon
+                                className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#A8CDF0]' : 'text-[#1769AA]'}`}
                                 aria-hidden="true"
                               />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ))}
+                              <span className={`text-sm font-bold truncate ${cardTitleColor}`}>
+                                {toolLabel(f)}
+                              </span>
+                            </span>
+                            <Chevron
+                              className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#C7DBEE]' : accentText}`}
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </article>
             );
           })}
