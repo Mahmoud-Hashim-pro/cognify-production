@@ -3,7 +3,6 @@ import { scoreFeature } from '../lib/featureSearch';
 import { 
   Menu, 
   Search, 
-  Bell, 
   Sun, 
   Moon, 
   User, 
@@ -11,8 +10,6 @@ import {
   ChevronDown, 
   Home, 
   ChevronRight,
-  ShieldCheck, 
-  Sparkles,
   X,
   Volume2,
   CheckCircle2,
@@ -67,7 +64,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const isHome = currentView === 'disability' && !currentSection && (activeTab === 'hub' || !activeTab);
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSectionsOpen, setIsSectionsOpen] = useState(false);
   const sectionsRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -141,7 +137,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   }, []);
   
   const profileMenuRef = useRef<HTMLDivElement>(null);
-  const notificationsRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on outside click or escape
   useEffect(() => {
@@ -152,15 +147,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       if (sectionsRef.current && !sectionsRef.current.contains(e.target as Node)) {
         setIsSectionsOpen(false);
       }
-      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
-        setIsNotificationsOpen(false);
-      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSectionsOpen(false);
         setIsProfileMenuOpen(false);
-        setIsNotificationsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -271,29 +262,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     return pair ? t(pair[0], pair[1]) : mode;
   })();
 
-  // Functional Notifications (Never fake: reads authentic system state)
-  const functionalNotifications = useMemo(() => {
-    const list: Array<{ id: string; title: string; desc: string; icon: any; type: string }> = [];
-    if (profile.accessibilityMode && profile.accessibilityMode !== 'None') {
-      list.push({
-        id: 'a11y_active',
-        title: t('Accessibility Passport Active', 'جواز التيسير مفعّل'),
-        desc: t('Visual, speech, and contrast preferences applied.', 'تم تطبيق تفضيلات العرض والنطق والتباين.'),
-        icon: ShieldCheck,
-        type: 'info',
-      });
-    }
-    if (!profile.onboardingComplete) {
-      list.push({
-        id: 'onboarding_pending',
-        title: t('Complete your setup', 'أكمل إعداد حسابك'),
-        desc: t('Finish the accessibility setup so Rafiqi adapts to you.', 'أكمل إعداد إمكانية الوصول عشان رفيقي يتظبط على احتياجك.'),
-        icon: Sparkles,
-        type: 'info',
-      });
-    }
-    return list;
-  }, [profile.accessibilityMode, profile.onboardingComplete, isAr]);
+  // Removed (Esraa, Dec 2026): the header bell and its panel. It carried two notices
+  // derived from this same profile (passport active, onboarding unfinished) that the
+  // page already tells her, and it opened over half the screen to do it. Nothing else
+  // fed that list: it was computed inline from profile state, with no store behind it.
+  // The unfinished-onboarding nudge now has no home; the setup flow itself is unchanged.
 
   const handleLanguageChange = (newLang: string) => {
     // Through the app when it can save the choice; local state alone was lost on reload.
@@ -603,65 +576,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           language={isAr ? 'Arabic' : 'English'}
           className="shadow-xs"
         />
-
-        {/* Functional Notifications Dropdown */}
-        <div className="relative" ref={notificationsRef}>
-          <button
-            type="button"
-            onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            aria-expanded={isNotificationsOpen}
-            aria-haspopup="true"
-            aria-label={t('Functional notifications', 'التنبيهات والإشعارات الوظيفية')}
-            className={`p-2 min-h-[44px] min-w-[44px] rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] text-slate-300 hover:text-white hover:bg-slate-800' 
-                : 'border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100'
-            } flex items-center justify-center relative cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-          >
-            <Bell className="w-4 h-4" aria-hidden="true" />
-            {functionalNotifications.length > 0 && (
-              <span className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#1769AA] ring-2 ring-white dark:ring-[#0E2745]" />
-            )}
-          </button>
-
-          {isNotificationsOpen && (
-            <div 
-              role="region"
-              aria-label={t('Notifications panel', 'لوحة الإشعارات')}
-              className={`absolute end-0 mt-2 w-72 sm:w-80 rounded-2xl border ${
-                isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-200 text-slate-900'
-              } shadow-xl p-3 z-50 text-start space-y-2.5 animate-in fade-in duration-150`}
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  {t('Functional Notifications', 'الإشعارات والتنبيهات')}
-                </span>
-                <span className="text-xs text-slate-500 font-mono">
-                  {functionalNotifications.length > 0
-                    ? `${functionalNotifications.length} ${t('active', 'نشط')}`
-                    : t('none', 'لا يوجد')}
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                {functionalNotifications.length === 0 && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-3">
-                    {t('No notifications right now.', 'مفيش إشعارات دلوقتي.')}
-                  </p>
-                )}
-                {functionalNotifications.map((notif) => (
-                  <div key={notif.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0E2745] border border-slate-200 dark:border-[#24476F] flex items-start gap-2.5">
-                    <notif.icon className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1] shrink-0 mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold leading-tight">{notif.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{notif.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
 
         {/* User Profile Menu Dropdown */}
         <div className="relative" ref={profileMenuRef}>

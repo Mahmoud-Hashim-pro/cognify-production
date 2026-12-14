@@ -233,19 +233,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const titleColor = isDarkMode ? 'text-white' : 'text-[#0E1726]';
   const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#4B5C74]';
   const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#E3EBF4]';
-  const accentText = isDarkMode ? 'text-[#8CC6F2]' : 'text-[#0D4778]';
+  const accentText = isDarkMode ? 'text-[#8CC6F2]' : 'text-[#1769AA]';
   const focusRing =
     'outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   const Chevron = isAr ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="max-w-6xl mx-auto pb-24 space-y-7 sm:space-y-9 text-start">
+    // pb-40 clears the fixed chrome at the bottom of the phone: the voice dock sits
+    // 12px + safe area off the floor and is ~56px tall, so 96px (pb-24) let the last
+    // card slide under it (Esraa, Dec 2026). The two section headings carry
+    // scroll-mt-24 so a jump to them never lands beneath the sticky header.
+    <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
 
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
         <p className={`flex items-center gap-2 text-xs sm:text-sm font-semibold ${bodyColor}`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#1769AA] shrink-0" aria-hidden="true" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#4B9FE1] shrink-0" aria-hidden="true" />
           <span>{todayLabel}</span>
         </p>
         <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight ${titleColor}`}>
@@ -363,7 +367,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* ── C. THE SIX SECTIONS (the only place they are named on this page) ── */}
-      <section aria-labelledby="home-sections-heading" className="space-y-3">
+      <section aria-labelledby="home-sections-heading" className="space-y-3 scroll-mt-24">
         <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
           <h2 id="home-sections-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
             {t('The six Rafiqi sections', 'أقسام رفيقي الستة')}
@@ -384,10 +388,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             const isFeatured = index === 0;
             const isWide = sec.id === 'personalize';
 
+            // One decision for surface and text (Esraa, Dec 2026). The featured card is
+            // navy in both themes, and .home-featured-surface is what guarantees it: the
+            // app's light-theme adapter rewrites bg-[#0A2342] to #F8FAFC with !important,
+            // which turned this card white under its white text.
             const cardClass = isFeatured
-              ? `sm:col-span-2 rounded-[20px] border overflow-hidden flex flex-col ${
-                  isDarkMode ? 'bg-[#0A2342] border-[#24476F]' : 'bg-[#0A2342] border-[#0A2342]'
-                }`
+              ? 'sm:col-span-2 rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
               : `rounded-[20px] border overflow-hidden flex flex-col ${cardSurface} ${
                   isWide ? 'sm:col-span-2 lg:col-span-3' : ''
                 }`;
@@ -526,7 +532,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* ── D. ONE RECENT CONVERSATION ──────────────────────────────── */}
-      <section aria-labelledby="home-last-chat-heading" className="space-y-3">
+      <section aria-labelledby="home-last-chat-heading" className="space-y-3 scroll-mt-24">
         <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
           <h2 id="home-last-chat-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
             {t('Last conversation', 'آخر محادثة')}

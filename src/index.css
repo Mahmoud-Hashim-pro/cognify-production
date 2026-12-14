@@ -1614,3 +1614,19 @@ textarea:not(.vision-ref *):focus {
   border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
 }
 :root:not(.dark) #chat-composer { color: #0F172A !important; }
+
+/* ── Home page «فهرس هادئ»: the featured section card is navy in BOTH themes ──
+   It used bg-[#0A2342], the app's dark page surface, and the global light-theme
+   adapter above rewrites that class to #F8FAFC with !important. The card went
+   white while its text stayed white, so the title, the count and the description
+   disappeared on her phone (Esraa, Dec 2026: «الفاتح باظ خالص»).
+   This class is its own surface: a deeper navy that no adapter maps, and it is
+   !important for the same reason the adapters are — they would otherwise win. */
+.home-featured-surface {
+  background-color: #0B2C4F !important;
+  border-color: #0B2C4F !important;
+}
+.dark .home-featured-surface {
+  background-color: #0B2C4F !important;
+  border-color: #24476F !important;
+}

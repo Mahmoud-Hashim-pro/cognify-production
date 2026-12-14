@@ -1328,7 +1328,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="flex-1 w-full h-full overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8"
+                className="flex-1 w-full h-full overflow-y-auto custom-scrollbar px-4 pb-4 pt-6 sm:px-6 sm:pb-6 sm:pt-8 lg:px-8 lg:pb-8 lg:pt-10"
               >
                 {selectedSectionLanding ? (
                   <SectionLandingView

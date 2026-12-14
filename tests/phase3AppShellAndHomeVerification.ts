@@ -6,7 +6,7 @@
  * 2. Single Sidebar Invariant (No duplicate sidebars on desktop; internal drawer guarded when onMenuClick is passed).
  * 3. Official 6 Primary Product Sections in Sidebar + Separate Utilities.
  * 4. Admin Guard Security Invariant for Users & Database.
- * 5. GlobalHeader Capabilities (Dynamic breadcrumbs, search, language switcher, ThemeSelector, real notifications, user menu).
+ * 5. GlobalHeader Capabilities (Dynamic breadcrumbs, search, language switcher, ThemeSelector, user menu).
  * 6. Premium Home Dashboard (Time-of-day greeting, dominant primary visual action, secondary quick actions, 6 section cards).
  * 7. Real Data Integrity Invariant (Zero fabricated usage statistics, empty states with actionable CTAs).
  * 8. User Preference-Driven Recommendations (Visual, Vocal-Deaf, Speech, General).
@@ -118,8 +118,13 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(globalHeaderCode.includes('ThemeSelector') || (globalHeaderCode.includes('toggleTheme') && globalHeaderCode.includes('isDarkMode')), 'GlobalHeader must integrate theme selection');
 
   // Real Notifications (Never fake)
-  assert(globalHeaderCode.includes('notifications') && globalHeaderCode.includes('Bell'), 'GlobalHeader must provide functional notifications dropdown');
-  assert(!globalHeaderCode.includes('fake_notification') && !globalHeaderCode.includes('mock_alert_unverified'), 'GlobalHeader notifications must not contain fabricated data');
+  // Removed (Esraa, Dec 2026): the bell and its panel are gone. It carried two notices
+  // derived from her own profile and opened over half the screen to say them. This
+  // guards against the panel coming back, not against it being built wrong.
+  assert(!globalHeaderCode.includes('Functional notifications') && !globalHeaderCode.includes('isNotificationsOpen'),
+    'GlobalHeader must not carry the removed notifications bell or its panel');
+  assert(!globalHeaderCode.includes('fake_notification') && !globalHeaderCode.includes('mock_alert_unverified'),
+    'GlobalHeader must not contain fabricated notices');
 
   // User Profile Menu
   assert(globalHeaderCode.includes('isProfileMenuOpen'), 'GlobalHeader must manage profile dropdown state');
