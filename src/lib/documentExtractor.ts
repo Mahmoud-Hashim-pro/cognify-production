@@ -553,8 +553,39 @@ function pdfRunsToLines(runs: PdfTextRun[]): PdfTextRun[][] {
   return lines;
 }
 
+/** Punctuation that ends a sentence and never opens one. */
+const PDF_SENTENCE_FINAL = new Set(['.', ',', ';', ':', '!', '?', '\u060C', '\u061B', '\u061F', '\u2026']);
+
+/** Direction of the first strong character in a run of text, or null when it has none. */
+function pdfStrongDirection(text: string): 'rtl' | 'ltr' | null {
+  for (const char of text) {
+    if (PDF_RTL_SCRIPT.test(char)) return 'rtl';
+    if (/\p{L}/u.test(char)) return 'ltr';
+  }
+  return null;
+}
+
+/**
+ * Base direction for one line's bidi reorder.
+ *
+ * The paragraph, not the line, sets the base direction, and a line of Latin
+ * text inside a right-to-left paragraph cannot say so on its own. There the
+ * full stop at the end of the sentence is a neutral character, so the producer
+ * draws it at the left edge of the Latin run and the line arrives as
+ * ".TCP is reliable and UDP is faster". Reading it back with a right-to-left
+ * base returns the stop to the end of the sentence. Only a line that begins
+ * with punctuation which cannot open a sentence is treated that way, and only
+ * on a page that carries right-to-left text, so a left-to-right document keeps
+ * every line exactly as it is.
+ */
+function pdfLineBaseDirection(visual: string, pageHasRtl: boolean): 'ltr' | 'rtl' | 'auto' {
+  if (!pageHasRtl) return 'auto';
+  if (!PDF_SENTENCE_FINAL.has(visual.charAt(0))) return 'auto';
+  return pdfStrongDirection(visual) === 'ltr' ? 'rtl' : 'auto';
+}
+
 /** Lay one line out as it appears on the page, then read it back in logical order. */
-function pdfLineToLogicalText(runs: PdfTextRun[]): string {
+function pdfLineToLogicalText(runs: PdfTextRun[], pageHasRtl: boolean): string {
   const ordered = runs.slice().sort((a, b) => a.x - b.x);
   let visual = '';
   let previousEnd: number | null = null;
@@ -578,8 +609,23 @@ function pdfLineToLogicalText(runs: PdfTextRun[]): string {
   // the quiz and speech paths.
   const normalized = visual.replace(PDF_ARABIC_PRESENTATION_FORM, (glyph) => glyph.normalize('NFKC'));
   if (!normalized) return '';
-  const levels = pdfBidi.getEmbeddingLevels(normalized, 'auto');
+  const levels = pdfBidi.getEmbeddingLevels(normalized, pdfLineBaseDirection(normalized, pageHasRtl));
   return pdfBidi.getReorderedString(normalized, levels);
+}
+
+/**
+ * Page text from pdf.js text items: one line per line, in reading order.
+ * Exported so the reader's line reconstruction can be checked against the
+ * items a real PDF produces.
+ */
+export function pdfItemsToPageText(items: any[]): string {
+  const runs = toPdfTextRuns(items);
+  const pageHasRtl = runs.some((run) => PDF_RTL_SCRIPT.test(run.str));
+  return pdfRunsToLines(runs)
+    .map((line) => pdfLineToLogicalText(line, pageHasRtl))
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 
 async function extractTextWithPdfJs(
@@ -620,11 +666,7 @@ async function extractTextWithPdfJs(
     for (let n = 1; n <= limit; n++) {
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
-      const text = pdfRunsToLines(toPdfTextRuns(content.items as any[]))
-        .map(pdfLineToLogicalText)
-        .map((l) => l.replace(/[ \t]+/g, ' ').trim())
-        .filter(Boolean)
-        .join('\n');
+      const text = pdfItemsToPageText(content.items as any[]);
       pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
       if (onProgress) {
         try {
