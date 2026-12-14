@@ -431,29 +431,18 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     numericOrder: 4,
     titleEn: 'Move & Explore',
     titleAr: 'الحركة والاستكشاف',
-    shortExplanationEn: 'Spatial memory for room items, environmental hazard detection, and ambient sound radar.',
-    shortExplanationAr: 'الذاكرة المكانية للمقتنيات داخل الغرف، كشف العوائق بنبضات الاهتزاز، ورادار الأصوات المحيطة.',
+    shortExplanationEn: 'Place and landmark description, sign reading, door and entrance guidance, transit reading, verified accessible places, maps navigation, and an on-device light and noise check.',
+    shortExplanationAr: 'وصف المكان والمعالم، قراءة اللافتات، مرشد الأبواب والمداخل، قراءة المواصلات، دليل الأماكن الميسرة، الملاحة بتطبيقات الخرائط، وفحص إضاءة المكان وضوضاءه على جهازك.',
     detailedPurposeEn: 'Supports physical orientation and independent room mobility with qualitative directional hints and zero metric distance hallucination.',
     detailedPurposeAr: 'يدعم التوجه المكاني والاستقلالية في الحركة داخل الغرف والمباني مع توجيهات نوعية صادقة.',
     iconName: 'Compass',
     themeColor: '#1769AA',
     accentBg: 'rgba(23, 105, 170, 0.12)',
     features: [
-      {
-        id: 'feat_mobility_workspace',
-        titleEn: 'Mobility, Places & Public Transport Assistant',
-        titleAr: 'مساعد الحركة واستكشاف الأماكن والنقل الميسر',
-        descEn: 'Comprehensive orientation suite: place descriptions, sign reader, door assistance, bus transit identifier, accessible places directory, and navigation integration.',
-        descAr: 'منظومة الحركة والتوجه الشاملة: وصف الأماكن، قراءة اللافتات، مرشد الأبواب، تمييز الحافلات، دليل الأماكن الميسرة، وتكامل خرائط الملاحة المعتمدة.',
-        iconName: 'Compass',
-        status: 'ready',
-        statusLabelEn: 'Ready',
-        statusLabelAr: 'جاهز للاستخدام',
-        tagsEn: ['Orientation', 'Signs', 'Transit', 'Doors', 'Places Directory', 'Navigation'],
-        tagsAr: ['التوجه المكاني', 'اللافتات', 'المواصلات', 'الأبواب', 'دليل الأماكن', 'الملاحة'],
-        targetView: 'mobility',
-        isPrimaryAction: true,
-      },
+      // Removed (Esraa, Dec 2026): the umbrella door card opened the same workspace as
+      // the six tools below it, and it was counted in the section badge. The badge said
+      // «سبع أدوات» on a card that opens six, which is the padding she objected to. The
+      // section's primary action is now the first real tool, so the number is what ships.
       {
         id: 'feat_place_description',
         titleEn: 'Place & Landmark Description',
@@ -468,6 +457,7 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         tagsAr: ['ساعة الاتجاهات', 'معالم المكان', 'تنبيه حجب الرؤية'],
         targetView: 'mobility',
         targetTab: 'place_desc',
+        isPrimaryAction: true,
       },
       {
         id: 'feat_sign_direction_reader',
