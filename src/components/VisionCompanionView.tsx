@@ -947,7 +947,16 @@ export default function VisionCompanionView({
     if (tool) {
       const toolName = companionLang === 'ar' ? tool.titleAr : companionLang === 'fr' ? tool.titleFr : L(tool.titleEn);
       const msg = companionLang === 'ar' ? `تم تفعيل أداة: ${toolName}` : `Activated ${toolName}`;
-      setAnnounce(msg);
+      // Clear first: setting the same sentence again is silence, and switching back
+      // and forth between two tools used to announce only the first switch.
+      setAnnounce('');
+      window.setTimeout(() => setAnnounce(msg), 60);
+      // Move focus into the panel that just changed, the way a route change moves
+      // focus to the new page.
+      window.setTimeout(() => {
+        const panel = document.getElementById('vision-tool-panel');
+        if (panel) panel.focus({ preventScroll: true });
+      }, 80);
     }
 
     if (!streamRef.current || !streamRef.current.active || status === 'idle') {
@@ -2068,7 +2077,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             <div />
           )}
 
-          <span className="flex-1 min-w-0 truncate text-sm font-black text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</span>
+          <h1 className="flex-1 min-w-0 truncate text-sm font-black text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</h1>
           <div className="relative flex items-center gap-2">
             {/* Voice Command Recognition Mic Toggle */}
             <button
@@ -2338,6 +2347,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={tool.id}
                   type="button"
                   role="tab"
+                  id={`vision-tab-${tool.id}`}
+                  aria-controls="vision-tool-panel"
                   aria-selected={isSelected}
                   onClick={() => handleSwitchTool(tool.id)}
                   className={`min-h-[56px] min-w-0 p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
@@ -2368,6 +2379,16 @@ Examine what is visible in front of the camera right now with utmost precision:
           </div>
         </section>
 
+        {/* The panel the tool tabs above control. Focus moves here when a tool
+            changes, so the screen reader reads the new panel instead of the old one. */}
+        <div
+          role="tabpanel"
+          id="vision-tool-panel"
+          aria-labelledby={`vision-tab-${activeTool}`}
+          tabIndex={-1}
+          className="space-y-3 sm:space-y-4 outline-none"
+        >
+
         {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
         <section
           aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
@@ -2382,7 +2403,13 @@ Examine what is visible in front of the camera right now with utmost precision:
               { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
             ] as const).map(({ key, Icon, label, close }) => {
               const open = openQuickReader === key;
-              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
+              const toggle = () => {
+                const next = open ? null : key;
+                setOpenQuickReader(next);
+                // The tile swaps the panel below it; say which one is now open.
+                setAnnounce('');
+                window.setTimeout(() => setAnnounce(open ? close : label), 60);
+              };
               return (
               <button
                 key={key}
@@ -3921,6 +3948,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             </div>
           )}
         </section>
+        </div>
 
       </div>
 

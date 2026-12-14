@@ -447,16 +447,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div
                 key={sec.id}
                 id={`section-card-${sec.id}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectSection(sec.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectSection(sec.id);
-                  }
-                }}
-                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
+                className={`group p-3.5 rounded-xl border text-start transition-all flex flex-col gap-2.5 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
@@ -470,8 +461,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
-                      {isAr ? sec.titleAr : L(sec.titleEn)}
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white transition-colors break-words">
+                      {/* The card used to be div role="button" wrapping real buttons,
+                          which put a button inside a button. The card is a container
+                          now and the section name is the control that opens it. */}
+                      <button
+                        type="button"
+                        onClick={() => onSelectSection(sec.id)}
+                        aria-label={`${isAr ? `افتح ${sec.titleAr}` : `Open ${L(sec.titleEn)}`} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
+                        className="min-h-[44px] text-start font-bold rounded outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors"
+                      >
+                        {isAr ? sec.titleAr : L(sec.titleEn)}
+                      </button>
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
                       {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}

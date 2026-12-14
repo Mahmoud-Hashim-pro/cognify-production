@@ -1311,8 +1311,11 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
         </AnimatePresence>
         )}
 
-        {/* ── MAIN CONTENT CONTAINER ── */}
-        <main className="flex-1 min-w-0 flex flex-col overflow-hidden relative pb-16 md:pb-0">
+        {/* ── MAIN CONTENT CONTAINER ──
+            A plain container, not a second <main>: this screen renders inside the
+            app shell's <main id="main-content">, and two nested landmarks with no
+            names are worse than one. */}
+        <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative pb-16 md:pb-0">
           <AnimatePresence mode="wait">
 
             {/* ═════════════════════════════════════════════════════════════════════
@@ -1547,7 +1550,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             )}
 
           </AnimatePresence>
-        </main>
+        </div>
       </div>
 
       {/* Universal Accessibility Passport Modal */}

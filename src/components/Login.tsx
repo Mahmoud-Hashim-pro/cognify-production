@@ -21,6 +21,9 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { ThemeSelector } from './ui/ThemeSelector';
+import { LiveAnnouncer, announcePolite, focusRegionById } from './ui/LiveAnnouncer';
+import { getReturnDestination, getRouteTitle } from '../lib/navigation';
+import type { RouteState } from '../lib/navigation';
 import { speak } from '../lib/tts';
 import { frOf, L, setActiveUiLanguage } from '../lib/translations';
 
@@ -109,6 +112,19 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const [resetSuccess, setResetSuccess] = useState(false);
   const [showRedirectOption, setShowRedirectOption] = useState(false);
 
+  // Per-field validity. Until this existed the only sign that a value was wrong
+  // was a banner at the bottom of the form: no field ever said "this is the wrong
+  // one", and nothing tied the message to the input it was about.
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Where a deep link was sending this visitor before the app asked them to sign
+  // in. Read once, on mount, from the destination the app saved for them.
+  const [pendingRoute] = useState<RouteState | null>(() => {
+    const saved = getReturnDestination();
+    return saved ? { view: saved.view, tab: saved.tab } : null;
+  });
+
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);
 
@@ -124,6 +140,76 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   }, [lang, isRtl]);
+
+  // The tab title has to follow this screen's language. The static index.html
+  // title is English, so a signed-out Arabic user was read an English page name.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = t('Sign in — Rafiqi', 'تسجيل الدخول — رفيقي');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
+  // A deep link used to dump the visitor on this screen with no explanation.
+  // Say which screen they were going to, once, when the screen appears.
+  const pendingTitle = pendingRoute
+    ? getRouteTitle(pendingRoute, lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English')
+    : null;
+  useEffect(() => {
+    if (!pendingTitle) return;
+    announcePolite(
+      t(
+        `Sign in to open ${pendingTitle}. You will go there as soon as you sign in.`,
+        `سجّل دخولك عشان تفتح ${pendingTitle}. بعد الدخول هنوديك هناك على طول.`
+      )
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Swapping one form for another (sign in / create account / reset password)
+  // replaces the whole screen. Announce the new screen and put focus on its
+  // heading, the same way a route change announces itself and moves focus.
+  // Without this, focus fell to <body> and every live region stayed empty.
+  const modeAnnouncedRef = useRef(false);
+  useEffect(() => {
+    if (!modeAnnouncedRef.current) {
+      modeAnnouncedRef.current = true;
+      return;
+    }
+    const message =
+      mode === 'reset-password'
+        ? t(
+            'Reset password. Enter your registered email to receive a recovery link.',
+            'استعادة كلمة المرور. أدخل بريدك الإلكتروني المسجل لتصلك رسالة الاستعادة.'
+          )
+        : mode === 'email-register'
+        ? t('Create account. Enter your email and choose a password.', 'إنشاء حساب. اكتب بريدك الإلكتروني واختار كلمة مرور.')
+        : t('Sign in. Enter your email and password.', 'تسجيل الدخول. اكتب بريدك الإلكتروني وكلمة المرور.');
+    announcePolite(message);
+    focusRegionById('auth-title');
+    setFieldErrors({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // The reset confirmation is a result, and it used to appear silently below the
+  // button. Say it and put the user on it instead of leaving it for a swipe hunt.
+  useEffect(() => {
+    if (!resetSuccess) return;
+    announcePolite(
+      t(
+        'Reset link sent. Check your email inbox.',
+        'تم إرسال رابط إعادة التعيين. راجع بريدك الإلكتروني.'
+      )
+    );
+    focusRegionById('auth-reset-success');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetSuccess]);
+
+  // Errors are announced by role="alert", but the banner sat at the bottom of
+  // the form. Focus it so the user is taken to the message that just appeared.
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.focus();
+  }, [error]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -240,6 +326,42 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const handleManualAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // Work out what is actually wrong, per field, and put that state on the field
+    // itself (aria-invalid + aria-describedby/aria-errormessage) instead of only in
+    // a banner. The password rule is now also enforced by minlength on the input,
+    // so the browser stops a short password before it reaches the network.
+    const nextFieldErrors: { email?: string; password?: string; confirmPassword?: string } = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      nextFieldErrors.email = t('Enter your email address.', 'اكتب بريدك الإلكتروني.');
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextFieldErrors.email = t('This email address is not complete.', 'البريد الإلكتروني ناقص.');
+    }
+    if (!password) {
+      nextFieldErrors.password = t('Enter your password.', 'اكتب كلمة المرور.');
+    } else if (mode === 'email-register' && password.length < 8) {
+      nextFieldErrors.password = t(
+        'Password must be at least 8 characters.',
+        'كلمة المرور يجب أن تكون 8 خانات على الأقل.'
+      );
+    }
+    if (mode === 'email-register' && password && password !== confirmPassword) {
+      nextFieldErrors.confirmPassword = t(
+        "Passwords don't match. Please re-enter them.",
+        'كلمتا المرور غير متطابقتين. يرجى إعادة إدخالهما.'
+      );
+    }
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      focusRegionById(
+        nextFieldErrors.email ? 'auth-email' : nextFieldErrors.password ? 'auth-password' : 'auth-confirm-password'
+      );
+      setError(t('Check the marked field and try again.', 'راجع الحقل المعلّم وجرب تاني.'));
+      setLoading(false);
+      return;
+    }
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -262,20 +384,6 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
         }
         await loginWithEmail(normalizedEmail, password.trim());
       } else {
-        if (password.length < 8) {
-          if (isMountedRef.current) {
-            setError(t('Password must be at least 8 characters.', 'كلمة المرور يجب أن تكون 8 خانات على الأقل.'));
-            setLoading(false);
-          }
-          return;
-        }
-        if (password !== confirmPassword) {
-          if (isMountedRef.current) {
-            setError(t("Passwords don't match. Please re-enter them.", 'كلمتا المرور غير متطابقتين. يرجى إعادة إدخالهما.'));
-            setLoading(false);
-          }
-          return;
-        }
         await registerWithEmail(normalizedEmail, password.trim());
       }
     } catch (err: any) {
@@ -317,9 +425,12 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
+      setFieldErrors({ email: t('Please enter your email address.', 'يرجى كتابة البريد الإلكتروني.') });
       setError(t('Please enter your email address.', 'يرجى كتابة البريد الإلكتروني.'));
+      focusRegionById('reset-email');
       return;
     }
+    setFieldErrors({});
     setError(null);
     setLoading(true);
     setResetSuccess(false);
@@ -402,7 +513,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 <span className="text-base sm:text-xl font-black text-white drop-shadow-md tracking-tight">
                   {isRtl ? 'رفيقى' : L('Rafiqi')}
                 </span>
-                <span className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
+                <span lang="en" className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
                   A11y
                 </span>
               </div>
@@ -417,7 +528,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   <span className="text-base sm:text-xl font-black text-white drop-shadow-md tracking-tight">
                     {isRtl ? 'رفيقى' : L('Rafiqi')}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
+                  <span lang="en" className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
                     A11y
                   </span>
                 </div>
@@ -446,10 +557,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('ar')}
               aria-pressed={lang === 'ar'}
-              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              lang="ar"
+              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'ar'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               عربي
@@ -458,10 +570,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
-              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              lang="en"
+              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'en'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               EN
@@ -470,10 +583,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('fr')}
               aria-pressed={lang === 'fr'}
-              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              lang="fr"
+              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'fr'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               FR
@@ -484,6 +598,22 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
       <main className="w-full max-w-md my-auto z-10 py-2 sm:py-8">
+        <LiveAnnouncer />
+
+        {/* A deep link that needs an account used to land here with no explanation.
+            Name the screen they were going to, and say it is waiting for them. */}
+        {pendingTitle && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-3 w-full bg-[#0D4778] border border-[#4B9FE1] rounded-2xl px-3.5 py-2.5 text-white text-xs sm:text-sm font-bold text-start leading-relaxed"
+          >
+            {t(
+              `Sign in to open ${pendingTitle}. You will go there as soon as you sign in.`,
+              `سجّل دخولك عشان تفتح ${pendingTitle}. بعد الدخول هنوديك هناك على طول.`
+            )}
+          </div>
+        )}
         {/* Solid, readable authentication card over the full-page artwork. */}
         <div className="w-full bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-3xl p-3.5 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
           
@@ -529,7 +659,11 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
           {/* Form Card Header */}
           <div className="space-y-1 mb-4 sm:mb-5">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1
+              id="auth-title"
+              tabIndex={-1}
+              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight outline-none"
+            >
               {mode === 'email-login'
                 ? t('Welcome Back', 'أهلاً بك مجدداً')
                 : mode === 'email-register'
@@ -547,7 +681,13 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
           {/* Password Reset Mode: Success State */}
           {mode === 'reset-password' && resetSuccess ? (
-            <div className="p-4 bg-teal-500/10 border border-teal-500/30 rounded-2xl text-teal-800 dark:text-teal-200 text-xs sm:text-sm font-bold space-y-3">
+            <div
+              id="auth-reset-success"
+              role="status"
+              aria-live="polite"
+              tabIndex={-1}
+              className="p-4 bg-teal-500/10 border border-teal-500/30 rounded-2xl text-teal-800 dark:text-teal-200 text-xs sm:text-sm font-bold space-y-3 outline-none"
+            >
               <div className="flex items-center gap-2 text-teal-700 dark:text-teal-300">
                 <CheckCircle2 className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('Reset link sent! Please check your email inbox.', 'تم إرسال رابط إعادة التعيين! يرجى مراجعة بريدك الإلكتروني.')}</span>
@@ -555,7 +695,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={() => { setMode('email-login'); setResetSuccess(false); setError(null); }}
-                className="block text-[#1769AA] dark:text-[#4B9FE1] hover:underline pt-2 font-black cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="block min-h-[44px] text-[#1769AA] dark:text-[#4B9FE1] hover:underline pt-2 font-black cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 {t('Return to Sign In', 'العودة لتسجيل الدخول')}
               </button>
@@ -578,14 +718,29 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    aria-errormessage={fieldErrors.email ? 'reset-email-error' : undefined}
+                    aria-describedby={fieldErrors.email ? 'reset-email-error' : undefined}
                     className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
+                {fieldErrors.email && (
+                  <p id="reset-email-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
               {error && (
-                <div role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
+                <div
+                  role="alert"
+                  tabIndex={-1}
+                  className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2 outline-none"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
@@ -602,7 +757,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={() => { setMode('email-login'); setError(null); }}
-                className="w-full text-center text-xs text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold py-1 cursor-pointer outline-none focus-visible:underline"
+                className="w-full min-h-[44px] text-center text-xs text-slate-600 dark:text-slate-300 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold py-1 cursor-pointer outline-none focus-visible:underline"
               >
                 {t('Back to Sign In', 'العودة لتسجيل الدخول')}
               </button>
@@ -611,6 +766,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             /* Primary Authentication Form (Login or Register) */
             <form 
               id={mode === 'email-login' ? 'panel-login' : 'panel-register'} 
+              role="tabpanel"
+              aria-labelledby={mode === 'email-login' ? 'tab-login' : 'tab-register'}
               onSubmit={handleManualAuth} 
               className="space-y-3 sm:space-y-4"
             >
@@ -630,10 +787,21 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    aria-invalid={fieldErrors.email ? true : undefined}
+                    aria-errormessage={fieldErrors.email ? 'auth-email-error' : undefined}
+                    aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
                     className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
+                {fieldErrors.email && (
+                  <p id="auth-email-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
 
               {/* Password Field */}
@@ -649,10 +817,23 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     required
+                    minLength={mode === 'email-register' ? 8 : undefined}
                     autoComplete={mode === 'email-login' ? 'current-password' : 'new-password'}
                     placeholder={t('8 characters minimum', '8 خانات على الأقل')}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                    }}
+                    aria-invalid={fieldErrors.password ? true : undefined}
+                    aria-errormessage={fieldErrors.password ? 'auth-password-error' : undefined}
+                    aria-describedby={
+                      fieldErrors.password
+                        ? 'auth-password-error'
+                        : mode === 'email-register'
+                        ? 'auth-password-hint'
+                        : undefined
+                    }
                     className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
                   />
                   <button
@@ -660,11 +841,21 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? t('Hide password', 'إخفاء كلمة المرور') : t('Show password', 'إظهار كلمة المرور')}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 end-0 pe-3.5 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer outline-none focus-visible:text-[#1769AA]"
+                    className="absolute inset-y-0 end-0 pe-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer outline-none focus-visible:text-[#1769AA]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {mode === 'email-register' && !fieldErrors.password && (
+                  <p id="auth-password-hint" className="text-xs text-slate-600 dark:text-slate-300">
+                    {t('At least 8 characters.', '8 خانات على الأقل.')}
+                  </p>
+                )}
+                {fieldErrors.password && (
+                  <p id="auth-password-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                    {fieldErrors.password}
+                  </p>
+                )}
               </div>
 
               {/* Confirm Password (when registering) */}
@@ -681,26 +872,38 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                       id="auth-confirm-password"
                       type={showPassword ? 'text' : 'password'}
                       required
+                      minLength={8}
                       autoComplete="new-password"
                       placeholder={t('Re-enter your password', 'أعد إدخال كلمة المرور للتأكيد')}
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value);
+                        if (fieldErrors.confirmPassword) setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                      }}
+                      aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+                      aria-errormessage={fieldErrors.confirmPassword ? 'auth-confirm-error' : undefined}
+                      aria-describedby={fieldErrors.confirmPassword ? 'auth-confirm-error' : undefined}
                       className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
                     />
                   </div>
+                  {fieldErrors.confirmPassword && (
+                    <p id="auth-confirm-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
+                      {fieldErrors.confirmPassword}
+                    </p>
+                  )}
                 </div>
               )}
 
               {/* Remember me & Forgot Password Options (Login Mode) */}
               {mode === 'email-login' && (
                 <div className="flex items-center justify-between text-xs pt-0.5">
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors font-bold">
+                  <label className="flex items-center gap-2 min-h-[44px] cursor-pointer select-none text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors font-bold">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       aria-label={t('Remember me on this device', 'تذكر تسجيل دخولي على هذا الجهاز')}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] accent-[#1769AA] cursor-pointer"
+                      className="w-5 h-5 rounded text-[#1769AA] focus:ring-[#1769AA] accent-[#1769AA] cursor-pointer"
                     />
                     <span>{t('Remember me', 'تذكرني')}</span>
                   </label>
@@ -708,7 +911,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   <button
                     type="button"
                     onClick={() => { setMode('reset-password'); setError(null); }}
-                    className="text-[#1769AA] dark:text-[#4B9FE1] hover:underline font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
+                    className="min-h-[44px] px-1 text-[#1769AA] dark:text-[#4B9FE1] hover:underline font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
                   >
                     {t('Forgot password?', 'نسيت كلمة المرور؟')}
                   </button>
@@ -717,7 +920,12 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
               {/* Error Notification Banner */}
               {error && (
-                <div role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <div
+                  role="alert"
+                  ref={errorRef}
+                  tabIndex={-1}
+                  className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2 outline-none"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <span className="text-xs leading-tight line-clamp-2">{error}</span>
                 </div>
@@ -763,7 +971,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   type="button"
                   onClick={handleGoogleRedirectAuth}
                   disabled={loading}
-                  className="w-full py-1 text-center text-xs text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
+                  className="w-full min-h-[44px] py-1 text-center text-xs text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
                 >
                   {t('Direct Google Sign-In (No Pop-ups)', 'تسجيل جوجل المباشر (بدون نوافذ منبثقة)')}
                 </button>
@@ -778,7 +986,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={onBackToWelcome}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs text-slate-600 dark:text-slate-300 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 <span>{t('Return to Welcome Screen', 'العودة لشاشة الترحيب')}</span>

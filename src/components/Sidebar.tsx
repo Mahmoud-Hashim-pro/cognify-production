@@ -407,7 +407,7 @@ export default function Sidebar({
                       setProfile({ ...profile, chatThreads: updated, activeThreadId: nextActive });
                       if (profile.uid) deleteDoc(doc(db, `users/${profile.uid}/threads/${th.id}`)).catch((er) => console.error(er));
                     }}
-                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center p-1.5 me-1 text-slate-400 hover:text-rose-500 focus-visible:text-rose-500 rounded-xl transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none"
+                    className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 me-1 text-slate-400 hover:text-rose-500 focus-visible:text-rose-500 rounded-xl transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none"
                     title={t('Delete chat', 'حذف المحادثة')}
                     aria-label={t('Delete chat', 'حذف المحادثة')}
                   >

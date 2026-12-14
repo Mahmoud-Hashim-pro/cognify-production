@@ -820,6 +820,8 @@ export default function AccessibleProductivityWorkspaceView({
                 key={t.id}
                 type="button"
                 role="tab"
+                id={`tool-tab-${t.id}`}
+                aria-controls="tool-panel"
                 aria-selected={isActive}
                 onClick={() => {
                   setActiveTool(t.id);
@@ -847,7 +849,13 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
+      <main
+        id="main-content"
+        role="tabpanel"
+        aria-labelledby={`tool-tab-${activeTool}`}
+        tabIndex={-1}
+        className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4"
+      >
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}

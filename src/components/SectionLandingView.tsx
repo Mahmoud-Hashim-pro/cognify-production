@@ -728,6 +728,8 @@ export default function SectionLandingView({
                   key={g.id}
                   type="button"
                   role="tab"
+                  id={`section-group-tab-${g.id}`}
+                  aria-controls={`section-group-panel-${g.id}`}
                   aria-selected={selected}
                   onClick={() => setActiveGroupId(g.id)}
                   className={`min-h-[48px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
@@ -754,7 +756,13 @@ export default function SectionLandingView({
           if (useTabs && group.id !== currentGroupId) return null;
 
           return (
-            <div key={group.id} className="space-y-2">
+            <div
+              key={group.id}
+              role={useTabs ? 'tabpanel' : undefined}
+              id={useTabs ? `section-group-panel-${group.id}` : undefined}
+              aria-labelledby={useTabs ? `section-group-tab-${group.id}` : undefined}
+              className="space-y-2"
+            >
               {/* Group Header */}
               <div className={`${useTabs || hideGroupHeaders ? 'hidden ' : ''}flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-slate-200 dark:border-[#24476F]`}>
                 <div className="flex items-center gap-3">

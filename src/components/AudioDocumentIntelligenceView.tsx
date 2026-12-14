@@ -1674,6 +1674,8 @@ export default function AudioDocumentIntelligenceView({
             <button
               key={tab.id}
               role="tab"
+              id={`audio-doc-tab-${tab.id}`}
+              aria-controls="audio-doc-panel"
               aria-selected={isSelected}
               onClick={() => {
                 setActiveTab(tab.id);
@@ -1694,7 +1696,13 @@ export default function AudioDocumentIntelligenceView({
       </nav>
 
       {/* Main Content Viewport */}
-      <main className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4">
+      <main
+        id="audio-doc-panel"
+        role="tabpanel"
+        aria-labelledby={`audio-doc-tab-${activeTab}`}
+        tabIndex={-1}
+        className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4"
+      >
 
         {/* ═══════════════════════════════════════════════════════════════
             SUBPHASE 6.1: LECTURE INTELLIGENCE

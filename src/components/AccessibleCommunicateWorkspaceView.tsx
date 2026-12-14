@@ -494,6 +494,8 @@ ${incomingMessageText}`;
             <button
               key={t.id}
               role="tab"
+              id={`tool-tab-${t.id}`}
+              aria-controls="tool-panel"
               aria-selected={isSelected}
               onClick={() => {
                 setActiveTool(t.id);
@@ -521,7 +523,12 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
+      <main
+        role="tabpanel"
+        aria-labelledby={`tool-tab-${activeTool}`}
+        tabIndex={-1}
+        className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 pb-24 space-y-4"
+      >
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
         {/* ═══════════════════════════════════════════════════════════════════ */}

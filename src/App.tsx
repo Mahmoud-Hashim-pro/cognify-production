@@ -37,6 +37,7 @@ import {
   resetInAppNavigationCount,
 } from "./lib/navigation";
 import { RouteAnnouncer } from "./components/ui/RouteAnnouncer";
+import { LiveAnnouncer } from "./components/ui/LiveAnnouncer";
 import { isAdminUser } from "./lib/roles";
 import { subscribeToStudentMemory, clearStudentMemory, getCachedStudentMemory, DEFAULT_STUDENT_MEMORY } from "./lib/memory";
 import { StudentMemory, LanguagePreference } from "./types";
@@ -672,14 +673,41 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView, disabilityTab]);
 
-  // When the off-canvas menu opens, move focus into it and allow Escape to close.
-  // When it closes, restore focus to the trigger element that opened it.
+  // When the off-canvas menu opens, move focus into it, keep Tab inside it while it
+  // says aria-modal, and allow Escape to close. When it closes, focus goes back to
+  // the trigger element that opened it.
+  // Without the trap the eighth Tab landed on a header button behind the overlay:
+  // the drawer claimed to be modal but focus walked straight out of it.
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    sidebarRef.current?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
-    const onKey = (e: KeyboardEvent) => { 
+    const drawer = sidebarRef.current;
+    drawer?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
+    const focusables = (): HTMLElement[] => {
+      if (!drawer) return [];
+      return Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    };
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCloseMobileMenu();
+        return;
+      }
+      if (e.key !== 'Tab' || !drawer) return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && drawer.contains(active);
+      if (!e.shiftKey && (!inside || active === last)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (!inside || active === first)) {
+        e.preventDefault();
+        last.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1551,6 +1579,8 @@ export default function App() {
       >
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />
+        {/* In-page changes (tabs, panels, form swaps) write into this same kind of region. */}
+        <LiveAnnouncer />
 
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
@@ -1673,7 +1703,12 @@ export default function App() {
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
               live only as chips on the home hub section cards (HomeDashboard). */}
 
-          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
+            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          >
             <Suspense
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">

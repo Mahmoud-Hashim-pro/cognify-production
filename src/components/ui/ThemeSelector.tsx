@@ -98,11 +98,11 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
               aria-pressed={isSelected}
               title={isAr ? opt.labelAr : L(opt.labelEn)}
               className={cn(
-                'min-h-[44px] min-w-[44px] max-sm:min-w-[36px] rounded-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] select-none',
+                'min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] select-none',
                 'focus-visible:ring-2 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2',
                 isSelected
                   ? 'bg-rafiqi-primary text-white shadow-xs font-bold'
-                  : 'text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-rafiqi-primary-light/60 dark:hover:bg-rafiqi-surface-dark'
+                  : 'text-[#334155] dark:text-[#CBD5E1] hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-rafiqi-primary-light/60 dark:hover:bg-rafiqi-surface-dark'
               )}
             >
               {opt.icon}
@@ -137,7 +137,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
               'focus-visible:ring-2 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#112C4F]',
               isSelected
                 ? 'bg-rafiqi-primary text-white shadow-sm font-bold scale-[1.02]'
-                : 'text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-rafiqi-primary-light/60 dark:hover:bg-rafiqi-surface-elevated'
+                : 'text-[#334155] dark:text-[#CBD5E1] hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-rafiqi-primary-light/60 dark:hover:bg-rafiqi-surface-elevated'
             )}
           >
             {opt.icon}
