@@ -22,6 +22,7 @@ export const FEATURE_SHORT_NAMES: Record<string, [string, string]> = {
   feat_powerpoint_creator: ['Slides', 'العروض التقديمية'],
   feat_excel_assistant: ['Spreadsheets', 'الجداول والبيانات'],
   feat_chart_describer: ['Chart describer', 'وصف الرسوم'],
+  feat_attendance_tracker: ['Attendance', 'الحضور والغياب'],
   feat_environment_assistant: ['Environment', 'مساعد البيئة'],
   feat_place_description: ['Describe a place', 'وصف المكان'],
   feat_sign_direction_reader: ['Sign reader', 'قارئ اللافتات'],

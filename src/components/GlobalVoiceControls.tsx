@@ -248,6 +248,8 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         className={`pointer-events-auto inline-flex items-center gap-1.5 h-14 px-4 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white shadow-xl border-2 transition-all select-none touch-none ${
           voice.status === 'listening'
             ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
+            : voice.status === 'starting'
+            ? 'bg-[#1769AA] border-white opacity-80'
             : voice.status === 'processing'
             ? 'bg-sky-500 border-sky-200'
             : 'bg-[#1769AA] border-white hover:bg-[#0D4778]'
@@ -261,6 +263,8 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         <span className="sr-only" aria-live="polite">
           {voice.status === 'listening'
             ? (isArabic ? 'بسمعك دلوقتي' : L('Listening now'))
+            : voice.status === 'starting'
+            ? (isArabic ? 'بفتح الميكروفون' : L('Opening the microphone'))
             : voice.status === 'processing'
             ? (isArabic ? 'بفهم الأمر' : L('Understanding'))
             : ''}

@@ -1363,6 +1363,10 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                       onSelectSection={handleSelectSection}
                       onSelectTab={handleSelectTab}
                       onNavigate={onNavigate}
+                      onOpenThread={(threadId) => {
+                        if (setProfile) setProfile({ ...profile, activeThreadId: threadId });
+                        onNavigate?.('chat');
+                      }}
                       onOpenPassport={() => setShowPassportModal(true)}
                       isDarkMode={isDarkMode}
                     />
