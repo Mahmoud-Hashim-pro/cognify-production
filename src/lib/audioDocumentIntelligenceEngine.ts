@@ -877,6 +877,34 @@ function isCrossScriptQuestion(question: string, documentText: string): boolean 
 /**
  * Answers questions grounded in document text with exact page citations
  */
+/**
+ * The model sometimes opens a document answer with a greeting and a
+ * self-introduction ("أهلاً بكي يا إسراء... أنا رفيقي، مساعدك الذكي... تم ابتكاري
+ * وتطويري بواسطة فريق..."), so a blind reader has to listen through 40 words
+ * before hearing the answer. Drop leading sentences that only greet or
+ * introduce the assistant. If nothing but padding is left, the answer stands.
+ */
+export function stripAnswerPadding(answer: string): string {
+  let text = (answer || '').trim();
+  if (!text) return text;
+  const isPaddingSentence = (sentence: string): boolean => {
+    const s = sentence.trim();
+    if (!s) return false;
+    if (/^(?:أهلا|أهلًا|مرحبا|مرحبًا|السلام عليكم|hello|hi\b|hey\b)/i.test(s)) return true;
+    if (/^(?:منور|نورت|نورتي)/.test(s)) return true;
+    return /رفيقي|مساعدك الذكي|مساعد ذكي|فريق تطوير|تم ابتكاري|تم تطويري|your smart assistant|built by|developed by/i.test(s);
+  };
+  for (let i = 0; i < 4; i++) {
+    const match = text.match(/^([^.؟!\n]{0,220}[.؟!\n])\s*/);
+    if (!match) break;
+    if (!isPaddingSentence(match[1])) break;
+    const rest = text.slice(match[0].length).trim();
+    if (rest.length < 20) break;
+    text = rest;
+  }
+  return text;
+}
+
 export async function askDocumentContent(
   documentText: string,
   question: string,
@@ -941,7 +969,8 @@ ${numberedText}
 1. استخرج الإجابة حصرياً من النص أعلاه واذكر رقم الصفحة أو القسم إن أمكن.
 2. المستند ممكن يكون مكتوب بلغة تانية غير لغة السؤال (مثلاً مستند إنجليزي وسؤال بالعربي): افهم المستند وترجم الإجابة للغة السؤال، والاختلاف في اللغة مش سبب تقول إن المعلومة غير موجودة.
 3. لو الإجابة مش موجودة فعلاً في المستند، قل بوضوح: "هذه المعلومة غير موجودة في المستند المرفق." ومتألفش إجابات من خارج النص.
-4. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.`
+4. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.
+5. ابدأ بالإجابة فورًا. ممنوع التحية أو التعريف بنفسك أو ذكر فريق التطوير: أول كلمة في ردك هي الإجابة نفسها.`
     : `You are an academic assistive AI answering questions from this study document (pages are marked [[page N]]):
 """
 ${numberedText}
@@ -953,7 +982,8 @@ Strict Rules:
 1. Answer ONLY using explicit facts in the document text above. Include page/section citations.
 2. The document may be written in a different language from the question (for example an English textbook and an Arabic question): understand the document and answer in the language of the question. A language difference is never a reason to say the information is missing.
 3. If the answer truly cannot be found in the document, state clearly: "This information cannot be found in the provided document." NEVER fabricate facts.
-4. Format cleanly for screen-reader TTS.`;
+4. Format cleanly for screen-reader TTS.
+5. Start with the answer. No greeting, no self-introduction, no mention of who built you: the first word of your reply is the answer itself.`;
 
   const rawAns = await generateAdaptiveResponse(
     prompt,
@@ -962,7 +992,7 @@ Strict Rules:
     []
   );
 
-  let cleanAns = cleanVisionDescription(rawAns, lang);
+  let cleanAns = stripAnswerPadding(cleanVisionDescription(rawAns, lang));
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchingPage) {
       cleanAns = isAr
