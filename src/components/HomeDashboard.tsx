@@ -28,7 +28,6 @@ export interface HomeDashboardProps {
   onSelectSection: (sectionId: ProductSectionId) => void;
   onSelectTab: (tab: any) => void;
   onNavigate?: (view: string, tab?: string) => void;
-  onOpenPassport?: () => void;
   /**
    * Opens one saved conversation. The sidebar keeps the full conversation list
    * (that is how she reopens a chat); the home page carries one row only, so the
