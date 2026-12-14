@@ -50,12 +50,16 @@ import {
   clearAllReadingHistory,
   getMemoryPrivacyNotice,
   getMemoryErasureDisclaimer,
+  loadPersonalizePreferences,
+  savePersonalizePreferences,
+  type PersonalizePreferencesProfile,
   sanitizeMemoryContent,
   createAssistantMemoryEntry,
   OFFLINE_CAPABILITY_MATRIX,
   getOfflineCapabilities,
   isFeatureAvailableOffline,
 } from '../lib/personalizeEngine';
+import { setManualAccessibilityPreference } from '../lib/accessibilityStateEngine';
 import {
   getDocumentReadingHistory,
   removeDocumentReadingHistoryItem,
@@ -75,6 +79,21 @@ export interface StudentSettingsViewProps {
   isDarkMode?: boolean;
   toggleTheme?: () => void;
   initialTab?: SettingsTabId;
+}
+
+/**
+ * The auto-narration switch lives on the vision accessibility state (and in the
+ * per-user key the camera overlay falls back to). This reads exactly what the
+ * overlay reads, so the settings screen and the camera never disagree.
+ */
+function readAutoNarration(profile: UserProfile): boolean {
+  const stored = profile.studentState?.accessibilityState?.vision?.ttsAutoNarration;
+  if (stored !== undefined) return stored;
+  try {
+    const raw = localStorage.getItem(`rafiqi_a11y_tts_${profile.uid || 'anon'}`);
+    if (raw !== null) return raw === '1';
+  } catch {}
+  return profile.accessibilityMode === 'Visual';
 }
 
 function formatSavedTime(date: Date, isAr: boolean): string {
@@ -109,6 +128,20 @@ export default function StudentSettingsView({
   initialTab
 }: StudentSettingsViewProps) {
   const isAr = isArabicLocale(profile.language);
+
+  // Every control on this screen writes into one stored preferences object, and
+  // every control opens on the value that object holds, so what the screen shows
+  // after a reload is what the person actually chose.
+  const initialPrefsRef = useRef<PersonalizePreferencesProfile | null>(null);
+  if (!initialPrefsRef.current) initialPrefsRef.current = loadPersonalizePreferences();
+  const initialPrefs = initialPrefsRef.current;
+  const hadStoredPrefs = (() => {
+    try {
+      return Boolean(window.localStorage.getItem('rafiqi_personalize_preferences'));
+    } catch {
+      return false;
+    }
+  })();
 
   // ── Tab Management ──
   const [activeTab, setActiveTab] = useState<SettingsTabId>(() => {
@@ -227,26 +260,37 @@ export default function StudentSettingsView({
   // ── General Accessibility Settings ──
   const [wordStatus, setWordStatus] = useState(() => getWordTrackingStatus());
   const [fontSizeScale, setFontSizeScale] = useState<'normal' | 'medium' | 'large' | 'extra-large'>(
-    () => profile.accessibilityPassport?.fontSizeScale || 'medium'
+    () => profile.accessibilityPassport?.fontSizeScale || initialPrefs.fontSizeScale || 'medium'
   );
-  // High contrast was removed as a theme option. A saved high-contrast
-  // preference now falls back to dark blue instead of leaving the page in a
-  // theme the user can no longer change.
-  const [contrastMode, setContrastMode] = useState<'dark' | 'light'>(() => {
+  // The theme buttons below change the theme only. High contrast is a separate
+  // accommodation the person may have switched on in the accessibility passport,
+  // so opening this screen must never clear it, and no save may overwrite it
+  // with a value they did not choose.
+  const [contrastMode, setContrastMode] = useState<'dark' | 'light'>(() => (isDarkMode ? 'dark' : 'light'));
+  // Auto screen reading has one real home: the narration switch that the
+  // camera overlay actually obeys. This control reads and writes that value, so
+  // turning it here changes what the camera says out loud.
+  const [screenReader, setScreenReader] = useState<boolean>(() => readAutoNarration(profile));
+  const applyScreenReader = (next: boolean) => {
+    setScreenReader(next);
     try {
-      const hadHighContrast =
-        Boolean(profile.accessibilityPassport?.highContrast) ||
-        localStorage.getItem('rafiqi_high_contrast') === 'true';
-      if (hadHighContrast) {
-        localStorage.setItem('rafiqi_high_contrast', 'false');
-        document.documentElement.classList.remove('high-contrast');
-      }
+      localStorage.setItem(`rafiqi_a11y_tts_${profile.uid || 'anon'}`, next ? '1' : '0');
     } catch {}
-    return isDarkMode ? 'dark' : 'light';
-  });
-  const [screenReader, setScreenReader] = useState<boolean>(
-    () => profile.accessibilityPassport?.autoSpeak ?? true
-  );
+    const state = profile.studentState?.accessibilityState;
+    if (state && setProfile && profile.studentState) {
+      try {
+        setProfile({
+          ...profile,
+          studentState: {
+            ...profile.studentState,
+            accessibilityState: setManualAccessibilityPreference(state, 'vision.ttsAutoNarration', next, true),
+          },
+        });
+      } catch (err) {
+        console.warn('Could not store the narration preference:', err);
+      }
+    }
+  };
   const [reduceMotion, setReduceMotion] = useState<boolean>(
     () => profile.accessibilityPassport?.reduceMotion ?? true
   );
@@ -271,35 +315,47 @@ export default function StudentSettingsView({
   );
 
   // ── Voice Preferences (Phase 12 Domain 2) ──
-  const [speechLanguage, setSpeechLanguage] = useState<SpeechLanguage>('ar-SA');
+  const [speechLanguage, setSpeechLanguage] = useState<SpeechLanguage>(() => initialPrefs.voice.speechLanguage);
   const [voiceSelection, setVoiceSelection] = useState<string>(() => {
     try {
-      return localStorage.getItem('rafiqi_settings_voice') || 'default';
+      return localStorage.getItem('rafiqi_settings_voice') || initialPrefs.voice.voiceId || 'default';
     } catch {
       return 'default';
     }
   });
   const [audioSpeed, setAudioSpeed] = useState<number>(
-    () => profile.accessibilityPassport?.audioSpeed ?? 1.0
+    () => profile.accessibilityPassport?.audioSpeed ?? initialPrefs.voice.speed ?? 1.0
   );
-  const [audioVolume, setAudioVolume] = useState<number>(1.0);
+  const [audioVolume, setAudioVolume] = useState<number>(() => initialPrefs.voice.volume ?? 1.0);
   const [audioPitch, setAudioPitch] = useState<number>(
-    () => profile.accessibilityPassport?.audioPitch ?? 1.0
+    () => profile.accessibilityPassport?.audioPitch ?? initialPrefs.voice.pitch ?? 1.0
   );
-  const [readingVerbosity, setReadingVerbosity] = useState<ReadingVerbosity>('normal');
-  const [pronounceTashkeel, setPronounceTashkeel] = useState<boolean>(false);
-  const [numeralPronunciation, setNumeralPronunciation] = useState<NumeralPronunciation>('arabic_words');
+  const [readingVerbosity, setReadingVerbosity] = useState<ReadingVerbosity>(() => initialPrefs.voice.verbosity);
+  const [pronounceTashkeel, setPronounceTashkeel] = useState<boolean>(() => initialPrefs.voice.pronounceTashkeel);
+  const [numeralPronunciation, setNumeralPronunciation] = useState<NumeralPronunciation>(
+    () => initialPrefs.voice.numeralPronunciation
+  );
   const [isPlayingPreview, setIsPlayingPreview] = useState<boolean>(false);
 
   // ── Description Preferences (Phase 12 Domain 3) ──
-  const [visualDetail, setVisualDetail] = useState<DescriptionDetail>(() => getDescriptionDetail());
+  const [visualDetail, setVisualDetail] = useState<DescriptionDetail>(() =>
+    hadStoredPrefs ? initialPrefs.descriptions.visualDetail : getDescriptionDetail()
+  );
   useEffect(() => { setDescriptionDetail(visualDetail); }, [visualDetail]);
-  const [defaultReadingMode, setDefaultReadingMode] = useState<ReadingModeDefault>('plain_text');
-  const [preferredCurrency, setPreferredCurrency] = useState<PreferredCurrency>('EGP');
-  const [measurementUnits, setMeasurementUnits] = useState<MeasurementSystem>('metric');
+  const [defaultReadingMode, setDefaultReadingMode] = useState<ReadingModeDefault>(
+    () => initialPrefs.descriptions.readingMode
+  );
+  const [preferredCurrency, setPreferredCurrency] = useState<PreferredCurrency>(
+    () => initialPrefs.descriptions.currency
+  );
+  const [measurementUnits, setMeasurementUnits] = useState<MeasurementSystem>(
+    () => initialPrefs.descriptions.measurementUnits
+  );
 
   // ── Shortcuts & Personal Commands (Phase 12 Domain 4) ──
-  const [personalVoiceCommandPhrase, setPersonalVoiceCommandPhrase] = useState<string>('رفيقي استمع');
+  const [personalVoiceCommandPhrase, setPersonalVoiceCommandPhrase] = useState<string>(
+    () => initialPrefs.personalVoiceCommandPhrase
+  );
   const [shortcutsList, setShortcutsList] = useState<PersonalShortcutItem[]>(() => {
     try {
       const saved = localStorage.getItem('rafiqi_personal_shortcuts');
@@ -395,6 +451,10 @@ export default function StudentSettingsView({
     }
   });
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
+  // Announced through a live region that stays mounted, so a screen reader hears
+  // every save and every failure instead of silently watching colours change.
+  const [saveAnnouncement, setSaveAnnouncement] = useState<string>('');
+  const saveErrorRef = useRef<HTMLDivElement | null>(null);
   const [lastSavedStr, setLastSavedStr] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('rafiqi_settings_last_saved');
@@ -438,6 +498,7 @@ export default function StudentSettingsView({
   const executeSave = useCallback(() => {
     if (!autoSave) return;
     setSaveStatus('saving');
+    setSaveAnnouncement(isAr ? 'جارٍ حفظ التغييرات...' : L('Saving changes...'));
 
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(async () => {
@@ -460,18 +521,53 @@ export default function StudentSettingsView({
         const updatedPassport: AccessibilityPassport = {
           ...existingPassport,
           fontSizeScale,
-          highContrast: false,
+          // Carried through untouched: high contrast is not on this screen, and a
+          // save must never write a value the person did not choose.
+          highContrast: existingPassport.highContrast === true,
           autoSpeak: screenReader,
           reduceMotion,
           audioSpeed,
           audioPitch,
         };
 
+        // One stored object holds every choice this screen offers, so nothing is
+        // shown as saved unless it is actually written.
+        const savedPreferences = savePersonalizePreferences({
+          interfaceLanguage: interfaceLanguage === 'Arabic' ? 'Arabic' : 'English',
+          voice: {
+            speechLanguage,
+            voiceId: voiceSelection,
+            speed: audioSpeed,
+            volume: audioVolume,
+            pitch: audioPitch,
+            verbosity: readingVerbosity,
+            pronounceTashkeel,
+            numeralPronunciation,
+          },
+          descriptions: {
+            visualDetail,
+            preferredLanguage: isArabicLocale(profile.language) ? 'Arabic' : 'English',
+            readingMode: defaultReadingMode,
+            currency: preferredCurrency,
+            numeralPronunciation,
+            measurementUnits,
+          },
+          shortcuts: shortcutsList,
+          personalVoiceCommandPhrase,
+          memoryOptIn,
+          isMemoryPaused,
+          readingHistoryEnabled,
+          highContrast: updatedPassport.highContrast,
+          reduceMotion,
+          fontSizeScale,
+        });
+
         const updatedProfile: UserProfile = {
           ...currentProfile,
           language: interfaceLanguage,
           level: experienceLevel,
           accessibilityPassport: updatedPassport,
+          personalizePreferences: savedPreferences,
           ...(explanationLanguage ? { explanationLanguage } : {}),
         };
 
@@ -488,7 +584,7 @@ export default function StudentSettingsView({
           localStorage.setItem('rafiqi_settings_last_saved', formatted);
           localStorage.setItem('rafiqi_settings_voice', voiceSelection);
           localStorage.setItem('rafiqi_font_scale', fontSizeScale);
-          localStorage.setItem('rafiqi_high_contrast', 'false');
+          localStorage.setItem('rafiqi_high_contrast', String(updatedPassport.highContrast === true));
           localStorage.setItem('rafiqi_reduce_motion', String(reduceMotion));
           localStorage.setItem('rafiqi_auto_save_settings', String(autoSave));
           localStorage.setItem('rafiqi_personal_shortcuts', JSON.stringify(shortcutsList));
@@ -500,16 +596,28 @@ export default function StudentSettingsView({
         } catch {}
 
         setSaveStatus('saved');
+        setSaveAnnouncement(
+          isAr ? `تم حفظ الإعدادات. آخر حفظ: ${formatted}` : L(`Settings saved. Last saved: ${formatted}`)
+        );
       } catch (err) {
         console.error('Failed to save settings:', err);
         setSaveStatus('error');
+        const message = isAr
+          ? 'تعذّر حفظ الإعدادات. تغييراتك لسه مش محفوظة.'
+          : L('Could not save settings. Your changes are not stored yet.');
+        setSaveAnnouncement(message);
+        // Move focus to the failure so a screen reader lands on it instead of
+        // leaving the person guessing why nothing changed.
+        window.setTimeout(() => saveErrorRef.current?.focus(), 0);
       }
     }, 500);
   }, [
     autoSave, fontSizeScale, contrastMode, screenReader, reduceMotion,
-    audioSpeed, interfaceLanguage, experienceLevel, explanationLanguage, isAr, setProfile,
-    voiceSelection, shortcutsList, readingHistory, memoryEntries, memoryOptIn, isMemoryPaused,
-    readingHistoryEnabled
+    audioSpeed, audioVolume, audioPitch, interfaceLanguage, experienceLevel, explanationLanguage,
+    isAr, setProfile, voiceSelection, speechLanguage, readingVerbosity, pronounceTashkeel,
+    numeralPronunciation, visualDetail, defaultReadingMode, preferredCurrency, measurementUnits,
+    personalVoiceCommandPhrase, shortcutsList, readingHistory, memoryEntries, memoryOptIn,
+    isMemoryPaused, readingHistoryEnabled
   ]);
 
   // Trigger executeSave when core parameters change
@@ -688,6 +796,41 @@ export default function StudentSettingsView({
         await setDoc(doc(db, `users/${activeUid}`), cleanDataForFirestore(resetProfile), { merge: true });
       }
 
+      // The reset is an explicit choice, so it also writes the stored defaults
+      // and clears high contrast on the page instead of leaving a stale class.
+      savePersonalizePreferences({
+        interfaceLanguage: 'Arabic',
+        voice: {
+          speechLanguage: 'ar-SA',
+          voiceId: defaultVoice,
+          speed: defaultSpeed,
+          volume: 1.0,
+          pitch: 1.0,
+          verbosity: 'normal',
+          pronounceTashkeel: false,
+          numeralPronunciation: 'arabic_words',
+        },
+        descriptions: {
+          visualDetail: 'standard',
+          preferredLanguage: 'Arabic',
+          readingMode: 'plain_text',
+          currency: 'EGP',
+          numeralPronunciation: 'arabic_words',
+          measurementUnits: 'metric',
+        },
+        shortcuts: DEFAULT_SHORTCUTS,
+        personalVoiceCommandPhrase: 'رفيقي استمع',
+        memoryOptIn: false,
+        isMemoryPaused: false,
+        readingHistoryEnabled: true,
+        highContrast: false,
+        reduceMotion: false,
+        fontSizeScale: defaultScale,
+      });
+      setPronounceTashkeel(false);
+      setNumeralPronunciation('arabic_words');
+      document.documentElement.classList.remove('high-contrast');
+
       const now = new Date();
       const formatted = formatSavedTime(now, isAr);
       setLastSavedStr(formatted);
@@ -721,8 +864,15 @@ export default function StudentSettingsView({
 
   // These controls must reach the whole app, not just the preview button.
   useEffect(() => {
-    setVoicePreferences({ rate: audioSpeed, pitch: audioPitch, voiceName: voiceSelection });
-  }, [audioSpeed, audioPitch, voiceSelection]);
+    setVoicePreferences({
+      rate: audioSpeed,
+      pitch: audioPitch,
+      voiceName: voiceSelection,
+      lang: speechLanguage,
+      tashkeel: pronounceTashkeel,
+      numeralPronunciation,
+    });
+  }, [audioSpeed, audioPitch, voiceSelection, speechLanguage, pronounceTashkeel, numeralPronunciation]);
 
   return (
     <div 
@@ -894,6 +1044,7 @@ export default function StudentSettingsView({
                           <button
                             key={scale}
                             type="button"
+                            aria-pressed={fontSizeScale === scale}
                             onClick={() => setFontSizeScale(scale)}
                             className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
                               fontSizeScale === scale
@@ -944,6 +1095,7 @@ export default function StudentSettingsView({
                           <button
                             key={mode}
                             type="button"
+                            aria-pressed={contrastMode === mode}
                             onClick={() => {
                               setContrastMode(mode);
                               if (toggleTheme && ((mode === 'dark' && !isDarkMode) || (mode === 'light' && isDarkMode))) {
@@ -983,7 +1135,7 @@ export default function StudentSettingsView({
                           type="checkbox"
                           checked={screenReader}
                           aria-label={localize(profile.language, 'Auto Screen Reader', 'قراءة الشاشة التلقائية')}
-                          onChange={(e) => setScreenReader(e.target.checked)}
+                          onChange={(e) => applyScreenReader(e.target.checked)}
                           className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA]"
                         />
                         <span className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
@@ -1455,6 +1607,7 @@ export default function StudentSettingsView({
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
+                      aria-pressed={measurementUnits === 'metric'}
                       onClick={() => setMeasurementUnits('metric')}
                       className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'metric'
@@ -1466,6 +1619,7 @@ export default function StudentSettingsView({
                     </button>
                     <button
                       type="button"
+                      aria-pressed={measurementUnits === 'imperial'}
                       onClick={() => setMeasurementUnits('imperial')}
                       className={`min-h-[48px] p-3 rounded-xl border text-xs font-bold transition-all text-center ${
                         measurementUnits === 'imperial'
@@ -1542,8 +1696,8 @@ export default function StudentSettingsView({
                 <p className="text-xs text-slate-500 dark:text-[#A9C4DD]/80">
                   {localize(
                     profile.language,
-                    'Say this phrase while using voice document creation or scene questions to wake Rafiqi.',
-                    'انطق هذه العبارة في أي وقت أثناء الإملاء الصوتي أو أسئلة المشهد لتفعيل الاستماع المباشر.'
+                    'While the voice control button is listening, start your sentence with this phrase and Rafiqi carries out the rest of it.',
+                    'لما زرار التحكم الصوتي يبقى بيسمع، ابدأ كلامك بالعبارة دي ورفيقي هينفذ اللي بعدها.'
                   )}
                 </p>
               </div>
@@ -1784,6 +1938,13 @@ export default function StudentSettingsView({
                 </div>
                 <p className="leading-relaxed">
                   {getMemoryPrivacyNotice(isAr ? 'Arabic' : 'English')}
+                </p>
+                <p className="leading-relaxed pt-1">
+                  {localize(
+                    profile.language,
+                    'While memory is on and not paused, the notes below are sent to the assistant with your questions, so it can use them in its answers.',
+                    'طول ما الذاكرة مفعّلة ومش موقوفة، الملاحظات اللي تحت بتتبعت للمساعد مع أسئلتك عشان يستخدمها في إجابته.'
+                  )}
                 </p>
               </div>
 
@@ -2038,7 +2199,24 @@ export default function StudentSettingsView({
         )}
 
         {/* ── BOTTOM GLOBAL SAVE BANNER (Reference Match) ── */}
-        <div className="pt-2 border-t border-slate-200 dark:border-[#33404E]">
+        {/* Always mounted, so every save and failure is announced even though the
+            visible banner below is swapped out between states. */}
+        <div
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="settings-save-announcer"
+        >
+          {saveAnnouncement}
+        </div>
+        <div
+          className="pt-2 border-t border-slate-200 dark:border-[#33404E]"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="settings-save-status"
+        >
           {saveStatus === 'saving' && (
             <div className="p-4 rounded-2xl bg-white/80 dark:bg-[#1A232E]/80 border border-[#1769AA]/30 flex items-center gap-3">
               <Loader2 className="w-5 h-5 animate-spin text-[#1769AA] dark:text-[#4B9FE1] shrink-0" />
@@ -2068,7 +2246,12 @@ export default function StudentSettingsView({
           )}
 
           {saveStatus === 'error' && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-500/30 flex items-center gap-3">
+            <div
+              ref={saveErrorRef}
+              tabIndex={-1}
+              role="alert"
+              className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-500/30 flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+            >
               <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
               <div>
                 <h4 className="text-xs font-bold text-rose-800 dark:text-rose-300">

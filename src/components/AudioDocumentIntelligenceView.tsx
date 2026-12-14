@@ -103,6 +103,8 @@ import {
 } from '../lib/audioDocumentIntelligenceEngine';
 import {
   validateUploadFile,
+  MAX_DOCUMENT_SIZE_BYTES,
+  formatBytes,
   extractTextFromPdf,
   extractTextFromDocx,
   extractTextFromTxt,
@@ -2260,6 +2262,12 @@ export default function AudioDocumentIntelligenceView({
                   <Upload className="w-4 h-4" />
                   <span>{isAr ? 'رفع مستند' : L('Upload Document')}</span>
                 </button>
+                {/* Said before the picker opens, so the limit is known up front. */}
+                <p className="text-xs text-[#94A3B8]" data-testid="doc-upload-limits">
+                  {isAr
+                    ? `PDF أو DOCX أو EPUB أو TXT · بحد أقصى ${formatBytes(MAX_DOCUMENT_SIZE_BYTES)}`
+                    : L(`PDF, DOCX, EPUB or TXT · up to ${formatBytes(MAX_DOCUMENT_SIZE_BYTES)}`)}
+                </p>
               </div>
               </section>
 

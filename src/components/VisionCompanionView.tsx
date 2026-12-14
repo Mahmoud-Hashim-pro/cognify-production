@@ -4,6 +4,7 @@
  * Reference-matched UI implementation with dark navy palette and teal primary action.
  */
 import { readImageWithPrompt } from '../lib/visionRead';
+import { loadPersonalizePreferences } from '../lib/personalizeEngine';
 import { L } from '../lib/translations';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -1743,6 +1744,17 @@ Examine what is visible in front of the camera right now with utmost precision:
 3. Visible Text: Read any signs, labels, or visible text word-for-word.
 4. Brevity & Tone: Deliver 2-3 crisp, natural, conversational sentences without markdown asterisks (**) or robotic headings so speech is smooth.`;
       }
+    }
+
+    // The preferred currency chosen in settings is passed to the reading, so the
+    // control is not just stored: it shapes what the camera says about money.
+    if (effectiveTool === 'currency') {
+      const preferredCurrency = loadPersonalizePreferences().descriptions.currency;
+      prompt += targetLang === 'ar'
+        ? `\nالعملة المفضلة للمستخدم: ${preferredCurrency}. لو الورقة من عملة تانية قول اسمها صريح، ومتفترضش إنها ${preferredCurrency}.`
+        : targetLang === 'fr'
+        ? `\nDevise préférée de l'utilisateur : ${preferredCurrency}. Si le billet est d'une autre devise, nommez-la clairement et ne supposez pas qu'il s'agit de ${preferredCurrency}.`
+        : `\nThe user's preferred currency is ${preferredCurrency}. If the note is a different currency, name it plainly and do not assume it is ${preferredCurrency}.`;
     }
 
     if (detailLevel === 'concise') {
