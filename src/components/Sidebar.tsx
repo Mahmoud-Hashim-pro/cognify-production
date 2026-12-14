@@ -375,8 +375,12 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* ── 2. OFFICIAL SECTIONS (EXACTLY SIX) ── */}
-        <div className="pt-2 pb-0.5">
+        {/* ── 2. OFFICIAL SECTIONS (EXACTLY SIX) ──
+            Hidden while the home page is open (Esraa, Dec 2026): the home page IS the
+            index of the six sections, so listing them here as well made a screen
+            reader hear all six twice. The conversation list below stays, because that
+            is how she reopens a chat. */}
+        <div className={`pt-2 pb-0.5 ${isHomeActive ? 'hidden' : ''}`}>
           {!isCollapsed && (
             <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-500' : 'text-slate-400'} tracking-wider px-3 pb-1 uppercase flex items-center justify-between`}>
               <span>{t('Official Sections', 'أقسام رفيقي الستة')}</span>

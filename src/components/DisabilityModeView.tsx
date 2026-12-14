@@ -1368,6 +1368,11 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                         onNavigate?.('chat');
                       }}
                       onOpenPassport={() => setShowPassportModal(true)}
+                      onOpenThread={(threadId) => {
+                        // Home carries one row only; it opens that saved conversation.
+                        if (setProfile) setProfile({ ...profile, activeThreadId: threadId });
+                        if (onNavigate) onNavigate('chat');
+                      }}
                       isDarkMode={isDarkMode}
                     />
 

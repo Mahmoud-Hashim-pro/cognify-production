@@ -60,6 +60,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const isFr = profile.language === 'French';
   const t = (en: string, ar: string) => (isAr ? ar : L(en));
 
+  // The home page owns its own search field, and its six section cards ARE the
+  // section index (Esraa, Dec 2026). While home is open the header drops its
+  // breadcrumb, its sections menu and its search box, so the six sections and
+  // the search field are not announced twice on one screen.
+  const isHome = currentView === 'disability' && !currentSection && (activeTab === 'hub' || !activeTab);
+
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSectionsOpen, setIsSectionsOpen] = useState(false);
@@ -108,9 +114,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         searchInputRef.current?.focus();
       }
     };
+    if (isHome) return;
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [isHome]);
 
   // Close the results dropdown on outside click / escape
   useEffect(() => {
@@ -357,7 +364,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         {/* Separator */}
         <div className="hidden sm:block h-5 w-[1px] bg-slate-200 dark:bg-[#1E2E44] shrink-0" aria-hidden="true" />
 
-        {/* Dynamic Breadcrumbs */}
+        {/* Dynamic Breadcrumbs — not on the home page: it would repeat the section
+            name the cards already carry. */}
+        {!isHome && (
         <nav aria-label={t('Breadcrumbs', 'مسار الصفحة')} className="max-sm:hidden flex items-center gap-1.5 text-xs sm:text-sm font-bold min-w-0 overflow-hidden">
           <button
             type="button"
@@ -384,9 +393,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             </>
           )}
         </nav>
+        )}
       </div>
 
-      {/* ── SECTIONS MENU (desktop): the six sections in one place ── */}
+      {/* ── SECTIONS MENU (desktop): the six sections in one place.
+             Not on the home page, where the cards are the only index. ── */}
+      {!isHome && (
       <div className="hidden lg:block relative shrink-0" ref={sectionsRef}>
         <button
           type="button"
@@ -431,8 +443,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           </div>
         )}
       </div>
+      )}
 
-      {/* ── CENTER ZONE: SEARCH INPUT ── */}
+      {/* ── CENTER ZONE: SEARCH INPUT — hidden on home, which has its own ── */}
+      {!isHome && (
       <div
         className={`${
           mobileSearchOpen
@@ -508,10 +522,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           )}
         </form>
       </div>
+      )}
 
       {/* ── RIGHT ZONE: LANGUAGE, THEME, NOTIFICATIONS & PROFILE MENU ── */}
       <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
-        {/* Phone: search icon opens the search box */}
+        {/* Phone: search icon opens the search box (the home page has its own field) */}
+        {!isHome && (
         <button
           type="button"
           onClick={() => {
@@ -528,6 +544,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         >
           <Search className="w-5 h-5" aria-hidden="true" />
         </button>
+        )}
 
         {/* Removed (Esraa, Dec 2026): the header eye was a fifth door to the vision camera and
             collided with the floating accessibility-panel eye. The camera stays reachable from the
