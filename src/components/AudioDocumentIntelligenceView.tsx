@@ -106,6 +106,7 @@ import {
   extractTextFromPdf,
   extractTextFromDocx,
   extractTextFromTxt,
+  formatBytes,
   AudioTranscriptSegment,
 } from '../lib/documentExtractor';
 import { transcribeAudioLecture } from '../lib/audioTranscriptionEngine';
@@ -198,7 +199,6 @@ export default function AudioDocumentIntelligenceView({
   const [docPages, setDocPages] = useState<{ pageNum: number; text: string; isScanned?: boolean }[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [currentParagraph, setCurrentParagraph] = useState<number>(0);
-  const [readingMode, setReadingMode] = useState<'verbatim' | 'concise' | 'detailed' | 'summary'>('verbatim');
   const [isDocScanned, setIsDocScanned] = useState<boolean>(false);
   // Scanned pages: the PDF bytes are kept in memory so the page images can be
   // read by the model when the user asks for it. Nothing is sent automatically.
@@ -245,12 +245,35 @@ export default function AudioDocumentIntelligenceView({
   const [offlineReader, setOfflineReader] = useState<OfflineReaderState>('unsupported');
   useEffect(() => {
     let cancelled = false;
-    void checkOfflineReader().then((st) => { if (!cancelled) setOfflineReader(st); });
+    const apply = (st: OfflineReaderState) => { if (!cancelled) setOfflineReader(st); };
+    void checkOfflineReader().then(apply);
     // Let the page settle first, then fetch the offline pieces once.
     const timer = window.setTimeout(() => {
-      void warmOfflineReader().then((st) => { if (!cancelled) setOfflineReader(st); });
+      void warmOfflineReader().then(apply);
     }, 4000);
-    return () => { cancelled = true; window.clearTimeout(timer); };
+    // The line used to say «لسه بنجهّز القارئ للعمل بدون إنترنت» for the whole
+    // first session even after the files were stored, because the service
+    // worker only takes control of the page after the first load and the state
+    // was never read again. Read it again when the worker takes control, and
+    // once every ten seconds until it is really ready.
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+    const onController = () => { void warmOfflineReader().then(apply); };
+    sw?.addEventListener?.('controllerchange', onController);
+    let ticks = 0;
+    const recheck = window.setInterval(() => {
+      ticks += 1;
+      if (ticks > 12) { window.clearInterval(recheck); return; }
+      void checkOfflineReader().then((st) => {
+        apply(st);
+        if (st === 'ready') window.clearInterval(recheck);
+      });
+    }, 10000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearInterval(recheck);
+      sw?.removeEventListener?.('controllerchange', onController);
+    };
   }, []);
 
   // Shows OCR pages in the reader. Text is cleaned (page numbers, repeated
@@ -449,9 +472,16 @@ export default function AudioDocumentIntelligenceView({
         setLocalOcrStatus('idle');
         return;
       }
-      const failMsg = isAr
-        ? 'القراءة على الجهاز وقفت. الصفحات اللي خلصت محفوظة، وتقدري تجربي تاني وهنكمل من بعدها.'
-        : L('On-device reading stopped. Finished pages are saved; try again and it will continue from there.');
+      // A step of the read took longer than its bound (see onDeviceOcr). Say
+      // that, instead of leaving the button on «جاري القراءة على الجهاز» for ever.
+      const timedOut = err?.name === 'OcrTimeoutError';
+      const failMsg = timedOut
+        ? (isAr
+            ? 'قارئ الجهاز وقف من غير نتيجة: الملف خد وقت أطول من المسموح على الجهاز ده. الصفحات اللي خلصت محفوظة. جرّبي تاني، أو استخدمي القراءة بالذكاء الاصطناعي لو الملف أقل من ٣ ميجا.'
+            : L('On-device reading stopped without a result: the file took longer than the device allows. Finished pages are saved. Try again, or use AI reading if the file is under 3 MB.'))
+        : (isAr
+            ? 'القراءة على الجهاز وقفت. الصفحات اللي خلصت محفوظة، وتقدري تجربي تاني وهنكمل من بعدها.'
+            : L('On-device reading stopped. Finished pages are saved; try again and it will continue from there.'));
       setLocalOcrNote(failMsg);
       announce(failMsg);
       setLocalOcrStatus('error');
@@ -611,6 +641,10 @@ export default function AudioDocumentIntelligenceView({
   // The table reader works on the document loaded in the Reader tab. With no
   // document it shows an honest empty state - no demo rows (Esraa, Dec 2026).
   const tableSourceIsDocument = Boolean((docText || '').trim());
+  // AI reading sends the file to the model in one request, and the server
+  // rejects anything over 3 MB. The bytes are only kept for a file that fits,
+  // so this is also the honest answer to "can this file be read with AI?".
+  const canReadScannedWithAi = Boolean(docPdfBase64);
   const documentHasTable = tableSourceIsDocument && textHasTableRows(docText);
   useEffect(() => {
     setParsedTable(tableSourceIsDocument ? parseTableStructure(docText, isAr ? 'ar' : 'en') : null);
@@ -1162,6 +1196,20 @@ export default function AudioDocumentIntelligenceView({
 
     setDocFile(file);
     setDocTitle(file.name);
+    // Start from a clean slate. The previous document's pages used to stay on
+    // screen under the new file's name until extraction finished, and the
+    // reading-history entry for the new file recorded the page the old file was
+    // on (a Word file showed «صفحة 60» because the PDF before it was on page 60).
+    setDocPages([]);
+    setCurrentPage(1);
+    setIsDocScanned(false);
+    setDocPdfBase64(null);
+    setPdfOcrStatus('idle');
+    setPdfOcrNote(null);
+    localOcrAbortRef.current?.abort();
+    localOcrAbortRef.current = null;
+    setLocalOcrStatus('idle');
+    setLocalOcrNote('');
     announce(isAr ? `جارٍ قراءة المستند "${file.name}"...` : LF('Reading document "{name}"...', { name: file.name }));
 
     // Keep a local copy of the file (this device only) so the reading-history
@@ -2274,27 +2322,39 @@ export default function AudioDocumentIntelligenceView({
                         : L('These pages are scanned images, so there is no selectable text and nothing to read aloud yet. You can ask AI to read them.')}
                     </span>
                   </div>
-                  <p className="leading-relaxed">
-                    {isAr
-                      ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للموديل عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
-                      : L('Pressing the button sends the document pages (first 20 at most) to the AI model to be read. Do not send a document with private data.')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={runPdfOcr}
-                    disabled={pdfOcrStatus === 'running'}
-                    data-testid="pdf-ocr-run"
-                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
-                  >
-                    <FileText className="w-4 h-4" />
-                    <span>
-                      {pdfOcrStatus === 'running'
-                        ? (isAr ? 'جاري القراءة...' : L('Reading...'))
-                        : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
-                    </span>
-                  </button>
-                  {pdfOcrNote && (
-                    <p className="font-bold leading-relaxed" data-testid="pdf-ocr-note">{pdfOcrNote}</p>
+                  {canReadScannedWithAi ? (
+                    <>
+                      <p className="leading-relaxed">
+                        {isAr
+                          ? 'لما تدوس الزرار، صفحات المستند (أول ٢٠ صفحة كحد أقصى) بتتبعت للموديل عشان يقراها. متبعتش مستند فيه بيانات خاصة.'
+                          : L('Pressing the button sends the document pages (first 20 at most) to the AI model to be read. Do not send a document with private data.')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={runPdfOcr}
+                        disabled={pdfOcrStatus === 'running'}
+                        data-testid="pdf-ocr-run"
+                        className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                      >
+                        <FileText className="w-4 h-4" />
+                        <span>
+                          {pdfOcrStatus === 'running'
+                            ? (isAr ? 'جاري القراءة...' : L('Reading...'))
+                            : (isAr ? 'اقرأ صفحات المستند بالذكاء الاصطناعي' : L('Read the scanned pages with AI'))}
+                        </span>
+                      </button>
+                      {pdfOcrNote && (
+                        <p className="font-bold leading-relaxed" data-testid="pdf-ocr-note">{pdfOcrNote}</p>
+                      )}
+                    </>
+                  ) : (
+                    // The button cannot work for this file, so it is not offered:
+                    // the reason and the way forward are written instead.
+                    <p className="font-bold leading-relaxed" data-testid="pdf-ocr-unavailable">
+                      {isAr
+                        ? `الملف ده ${formatBytes(docFile?.size || 0)}، والقراءة بالذكاء الاصطناعي بتشتغل لحد ٣ ميجابايت. استخدمي «اقرأ الكتاب كله على الجهاز» تحت: مجانية وبتشتغل بدون نت. أو قسّمي الملف لأجزاء أصغر.`
+                        : L(`This file is ${formatBytes(docFile?.size || 0)}, and AI reading only takes files up to 3 MB. Use "Read the whole book on this device" below: free and works offline. Or split the file into smaller parts.`)}
+                    </p>
                   )}
 
                 </div>
@@ -2435,36 +2495,10 @@ export default function AudioDocumentIntelligenceView({
                   )}
                 </section>
 
-              {/* Reading Modes & Consent Controls */}
+              {/* Consent Controls. The four reading-mode buttons (حرفي/موجز/مفصل/خلاصة)
+                  were removed: they changed nothing in the page, so a screen-reader
+                  user heard "reading mode set" and read the same text. */}
               <div className="p-4 rounded-2xl bg-[#112C4F] border border-[#24476F] space-y-4 text-xs">
-                <div className="space-y-2 min-w-0" role="group" aria-label={isAr ? 'نمط القراءة' : L('Reading Mode')}>
-                  <h3 className="text-sm font-bold text-white">{isAr ? 'نمط القراءة' : L('Reading Mode')}</h3>
-                  <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { id: 'verbatim' as const, labelAr: 'حرفي', labelEn: 'Verbatim' },
-                    { id: 'concise' as const, labelAr: 'موجز', labelEn: 'Concise' },
-                    { id: 'detailed' as const, labelAr: 'مفصل', labelEn: 'Detailed' },
-                    { id: 'summary' as const, labelAr: 'خلاصة', labelEn: 'Summary' },
-                  ].map((mode) => (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => {
-                        setReadingMode(mode.id);
-                        announce(isAr ? `تم تفعيل نمط القراءة: ${mode.labelAr}` : `Reading mode set to: ${mode.labelEn}`);
-                      }}
-                      className={`min-h-[48px] px-1 rounded-xl text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
-                        readingMode === mode.id
-                          ? 'bg-[#1769AA] text-white shadow-sm'
-                          : 'bg-[#0A2342] border border-[#24476F] text-[#94A3B8] hover:text-white'
-                      }`}
-                    >
-                      {isAr ? mode.labelAr : L(mode.labelEn)}
-                    </button>
-                  ))}
-                  </div>
-                </div>
-
                 <label className="flex items-start gap-3 pt-4 border-t border-[#24476F] text-xs leading-relaxed text-[#94A3B8] cursor-pointer">
                   <input
                     type="checkbox"
