@@ -4,7 +4,8 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { setVoicePreferences } from './lib/tts';
+import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
+import { loadPersonalizePreferences } from './lib/personalizeEngine';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -537,6 +538,79 @@ export default function App() {
     setCurrentSection(targetSection);
     setIsMobileMenuOpen(false);
   };
+
+  // The shortcut table in التخصيص والإعدادات is not decoration: one global
+  // listener runs the key combinations it lists, reading the same stored list the
+  // screen shows, so editing or restoring them there changes what the keys do.
+  useEffect(() => {
+    const describeCombo = (event: KeyboardEvent): string => {
+      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      const parts: string[] = [];
+      if (event.ctrlKey) parts.push('Ctrl');
+      if (event.altKey) parts.push('Alt');
+      if (event.shiftKey) parts.push('Shift');
+      if (event.metaKey) parts.push('Meta');
+      parts.push(key);
+      return parts.join('+');
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.defaultPrevented) return;
+
+      const shortcuts = loadPersonalizePreferences().shortcuts || [];
+      const combo = describeCombo(event).toLowerCase();
+      const match = shortcuts.find((sc) => (sc.keyCombo || '').toLowerCase() === combo);
+      if (!match) return;
+
+      switch (match.action) {
+        case 'open_vision_companion':
+          event.preventDefault();
+          navigateTo('disability', 'vision');
+          break;
+        case 'open_read_learn':
+          event.preventDefault();
+          navigateTo('read_learn');
+          break;
+        case 'open_work_create':
+          event.preventDefault();
+          navigateTo('work_create');
+          break;
+        case 'open_move_explore':
+          event.preventDefault();
+          navigateTo('move_explore');
+          break;
+        case 'open_communicate':
+          event.preventDefault();
+          navigateTo('communicate');
+          break;
+        case 'open_personalize':
+          event.preventDefault();
+          navigateTo('settings');
+          break;
+        case 'toggle_speech_playback':
+          event.preventDefault();
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          } else if (!replayLastSpeech()) {
+            cancelSpeech();
+          }
+          break;
+        case 'emergency_kill_switch':
+          // Escape stays available to dialogs; it only silences speech here.
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          }
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigateTo]);
 
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering

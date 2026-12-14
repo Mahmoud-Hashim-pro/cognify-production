@@ -4,6 +4,7 @@ import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { descriptionDetailInstruction, getDescriptionDetail } from '../lib/descriptionDetail';
+import { loadPersonalizePreferences } from '../lib/personalizeEngine';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 
@@ -94,7 +95,15 @@ export default function MobilityCameraTool({
     try {
       const dataUrl = await downscaleImageFile(file);
       setPreview(dataUrl);
-      const detailExtra = kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '';
+      // The measurement units chosen in settings shape how distances are spoken.
+      const storedUnits = loadPersonalizePreferences().descriptions.measurementUnits;
+      const unitsExtra =
+        kind === 'place' || kind === 'entrance'
+          ? storedUnits === 'imperial'
+            ? (isAr ? '\nوحدات القياس: استخدم القدم والبوصة للمسافات.' : L('\nUnits: use feet and inches for distances.'))
+            : (isAr ? '\nوحدات القياس: استخدم المتر والسنتيمتر للمسافات.' : L('\nUnits: use meters and centimeters for distances.'))
+          : '';
+      const detailExtra = (kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '') + unitsExtra;
       const res = await readImageWithPrompt(dataUrl, (isAr ? c.promptAr : c.promptEn) + detailExtra);
       if (res.ok && res.text) {
         setText(res.text);

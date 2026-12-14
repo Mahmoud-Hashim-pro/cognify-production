@@ -1599,6 +1599,14 @@ export default function AccessibleProductivityWorkspaceView({
                     <Upload className="w-4 h-4" />
                     <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
                   </button>
+                  {/* Said before the picker opens: formats and the enforced limit. */}
+                  <p className="col-span-2 text-xs text-[#94A3B8]" data-testid="sheet-upload-limits">
+                    {localize(
+                      profile.language,
+                      'CSV, TSV or TXT, up to 5 MB. Excel files must be saved as CSV first.',
+                      'CSV أو TSV أو TXT، بحد أقصى 5 ميجا. ملفات إكسل لازم تتحفظ CSV الأول.'
+                    )}
+                  </p>
                   <button
                     type="button"
                     onClick={handleAddRow}

@@ -22,6 +22,7 @@ import { eventBus } from "../lib/learningEvents";
 import { detectConceptFromText } from "../lib/conceptGraph";
 import { conceptDisplayName, retentionRefresherPrompt } from "../lib/userFacingText";
 import { getSpatialObjects } from "../lib/spatialMemoryEngine";
+import { getAssistantMemoryFacts } from "../lib/personalizeEngine";
 import ChatWorkspacePanel, { StudySubject } from './chat/ChatWorkspacePanel';
 import ChatContextPanel, { ContextSource } from './chat/ChatContextPanel';
 import ChatQuickActions from './chat/ChatQuickActions';
@@ -1210,11 +1211,26 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     try {
       const localSpatial = profile.uid ? getSpatialObjects(profile.uid) : [];
       const studentName = (profile.name || auth.currentUser?.displayName || (profile.email ? profile.email.split('@')[0] : '') || 'Student').trim();
+      // The notes a person approved on the memory screen are sent with the
+      // question, so the assistant can actually use them. Empty unless memory is
+      // on and not paused.
+      const approvedMemoryFacts = getAssistantMemoryFacts();
       const calibratedProfile: UserProfile = {
         ...profile,
         name: studentName,
         preferredPedagogyStyle: effectivePedagogy,
         spatialMemories: profile.spatialMemories?.length ? profile.spatialMemories : localSpatial,
+        memory: approvedMemoryFacts.length
+          ? {
+              enabled: true,
+              preferredLanguage: profile.memory?.preferredLanguage || profile.language || 'Arabic',
+              explanationStyle: profile.memory?.explanationStyle || 'Practical examples first',
+              learningGoals: profile.memory?.learningGoals || [],
+              knownPreferences: [...(profile.memory?.knownPreferences || []), ...approvedMemoryFacts],
+              explicitConfirmedInfo: profile.memory?.explicitConfirmedInfo || [],
+              updatedAt: new Date().toISOString(),
+            }
+          : profile.memory,
       };
       const stream = generateAdaptiveResponseStream(
         submittedMessage,
@@ -2415,6 +2431,13 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               <Paperclip className="w-4 h-4 text-[#4B9FE1] shrink-0" />
                               <span>{localize(profile.language, 'Attach an image or PDF', 'إرفاق صورة أو مستند PDF')}</span>
                             </button>
+                            <p className="px-2.5 pb-1 text-[11px] text-[#94A3B8]" data-testid="chat-attach-limits">
+                              {localize(
+                                profile.language,
+                                'Images, PDF or TXT, up to 10 MB each. Word files must be saved as PDF first.',
+                                'صور أو PDF أو TXT، بحد أقصى 10 ميجا للملف. ملفات Word لازم تتحول PDF الأول.'
+                              )}
+                            </p>
 
                             {/* Listen to the last answer */}
                             {'speechSynthesis' in window && (() => {

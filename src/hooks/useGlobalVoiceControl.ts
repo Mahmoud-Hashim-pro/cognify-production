@@ -3,6 +3,30 @@ import { L, isFrenchActive } from '../lib/translations';
 import { parseVoiceCommand, normalizeArabic, VoiceIntent } from '../lib/voiceCommands';
 import { speak, cancelSpeech } from '../lib/tts';
 import { generateAdaptiveResponse } from '../services/gemini';
+import { loadPersonalizePreferences } from '../lib/personalizeEngine';
+
+/**
+ * The wake phrase the person set in التخصيص والإعدادات. When it opens the
+ * sentence, it is removed and the rest is treated as the command, so the phrase
+ * is a real part of how the voice control works instead of a stored setting
+ * nothing reads.
+ */
+function splitWakePhrase(transcript: string): { phraseHeard: boolean; rest: string } {
+  const phrase = loadPersonalizePreferences().personalVoiceCommandPhrase.trim();
+  if (!phrase) return { phraseHeard: false, rest: transcript };
+  const normalizedText = normalizeArabic(transcript);
+  const normalizedPhrase = normalizeArabic(phrase);
+  if (!normalizedPhrase || !normalizedText.includes(normalizedPhrase)) {
+    return { phraseHeard: false, rest: transcript };
+  }
+  const at = normalizedText.indexOf(normalizedPhrase);
+  // Cut by word count so the original wording of the command survives.
+  const wordsBefore = normalizedText.slice(0, at).trim().split(/\s+/).filter(Boolean).length;
+  const wordsInPhrase = normalizedPhrase.split(/\s+/).filter(Boolean).length;
+  const words = transcript.trim().split(/\s+/).filter(Boolean);
+  const rest = words.slice(wordsBefore + wordsInPhrase).join(' ').trim();
+  return { phraseHeard: true, rest };
+}
 
 export interface UseGlobalVoiceControlProps {
   isArabic: boolean;
@@ -52,7 +76,19 @@ export function useGlobalVoiceControl({
 
   const handleTranscript = useCallback(
     async (transcript: string) => {
-      const text = transcript.trim();
+      const heard = splitWakePhrase(transcript);
+      const text = heard.rest.trim();
+      if (heard.phraseHeard && !text) {
+        // Only the wake phrase: it did its job, so open the mic again for the
+        // command that follows. The button's live region announces listening.
+        setStatus('idle');
+        if (restartListeningRef.current) {
+          restartListeningRef.current();
+        } else {
+          speakShort('أيوه، بسمعك', 'Yes, I am listening');
+        }
+        return;
+      }
       if (!text) {
         setStatus('idle');
         return;
@@ -117,6 +153,10 @@ export function useGlobalVoiceControl({
     [enableGeminiFallback, speakShort]
   );
 
+  // Set once startListening exists, so hearing only the wake phrase can open the
+  // mic again for the command that follows instead of ending the session.
+  const restartListeningRef = useRef<(() => void) | null>(null);
+
   const handleTranscriptRef = useRef(handleTranscript);
   handleTranscriptRef.current = handleTranscript;
 
@@ -176,6 +216,10 @@ export function useGlobalVoiceControl({
       setStatus('idle');
     }
   }, [speakShort]);
+
+  useEffect(() => {
+    restartListeningRef.current = startListening;
+  }, [startListening]);
 
   const stopListening = useCallback(() => {
     intentionalStopRef.current = true;

@@ -575,6 +575,9 @@ export default function AccessibleBookStudioView({
             >
               {/* Top Action Import Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p className="text-xs opacity-80" data-testid="book-upload-formats">
+                  {isArLocale ? 'DOCX أو TXT أو MD' : L('DOCX, TXT or MD')}
+                </p>
                 <input
                   ref={fileInputRef}
                   type="file"
