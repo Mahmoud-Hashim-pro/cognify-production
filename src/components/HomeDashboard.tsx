@@ -237,7 +237,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const Chevron = isAr ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="max-w-6xl mx-auto pb-24 space-y-7 sm:space-y-9 text-start">
+    // pb-40 clears the fixed chrome at the bottom of the phone: the voice dock sits
+    // 12px + safe area off the floor and is ~56px tall, so 96px (pb-24) let the last
+    // card slide under it (Esraa, Dec 2026). The two section headings carry
+    // scroll-mt-24 so a jump to them never lands beneath the sticky header.
+    <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
 
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
@@ -360,7 +364,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* ── C. THE SIX SECTIONS (the only place they are named on this page) ── */}
-      <section aria-labelledby="home-sections-heading" className="space-y-3">
+      <section aria-labelledby="home-sections-heading" className="space-y-3 scroll-mt-24">
         <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
           <h2 id="home-sections-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
             {t('The six Rafiqi sections', 'أقسام رفيقي الستة')}
@@ -525,7 +529,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* ── D. ONE RECENT CONVERSATION ──────────────────────────────── */}
-      <section aria-labelledby="home-last-chat-heading" className="space-y-3">
+      <section aria-labelledby="home-last-chat-heading" className="space-y-3 scroll-mt-24">
         <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
           <h2 id="home-last-chat-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
             {t('Last conversation', 'آخر محادثة')}
