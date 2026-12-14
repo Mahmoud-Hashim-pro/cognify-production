@@ -49,7 +49,9 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
       data-testid="section-tool-bar"
       className={`shrink-0 w-full border-b px-3 py-2 ${isDarkMode ? 'bg-transparent border-[#33404E]' : 'bg-[#F5F9FD] border-slate-200'}`}
     >
-      <div className="flex flex-wrap gap-2" role="tablist">
+      {/* A row of links to the section's other pages, not tabs: there is no panel
+          for a tablist to control, and claiming one made every button a lie. */}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={isAr ? section.titleAr : L(section.titleEn)}>
         {buttons.map((f) => {
           const Icon = getSectionIconComponent(f.iconName);
           const short = FEATURE_SHORT_NAMES[f.id];
@@ -59,8 +61,7 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
             <button
               key={f.id}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-current={active ? 'page' : undefined}
               aria-label={isAr ? f.titleAr : L(f.titleEn)}
               onClick={() => onSelect(f)}
               className={`min-w-0 max-w-full min-h-[48px] px-3.5 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${

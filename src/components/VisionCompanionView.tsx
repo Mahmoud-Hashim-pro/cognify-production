@@ -3838,7 +3838,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => setShowSpatialMemory(true)}
                 data-testid="open-spatial-memory-btn"
-                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                className="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5 text-[#1769AA]" />
                 <span>{t('Spatial Map', 'المسار المكاني')}</span>
@@ -4149,6 +4149,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 role="tab"
+                id="memory-type-object-tab"
+                aria-controls="memory-type-panel"
                 aria-selected={!isSavingPerson}
                 onClick={() => setIsSavingPerson(false)}
                 className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
@@ -4160,6 +4162,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 role="tab"
+                id="memory-type-person-tab"
+                aria-controls="memory-type-panel"
                 aria-selected={isSavingPerson}
                 onClick={() => setIsSavingPerson(true)}
                 className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
@@ -4170,6 +4174,15 @@ Examine what is visible in front of the camera right now with utmost precision:
               </button>
             </div>
 
+            {/* The panel those two tabs control: without it the tablist promised
+                something that was not there. */}
+            <div
+              role="tabpanel"
+              id="memory-type-panel"
+              aria-labelledby={isSavingPerson ? 'memory-type-person-tab' : 'memory-type-object-tab'}
+              tabIndex={-1}
+              className="space-y-4 outline-none"
+            >
             <input
               type="text"
               value={labelInput}
@@ -4179,6 +4192,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#092747] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
               autoFocus
             />
+            </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
