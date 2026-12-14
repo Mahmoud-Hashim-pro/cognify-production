@@ -279,6 +279,11 @@ export default function StudentSettingsView({
       return 'default';
     }
   });
+  // The status line reports what the chosen voice actually sent; refresh it when the voice changes.
+  useEffect(() => {
+    const id = window.setTimeout(() => setWordStatus(getWordTrackingStatus()), 0);
+    return () => window.clearTimeout(id);
+  }, [voiceSelection]);
   const [audioSpeed, setAudioSpeed] = useState<number>(
     () => profile.accessibilityPassport?.audioSpeed ?? 1.0
   );
@@ -917,21 +922,11 @@ export default function StudentSettingsView({
                       </p>
                       <p className="text-xs text-slate-700 dark:text-[#A9C4DD]" role="status" aria-live="polite" data-word-tracking-status>
                         {!wordStatus
-                          ? (isAr ? 'لا توجد بيانات بعد. اضغط اختبار.' : L('No data yet. Tap Test.'))
+                          ? (isAr ? 'لا توجد بيانات بعد. شغّل القراءة بصوت عالٍ من أي شاشة ليظهر هنا ما يدعمه هذا الصوت.' : L('No data yet. Read anything aloud once and what this voice supports shows here.'))
                           : wordStatus.seen
                             ? (isAr ? `يعمل مع هذا الصوت (${wordStatus.voice}).` : L(`Works with this voice (${wordStatus.voice}).`))
                             : (isAr ? `لم يرسل هذا الصوت مواضع الكلمات بعد (${wordStatus.voice}). الصوت يعمل كالمعتاد بدون تمييز.` : L(`This voice has not sent word positions (${wordStatus.voice}). Reading aloud works as normal without highlight.`))}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          speak(isAr ? 'هذه جملة قصيرة لاختبار تتبع الكلمات.' : 'This is a short sentence to test word tracking.', isAr ? 'Arabic' : 'English');
-                          window.setTimeout(() => setWordStatus(getWordTrackingStatus()), 2500);
-                        }}
-                        className="min-h-[48px] w-full rounded-xl border-2 border-slate-300 dark:border-[#33404E] bg-slate-100 dark:bg-[#1A232E] text-xs font-bold text-slate-900 dark:text-[#F4F7FB]"
-                      >
-                        {isAr ? 'اختبار تتبع الكلمات' : L('Test word tracking')}
-                      </button>
                     </div>
 
                     {/* High Contrast Mode */}

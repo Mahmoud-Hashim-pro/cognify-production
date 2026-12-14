@@ -461,7 +461,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
                 } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
+                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.toolCount ?? sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="relative shrink-0">
@@ -478,7 +478,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </p>
                   </div>
                   <span className="shrink-0 self-start text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                    {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
+                    {(isFrenchActive() && !isAr ? `${sec.toolCount ?? sec.features.length} outils` : t(`${sec.toolCount ?? sec.features.length} tools`, `${sec.toolCount ?? sec.features.length} أدوات`))}
                   </span>
                 </div>
 

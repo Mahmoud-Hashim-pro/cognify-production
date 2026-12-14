@@ -26,7 +26,12 @@ interface AdaptiveEnvironmentPanelProps {
   currentA11y: string;
 }
 
-type CheckState = 'idle' | 'checking' | 'done' | 'denied' | 'unsupported';
+function isMissingDeviceError(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name || '';
+  return name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError';
+}
+
+type CheckState = 'idle' | 'checking' | 'done' | 'denied' | 'nodevice' | 'unsupported';
 
 export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> = ({
   isArabic,
@@ -80,8 +85,8 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       setLuminance(level);
       setLightState('done');
       refreshRecommendations(level, noiseLevel);
-    } catch {
-      setLightState('denied');
+    } catch (err) {
+      setLightState(isMissingDeviceError(err) ? 'nodevice' : 'denied');
     } finally {
       if (videoRef.current) videoRef.current.srcObject = null;
       if (stream) {
@@ -117,8 +122,8 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       monitor.stop();
       noiseStopRef.current = null;
       if (noiseState === 'checking') setNoiseState((prev) => (prev === 'checking' ? 'done' : prev));
-    } catch {
-      setNoiseState('denied');
+    } catch (err) {
+      setNoiseState(isMissingDeviceError(err) ? 'nodevice' : 'denied');
     } finally {
       if (stream) {
         stream.getTracks().forEach((t) => t.stop());
@@ -139,6 +144,10 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       return isArabic
         ? 'تم رفض الإذن. اسمح بالوصول من إعدادات المتصفح ثم أعد المحاولة.'
         : L('Permission denied. Allow access in your browser settings and try again.');
+    if (state === 'nodevice')
+      return isArabic
+        ? 'لا توجد كاميرا أو ميكروفون متصل بهذا الجهاز. وصّل الجهاز ثم أعد المحاولة.'
+        : L('No camera or microphone is connected to this device. Connect one and try again.');
     if (state === 'unsupported')
       return isArabic
         ? 'هذا المتصفح لا يدعم الوصول للكاميرا/الميكروفون.'
@@ -204,7 +213,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
               {statusLabel(lightState)}
             </p>
           )}
-          {(lightState === 'denied' || lightState === 'unsupported') && (
+          {(lightState === 'denied' || lightState === 'nodevice' || lightState === 'unsupported') && (
             <p className="text-xs text-rose-400" role="alert">
               {statusLabel(lightState)}
             </p>
@@ -241,7 +250,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
               {statusLabel(noiseState)}
             </p>
           )}
-          {(noiseState === 'denied' || noiseState === 'unsupported') && (
+          {(noiseState === 'denied' || noiseState === 'nodevice' || noiseState === 'unsupported') && (
             <p className="text-xs text-rose-400" role="alert">
               {statusLabel(noiseState)}
             </p>
