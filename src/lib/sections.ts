@@ -98,6 +98,8 @@ export interface ProductSectionDefinition {
   themeColor: string;
   accentBg: string;
   features: SectionFeatureItem[];
+  /** Real tools in the section. Falls back to features.length when omitted. */
+  toolCount?: number;
 }
 
 export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
@@ -329,6 +331,7 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     iconName: 'Briefcase',
     themeColor: '#1769AA',
     accentBg: 'rgba(23, 105, 170, 0.12)',
+    toolCount: 6,
     features: [
       {
         id: 'feat_productivity_workspace',
@@ -419,6 +422,21 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         tagsAr: ['المحاور والمقاييس', 'تحليل الاتجاهات', 'بديل نصي كامل', 'بيانات مثبتة'],
         targetView: 'productivity',
         targetTab: 'chart_describer',
+      },
+      {
+        id: 'feat_attendance_tracker',
+        titleEn: 'Attendance & Absence Tracker',
+        titleAr: 'متتبع الحضور والغياب',
+        descEn: 'Log attendance and absence per subject and see the attendance percentage and how many absences remain before the minimum is missed.',
+        descAr: 'تسجيل الحضور والغياب لكل مادة، مع نسبة الحضور وعدد الغيابات المتبقية قبل النزول عن النسبة المطلوبة.',
+        iconName: 'Calendar',
+        status: 'ready',
+        statusLabelEn: 'Ready',
+        statusLabelAr: 'جاهز للاستخدام',
+        tagsEn: ['Attendance', 'Absence', 'Minimum percentage', 'Per subject'],
+        tagsAr: ['حضور', 'غياب', 'نسبة الحضور', 'الحرمان', 'مواد'],
+        targetView: 'productivity',
+        targetTab: 'attendance',
       },
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no planner view). Re-add only with a real page.
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no goals view). Re-add only with a real page.

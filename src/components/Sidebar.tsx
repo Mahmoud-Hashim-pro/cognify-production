@@ -116,6 +116,54 @@ export default function Sidebar({
     setCurrentView('disability');
   };
 
+  // Destructive chat-history actions ask first and can be undone. Deleting a
+  // conversation used to remove it instantly, silently, with no way back.
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [pendingClearAll, setPendingClearAll] = useState<boolean>(false);
+  const [undoSnapshot, setUndoSnapshot] = useState<{ threads: ChatThread[]; activeThreadId?: string; label: string } | null>(null);
+
+  useEffect(() => {
+    if (!undoSnapshot) return;
+    const timer = window.setTimeout(() => setUndoSnapshot(null), 15000);
+    return () => window.clearTimeout(timer);
+  }, [undoSnapshot]);
+
+  const performDeleteThread = (thread: ChatThread) => {
+    const previousThreads = profile.chatThreads || [];
+    const updated = previousThreads.filter((item) => item.id !== thread.id);
+    const nextActive = thread.id === profile.activeThreadId
+      ? (updated.length ? updated[updated.length - 1].id : undefined)
+      : profile.activeThreadId;
+    setUndoSnapshot({ threads: previousThreads, activeThreadId: profile.activeThreadId, label: t('Conversation deleted', 'تم حذف المحادثة') });
+    setProfile({ ...profile, chatThreads: updated, activeThreadId: nextActive });
+    setPendingDeleteId(null);
+    if (profile.uid) deleteDoc(doc(db, `users/${profile.uid}/threads/${thread.id}`)).catch((er) => console.error(er));
+  };
+
+  const performClearAllThreads = () => {
+    const previousThreads = profile.chatThreads || [];
+    setUndoSnapshot({ threads: previousThreads, activeThreadId: profile.activeThreadId, label: t('All conversations deleted', 'تم مسح جميع المحادثات') });
+    setProfile({ ...profile, chatThreads: [], activeThreadId: undefined });
+    setPendingClearAll(false);
+    if (profile.uid) {
+      previousThreads.forEach((thread) => {
+        deleteDoc(doc(db, `users/${profile.uid}/threads/${thread.id}`)).catch((e) => console.error(e));
+      });
+    }
+  };
+
+  const undoDelete = () => {
+    if (!undoSnapshot) return;
+    const restored = undoSnapshot;
+    setProfile({ ...profile, chatThreads: restored.threads, activeThreadId: restored.activeThreadId });
+    setUndoSnapshot(null);
+    if (profile.uid) {
+      restored.threads.forEach((thread) => {
+        setDoc(doc(db, `users/${profile.uid}/threads/${thread.id}`), cleanDataForFirestore(thread)).catch((e) => console.error(e));
+      });
+    }
+  };
+
   const startNewChat = () => {
     onClose?.();
     const existingNewChat = profile.chatThreads?.find((t) => (t.title === 'New Chat' || t.title === 'محادثة جديدة') && !t.lastMessageSnippet);
@@ -363,15 +411,7 @@ export default function Sidebar({
               </span>
               <button
                 type="button"
-                onClick={() => {
-                  const threadsToDelete = profile.chatThreads || [];
-                  setProfile({ ...profile, chatThreads: [], activeThreadId: undefined });
-                  if (profile.uid) {
-                    threadsToDelete.forEach((thread) => {
-                      deleteDoc(doc(db, `users/${profile.uid}/threads/${thread.id}`)).catch((e) => console.error(e));
-                    });
-                  }
-                }}
+                onClick={() => setPendingClearAll(true)}
                 aria-label={t('Clear all chats', 'مسح جميع المحادثات')}
                 className="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors cursor-pointer focus-visible:ring-1 focus-visible:ring-rose-400 focus:outline-none rounded"
                 title={t('Clear all chats', 'مسح جميع المحادثات')}
@@ -379,6 +419,29 @@ export default function Sidebar({
                 {getTranslation(profile.language, 'clearAll')}
               </button>
             </div>
+            {pendingClearAll && (
+              <div role="alertdialog" aria-label={t('Confirm clearing all chats', 'تأكيد مسح جميع المحادثات')} className={`mx-3 mb-2 rounded-xl border p-3 space-y-2 ${isDarkMode ? 'bg-[#0E2745] border-rose-500/40' : 'bg-rose-50 border-rose-200'}`}>
+                <p className={`text-xs font-semibold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                  {t('This deletes every conversation in this list. You can undo it for 15 seconds.', 'هذا يمسح كل المحادثات في القائمة. تقدر ترجعها خلال 15 ثانية.')}
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setPendingClearAll(false)} className="flex-1 min-h-[44px] rounded-lg border border-slate-300 dark:border-[#33404E] text-xs font-bold">
+                    {t('Keep them', 'إلغاء')}
+                  </button>
+                  <button type="button" onClick={performClearAllThreads} className="flex-1 min-h-[44px] rounded-lg bg-rose-600 text-white text-xs font-bold">
+                    {t('Yes, delete all', 'نعم، امسح الكل')}
+                  </button>
+                </div>
+              </div>
+            )}
+            {undoSnapshot && (
+              <div role="status" aria-live="polite" className={`mx-3 mb-2 rounded-xl border p-2 flex items-center justify-between gap-2 ${isDarkMode ? 'bg-[#0E2745] border-[#24476F]' : 'bg-slate-50 border-slate-200'}`}>
+                <span className={`text-xs font-semibold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>{undoSnapshot.label}</span>
+                <button type="button" onClick={undoDelete} className="min-h-[44px] px-3 rounded-lg bg-[#1769AA] text-white text-xs font-bold">
+                  {t('Undo', 'تراجع')}
+                </button>
+              </div>
+            )}
             {profile.chatThreads?.slice().reverse().map((th) => {
               const active = profile.activeThreadId === th.id;
               return (
@@ -400,12 +463,7 @@ export default function Sidebar({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      const updated = profile.chatThreads?.filter((item) => item.id !== th.id) || [];
-                      const nextActive = th.id === profile.activeThreadId
-                        ? (updated.length ? updated[updated.length - 1].id : undefined)
-                        : profile.activeThreadId;
-                      setProfile({ ...profile, chatThreads: updated, activeThreadId: nextActive });
-                      if (profile.uid) deleteDoc(doc(db, `users/${profile.uid}/threads/${th.id}`)).catch((er) => console.error(er));
+                      setPendingDeleteId(th.id);
                     }}
                     className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center p-1.5 me-1 text-slate-400 hover:text-rose-500 focus-visible:text-rose-500 rounded-xl transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none"
                     title={t('Delete chat', 'حذف المحادثة')}
@@ -413,6 +471,21 @@ export default function Sidebar({
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
+                  {pendingDeleteId === th.id && (
+                    <div role="alertdialog" aria-label={t('Confirm deleting this chat', 'تأكيد حذف هذه المحادثة')} className="w-full px-2 pb-2 space-y-2">
+                      <p className={`text-xs font-semibold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                        {t('Delete this conversation? You can undo it for 15 seconds.', 'تحذف المحادثة دي؟ تقدر ترجعها خلال 15 ثانية.')}
+                      </p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={(e) => { e.stopPropagation(); setPendingDeleteId(null); }} className="flex-1 min-h-[44px] rounded-lg border border-slate-300 dark:border-[#33404E] text-xs font-bold">
+                          {t('Keep it', 'إلغاء')}
+                        </button>
+                        <button type="button" onClick={(e) => { e.stopPropagation(); performDeleteThread(th); }} className="flex-1 min-h-[44px] rounded-lg bg-rose-600 text-white text-xs font-bold">
+                          {t('Yes, delete', 'نعم، احذف')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

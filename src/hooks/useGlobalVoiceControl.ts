@@ -13,7 +13,7 @@ export interface UseGlobalVoiceControlProps {
   enableGeminiFallback?: boolean;
 }
 
-export type VoiceControlStatus = 'idle' | 'listening' | 'processing' | 'unsupported';
+export type VoiceControlStatus = 'idle' | 'starting' | 'listening' | 'processing' | 'unsupported';
 
 function getSpeechRecognitionCtor(): any {
   if (typeof window === 'undefined') return null;
@@ -142,6 +142,22 @@ export function useGlobalVoiceControl({
     rec.maxAlternatives = 1;
     rec.continuous = false;
     let gotResult = false;
+    let started = false;
+    // If the browser never actually opens the microphone (no device, blocked,
+    // or a silent failure) we must say so instead of pretending to listen.
+    const watchdog = window.setTimeout(() => {
+      if (started) return;
+      try { rec.abort(); } catch { /* noop */ }
+      recognitionRef.current = null;
+      setStatus('idle');
+      speakShort('الميكروفون مش متاح على الجهاز ده', 'The microphone is not available on this device');
+    }, 6000);
+
+    rec.onstart = () => {
+      started = true;
+      window.clearTimeout(watchdog);
+      setStatus('listening');
+    };
 
     rec.onresult = (event: any) => {
       gotResult = true;
@@ -149,10 +165,13 @@ export function useGlobalVoiceControl({
       handleTranscriptRef.current(transcript);
     };
     rec.onerror = (event: any) => {
+      window.clearTimeout(watchdog);
       if (intentionalStopRef.current) return;
       setStatus('idle');
       const code = event?.error || '';
-      if (code === 'not-allowed' || code === 'service-not-allowed') {
+      if (code === 'audio-capture') {
+        speakShort('مفيش ميكروفون متاح على الجهاز ده', 'No microphone is available on this device');
+      } else if (code === 'not-allowed' || code === 'service-not-allowed') {
         speakShort('الميكروفون محتاج إذن من إعدادات المتصفح', 'The microphone needs permission from the browser settings');
       } else if (code === 'no-speech') {
         speakShort('مسمعتش حاجة، اتكلم بوضوح', 'I heard nothing, please speak clearly');
@@ -161,6 +180,7 @@ export function useGlobalVoiceControl({
       }
     };
     rec.onend = () => {
+      window.clearTimeout(watchdog);
       recognitionRef.current = null;
       setStatus((s) => (s === 'listening' ? 'idle' : s));
       if (!gotResult && !intentionalStopRef.current) {
@@ -168,12 +188,14 @@ export function useGlobalVoiceControl({
       }
     };
     recognitionRef.current = rec;
-    setStatus('listening');
+    setStatus('starting');
     try {
       rec.start();
     } catch {
+      window.clearTimeout(watchdog);
       recognitionRef.current = null;
       setStatus('idle');
+      speakShort('مش قادر أفتح الميكروفون', 'I could not open the microphone');
     }
   }, [speakShort]);
 
