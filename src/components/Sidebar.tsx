@@ -384,7 +384,7 @@ export default function Sidebar({
             </div>
           )}
 
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-2">
             {primarySectionItems.map((sec) => (
               <button
                 type="button"
