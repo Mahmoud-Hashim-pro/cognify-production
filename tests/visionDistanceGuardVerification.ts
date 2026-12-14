@@ -63,7 +63,7 @@ check('demo samples carry no distance', !view.includes('40 سم على الطا�
 
 // 6. The guard is wired into what the user sees and hears.
 check('answer text passes through the guard', view.includes('renderWithSpokenWord(stripInventedDistances(lastDescription'));
-check('spoken answers pass through the guard', view.includes('speak(stripInventedDistances(cleaned'));
+check('spoken answers pass through the guard', view.includes('confidenceSentence(deriveAnswerConfidence(cleaned)') && view.includes('stripInventedDistances(cleaned, companionLang)'));
 check('remembered landmarks show no distance column', !view.includes('rec.relativePosition?.distance'));
 
 // 7. The result timestamp is a 24-hour clock on a normalised epoch.

@@ -59,7 +59,14 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
-import { stripInventedDistances, formatObservationTime } from '../lib/visionDistanceGuard';
+import {
+  stripInventedDistances,
+  formatObservationTime,
+  deriveAnswerConfidence,
+  confidenceSentence,
+  splitFirstSentence,
+  type AnswerConfidence,
+} from '../lib/visionDistanceGuard';
 import { generateAdaptiveResponse } from '../services/gemini';
 import { WordTracker, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
@@ -477,6 +484,8 @@ export default function VisionCompanionView({
   });
 
   const [status, setStatus] = useState<Status>('starting-camera');
+  // 1 read the frame, 2 the assistant reads it, 3 the answer is ready. Shown while it waits.
+
   const [lastDescription, setLastDescription] = useState<string>(() => {
     try {
       const raw = sessionStorage.getItem('rafiqi_vision_last_observation');
@@ -488,6 +497,14 @@ export default function VisionCompanionView({
     return '';
   });
   const [lastSnapshot, setLastSnapshot] = useState<string | null>(null);
+  // Seen or guessed, in words, on every answer. A restored observation is a guess.
+  const [answerConfidence, setAnswerConfidence] = useState<AnswerConfidence | null>(() => {
+    try {
+      return sessionStorage.getItem('rafiqi_vision_last_observation') ? 'guessed' : null;
+    } catch {}
+    return null;
+  });
+  const [analysisStep, setAnalysisStep] = useState<number>(0);
   const [announce, setAnnounce] = useState('');
   const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
@@ -531,14 +548,16 @@ export default function VisionCompanionView({
   // have to hunt for a result that landed in a region below the camera.
   useEffect(() => {
     if (!lastDescription) return;
-    setAnnounce(stripInventedDistances(lastDescription, companionLang));
+    setAnnounce(
+      `${confidenceSentence(answerConfidence ?? 'guessed', companionLang)} ${stripInventedDistances(lastDescription, companionLang)}`
+    );
     const node = resultHeadingRef.current;
     if (node) {
       try {
         node.focus({ preventScroll: false });
       } catch {}
     }
-  }, [lastDescription, companionLang]);
+  }, [lastDescription, companionLang, answerConfidence]);
 
   const [voiceFailure, setVoiceFailure] = useState<string | null>(null);
   useEffect(() => {
@@ -1223,6 +1242,13 @@ export default function VisionCompanionView({
     void startCamera();
   }, [companionLang, startCamera]);
 
+  const cancelAnalysis = useCallback(() => {
+    activeAbortControllerRef.current?.abort();
+    setStatus('ready');
+    setAnalysisStep(0);
+    setAnnounce(companionLang === 'ar' ? 'اتلغى. مفيش حاجة اتقالت.' : L('Cancelled. Nothing was spoken.'));
+  }, [companionLang]);
+
   const handleDetailLevelChange = (newLevel: 'standard' | 'detailed') => {
     setDetailLevel(newLevel);
     if (typeof window !== 'undefined') {
@@ -1326,7 +1352,7 @@ export default function VisionCompanionView({
       setFollowUpHistory((prev) => [...prev, { role: 'assistant', text: cleaned, timestamp: Date.now() }]);
       setAnnounce(cleaned);
       const voiceLang = companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English';
-      speak(stripInventedDistances(cleaned, companionLang), voiceLang, { rate: speechRate, onStart: () => setIsSpeaking(true), onEnd: () => setIsSpeaking(false) });
+      speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, { rate: speechRate, onStart: () => setIsSpeaking(true), onEnd: () => setIsSpeaking(false) });
     } catch (err) {
       const errMsg = companionLang === 'ar' ? 'تعذر الإجابة على السؤال حالياً، يرجى المحاولة ثانية.' : L('Could not answer follow-up question right now.');
       setFollowUpHistory((prev) => [...prev, { role: 'assistant', text: errMsg, timestamp: Date.now() }]);
@@ -1533,6 +1559,7 @@ export default function VisionCompanionView({
       return;
     }
     lastCaptureAttemptRef.current = now;
+    setAnalysisStep(1);
 
     const targetLang = choiceLang || companionLang;
     setCompanionLang(targetLang);
@@ -1793,6 +1820,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
     try {
       const cleanData = frame.replace(/^data:[^;]+;base64,/, '');
+      setAnalysisStep(2);
       const result = await generateAdaptiveResponse(
         prompt,
         {
@@ -1811,6 +1839,8 @@ Examine what is visible in front of the camera right now with utmost precision:
 
       if (result.startsWith('⚠️')) {
         setStatus('ready');
+        setAnalysisStep(3);
+        setAnswerConfidence('guessed');
         setLastDescription(result);
         setAnnounce(result);
         const spoken = cleanVisionDescription(result, targetLang).replace(/[*_`~⚠️]/g, '').trim();
@@ -1820,6 +1850,8 @@ Examine what is visible in front of the camera right now with utmost precision:
 
       const cleaned = cleanVisionDescription(result, targetLang);
       previousDescriptionRef.current = lastDescription;
+      setAnswerConfidence(deriveAnswerConfidence(cleaned, Boolean(forcedFrame)));
+      setAnalysisStep(3);
       setLastDescription(cleaned);
       setStatus('ready');
       setAnnounce(cleaned);
@@ -1878,7 +1910,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
       // Read aloud automatically
       const voiceLang = targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English';
-      speak(stripInventedDistances(cleaned, companionLang), voiceLang, {
+      speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, {
         rate: speechRate,
         onStart: () => setIsSpeaking(true),
         onEnd: () => setIsSpeaking(false),
@@ -1949,7 +1981,7 @@ Examine what is visible in front of the camera right now with utmost precision:
     // here: back-to-back cancel()+speak() is what goes silent on Android.
     wordTrackerRef.current = new WordTracker(lastDescription);
     setSpokenWord(null);
-    speak(stripInventedDistances(cleaned, companionLang), voiceLang, {
+    speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, {
       rate: speechRate,
       onStart: () => setIsSpeaking(true),
       onEnd: () => { setIsSpeaking(false); setSpokenWord(null); },
@@ -2024,6 +2056,9 @@ Examine what is visible in front of the camera right now with utmost precision:
       if (setProfile) setProfile({ ...profile, visionMemories: prevMemories });
     }
   };
+
+  const sanitizedAnswer = stripInventedDistances(lastDescription, companionLang);
+  const [firstAnswerSentence, restOfAnswer] = splitFirstSentence(sanitizedAnswer);
 
   return (
     <div
@@ -2330,7 +2365,7 @@ Examine what is visible in front of the camera right now with utmost precision:
           <div
             role="tablist"
             aria-label={t('Visual Tools', 'أدوات الرؤية')}
-            className="grid grid-cols-7 gap-1.5 sm:gap-2"
+            className="flex items-stretch gap-2 overflow-x-auto custom-scrollbar pb-1 snap-x"
           >
             {VISUAL_TOOLS.map((tool) => {
               const isSelected = activeTool === tool.id;
@@ -2345,7 +2380,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSwitchTool(tool.id)}
-                  className={`min-h-[56px] min-w-0 p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isSelected
                       ? 'bg-[#1769AA]/15 border-[#1769AA] text-[#F5F8FF] shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
                       : 'bg-[#082344] border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#092747]'
@@ -2370,45 +2405,43 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </button>
               );
             })}
+            {([
+              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة') },
+              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء') },
+              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)') },
+              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج') },
+            ] as const).map(({ key, Icon, label }) => {
+              const open = openQuickReader === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={open}
+                  aria-label={label}
+                  onClick={() => setOpenQuickReader((v) => (v === key ? null : key))}
+                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    open
+                      ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
+                      : 'bg-[#082344] border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#092747]'
+                  }`}
+                >
+                  <span className={`w-7 h-7 rounded-xl flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#092747] text-[#1769AA]'}`}>
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] sm:text-xs font-bold leading-tight line-clamp-2 break-words">{label}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
+        {/* ── The opened quick reader shows below the one rail ── */}
         <section
           id="vision-tool-panel"
           tabIndex={-1}
           aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
-          className="p-4 rounded-3xl bg-[#082344] border border-[#07558A] shadow-lg space-y-3 text-start"
+          className="space-y-3 text-start"
         >
-          <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {([
-              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
-              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
-              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
-              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
-            ] as const).map(({ key, Icon, label, close }) => {
-              const open = openQuickReader === key;
-              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
-              return (
-              <button
-                key={key}
-                type="button"
-                aria-expanded={open}
-                aria-label={open ? close : label}
-                onClick={toggle}
-                className={`min-h-[96px] p-3 rounded-2xl border-2 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
-                  open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
-                }`}
-              >
-                <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="text-xs font-bold leading-snug">{open ? close : label}</span>
-              </button>
-              );
-            })}
-          </div>
           {openQuickReader === 'hand' && <HandwritingReader lang={companionLang} />}
           {openQuickReader === 'label' && <LabelReader lang={companionLang} />}
           {openQuickReader === 'live' && (
@@ -2592,7 +2625,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── 2. CAMERA PREVIEW VIEW FINDER ── */}
         <section
           aria-label={t('Camera Viewfinder', 'شاشة الكاميرا')}
-          className="relative rounded-3xl bg-[#082344] border border-[#07558A] overflow-hidden shadow-2xl min-h-[300px] md:min-h-[300px] lg:min-h-[320px] flex items-center justify-center group"
+          className="relative rounded-3xl bg-[#082344] border border-[#07558A] overflow-hidden shadow-2xl min-h-[44vh] md:min-h-[48vh] lg:min-h-[52vh] flex items-center justify-center group"
         >
           {/* Active Tool Badge at Viewfinder Corner */}
           {(() => {
@@ -2979,11 +3012,20 @@ Examine what is visible in front of the camera right now with utmost precision:
 
           {/* Analyzing Overlay Spinner */}
           {status === 'analyzing' && (
-            <div className="absolute inset-0 bg-[#0A2342]/85 backdrop-blur-xs flex flex-col items-center justify-center z-30 space-y-3 p-4">
-              <Loader2 className="w-12 h-12 text-[#1769AA] animate-spin" />
-              <p className="text-[#F5F8FF] font-bold text-sm sm:text-base animate-pulse">
-                {announce || t('Analyzing scene in front of you...', 'بحلل اللي قدامك في الكاميرا...')}
+            <div className="absolute inset-0 bg-[#0A2342]/90 backdrop-blur-xs flex flex-col items-center justify-center z-30 gap-3 p-4">
+              <Loader2 className="w-10 h-10 text-[#1769AA] animate-spin" aria-hidden="true" />
+              <p role="status" aria-live="polite" className="text-[#F5F8FF] font-bold text-base sm:text-lg text-center">
+                {`${t('Reading the photo', 'بقرأ الصورة')} (${analysisStep || 1} ${t('of', 'من')} 3)`}
               </p>
+              {announce && <p className="text-[#B9CDE3] text-xs text-center max-w-xs">{announce}</p>}
+              <button
+                type="button"
+                onClick={cancelAnalysis}
+                className="min-h-[48px] px-5 rounded-xl bg-[#082344] border border-[#07558A] text-[#F5F8FF] font-bold text-sm flex items-center gap-2 cursor-pointer hover:border-[#1769AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+                <span>{t('Cancel', 'إلغاء')}</span>
+              </button>
             </div>
           )}
         </section>
@@ -3226,9 +3268,26 @@ Examine what is visible in front of the camera right now with utmost precision:
                         : activeToolConfig.titleEn;
                     })()}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
-                    {renderWithSpokenWord(stripInventedDistances(lastDescription, companionLang), spokenWord)}
+                  <span
+                    data-testid="answer-confidence"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                      answerConfidence === 'guessed'
+                        ? 'bg-amber-400/15 border-amber-300/60 text-amber-200'
+                        : 'bg-emerald-400/15 border-emerald-300/60 text-emerald-200'
+                    }`}
+                  >
+                    {answerConfidence === 'guessed'
+                      ? t('Guessed: not from a clear photo', 'تقريبي: تخمين مش من صورة واضحة')
+                      : t('Seen: from the photo I just read', 'متأكد: من صورة قريتها دلوقتي')}
+                  </span>
+                  <p className="text-[26px] leading-snug font-bold text-[#F5F8FF] select-text">
+                    {renderWithSpokenWord(firstAnswerSentence, spokenWord)}
                   </p>
+                  {restOfAnswer && (
+                    <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
+                      {restOfAnswer}
+                    </p>
+                  )}
                 </div>
 
                 {/* Primary result action controls */}
@@ -3241,7 +3300,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       className="px-4 py-2.5 rounded-full bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#1769AA] hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>{t('Take another photo', 'صوّر تاني')}</span>
+                      <span>{t('Not accurate? Take another photo', 'مش دقيق؟ صوّر تاني')}</span>
                     </button>
                   )}
 
@@ -3263,7 +3322,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         <Play className="w-3.5 h-3.5 fill-current" />
                       )}
                     </div>
-                    <span>{isSpeaking ? t('Stop Voice', 'إيقاف الصوت') : t('Listen to Description', 'استمع للوصف')}</span>
+                    <span>{isSpeaking ? t('Stop Voice', 'إيقاف الصوت') : t('Listen again', 'اسمع تاني')}</span>
                   </button>
 
                   <button

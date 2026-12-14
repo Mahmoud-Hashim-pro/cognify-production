@@ -25,7 +25,11 @@ const DISTANCE_PATTERNS: RegExp[] = [
   // Arabic: «على بعد متر واحد», «على مسافة ٥٠ سم», «يبعد عنك حوالي ٢ متر»
   /(?:على\s+بعد|على\s+مسافة|بمسافة|يبعد\s+عنك|يبعد|المسافة\s+حوالي|مسافة)\s*(?:حوالي|حوالى|تقريباً|تقريبا|قرابة)?\s*[٠-٩\d]+(?:[.,][٠-٩\d]+)?\s*(?:سنتيمترات|سنتيمتر|سم|أمتار|مترين|متراً|مترا|متر|م|بوصة)?/g,
   // Arabic catch-all: a bare number plus a unit, e.g. «٤٠ سم»
-  /[٠-٩\d]+(?:[.,][٠-٩\d]+)?\s*(?:سنتيمترات|سنتيمتر|سم|أمتار|مترين|متراً|مترا|متر)\b/g,
+  /[٠-٩\d]+(?:[.,][٠-٩\d]+)?\s*(?:سنتيمترات|سنتيمتر|سم|أمتار|مترين|متراً|مترا|متر)/g,
+  // French spelled out: «environ un mètre», «quarante centimètres»
+  /(?:environ|près\s+d'|à)?\s*(?:un|une|deux|trois|quatre|cinq|dix|vingt|trente|quarante|cinquante|soixante)\s+(?:mètres?|centimètres?)/gi,
+  // English spelled out: «about two meters», «forty centimeters»
+  /(?:about|around|approximately|roughly)?\s*(?:one|two|three|four|five|ten|twenty|thirty|forty|fifty)\s+(?:meters?|metres?|centimet(?:er|re)s?|feet|foot)/gi,
   // English: «about two meters away», «40 cm», «1.5 m away»
   /(?:about|around|approximately|approx\.?|roughly|nearly|some)?\s*\d+(?:\.\d+)?\s*(?:cm|centimet(?:er|re)s?|mm|millimet(?:er|re)s?|meters?|metres?|m|feet|foot|ft|inches|inch)\b(?:\s+(?:away|from you|in front of you))?/gi,
   // French: «à 40 cm», «à environ deux mètres»
@@ -79,4 +83,52 @@ export function formatObservationTime(timestamp: number | string | null | undefi
   const date = new Date(ms);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+export type AnswerConfidence = 'seen' | 'guessed';
+
+/** Wording that means the model itself is unsure. An answer that hedges is not a seen answer. */
+const HEDGE_WORDS = [
+  'مش واضح', 'غير واضح', 'مش واضحة', 'مش متأكد', 'مش متأكدة', 'أظن', 'اظن', 'تخمين',
+  'مش باين', 'صعب التحديد', 'يمكن يكون', 'ممكن يكون', 'تقريباً',
+  'unclear', 'not clear', 'not sure', 'i think', 'maybe', 'might be', 'possibly',
+  'pas sûr', 'peut-être', 'flou',
+];
+
+/**
+ * Whether the answer was seen or guessed.
+ *
+ * A blind user has to hear this before acting on an answer, so it is derived from
+ * what the app actually knows: an answer restored from an older observation, or one
+ * that hedges in its own words, is a guess. Everything else was read from the photo
+ * analysed just now.
+ */
+export function deriveAnswerConfidence(reply: string, fromPreviousObservation = false): AnswerConfidence {
+  if (!reply) return 'guessed';
+  if (fromPreviousObservation) return 'guessed';
+  const lower = reply.toLowerCase();
+  return HEDGE_WORDS.some((word) => lower.includes(word.toLowerCase())) ? 'guessed' : 'seen';
+}
+
+/** The confidence in words, to be spoken and shown, never carried by colour alone. */
+export function confidenceSentence(level: AnswerConfidence, lang: 'ar' | 'en' | 'fr' = 'ar'): string {
+  if (level === 'seen') {
+    if (lang === 'ar') return 'الإجابة دي متأكدة: قريتها من الصورة اللي قدامي دلوقتي.';
+    if (lang === 'fr') return 'Réponse vue : je l\'ai lue sur la photo que je viens de regarder.';
+    return 'This answer is seen: I read it from the photo in front of me now.';
+  }
+  if (lang === 'ar') return 'خد بالك: الإجابة دي تخمين، مش من صورة واضحة. اتأكد قبل ما تعتمد عليها.';
+  if (lang === 'fr') return 'Attention : cette réponse est une estimation, pas la lecture d\'une photo nette. Vérifiez avant d\'agir.';
+  return 'Careful: this answer is a guess, not a reading of a clear photo. Check before you rely on it.';
+}
+
+/** The one sentence a blind user hears first, and the detail that follows it. */
+export function splitFirstSentence(text: string): [string, string] {
+  if (!text) return ['', ''];
+  const trimmed = text.trim();
+  const match = trimmed.match(/^[\s\S]*?[.!؟?](\s|$)/);
+  if (!match) return [trimmed, ''];
+  const first = match[0].trim();
+  const rest = trimmed.slice(match[0].length).trim();
+  return [first, rest];
 }
