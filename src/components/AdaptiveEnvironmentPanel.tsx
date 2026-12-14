@@ -26,7 +26,71 @@ interface AdaptiveEnvironmentPanelProps {
   currentA11y: string;
 }
 
-type CheckState = 'idle' | 'checking' | 'done' | 'denied' | 'unsupported';
+type CheckState =
+  | 'idle'
+  | 'checking'
+  | 'done'
+  | 'denied'
+  | 'unsupported'
+  | 'no-answer'
+  | 'no-mic'
+  | 'no-reading'
+  | 'failed';
+
+/** States that end a check without a result: each one has to say why. */
+const LIGHT_PROBLEM_STATES: readonly CheckState[] = ['denied', 'unsupported', 'no-answer', 'no-mic', 'failed'];
+const NOISE_PROBLEM_STATES: readonly CheckState[] = [
+  'denied',
+  'unsupported',
+  'no-answer',
+  'no-mic',
+  'no-reading',
+  'failed',
+];
+
+/**
+ * The microphone can stay silent forever: a dismissed prompt, a frame policy
+ * that swallows the request, or a browser that never settles the promise.
+ * Waiting on it with no deadline is what left this card on «جاري الفحص...»
+ * with no error and no way out.
+ */
+const DEVICE_PERMISSION_TIMEOUT_MS = 15000;
+/** After the mic opens, how long we wait for the first reading. */
+const MIC_READING_TIMEOUT_MS = 6000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(label)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+/** Turns a getUserMedia rejection into a state that can be explained. */
+function mediaFailureState(err: unknown): CheckState {
+  const name =
+    typeof err === 'object' && err !== null && 'name' in err ? String((err as { name?: unknown }).name) : '';
+  const message =
+    typeof err === 'object' && err !== null && 'message' in err
+      ? String((err as { message?: unknown }).message)
+      : '';
+  if (message === 'permission-timeout') return 'no-answer';
+  if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+    return 'denied';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+    return 'no-mic';
+  }
+  return 'failed';
+}
 
 export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> = ({
   isArabic,
@@ -43,6 +107,8 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRefs = useRef<MediaStream[]>([]);
   const noiseStopRef = useRef<(() => void) | null>(null);
+  /** Bumped on cancel so an in-flight check cannot write its result. */
+  const noiseRunRef = useRef(0);
 
   // Always release hardware on unmount.
   useEffect(() => {
@@ -68,7 +134,11 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
     setLightState('checking');
     let stream: MediaStream | null = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      stream = await withTimeout(
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }),
+        DEVICE_PERMISSION_TIMEOUT_MS,
+        'permission-timeout'
+      );
       streamRefs.current.push(stream);
       const video = videoRef.current;
       if (!video) throw new Error('video element missing');
@@ -80,8 +150,8 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       setLuminance(level);
       setLightState('done');
       refreshRecommendations(level, noiseLevel);
-    } catch {
-      setLightState('denied');
+    } catch (err) {
+      setLightState(mediaFailureState(err));
     } finally {
       if (videoRef.current) videoRef.current.srcObject = null;
       if (stream) {
@@ -96,35 +166,63 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       setNoiseState('unsupported');
       return;
     }
+    const runId = noiseRunRef.current + 1;
+    noiseRunRef.current = runId;
+    const stillMine = () => noiseRunRef.current === runId;
+    noiseStopRef.current?.();
+    noiseStopRef.current = null;
     setNoiseState('checking');
     let stream: MediaStream | null = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await withTimeout(
+        navigator.mediaDevices.getUserMedia({ audio: true }),
+        DEVICE_PERMISSION_TIMEOUT_MS,
+        'permission-timeout'
+      );
+      if (!stillMine()) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRefs.current.push(stream);
       const monitor = createAmbientNoiseMonitor(stream);
       noiseStopRef.current = monitor.stop;
-      await new Promise<void>((resolve) => {
-        const timeout = setTimeout(() => resolve(), 2500);
+      const reading = await new Promise<{ level: NoiseLevel; db: number } | null>((resolve) => {
+        const timer = setTimeout(() => resolve(null), MIC_READING_TIMEOUT_MS);
         monitor.start((level, db) => {
-          clearTimeout(timeout);
-          setNoiseLevel(level);
-          setDbApprox(Math.round(db));
-          setNoiseState('done');
-          refreshRecommendations(luminance, level);
-          resolve();
+          clearTimeout(timer);
+          resolve({ level, db });
         });
       });
       monitor.stop();
       noiseStopRef.current = null;
-      if (noiseState === 'checking') setNoiseState((prev) => (prev === 'checking' ? 'done' : prev));
-    } catch {
-      setNoiseState('denied');
+      if (!stillMine()) return;
+      if (!reading) {
+        // The mic opened but no reading ever arrived. Say so: a spinner with no
+        // end is worse than a plain "it did not work".
+        setNoiseState('no-reading');
+        return;
+      }
+      setNoiseLevel(reading.level);
+      setDbApprox(Math.round(reading.db));
+      setNoiseState('done');
+      refreshRecommendations(luminance, reading.level);
+    } catch (err) {
+      if (!stillMine()) return;
+      setNoiseState(mediaFailureState(err));
     } finally {
       if (stream) {
         stream.getTracks().forEach((t) => t.stop());
         streamRefs.current = streamRefs.current.filter((s) => s !== stream);
       }
     }
+  };
+
+  /** Ends a check the user no longer wants to wait for. */
+  const cancelNoise = () => {
+    noiseRunRef.current += 1;
+    noiseStopRef.current?.();
+    noiseStopRef.current = null;
+    setNoiseState('idle');
   };
 
   const cardCls = isDarkMode
@@ -143,6 +241,22 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       return isArabic
         ? 'هذا المتصفح لا يدعم الوصول للكاميرا/الميكروفون.'
         : L('This browser does not support camera/microphone access.');
+    if (state === 'no-answer')
+      return isArabic
+        ? 'الميكروفون ماردّش خلال ١٥ ثانية. يمكن الإذن مفتوح مستني ردك، أو المتصفح مانعه. اقفل الإذن أو اضغط «جرّب تاني».'
+        : L('The microphone did not answer within 15 seconds. The permission prompt may be waiting for you, or the browser is blocking it. Close it, or press "Try again".');
+    if (state === 'no-mic')
+      return isArabic
+        ? 'مفيش ميكروفون متاح على الجهاز أو مش قادر أوصله.'
+        : L('No microphone is available on this device, or it could not be reached.');
+    if (state === 'no-reading')
+      return isArabic
+        ? 'الميكروفون اتفتح بس مفيش قراءة صوت وصلت. اضغط «جرّب تاني».'
+        : L('The microphone opened but no sound reading arrived. Press "Try again".');
+    if (state === 'failed')
+      return isArabic
+        ? 'الفحص ماحصلش. اضغط «جرّب تاني».'
+        : L('The check did not happen. Press "Try again".');
     return '';
   };
 
@@ -204,7 +318,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
               {statusLabel(lightState)}
             </p>
           )}
-          {(lightState === 'denied' || lightState === 'unsupported') && (
+          {LIGHT_PROBLEM_STATES.includes(lightState) && (
             <p className="text-xs text-rose-400" role="alert">
               {statusLabel(lightState)}
             </p>
@@ -236,12 +350,21 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             </p>
           )}
           {noiseState === 'checking' && (
-            <p className={`text-xs flex items-center gap-2 ${subCls}`}>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-              {statusLabel(noiseState)}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className={`text-xs flex items-center gap-2 ${subCls}`} aria-live="polite">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                {statusLabel(noiseState)}
+              </p>
+              <button
+                type="button"
+                onClick={cancelNoise}
+                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-stone-500 text-xs font-bold cursor-pointer"
+              >
+                {isArabic ? 'إلغاء' : L('Cancel')}
+              </button>
+            </div>
           )}
-          {(noiseState === 'denied' || noiseState === 'unsupported') && (
+          {NOISE_PROBLEM_STATES.includes(noiseState) && (
             <p className="text-xs text-rose-400" role="alert">
               {statusLabel(noiseState)}
             </p>
@@ -252,7 +375,9 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             disabled={noiseState === 'checking'}
             className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
           >
-            {isArabic ? 'افحص الضوضاء الآن' : L('Check noise now')}
+            {NOISE_PROBLEM_STATES.includes(noiseState)
+              ? (isArabic ? 'جرّب تاني' : L('Try again'))
+              : (isArabic ? 'افحص الضوضاء الآن' : L('Check noise now'))}
           </button>
         </div>
       </div>
