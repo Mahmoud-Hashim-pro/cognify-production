@@ -48,7 +48,6 @@ import {
   Clock,
   Layers,
   Sparkle,
-  Radio,
   Ear,
   ScanLine,
   Navigation,
@@ -262,7 +261,7 @@ export default function SectionLandingView({
             descEn: 'Qualitative clock-face directions for rooms, counters, and doors without metric hallucination.',
             descAr: 'توجيهات اتجاهية بساعة الاتجاهات للمداخل والأروقة دون افتعال مسافات رقمية وهمية.',
             icon: Compass,
-            featureIds: ['feat_mobility_workspace', 'feat_place_description', 'feat_entrance_door_assistant'],
+            featureIds: ['feat_place_description', 'feat_entrance_door_assistant'],
           },
           {
             id: 'grp_signs_indoor',
@@ -282,15 +281,10 @@ export default function SectionLandingView({
             icon: Navigation,
             featureIds: ['feat_public_transit_assistant', 'feat_navigation_gps_integration'],
           },
-          {
-            id: 'grp_hazard_radar',
-            titleEn: 'Hazard Pulses & Ambient Sound Radar',
-            titleAr: 'تنبيه العوائق ورادار الأصوات المحيطة',
-            descEn: 'Haptic vibration alerts for steps/drop-offs and visual radar for environmental sounds.',
-            descAr: 'نبضات اهتزاز لمسية فورية عند السلالم ورادار بصري للأصوات المحيطة لتأمين الحركة.',
-            icon: Radio,
-            featureIds: [], // spatial/hazard/radar cards removed (duplicates + stale) — Esraa, Dec 2026
-          },
+          // Removed (Esraa, Dec 2026): this group promised haptic obstacle
+          // detection and an ambient sound radar. Neither exists anywhere in the
+          // app, and the group had no features behind it, so it advertised an
+          // empty door. Removed rather than reworded: there is nothing to open.
         ];
 
       case 'communicate':
