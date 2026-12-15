@@ -100,7 +100,10 @@ export async function runUnifiedBlueThemeVerification(): Promise<{ passed: numbe
   // 5. Views Adherence
   const appPath = path.resolve(process.cwd(), 'src', 'App.tsx');
   const appContent = fs.readFileSync(appPath, 'utf8');
-  assert(appContent.includes('bg-[#F5F9FD]'), 'App.tsx uses #F5F9FD as light background');
+  // Dec 15 style pass: the light page tint moved from #F5F9FD to the cooler
+  // #F1F5F9 so white cards read as cards. The invariant is a light, cool page
+  // background, not one hex value.
+  assert(appContent.includes('bg-[#F1F5F9]'), 'App.tsx uses #F1F5F9 as the light page background');
   assert(appContent.includes('bg-[#0A2342]'), 'App.tsx uses #0A2342 (navy) as dark background');
 
   const sidebarPath = path.resolve(process.cwd(), 'src', 'components', 'Sidebar.tsx');
