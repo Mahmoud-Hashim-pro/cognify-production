@@ -3564,3 +3564,6 @@ html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-w
   border-radius: 0;
   box-shadow: none;
 }
+
+/* One hairline where a row group ends and a section begins, never two. */
+:root:root:root .noc-rows > .noc-row:last-child { border-block-end: 0; }

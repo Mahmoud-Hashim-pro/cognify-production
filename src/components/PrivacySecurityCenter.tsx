@@ -262,7 +262,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             : L('Your chats and spatial camera memory are visible to you alone. Support admins can view account and learning-memory data when resolving an issue, and this is recorded in the audit trail. No one else can read your data.')}
         </p>
 
-        <div className="mt-9">
+        <div className="mt-9 noc-rows">
           {[
             { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
             { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
