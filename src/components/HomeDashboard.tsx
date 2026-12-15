@@ -256,14 +256,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
-        <p className={`flex items-center gap-2 text-xs sm:text-sm font-semibold ${bodyColor}`}>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5E9] shrink-0" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
+          <span className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" aria-hidden="true" />
           <span>{todayLabel}</span>
         </p>
-        <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight ${titleColor}`}>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight text-white">
           {greeting}
         </h1>
-        <p className={`text-sm sm:text-base leading-relaxed max-w-2xl ${bodyColor}`}>
+        <p className="text-sm sm:text-base leading-relaxed max-w-2xl text-white">
           {t(
             'Your companion at every step toward full independence in learning, communication, and daily life.',
             'رفيقك في كل خطوة نحو استقلالية كاملة في التعليم، والتواصل، والحياة اليومية.'
@@ -330,7 +330,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </form>
 
-        <p id="home-search-status" role="status" aria-live="polite" className={`text-xs font-semibold ${bodyColor}`}>
+        <p id="home-search-status" role="status" aria-live="polite" className="text-xs font-semibold text-white">
           {searchQuery.trim()
             ? searchHits.length > 0
               ? isAr
@@ -378,11 +378,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* ── C. THE SIX SECTIONS (the only place they are named on this page) ── */}
       <section aria-labelledby="home-sections-heading" className="space-y-3 scroll-mt-24">
-        <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
-          <h2 id="home-sections-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/25 pb-2">
+          <h2 id="home-sections-heading" className="text-xl sm:text-2xl font-black tracking-tight text-white">
             {t('The six Rafiqi sections', 'أقسام رفيقي الستة')}
           </h2>
-          <p className={`text-xs sm:text-sm font-semibold ${bodyColor}`}>
+          <p className="text-xs sm:text-sm font-semibold text-white">
             {isAr
               ? `${toArabicIndic(totalTools)} أداة في ستة أقسام`
               : `${totalTools} tools in six sections`}
@@ -488,11 +488,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* ── D. ONE RECENT CONVERSATION ──────────────────────────────── */}
       <section aria-labelledby="home-last-chat-heading" className="space-y-3 scroll-mt-24">
-        <div className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 ${rowDivider}`}>
-          <h2 id="home-last-chat-heading" className={`text-xl sm:text-2xl font-black tracking-tight ${titleColor}`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/25 pb-2">
+          <h2 id="home-last-chat-heading" className="text-xl sm:text-2xl font-black tracking-tight text-white">
             {t('Last conversation', 'آخر محادثة')}
           </h2>
-          <p className={`text-xs sm:text-sm font-semibold ${bodyColor}`}>
+          <p className="text-xs sm:text-sm font-semibold text-white">
             {t('Every conversation stays in the sidebar', 'كل محادثاتك محفوظة في القائمة الجانبية')}
           </p>
         </div>
