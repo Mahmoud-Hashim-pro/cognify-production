@@ -1901,6 +1901,51 @@ textarea:not(.vision-ref *):focus {
     linear-gradient(155deg, #1E3A8A 0%, #3730A3 48%, #5B21B6 100%);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE PAGE IS THE FIELD ON EVERY SCREEN
+   (Esraa, Dec 2026: «طبق نفس الكلام فكل الفاتح» and, for dark, «حلو طبقه كمان
+   عالغامق»)
+
+   Every screen root now carries .rf-field-page instead of a page colour, so the
+   one fixed gradient layer is the page everywhere. Text that lands on it is
+   white; anything that paints its own surface - a card, a panel, an input, a
+   button, a badge, any element carrying a bg- class at all - keeps its own
+   colours, because the text rule below only reaches text with no filled
+   ancestor. That is the whole mechanism: no per-element recolouring, so a card
+   can never end up white-on-white.
+
+   The class is repeated in the selector on purpose: these rules have to outrank
+   the light/tool adapters further up this file, which also use !important.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #FFFFFF;
+}
+
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page
+  :where(h1, h2, h3, h4, h5, h6, p, span, label, li, dt, dd, small, strong, em, b, i, a, th, td, time, figcaption, blockquote, legend):not(
+    [class*="bg-"], [class*="bg-"] *,
+    /* surfaces built from this file's own classes rather than a bg- utility */
+    [class*="card"], [class*="card"] *,
+    [class*="btn-"], [class*="btn-"] *,
+    [class*="glass"], [class*="glass"] *,
+    [class*="surface"], [class*="surface"] *,
+    [class*="pill"], [class*="pill"] *,
+    [class*="hero"], [class*="hero"] *,
+    [class*="aurora"], [class*="aurora"] *,
+    [class*="obsidian"], [class*="obsidian"] *,
+    [class*="scan-hl"], [class*="scan-hl"] *
+  ) {
+  color: #FFFFFF !important;
+}
+
+/* Page-level rules and dividers, same test: only when nothing filled is behind them. */
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page
+  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
 /* Page-colour surfaces step aside so the field is what you see. */
 :root:not(.dark) #root,
 :root:not(.dark) .app-navy,

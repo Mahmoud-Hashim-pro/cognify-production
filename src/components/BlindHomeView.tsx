@@ -90,7 +90,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
   ];
 
   return (
-    <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className="rf-field-page flex-1 w-full h-full overflow-y-auto text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-5 py-8 flex flex-col gap-6 min-h-full">
         <header className="text-center space-y-2">
           <h1 className="text-4xl font-black tracking-tight">
