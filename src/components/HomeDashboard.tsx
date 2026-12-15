@@ -449,14 +449,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
                 {rows.length > 0 && (
                   <ul
-                    className={`mt-auto border-t ${rowDivider} ${
-                      rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''
-                    }`}
+                    className={`mt-auto ${rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''}`}
                   >
                     {rows.map((f) => {
                       const FIcon = getSectionIconComponent(f.iconName);
                       return (
-                        <li key={f.id} className={`border-b last:border-b-0 ${rowDivider}`}>
+                        <li key={f.id}>
                           <button
                             type="button"
                             onClick={() =>

@@ -740,8 +740,10 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
+      /* Ink follows the field: the light branch used to force white on the light
+         field, which is why these tiles' labels washed out. */
       className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
-        isDarkMode ? 'text-white' : 'tool-light text-white'
+        isDarkMode ? 'text-white' : 'tool-light'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -865,12 +867,12 @@ export default function AccessibleProductivityWorkspaceView({
                 className="rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0"
               >
                 <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-[#1769AA] dark:text-[#4B9FE1]' : 'text-[#1769AA] dark:text-[#4B9FE1] opacity-80'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold text-white' : 'font-bold text-[#E2E8F0]'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold' : 'font-bold opacity-90'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-[10px] leading-snug ${isActive ? 'opacity-85' : 'opacity-65'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>

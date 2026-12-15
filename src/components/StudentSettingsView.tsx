@@ -2154,7 +2154,7 @@ export default function StudentSettingsView({
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate?.('privacy')}
+                onClick={() => onNavigate?.('privacy_security')}
                 className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               >
                 <ShieldCheck className="w-4 h-4" />

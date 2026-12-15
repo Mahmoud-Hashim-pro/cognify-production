@@ -286,10 +286,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={onMenuClick}
             aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
-            className={`lg:hidden shrink-0 p-2 min-h-[44px] min-w-[44px] rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] text-slate-300 hover:text-white hover:bg-slate-800' 
-                : 'border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100'
+            /* Bare on the chrome: the menu glyph is ink, not a control in a box. */
+            className={`rf-chrome-bare lg:hidden shrink-0 p-2 min-h-[44px] min-w-[44px] rounded-xl bg-transparent ${
+              isDarkMode
+                ? 'text-slate-300 hover:text-white hover:bg-white/10'
+                : 'text-slate-700 hover:text-slate-950 hover:bg-black/5'
             } flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
           >
             <Menu className="w-5 h-5" aria-hidden="true" />

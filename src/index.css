@@ -1908,10 +1908,17 @@ textarea:not(.vision-ref *):focus {
    The class is repeated in the selector on purpose: these rules have to outrank
    the light/tool adapters further up this file, which also use !important.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* Field ink follows the field it lands on. The rule below forces ink on text with
+   no filled ancestor, and that ink used to be white in both themes, which painted
+   white on the light field (the Support Center heading was invisible). One token,
+   one place, both themes. */
+:root { --rf-field-ink: #0B1220; --rf-field-line: rgba(15, 23, 42, 0.14); }
+:root.dark { --rf-field-ink: #FFFFFF; --rf-field-line: rgba(255, 255, 255, 0.25); }
+
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page {
   background-color: transparent !important;
   background-image: none !important;
-  color: #FFFFFF;
+  color: var(--rf-field-ink);
 }
 
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
@@ -1931,13 +1938,13 @@ textarea:not(.vision-ref *):focus {
     [class*="obsidian"], [class*="obsidian"] *,
     [class*="scan-hl"], [class*="scan-hl"] *
   ) {
-  color: #FFFFFF !important;
+  color: var(--rf-field-ink) !important;
 }
 
 /* Page-level rules and dividers, same test: only when nothing filled is behind them. */
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
   :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*=" bg-"] *, [class^="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: var(--rf-field-line) !important;
 }
 
 /* Page-colour surfaces step aside so the field is what you see. */
@@ -2086,7 +2093,12 @@ textarea:not(.vision-ref *):focus {
     [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#112C4F]"],
     button[class*="border-slate-200"], button[class*="border-[#24476F]"],
     button[class*="rounded-xl"][class*="border"], button[class*="rounded-full"][class*="border"]
-  ):not([class*="bg-[#1769AA]"], [class*="bg-gradient"]) {
+  ):not([class*="bg-[#1769AA]"], [class*="bg-gradient"],
+    /* The menu button and the account initial are bare on the chrome: she has asked
+       for the initial to be unboxed three times, and a `border-0` class still
+       contains "border", so the substring match was painting them a slab. */
+    .rf-account-control, .rf-account-control *,
+    .rf-chrome-bare, .rf-chrome-bare *) {
   background-color: var(--rf-ctl-glass) !important;
   border-color: var(--rf-ctl-edge) !important;
   box-shadow: var(--rf-ctl-shadow) !important;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, X, Sparkles, Smartphone, Share2, PlusSquare } from 'lucide-react';
+import { Smartphone } from 'lucide-react';
 import { localize } from '../lib/translations';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -13,6 +13,8 @@ interface BeforeInstallPromptEvent extends Event {
 
 interface PwaInstallPromptProps {
   language?: string;
+  /** Only the home hub asks; the notice is not the top of every screen. */
+  show?: boolean;
 }
 
 const STORAGE_KEY = 'rafiqi_pwa_dismissed';
@@ -20,7 +22,7 @@ const STORAGE_KEY = 'rafiqi_pwa_dismissed';
 // first screen; the prompt waits for the second visit and never returns after a dismissal.
 const VISITS_KEY = 'rafiqi_pwa_visits';
 
-export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
+export default function PwaInstallPrompt({ language, show = false }: PwaInstallPromptProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
@@ -126,7 +128,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isVisible]);
 
-  if (!isVisible) {
+  if (!show || !isVisible) {
     return null;
   }
 
@@ -135,84 +137,36 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
     return null;
   }
 
+  /* One line, in the flow, on the home hub only. No frame inside a frame: the
+     numbered steps and their bordered box are gone with the rest of the slab. */
   return (
     <aside
       role="alert"
       aria-live="polite"
       aria-label={L('Install Rafiqi Application', 'تثبيت تطبيق رفيقي')}
-      className="rf-card-surface m-3 sm:mx-6 rounded-2xl p-4 transition-all duration-300 animate-in fade-in"
+      className="rf-card-surface mx-3 mt-3 sm:mx-6 rounded-2xl px-3 py-1.5 flex items-center gap-2.5"
     >
-      <div className="flex items-start gap-3.5">
-        <div className="p-3 bg-[#1769AA]/15 text-sky-400 rounded-2xl shrink-0 mt-0.5 border border-sky-400/20">
-          <Smartphone className="w-6 h-6" />
-        </div>
-
-        <div className="flex-1 text-start">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-white flex items-center gap-1.5">
-              <span>{L('Install Rafiqi on Phone', 'تثبيت رفيقي على هاتفك')}</span>
-              <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-            </h3>
-            <button
-              onClick={handleDismiss}
-              className="text-slate-400 hover:text-white p-1 rounded-xl hover:bg-[#16395E] transition-colors"
-              aria-label={L('Close install banner', 'إغلاق نافذة التثبيت')}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-            {L(
-              'Add Rafiqi to your home screen for quick offline access, full-screen study mode, and seamless assistive tools.',
-              'أضف رفيقي لشاشتك الرئيسية لتجربة أسرع، استخدام مريح بدون إنترنت، ووصول فوري لأدوات الإتاحة.'
-            )}
-          </p>
-
-          {/* iOS Safari Guided Steps */}
-          {isIosDevice ? (
-            <div className="mt-3.5 p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs text-slate-200">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#1769AA]/20 text-sky-400 text-xs font-black flex items-center justify-center shrink-0">1</span>
-                <span className="flex items-center gap-1">
-                  {L('Tap Safari Share button', 'اضغط زر المشاركة في سفاري')} <Share2 className="w-3.5 h-3.5 text-sky-400 inline" />
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#1769AA]/20 text-sky-400 text-xs font-black flex items-center justify-center shrink-0">2</span>
-                <span className="flex items-center gap-1">
-                  {L('Select "Add to Home Screen"', 'اختر "إضافة إلى الشاشة الرئيسية"')} <PlusSquare className="w-3.5 h-3.5 text-sky-400 inline" />
-                </span>
-              </div>
-              <button
-                onClick={handleDismiss}
-                className="w-full mt-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all"
-              >
-                {L('Got it', 'فهمت ذلك')}
-              </button>
-            </div>
-          ) : (
-            /* Android / Chrome Native Action Buttons */
-            <div className="flex items-center gap-2 mt-4">
-              <button
-                onClick={handleInstall}
-                disabled={isInstalling}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white text-xs font-black shadow-lg shadow-[#1769AA]/30 hover:opacity-95 active:scale-95 transition-all"
-              >
-                <Download className="w-4 h-4" />
-                <span>{L('Install Rafiqi App', 'تثبيت تطبيق رفيقي')}</span>
-              </button>
-
-              <button
-                onClick={handleDismiss}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all"
-              >
-                {L('Not now', 'ليس الآن')}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      <Smartphone className="w-4 h-4 shrink-0 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
+      <p className="flex-1 min-w-0 text-xs font-bold leading-snug truncate">
+        {L('Install Rafiqi on your phone', 'ثبّت رفيقي على هاتفك')}
+      </p>
+      {deferredPrompt && !isIosDevice && (
+        <button
+          type="button"
+          onClick={handleInstall}
+          disabled={isInstalling}
+          className="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#1769AA] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+        >
+          {L('Install', 'تثبيت')}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={handleDismiss}
+        className="shrink-0 min-h-[36px] px-3 rounded-xl bg-transparent text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] cursor-pointer"
+      >
+        {L('Got it', 'فهمت ذلك')}
+      </button>
     </aside>
   );
 }

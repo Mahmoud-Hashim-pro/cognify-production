@@ -1541,7 +1541,6 @@ export default function App() {
           />
         );
       case 'privacy_security':
-      case 'privacy':
         // The privacy screen sits on the page field like every other screen now:
         // .rf-field-page removes its page colour and whitens the text that lands on
         // the gradient. The security panel inside keeps its own surface and text.
@@ -1799,7 +1798,7 @@ export default function App() {
             aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
             className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <PwaInstallPrompt language={profile?.language} />
+            <PwaInstallPrompt language={profile?.language} show={currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)} />
             <Suspense
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#17212B] text-teal-400">
