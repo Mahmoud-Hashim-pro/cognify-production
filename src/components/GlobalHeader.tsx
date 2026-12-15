@@ -582,9 +582,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className="flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70 hover:bg-white/10 transition-all" 
+            /* The control is box-less; its glass comes from the chrome, so the ink
+               has to come from the theme too: dark on the light glass, light on
+               the dark one. The ring follows the same rule, or it disappears. */
+            className="flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-[#0B1220] dark:text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] dark:focus-visible:ring-white/70 hover:bg-white/10 transition-all" 
           >
-            <div className="w-7 h-7 rounded-xl bg-transparent text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-xl bg-transparent text-[#0B1220] dark:text-white text-xs font-bold flex items-center justify-center shrink-0">
               {profile.photoURL ? (
                 <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-xl" />
               ) : (
