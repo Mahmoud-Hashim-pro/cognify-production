@@ -191,7 +191,7 @@ export default function Sidebar({
   return (
     <aside 
       aria-label={t('Main Navigation Sidebar', 'شريط التنقل الجانبي الرئيسي')}
-      className={`${
+      className={`rf-chrome ${
         isCollapsed ? 'w-[74px]' : 'w-[280px]'
       } max-w-[85vw] h-full shrink-0 ${
         isDarkMode 

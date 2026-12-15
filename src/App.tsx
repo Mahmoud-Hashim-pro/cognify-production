@@ -1573,7 +1573,7 @@ export default function App() {
         {/* Mobile menu backdrop */}
         {isMobileMenuOpen && (
           <div
-            className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 bg-black/25 z-40 backdrop-blur-sm lg:hidden"
             onClick={handleCloseMobileMenu}
           />
         )}
