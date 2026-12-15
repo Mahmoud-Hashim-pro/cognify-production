@@ -446,7 +446,7 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={onNavigateBack}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-xs font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
+                className="inline-flex items-center gap-2 px-2 py-1.5 text-xs font-semibold transition-all cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180 text-[#4B9FE1]" />
                 <span>{localize(profile.language, 'Back to Hub', 'العودة للمركز الرئيسي')}</span>
@@ -460,7 +460,7 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
+                className="p-2 transition-all cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
               >
                 {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
@@ -479,7 +479,7 @@ export default function ProfilePage({
                   });
                   setIsEditing(true);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-2 px-2 py-1.5 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 <Edit3 className="w-3.5 h-3.5" /> 
                 <span>{localize(profile.language, 'Edit Profile', 'تعديل الملف')}</span>
@@ -489,7 +489,7 @@ export default function ProfilePage({
                 <button 
                   type="button"
                   onClick={() => { setIsEditing(false); setEditedProfile(profile); }}
-                  className="px-4 py-2 rounded-xl bg-[#082344] border border-[#16395E] text-[#B8C7D9] hover:text-white font-bold text-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-2 py-1.5 font-bold text-xs transition-all cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 >
                   <X className="w-3.5 h-3.5 inline mr-1" />
                   <span>{localize(profile.language, 'Cancel', 'إلغاء')}</span>
@@ -498,7 +498,7 @@ export default function ProfilePage({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-2 py-1.5 font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} 
                   <span>{saving ? localize(profile.language, 'Saving...', 'جاري الحفظ...') : localize(profile.language, 'Save Changes', 'حفظ التعديلات')}</span>
@@ -509,7 +509,7 @@ export default function ProfilePage({
         </div>
 
         {/* ── HEADER TITLE & BADGE ── */}
-        <div className="space-y-1">
+        <div className="space-y-1 mt-2">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-black text-[#F4F7FB] tracking-tight">
               {localize(profile.language, 'Academic Profile', 'الملف الأكاديمي')}

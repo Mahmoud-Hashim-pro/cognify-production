@@ -64,7 +64,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
         <div className="absolute -bottom-40 left-1/3 w-[600px] h-[600px] bg-purple-500/10 rounded-full blur-[140px]" />
       </div>
 
-      <header className="flex items-start gap-4">
+      <header className="flex flex-wrap items-start gap-3">
         {onNavigateBack && (
           <button
             onClick={onNavigateBack}
@@ -75,32 +75,25 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
             <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع')}</span>
           </button>
         )}
-        {onMenuClick && (
-          <button onClick={onMenuClick} aria-label={t('Open menu', 'افتح القائمة')} title={t('Open Menu', 'فتح القائمة')} className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 shrink-0 transition-all">
-            <Menu className="w-5 h-5" />
-          </button>
-        )}
-        <div>
-          <h1 className="font-display text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            <span className="p-2 rounded-2xl bg-rafiqi-surface-elevated/30 border border-rafiqi-focus/20 text-rafiqi-focus">
-              <LifeBuoy className="w-6 h-6" />
-            </span>
-            {t('Support Center', 'مركز الدعم')}
+        <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+          <h1 className="font-display text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
+            <LifeBuoy className="w-6 h-6 shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{t('Support Center', 'مركز الدعم')}</span>
           </h1>
-          <p className="text-sm text-slate-400 mt-1 font-medium">{t('Answers to common questions, and how to reach us.', 'إجابات للأسئلة الشائعة، وإزاي توصلنا.')}</p>
+          <p className="text-sm mt-1 font-medium opacity-80">{t('Answers to common questions, and how to reach us.', 'إجابات للأسئلة الشائعة، وإزاي توصلنا.')}</p>
         </div>
       </header>
 
       <div className="max-w-3xl w-full space-y-6 pb-10">
         {/* Contact card */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#1769AA] via-[#1769AA] to-[#0D4778] border border-rafiqi-focus/30 text-white rounded-[28px] p-6 md:p-8 shadow-2xl shadow-[#1769AA]/10 flex flex-col md:flex-row md:items-center gap-5">
+        <div className="rf-card-surface relative overflow-hidden rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
           <div className="flex-1">
             <h2 className="font-display text-xl font-bold tracking-tight">{t('Need a hand?', 'محتاج مساعدة؟')}</h2>
-            <p className="text-sm text-white/90 mt-1 font-medium">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
+            <p className="text-sm mt-1 font-medium opacity-85">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
           </div>
           <a
             href={SUPPORT_MAILTO}
-            className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl hover:bg-slate-100 shadow-xl shadow-black/20 active:scale-95 transition-all shrink-0"
+            className="inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-[#33404E] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl active:scale-95 transition-all shrink-0"
           >
             <Mail className="w-4 h-4 text-rafiqi-focus" /> {t('Email our team', 'ابعتلنا إيميل')}
           </a>
@@ -127,7 +120,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                   <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-rafiqi-focus' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 ps-16 pt-1 text-[13.5px] leading-relaxed text-slate-400 animate-in fade-in duration-200">
+                  <div className="px-6 pb-5 pt-1 text-[13.5px] leading-relaxed opacity-80 break-words min-w-0 animate-in fade-in duration-200">
                     {f.a}
                   </div>
                 )}

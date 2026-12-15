@@ -2495,3 +2495,83 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE HEADER, ONE CARD, ONE CONTROL
+   (Esraa pointed at her 9 December build and said «عايزاه حلو زي ده، بس على
+   اللون الجديد». The composition is the one she likes; the colour moves to the
+   card grey, and the boxes she has rejected three times - around the back arrow,
+   the overflow and the account initial - are gone.)
+
+   Nineteen screens each hand-build their own <header>. Normalising every header
+   inside the signed-in shell is what makes them one, without rewriting them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page header,
+.rf-chrome.rf-chrome.rf-chrome {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-radius: 1rem !important;
+  margin-inline: 0.75rem !important;
+  margin-block-start: 0.5rem !important;
+  color: #0B1220 !important;
+  --rf-chrome-ink: #0B1220;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+html.dark .rf-field-page header,
+html.dark .rf-chrome.rf-chrome.rf-chrome {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  --rf-chrome-ink: #F8FAFC;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* A header's own words take the header's ink. A label that sits on its own fill
+   (an accent action, a gradient tile) keeps that fill's ink. */
+.rf-field-page header :where(h1, h2, h3, h4, h5, p, span, strong, small, label, time, li, dt, dd):not(
+  [class*="bg-[#1769AA]"] *, [class*="bg-[#0D4778]"] *, [class*="bg-gradient"] *,
+  [class*="bg-rose-5"] *, [class*="bg-rose-6"] *, [class*="bg-emerald-5"] *
+) {
+  color: inherit !important;
+}
+
+/* No control in a header is a box. Ink and weight carry its state. */
+.rf-field-page header :is(button, [role="button"], a, select, input):not(
+  .rf-account-control *, [class*="bg-[#1769AA]"]:not([class*="bg-transparent"]), [class*="bg-gradient"]
+),
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a).rf-account-control,
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="bg-white"]:not([class*="bg-[#1769AA]"]),
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="rounded-full"][class*="border"],
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="rounded-xl"][class*="border"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+/* One selection rule: a control that marks its state with ARIA carries it by
+   weight, not by a slab of accent. */
+.rf-field-page :is(
+  [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"],
+  [aria-current="page"], [aria-current="step"]
+):not(.rf-card-surface):not(.rf-card-glass) {
+  font-weight: 800 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD HOLDS CONTENT, NOT ANOTHER FRAMED CARD
+   (Two screens drew a second border and a second radius about 27px inside the
+   first, so the frame read as doubled.)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(.rf-card-surface, .rf-card-glass)
+  :is(div, section, article):is(
+    [class*="rounded-2xl"][class*="border"],
+    [class*="rounded-xl"][class*="border"],
+    [class*="rounded-3xl"][class*="border"]
+  ):not([class*="bg-"]):not(button):not(a):not([role="group"]):not([role="tablist"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

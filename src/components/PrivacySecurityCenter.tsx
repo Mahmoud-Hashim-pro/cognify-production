@@ -254,7 +254,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
       <div className="max-w-6xl mx-auto space-y-8 relative z-10">
         {/* Plain-language disclosure: who can see what */}
-        <div className="bg-[#1A232E] border border-[#33404E] rounded-2xl p-4 sm:p-5 text-xs leading-relaxed text-slate-300 space-y-1.5">
+        <div className="p-4 sm:p-5 text-xs leading-relaxed space-y-1.5">
           <p className="font-bold text-slate-100">
             {isArabic ? 'مين يقدر يشوف بياناتك؟' : L('Who can see your data?')}
           </p>
@@ -297,7 +297,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4 sm:mt-8 border-b border-[#33404E] pb-4">
+          <div className="rf-card-surface grid grid-cols-1 sm:flex sm:flex-wrap gap-1 p-1 mt-4 sm:mt-8">
             {[
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
               { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
@@ -309,10 +309,9 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-2xl text-sm text-start leading-snug font-medium transition-all duration-200 ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold shadow-lg shadow-[#1769AA]/20'
-                      : 'bg-white text-slate-800 border border-slate-300 shadow-sm dark:bg-[#1A232E] dark:text-slate-300 dark:border-[#33404E] dark:hover:border-[#1769AA] dark:hover:text-white'
+                  aria-pressed={isActive}
+                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-xl text-sm text-start leading-snug transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    isActive ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
