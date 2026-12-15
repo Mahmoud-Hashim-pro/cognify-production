@@ -830,7 +830,9 @@ export default function AccessibleBookStudioView({
                       key={group.id}
                       className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 transition-all ${
                         isSelected
-                          ? 'bg-[#1769AA]/12 dark:bg-[#1769AA]/20'
+                          /* Selected keeps the same grey as unselected: the check
+                             mark and the weight carry the state, not a fill. */
+                          ? (isDarkMode ? 'bg-rafiqi-surface-dark' : 'bg-white shadow-sm')
                           : isDarkMode
                           ? 'border-stone-800 bg-rafiqi-surface-dark'
                           : 'border-stone-200 bg-white shadow-sm'
@@ -871,10 +873,10 @@ export default function AccessibleBookStudioView({
                                 aria-pressed={vActive}
                                 className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                                   vActive
-                                    ? 'bg-[#1769AA]/25 border-[#1769AA] text-white'
+                                    ? 'bg-transparent text-white font-black'
                                     : isDarkMode
-                                    ? 'border-[#33404E] text-stone-200'
-                                    : 'border-[#B4C3D6] text-stone-700 bg-white'
+                                    ? 'bg-transparent text-stone-300 font-bold'
+                                    : 'bg-transparent text-stone-600 font-bold'
                                 }`}
                               >
                                 {isArLocale ? vp.labelAr : L(vp.labelEn)}
