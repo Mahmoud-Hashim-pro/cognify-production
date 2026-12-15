@@ -2575,3 +2575,11 @@ html.dark .rf-chrome.rf-chrome.rf-chrome {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* A bare control's icons take the control's ink. Without this the theme and
+   search glyphs stayed white on the header's white surface in light. */
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a) :is(svg, span, i),
+.rf-field-page header :is(button, [role="button"], a) :is(svg, span, i) {
+  color: inherit !important;
+  stroke: currentColor;
+}
