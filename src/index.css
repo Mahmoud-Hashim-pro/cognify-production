@@ -2252,3 +2252,24 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   background-image: none !important;
   border-color: transparent !important;
 }
+
+/* No drawn borders on cards and panels: a surface separates by its fill and its
+   shadow, not by an outline. Controls keep their own edges - they need them. */
+.rf-field-page :is([class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-xl"]):not(
+  button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"]
+) {
+  border-color: transparent !important;
+}
+
+/* Light theme, same system: the tool screens' panel tokens become the same white
+   glass the cards on the home page use, so light is the same treatment as dark
+   and not a second design. */
+:root:not(.dark) .rf-field-page :is(
+    [class*=" bg-[#112C4F]"], [class*=" bg-[#0D2542]"], [class*=" bg-[#0A2342]"],
+    [class*=" bg-[#17355C]"], [class*=" bg-[#16395E]"], [class*=" bg-[#092747]"],
+    [class*=" bg-[#0E1416]"], [class*=" bg-[#0B0F14]"], [class*=" bg-[#071B33]"]
+  ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *) {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+}
