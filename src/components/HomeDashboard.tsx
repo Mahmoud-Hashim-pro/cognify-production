@@ -385,41 +385,33 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:auto-rows-fr">
-          {PRODUCT_SECTIONS.map((sec, index) => {
+          {PRODUCT_SECTIONS.map((sec) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
             const title = isAr ? sec.titleAr : L(sec.titleEn);
             const description = isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn);
             const rows = sectionToolButtons(sec.id);
-            const isFeatured = index === 0;
 
-            // Uniform blocks (Esraa, Dec 2026: «مش حلو خليهم قد بعض»). Every section card
-            // is the same width and the same height: sm:auto-rows-fr makes all grid rows
-            // equal to the tallest one, and each card stretches to its row, so the six
-            // read as a regular 3x2 grid at lg and 2x3 at sm. Rows are pinned to the
-            // bottom (mt-auto) so the tool rows line up across the grid. The phone keeps
-            // one column with each card at its natural height — nothing there changed.
+            // Six identical cards (Esraa, Dec 2026: «مش حلو خليهم قد بعض», then
+            // «الرؤية والفهم لونهم بايظ في الفاتح والغامق»). No section gets its own
+            // palette any more: same surface, same border, same text colours, same icon
+            // tile and the same sky-blue accent, in both themes. Section 1 is told apart
+            // by its icon and its name, nothing else.
             //
-            // The featured section is one of the six, not a separate band above them: it
-            // keeps the navy surface from «فهرس هادئ» but the same size as its neighbours,
-            // so it can neither dominate the page nor be read as a second index.
-            //
-            // One decision for surface and text: .home-featured-surface is what keeps that
-            // card navy. The app's light-theme adapter rewrites bg-[#0A2342] to #F8FAFC with
-            // !important, which once turned it white underneath its white text.
-            const cardClass = isFeatured
-              ? 'rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
-              : `rounded-[20px] border overflow-hidden flex flex-col ${cardSurface}`;
-
-            const cardTitleColor = isFeatured ? 'text-white' : titleColor;
-            const cardBodyColor = isFeatured ? 'text-[#C7DBEE]' : bodyColor;
-
+            // sm:auto-rows-fr makes every grid row the height of the tallest one and each
+            // card stretches to its row, so the six read as a regular 3x2 at lg and 2x3 at
+            // sm. Tool rows are pinned to the bottom (mt-auto) so they line up across the
+            // grid. The phone keeps one column at each card's natural height.
             const toolLabel = (f: (typeof rows)[number]) => {
               const short = FEATURE_SHORT_NAMES[f.id];
               return short ? (isAr ? short[1] : L(short[0])) : isAr ? f.titleAr : L(f.titleEn);
             };
 
             return (
-              <article key={sec.id} id={`section-card-${sec.id}`} className={cardClass}>
+              <article
+                key={sec.id}
+                id={`section-card-${sec.id}`}
+                className={`rounded-[20px] border overflow-hidden flex flex-col ${cardSurface}`}
+              >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -427,26 +419,22 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectSection(sec.id)}
-                          className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${cardTitleColor} hover:underline`}
+                          className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${titleColor} hover:underline`}
                         >
                           {title}
                         </button>
                       </h3>
-                      <p className={`text-xs font-semibold ${isFeatured ? 'text-[#A8CDF0]' : bodyColor}`}>
-                        {toolsWord(sec.features.length)}
-                      </p>
+                      <p className={`text-xs font-semibold ${bodyColor}`}>{toolsWord(sec.features.length)}</p>
                     </div>
                     <span
-                      className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
-                        isFeatured ? 'bg-white/10 text-white' : iconTile
-                      }`}
+                      className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconTile}`}
                       aria-hidden="true"
                     >
                       <SecIcon className="w-5 h-5" />
                     </span>
                   </div>
                   <p
-                    className={`mt-2.5 text-sm leading-relaxed sm:line-clamp-2 sm:min-h-[3.25em] ${cardBodyColor}`}
+                    className={`mt-2.5 text-sm leading-relaxed sm:line-clamp-2 sm:min-h-[3.25em] ${bodyColor}`}
                   >
                     {description}
                   </p>
@@ -454,17 +442,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
                 {rows.length > 0 && (
                   <ul
-                    className={`mt-auto border-t ${isFeatured ? 'border-white/15' : rowDivider} ${
+                    className={`mt-auto border-t ${rowDivider} ${
                       rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''
                     }`}
                   >
                     {rows.map((f) => {
                       const FIcon = getSectionIconComponent(f.iconName);
                       return (
-                        <li
-                          key={f.id}
-                          className={`border-b last:border-b-0 ${isFeatured ? 'border-white/15' : rowDivider}`}
-                        >
+                        <li key={f.id} className={`border-b last:border-b-0 ${rowDivider}`}>
                           <button
                             type="button"
                             onClick={() =>
@@ -474,26 +459,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                               )
                             }
                             className={`w-full min-h-[52px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
-                              isFeatured
-                                ? 'text-white hover:bg-white/10'
-                                : isDarkMode
-                                  ? 'hover:bg-[#17355C]'
-                                  : 'hover:bg-[#F5F9FD]'
+                              isDarkMode ? 'hover:bg-[#17355C]' : 'hover:bg-[#F5F9FD]'
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
-                              <FIcon
-                                className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#A8CDF0]' : 'text-[#1769AA]'}`}
-                                aria-hidden="true"
-                              />
-                              <span className={`text-sm font-bold truncate ${cardTitleColor}`}>
+                              <FIcon className="w-4 h-4 shrink-0 text-[#1769AA]" aria-hidden="true" />
+                              <span className={`text-sm font-bold truncate ${titleColor}`}>
                                 {toolLabel(f)}
                               </span>
                             </span>
-                            <Chevron
-                              className={`w-4 h-4 shrink-0 ${isFeatured ? 'text-[#C7DBEE]' : accentText}`}
-                              aria-hidden="true"
-                            />
+                            <Chevron className={`w-4 h-4 shrink-0 ${accentText}`} aria-hidden="true" />
                           </button>
                         </li>
                       );
