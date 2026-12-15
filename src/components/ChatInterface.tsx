@@ -1562,7 +1562,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   return (
-    <div className={`rf-field-page tool-auto flex-1 flex flex-col text-white overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
+    <div
+      className={`rf-field-page tool-auto noc-bloom flex-1 flex flex-col text-white overflow-hidden relative selection:bg-[#E3C08A]/25 selection:text-white ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}
+      style={{ backgroundColor: '#08080A' }}
+    >
 
       {/* File Preview Modal */}
       <AnimatePresence>
@@ -1878,7 +1881,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
           {/* B. Main Conversation Surface Card */}
           <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-2 sm:p-4 overflow-hidden">
-            <div className="flex-1 min-h-0 flex flex-col bg-[#17355C] border border-[#24476F] rounded-2xl shadow-xl overflow-hidden relative">
+            <div className="flex-1 min-h-0 flex flex-col bg-transparent border-0 rounded-none shadow-none overflow-hidden relative">
 
               {/* Scroll Container */}
               <div 
@@ -1896,25 +1899,22 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                     {/* Empty Conversation / Welcome State */}
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
-                      <div className="flex flex-col items-center justify-center text-center py-8 sm:py-14 space-y-6 w-full animate-fadeIn select-none">
-                        {/* Calm Bot Avatar */}
-                        <div className="w-14 h-14 rounded-2xl bg-[#112C4F] border border-[#24476F] flex items-center justify-center text-[#4B9FE1] shadow-lg">
-                          <Bot className="w-7 h-7 text-[#4B9FE1]" />
-                        </div>
+                      <div className="flex flex-col items-stretch justify-center text-start py-6 sm:py-10 gap-4 w-full animate-fadeIn select-none">
+                        <p className="noc-eyebrow">
+                          {localize(profile.language, 'AI tutor', 'المعلم الذكي')}
+                        </p>
 
-                        {/* Welcome Heading & Subtitle */}
-                        <div className="space-y-2 max-w-lg">
-                          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F8FAFC]">
-                            {localize(profile.language, 'Welcome to your AI Tutor', 'مرحبًا بك في المساعد التعليمي')}
-                          </h2>
-                          <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-md mx-auto">
-                            {localize(
-                              profile.language,
-                              "I'm here to help you understand lessons, solve problems, and sharpen your learning skills.",
-                              "أنا هنا لمساعدتك في فهم الدروس، وحل الأسئلة، وتطوير مهاراتك الدراسية."
-                            )}
-                          </p>
-                        </div>
+                        <h1 className="noc-display noc-display-l">
+                          {localize(profile.language, 'What should we learn now?', 'نتعلم إيه دلوقتي؟')}
+                        </h1>
+
+                        <p className="noc-sub max-w-[34ch]">
+                          {localize(
+                            profile.language,
+                            "I'm here to help you understand lessons, solve problems, and sharpen your learning skills.",
+                            "أنا هنا لمساعدتك في فهم الدروس، وحل الأسئلة، وتطوير مهاراتك الدراسية."
+                          )}
+                        </p>
 
                         {/* 4 Compact Suggestions */}
                         {(() => {
@@ -1975,15 +1975,24 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               ];
                           return (
                             // Minimal text chips: same prompts, no card wall.
-                            <div className="grid grid-cols-2 gap-2.5 w-full max-w-xl pt-1">
+                            <div className="noc-rows w-full pt-2">
                               {suggestions.map((c) => (
                                 <button
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-snug hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="noc-row min-h-[68px]"
                                 >
-                                  {L(c.title)}
+                                  <span className="shrink-0 text-[#8A857E] [&>svg]:w-5 [&>svg]:h-5" aria-hidden="true">
+                                    {c.icon}
+                                  </span>
+                                  <span className="flex flex-col items-start text-start min-w-0">
+                                    <span className="noc-row-title">{L(c.title)}</span>
+                                    <span className="noc-row-sub">{c.desc}</span>
+                                  </span>
+                                  {isArabicLocale(profile.language)
+                                    ? <ChevronLeft className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />
+                                    : <ChevronRight className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />}
                                 </button>
                               ))}
                             </div>

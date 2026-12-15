@@ -953,7 +953,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 type="button"
                 onClick={handleGoogleAuth}
                 disabled={loading}
-                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] hover:bg-slate-100 dark:hover:bg-[#17355C]/60 text-slate-800 dark:text-[#F8FAFC] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="w-full min-h-[48px] py-2.5 px-4 rounded-full border border-[#F5F1EA]/20 bg-transparent text-[#F8F5EF] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#E3C08A]"
               >
                 <Chrome className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
                 <span>{t('Continue with Google', 'المتابعة باستخدام جوجل')}</span>

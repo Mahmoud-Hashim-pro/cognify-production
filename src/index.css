@@ -3495,9 +3495,11 @@ input::placeholder, textarea::placeholder { color: #8A857E !important; }
   height: calc(54px + env(safe-area-inset-bottom, 0px));
   padding-block-end: env(safe-area-inset-bottom, 0px);
   padding-inline: 12px;
-  background-color: rgba(8, 8, 10, .94);
+  background-color: #08080A;
   border-block-start: 1px solid rgba(245, 241, 234, .12);
-  backdrop-filter: blur(12px);
+  /* No backdrop filter: on a near-black field it only lifts the whole page to
+     grey and it made the bar's own box read as a slab. The field is flat. */
+  backdrop-filter: none;
 }
 :root:root:root .noc-nav-item {
   position: relative;

@@ -66,19 +66,20 @@ function Screen() {
   }
 }
 
-// Diagnostic: report which ancestor paints the field (dev-only).
+// Diagnostic: name the element that paints the field (dev-only).
 setTimeout(() => {
-  const el = document.elementFromPoint(200, 420);
-  const chain: string[] = [];
-  let n: Element | null = el;
-  while (n && n !== document.documentElement) {
-    const cs = getComputedStyle(n);
-    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') {
-      chain.push(`${n.tagName}.${String((n as HTMLElement).className).slice(0, 70)} | ${cs.backgroundColor} | ${cs.backgroundImage.slice(0, 60)}`);
-    }
-    n = n.parentElement;
-  }
-  document.body.setAttribute('data-dbg', chain.join('  >>  '));
+  const pts: Array<[number, number]> = [[200, 60], [200, 450], [200, 600]];
+  const out = pts.map(([x, y]) => {
+    const stack = document.elementsFromPoint(x, y);
+    const painter = stack.find((e) => {
+      const c = getComputedStyle(e);
+      return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none';
+    });
+    if (!painter) return `${x},${y}: none`;
+    const c = getComputedStyle(painter);
+    return `${x},${y}: ${painter.tagName}.${String((painter as HTMLElement).className).slice(0, 70)} | ${c.backgroundColor} | ${c.backgroundImage.slice(0, 40)}`;
+  });
+  document.body.setAttribute('data-dbg', out.join('  ##  '));
 }, 2500);
 
 createRoot(document.getElementById('stage')!).render(

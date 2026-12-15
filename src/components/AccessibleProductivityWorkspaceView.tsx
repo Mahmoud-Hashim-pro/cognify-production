@@ -740,17 +740,15 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
-      /* Ink follows the field: the light branch used to force white on the light
-         field, which is why these tiles' labels washed out. */
       className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
-        isDarkMode ? 'text-white' : 'tool-light'
+        isDarkMode ? 'text-white' : 'tool-light text-white'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* ── HEADER & NAVIGATION ── */}
       <header
         role="banner"
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
+        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-[#08080A]/92 backdrop-blur-md border-b border-[#F5F1EA]/12 shadow-none"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
@@ -783,7 +781,7 @@ export default function AccessibleProductivityWorkspaceView({
                 {localize(profile.language, 'WCAG 2.2 AA Verified', 'معتمد لإمكانية الوصول')}
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
+            <h1 className="noc-display text-[22px] sm:text-[26px] truncate">
               <span>{localize(profile.language, 'Work & Create', 'العمل والإبداع')}</span>
               <span className="hidden">
                 {localize(
@@ -846,7 +844,7 @@ export default function AccessibleProductivityWorkspaceView({
         className="px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (same organization as the home hub) */}
-        <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
+        <div role="presentation" className="noc-rows flex flex-col py-1">
           {tools.map((t, idx) => {
             const Icon = t.icon;
             const isActive = activeTool === t.id;
@@ -864,17 +862,18 @@ export default function AccessibleProductivityWorkspaceView({
                 }}
                 /* The home page's card, the same class and the same resolved
                    value. No fill in any state: the open tool is weight and ink. */
-                className="rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0"
+                className="noc-row min-h-[68px]"
               >
-                <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-[#1769AA] dark:text-[#4B9FE1]' : 'text-[#1769AA] dark:text-[#4B9FE1] opacity-80'}`}>
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </span>
+                <span className={`shrink-0 [&>svg]:w-5 [&>svg]:h-5 ${isActive ? 'text-[#E3C08A]' : 'text-[#8A857E]'}`}>
+                  <Icon aria-hidden="true" />
                 </span>
-                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold' : 'font-bold opacity-90'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'opacity-85' : 'opacity-65'}`}>
-                  {localize(profile.language, t.descEn, t.descAr)}
+                <span className="flex flex-col items-start text-start min-w-0">
+                  <span className={`noc-row-title ${isActive ? 'text-[#E3C08A]' : ''}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                  <span className="noc-row-sub">{localize(profile.language, t.descEn, t.descAr)}</span>
                 </span>
+                {isAr
+                  ? <ChevronLeft className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />
+                  : <ChevronRight className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />}
               </button>
             );
           })}
@@ -918,9 +917,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <button
                     type="button"
                     onClick={toggleSpeechRecognition}
-                    /* The primary takes the room and its label never wraps; the
-                       secondary keeps the narrower slot. */
-                    className={`flex-[2] min-w-0 min-h-[48px] px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                    className={`flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
                       isListening
                         ? 'bg-red-600 text-white animate-pulse shadow-lg'
                         : 'bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-md'
