@@ -18,6 +18,9 @@ function isChunkError(error?: Error): boolean {
   const name = error.name || '';
   return (
     /Loading chunk|Failed to fetch dynamically imported module|dynamically imported module|Expected a JavaScript-or-Wasm module script|Strict MIME type checking|MIME type/i.test(msg) ||
+    // A split chunk that resolved before its export was initialized: the lazy
+    // unwrap reads `.default` off undefined. Same class of failure, same healing.
+    /Cannot read propert.*of undefined \(reading 'default'\)|did not expose a component|App failed to load/i.test(msg) ||
     (name === 'TypeError' && /fetch|dynamically|import|module|script/i.test(msg))
   );
 }
@@ -79,6 +82,23 @@ class ErrorBoundary extends Component<Props, State> {
     }
   }
 
+  /**
+   * Reload onto a fresh HTML document, not the same one. A plain reload can be
+   * answered from cache and land straight back on the same broken state, which is
+   * exactly the dead end this screen used to be: a Reload button that reloaded
+   * into the crash. The cache-busting query forces a new document; the hash is
+   * kept so the person stays on the screen they were on.
+   */
+  private reloadFresh = () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('reload', String(Date.now()));
+      window.location.replace(url.toString());
+    } catch {
+      window.location.reload();
+    }
+  };
+
   private clearCachesAndReload = () => {
     if (typeof caches !== 'undefined') {
       caches
@@ -86,10 +106,10 @@ class ErrorBoundary extends Component<Props, State> {
         .then((names) => Promise.all(names.map((name) => caches.delete(name))))
         .catch(() => {})
         .finally(() => {
-          window.location.reload();
+          this.reloadFresh();
         });
     } else {
-      window.location.reload();
+      this.reloadFresh();
     }
   };
 
