@@ -1846,28 +1846,43 @@ textarea:not(.vision-ref *):focus {
    Page-colour surfaces are made transparent so nothing paints its own page
    background on top of the field. Cards and controls keep their own surfaces.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* Solid fallback on the document; the gradient itself is the fixed layer below. */
 :root:not(.dark) body,
 :root:not(.dark) body:has(.app-navy) {
   background-color: #F1F5F9 !important;
-  background-image:
-    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 80%),
-    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.09) 0%, rgba(59, 130, 246, 0) 82%),
-    linear-gradient(180deg, #F0F3FB 0%, #F2F5FB 42%, #F1F5F9 76%, #F1F5F9 100%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background-image: none !important;
 }
 
 .dark body,
 .dark body:has(.app-navy) {
   background-color: #17212B !important;
+  background-image: none !important;
+}
+
+/* The page field: a fixed decorative layer, not a background on the document.
+   `background-attachment: fixed` is treated as `scroll` by iOS Safari and
+   detaches inside scroll containers, which is exactly the seam that could not be
+   checked. A fixed div behaves the same everywhere, never scrolls, and cannot
+   band at the fold because it is not attached to the content. z-index:-1 keeps
+   it behind every screen; it takes no pointer events and is hidden from AT. */
+.rf-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #F1F5F9;
+  background-image:
+    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 80%),
+    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.09) 0%, rgba(59, 130, 246, 0) 82%),
+    linear-gradient(180deg, #F0F3FB 0%, #F2F5FB 42%, #F1F5F9 76%, #F1F5F9 100%);
+}
+
+.dark .rf-field {
+  background-color: #17212B;
   background-image:
     radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.09) 0%, rgba(139, 92, 246, 0) 80%),
     radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0) 82%),
     linear-gradient(180deg, #19222F 0%, #182230 44%, #17212B 74%, #17212B 100%);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
 }
 
 /* Page-colour surfaces step aside so the field is what you see. */

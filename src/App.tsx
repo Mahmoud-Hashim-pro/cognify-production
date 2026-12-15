@@ -1549,6 +1549,10 @@ export default function App() {
         }`}
         dir={direction}
       >
+        {/* Decorative page field for every screen: fixed, no pointer events, below
+            all content, hidden from assistive tech. See .rf-field in index.css. */}
+        <div className="rf-field" aria-hidden="true" />
+
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />
 
