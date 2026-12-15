@@ -339,7 +339,14 @@ export async function runPhase11CommunicateTests() {
   assert(viewContent.includes('#1769AA'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #1769AA primary brand');
   assert(viewContent.includes('#0D4778'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #0D4778 navy dark');
   assert(viewContent.includes('#112C4F'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #112C4F surface');
-  assert(viewContent.includes('#0A2342'), 'AccessibleCommunicateWorkspaceView uses Unified Blue #0A2342 deep background');
+  // Dec 15 field pass (Esraa): this view no longer paints its own deep background -
+  // its page is the fixed .rf-field gradient, so the page colour is gone on purpose.
+  // The invariant is "the page is the field, and the view still carries the navy
+  // surfaces inside it".
+  assert(
+    viewContent.includes('rf-field-page') && !viewContent.includes('bg-[#0A2342]'),
+    'AccessibleCommunicateWorkspaceView sits on the page field instead of painting a deep background'
+  );
   assert(viewContent.includes('role="region"'), 'AccessibleCommunicateWorkspaceView provides semantic ARIA regions');
   assert(viewContent.includes('aria-live'), 'AccessibleCommunicateWorkspaceView provides aria-live announcements');
 
