@@ -2623,3 +2623,22 @@ html.dark .rf-chrome.rf-chrome.rf-chrome {
   border-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* Every control in the chrome is bare, without exception, except the ones that
+   deliberately carry the accent (the selected language pill, the search action).
+   The theme glyphs were the last white-on-white survivors because they set their
+   own colour on the button, not on a wrapper the earlier rule could reach. */
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a):not(
+  [class*="bg-[#1769AA]"]:not([class*="bg-transparent"]), [class*="bg-gradient"]
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a) :is(svg, i, span) {
+  color: inherit !important;
+  stroke: currentColor;
+}
