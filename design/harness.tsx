@@ -66,21 +66,27 @@ function Screen() {
   }
 }
 
-// Diagnostic: name the element that paints the field (dev-only).
+// Diagnostic: list every element (and pseudo-element) that paints, dev-only.
 setTimeout(() => {
-  const pts: Array<[number, number]> = [[200, 60], [200, 450], [200, 600]];
-  const out = pts.map(([x, y]) => {
-    const stack = document.elementsFromPoint(x, y);
-    const painter = stack.find((e) => {
-      const c = getComputedStyle(e);
-      return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none';
-    });
-    if (!painter) return `${x},${y}: none`;
-    const c = getComputedStyle(painter);
-    return `${x},${y}: ${painter.tagName}.${String((painter as HTMLElement).className).slice(0, 70)} | ${c.backgroundColor} | ${c.backgroundImage.slice(0, 40)}`;
+  const root = document.getElementById('stage');
+  const out: string[] = [];
+  root?.querySelectorAll('*').forEach((e) => {
+    const c = getComputedStyle(e);
+    const b = getComputedStyle(e, '::before');
+    const a = getComputedStyle(e, '::after');
+    const tag = `${e.tagName}.${String((e as HTMLElement).className).slice(0, 55)}`;
+    if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') {
+      out.push(`E ${tag} :: ${c.backgroundColor} :: ${c.backgroundImage.slice(0, 45)}`);
+    }
+    if (b.backgroundColor !== 'rgba(0, 0, 0, 0)' || b.backgroundImage !== 'none') {
+      out.push(`B ${tag} :: ${b.backgroundColor} :: ${b.backgroundImage.slice(0, 45)}`);
+    }
+    if (a.backgroundColor !== 'rgba(0, 0, 0, 0)' || a.backgroundImage !== 'none') {
+      out.push(`A ${tag} :: ${a.backgroundColor} :: ${a.backgroundImage.slice(0, 45)}`);
+    }
   });
-  document.body.setAttribute('data-dbg', out.join('  ##  '));
-}, 2500);
+  document.body.setAttribute('data-dbg', out.slice(0, 14).join('  ##  '));
+}, 3000);
 
 createRoot(document.getElementById('stage')!).render(
   <React.StrictMode>

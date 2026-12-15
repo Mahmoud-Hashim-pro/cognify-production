@@ -1717,7 +1717,7 @@ textarea:not(.vision-ref *):focus {
    ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
   --rf-tg-page: #17212B;
-  --rf-tg-raised: #26323F;
+  --rf-tg-raised: #0A0A0D;
   --rf-tg-inset: #0E1621;
   --rf-tg-selected: #2B5278;
   --rf-tg-accent: #64B5EF;
@@ -1772,7 +1772,7 @@ textarea:not(.vision-ref *):focus {
 }
 
 /* In dark a shadow does almost nothing, so the card is defined by its own value:
-   #26323F on the #17212B page, the way Telegram's own panels sit. The hairline is
+   #0A0A0D on the #17212B page, the way Telegram's own panels sit. The hairline is
    a tint of the card surface, not a grey line, and exists only so the edge does
    not go flat. */
 .dark .rf-card {
@@ -2074,7 +2074,7 @@ textarea:not(.vision-ref *):focus {
 }
 
 .dark .rf-chrome-glass {
-  --rf-ctl-glass: rgba(38, 50, 63, 0.94);
+  --rf-ctl-glass: transparent;
   --rf-ctl-ink: #F8FAFC;
   --rf-ctl-edge: rgba(255, 255, 255, 0.12);
   --rf-ctl-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35);
@@ -2136,7 +2136,7 @@ textarea:not(.vision-ref *):focus {
 
 .dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]),
 .dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([class*="absolute"][class*="shadow"], [class*="absolute"][class*="shadow-"]) {
-  background-color: #26323F !important;
+  background-color: #0A0A0D !important;
   background-image: none !important;
   color: #F8FAFC !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
@@ -2179,7 +2179,7 @@ html.dark .rf-field-page :is(
     [class*="bg-rafiqi-bg-dark"], [class*="bg-rafiqi-surface-dark"]
   ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *, [role="listbox"], [aria-modal="true"], [aria-modal="true"] *) {
   /* the home page's card grey, so a box anywhere is the box she likes */
-  background-color: rgba(38, 50, 63, 0.94) !important;
+  background-color: transparent !important;
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
@@ -2330,7 +2330,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 
 .dark .rf-card-glass.rf-card-glass.rf-card-glass,
 .dark .rf-card-surface.rf-card-surface.rf-card-surface {
-  background-color: rgba(38, 50, 63, 0.94) !important;
+  background-color: transparent !important;
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
@@ -2496,7 +2496,7 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
     [role="listbox"], [aria-modal="true"], [aria-modal="true"] *,
     [class*="bg-[#1769AA]"], [class*="bg-gradient"]
   ) {
-  background-color: rgba(38, 50, 63, 0.94) !important;
+  background-color: transparent !important;
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
