@@ -2194,3 +2194,32 @@ html.dark [class*="bg-[#1769AA]/30"] {
 html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"], [class*="text-teal-700"], [class*="text-[#0D4564]"]) {
   color: #4B9FE1 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EVERY SCREEN SCROLLS ONCE (Esraa: the tool screens will not scroll to the
+   bottom, reported twice)
+
+   The shell is a fixed-height box with overflow hidden (App root h-[100dvh]
+   overflow-hidden, then a flex column wrapper, then <main> overflow-hidden), so
+   a screen only scrolls if it is its own scroll container. The screens that
+   worked already carried overflow-y-auto; the workspace views, Audio & Documents
+   and Book Studio did not, so their tail was clipped by <main>.
+
+   Screens whose root is overflow-hidden on purpose (the chat shell, the
+   disability shell with its own inner scroller) are left alone: making those a
+   scroller too would give two nested scrollers and a gesture that fights itself.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* The Voice control pill floats over the bottom of the viewport, so a screen that
+   now scrolls must end above it: 56px pill + 12px inset + safe area, plus room. */
+@media (max-width: 767px) {
+  .rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
