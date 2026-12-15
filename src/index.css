@@ -2443,7 +2443,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
    its own segmented control keep their design.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
 .rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface):not(.rf-card-glass) {
   background-color: transparent !important;
   background-image: none !important;
@@ -2452,7 +2452,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   color: inherit !important;
 }
 
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
   [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
 ):not(.rf-card-surface):not(.rf-card-glass) {
   font-weight: 600 !important;
@@ -2531,7 +2531,13 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
    card keep no second surface, and neither does a row whose items ARE cards (the
    workspace tool grids): the card is the surface there.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]):not(
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
+/* Any row that holds two or more selectors and was stripped to bare text by the
+   aria rule gets the same grouped surface: the state rule removed the boxes
+   everywhere, so the surface is owed everywhere it applied. */
+.rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
   :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
 ):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
   background-color: rgba(255, 255, 255, 0.94) !important;
@@ -2545,7 +2551,10 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
   gap: 0.375rem !important;
 }
 
-html.dark .rf-field-page :is([role="tablist"], [role="radiogroup"]):not(
+html.dark .rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
+html.dark .rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
   :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
 ):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
   background-color: rgba(38, 50, 63, 0.94) !important;

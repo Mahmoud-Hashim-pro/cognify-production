@@ -514,9 +514,9 @@ export default function AccessibleBookStudioView({
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
-        className={`px-3 sm:px-4 py-2 border-b shrink-0 flex items-center justify-start gap-2 ${
-          isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-100 border-stone-200'
-        }`}
+        /* The step row is one grouped surface, like every other row of
+           selectors: card grey, no divider, the four steps plain inside it. */
+        className="rf-tab-row px-3 sm:px-4 py-2 shrink-0 flex items-center justify-start gap-2"
       >
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full py-1">
           {[
@@ -537,12 +537,8 @@ export default function AccessibleBookStudioView({
                   /* Selection by weight, not by hue: the active step is the same
                      surface, heavier, with its number and label at full strength. */
                   isActive
-                    ? isDarkMode
-                      ? 'bg-white/12 text-white font-black'
-                      : 'bg-white text-stone-950 font-black shadow-sm'
-                    : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-white/5 font-bold'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60 font-bold'
+                    ? 'font-black'
+                    : 'font-bold text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
