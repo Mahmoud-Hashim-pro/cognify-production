@@ -222,15 +222,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const totalTools = PRODUCT_SECTIONS.reduce((sum, sec) => sum + sec.features.length, 0);
 
-  // Light surfaces stay light; the navy tokens keep the page readable if the
-  // theme toggle is on (a full dark pass for this page comes separately).
+  // Surfaces and separators (Esraa, Dec 2026: «الفاتح بايظ» — she is a low-vision
+  // user and faint-on-faint is a failure, not a taste note). In the light theme the
+  // card edge is #7E96AE: 3.06:1 against the white card, so it is still an edge at
+  // arm's length in daylight. The old #DCE7F3 was 1.2:1 and read as no card at all.
+  // Text colours are untouched — the surface does the separating, not darker type.
   const cardSurface = isDarkMode
     ? 'bg-[#112C4F] border-[#24476F]'
-    : 'bg-white border-[#DCE7F3]';
+    : 'bg-white border-[#7E96AE] shadow-[0_1px_3px_rgba(14,23,38,0.10)]';
   const titleColor = isDarkMode ? 'text-white' : 'text-[#0E1726]';
   const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#4B5C74]';
-  const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#E3EBF4]';
+  const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#BCCFE0]';
   const accentText = isDarkMode ? 'text-[#8CC6F2]' : 'text-[#1769AA]';
+  // The icon tile needs enough tint to read as a tile, not a smudge: a pale fill
+  // plus its own edge, with a dark icon on it (9:1).
+  const iconTile = isDarkMode
+    ? 'bg-[#1769AA]/25 text-[#8CC6F2]'
+    : 'bg-[#E3F0FB] border border-[#9FBEDA] text-[#0D4778]';
   const focusRing =
     'outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
@@ -430,11 +438,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </div>
                     <span
                       className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
-                        isFeatured
-                          ? 'bg-white/10 text-white'
-                          : isDarkMode
-                            ? 'bg-[#1769AA]/25 text-[#8CC6F2]'
-                            : 'bg-[#EAF4FC] text-[#1769AA]'
+                        isFeatured ? 'bg-white/10 text-white' : iconTile
                       }`}
                       aria-hidden="true"
                     >
@@ -524,9 +528,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span
-                  className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${
-                    isDarkMode ? 'bg-[#1769AA]/25 text-[#8CC6F2]' : 'bg-[#EAF4FC] text-[#1769AA]'
-                  }`}
+                  className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${iconTile}`}
                   aria-hidden="true"
                 >
                   <MessageSquare className="w-5 h-5" />
