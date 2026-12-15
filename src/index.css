@@ -2315,3 +2315,12 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 .rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time) {
   color: inherit !important;
 }
+
+/* A card is one surface from top to bottom, footer strip included: a layout block
+   inside a card cannot paint a second fill. (Esraa: the section card carried a
+   grey body and a near-black footer.) Controls keep their own fills. */
+.rf-field-page :is([class*="rf-card-glass"], [class*="rf-card"], .rf-card-surface)
+  :is(ul, li, div, section, article, header, footer)[class*="bg-"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}

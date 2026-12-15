@@ -241,7 +241,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#EDF2F8]';
   const accentText = isDarkMode ? 'text-[#7DD3FC]' : 'text-[#0284C7]';
   // Glyph ramp: white on #3B82F6..#8B5CF6 stays above the 3:1 icon floor.
-  const iconTile = 'rf-accent-glyph';
+  // Same accent as the Search button: one accent for every action on the page.
+  const iconTile = 'rf-accent-solid';
   const focusRing =
     'outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
