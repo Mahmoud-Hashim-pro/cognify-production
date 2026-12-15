@@ -2189,3 +2189,8 @@ html.dark [class*="bg-[#1769AA]/30"] {
   ) {
   background-color: rgba(23, 105, 170, 0.18) !important;
 }
+
+/* Stray accent text (the teal link in a tool panel) joins the app accent. */
+html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"], [class*="text-teal-700"], [class*="text-[#0D4564]"]) {
+  color: #4B9FE1 !important;
+}
