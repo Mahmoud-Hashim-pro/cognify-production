@@ -2658,3 +2658,25 @@ html.dark .rf-field-page :is(aside, section, div)[role="alert"] {
   background-color: rgba(38, 50, 63, 0.94) !important;
   color: #F8FAFC !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD HOLDS CONTENT, NOT ANOTHER FRAMED CARD
+   (Esraa, twice in one review: the explanation inside the Communication card and
+   the Font Size Scale inside the Accessibility Settings card each drew a second
+   border and a second radius about 27px inside the first, so the frame read as
+   doubled.)
+
+   A framed panel that sits inside a card loses its frame and keeps its padding.
+   Anything that carries its own fill stays: a badge, an accent chip, an inset
+   panel that is a surface in its own right.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(.rf-card-surface, .rf-card-glass)
+  :is(div, section, article):is(
+    [class*="rounded-2xl"][class*="border"],
+    [class*="rounded-xl"][class*="border"],
+    [class*="rounded-3xl"][class*="border"]
+  ):not([class*="bg-"]):not(button):not(a):not([role="group"]):not([role="tablist"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
