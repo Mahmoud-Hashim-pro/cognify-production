@@ -2334,3 +2334,22 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   background-color: transparent !important;
   background-image: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NO RULES ACROSS THE PAGE
+   (Esraa: «شوف حل الفواصل دي متبقاش مزعجه» - the hairlines under the header, the
+   screen title bar, the tab row and the card footers read as a stack of strips.)
+
+   Separation comes from spacing and surface, not from a line. A divider survives
+   only where it carries meaning: between two list rows that would otherwise
+   merge (li / tr), and around inputs, where the edge is the control.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(header, nav, section, article, footer, div, ul):is(
+  [class*=" border-t"], [class^="border-t"], [class*=" border-b"], [class^="border-b"]
+),
+.rf-chrome :is(header, nav, section, article, footer, div, ul):is(
+  [class*=" border-t"], [class^="border-t"], [class*=" border-b"], [class^="border-b"]
+) {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
