@@ -67,6 +67,24 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
           onNavigate('blind_home');
           say('رجعت للشاشة الرئيسية', 'Back to the home screen');
           return true;
+        case 'open_screen': {
+          const destinations: Record<string, { view: any; tab?: any; ar: string; en: string }> = {
+            settings: { view: 'settings', ar: 'بفتح الإعدادات', en: 'Opening settings' },
+            chat: { view: 'chat', ar: 'بفتح المحادثة', en: 'Opening the conversation' },
+            book_studio: { view: 'book_studio', ar: 'بفتح استوديو الكتاب', en: 'Opening Book Studio' },
+            audio_documents: {
+              view: 'audio_document_intelligence',
+              ar: 'بفتح الصوت والمستندات',
+              en: 'Opening audio and documents',
+            },
+            mobility: { view: 'mobility', ar: 'بفتح الحركة والاستكشاف', en: 'Opening Mobility and Places' },
+          };
+          const dest = destinations[intent.screen];
+          if (!dest) return false;
+          onNavigate(dest.view, dest.tab);
+          say(dest.ar, dest.en);
+          return true;
+        }
         case 'read_screen': {
           const main = document.getElementById('main-content');
           const text = (main?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
