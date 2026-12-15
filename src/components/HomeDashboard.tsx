@@ -409,6 +409,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               return short ? (isAr ? short[1] : L(short[0])) : isAr ? f.titleAr : L(f.titleEn);
             };
 
+            const CtaIcon = featuredCta ? getSectionIconComponent(featuredCta.iconName) : null;
+
             return (
               <article key={sec.id} id={`section-card-${sec.id}`} className={cardClass}>
                 <div
@@ -470,10 +472,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         className={`w-full lg:w-auto lg:min-w-[280px] min-h-[56px] px-5 rounded-xl flex items-center justify-between gap-3 text-start cursor-pointer transition-colors bg-white text-[#0A2342] hover:bg-[#EAF4FC] ${focusRing}`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
-                          {React.createElement(getSectionIconComponent(featuredCta.iconName), {
-                            className: 'w-4 h-4 shrink-0 text-[#1769AA]',
-                            'aria-hidden': true,
-                          })}
+                          {/* The icon's props type has no aria-hidden, so the hidden
+                              wrapper carries it instead (tsc TS2769 on createElement). */}
+                          <span aria-hidden="true" className="shrink-0">
+                            {CtaIcon && <CtaIcon className="w-4 h-4 text-[#1769AA]" />}
+                          </span>
                           <span className="text-sm font-black truncate">{toolLabel(featuredCta)}</span>
                         </span>
                         <Chevron className="w-4 h-4 shrink-0 text-[#0D4778]" aria-hidden="true" />
