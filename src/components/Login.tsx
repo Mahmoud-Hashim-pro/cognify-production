@@ -361,7 +361,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
   return (
     <div
-      className="rf-field-page min-h-screen text-white flex flex-col items-center justify-between p-3 sm:p-6 font-sans relative selection:bg-[#1769AA]/50 selection:text-white"
+      className="min-h-screen bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] flex flex-col items-center justify-between p-3 sm:p-6 font-sans relative selection:bg-[#1769AA]/50 selection:text-white"
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       {/* Chosen full-page sign-in artwork behind everything, with a readability scrim.
