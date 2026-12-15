@@ -1925,7 +1925,10 @@ textarea:not(.vision-ref *):focus {
 
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
   :where(h1, h2, h3, h4, h5, h6, p, span, label, li, dt, dd, small, strong, em, b, i, a, th, td, time, figcaption, blockquote, legend):not(
-    [class*="bg-"], [class*="bg-"] *,
+    /* Token boundary, not substring: "selection:bg-[#1769AA]/25" sits on both app
+       roots and contains "bg-" while painting nothing. A substring test matched it
+       and excluded every descendant in the app. */
+    [class*=" bg-"], [class^="bg-"], [class*=" bg-"] *, [class^="bg-"] *,
     /* surfaces built from this file's own classes rather than a bg- utility */
     [class*="card"], [class*="card"] *,
     [class*="btn-"], [class*="btn-"] *,
@@ -1942,7 +1945,7 @@ textarea:not(.vision-ref *):focus {
 
 /* Page-level rules and dividers, same test: only when nothing filled is behind them. */
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
-  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
+  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*=" bg-"] *, [class^="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
   border-color: rgba(255, 255, 255, 0.25) !important;
 }
 
