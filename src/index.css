@@ -1795,8 +1795,10 @@ textarea:not(.vision-ref *):focus {
   color: var(--rf-tg-muted) !important;
 }
 
-/* filled primary buttons: Telegram's selected blue, white label (8.0:1) */
-.dark .bg-\[\#1769AA\],
+/* Filled accent buttons keep the app's accent in dark. They used to be repainted
+   Telegram's selected blue (#2B5278), which is what made every primary button
+   look like a dull, off-palette teal - the camera button measured rgb(43,82,120)
+   on the rendered page. --rf-tg-selected stays for selected rows only. */
 .dark .bg-\[\#0D4778\],
 .dark .bg-\[\#0369A1\] {
   background-color: var(--rf-tg-selected) !important;
