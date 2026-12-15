@@ -1541,30 +1541,23 @@ export default function App() {
           />
         );
       case 'privacy_security':
-        // The privacy screen sits on the page field like every other screen now:
-        // .rf-field-page removes its page colour and whitens the text that lands on
-        // the gradient. The security panel inside keeps its own surface and text.
+        // The screen carries the same header as every other screen - a bare back
+        // arrow and its own title - and sits on the page field like the rest.
         return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'rf-field-page text-white' : 'rf-field-page text-white'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
-            <header className="flex items-center gap-3 mb-6">
+          <div className="flex-1 flex flex-col rf-field-page overflow-y-auto custom-scrollbar p-4 md:p-8">
+            <header className="flex items-center gap-2 mb-6">
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
+                className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-transparent text-[#0B1220] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
               </button>
-              <button 
-                type="button"
-                onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-                aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
+              <h1 className="text-base sm:text-lg font-black tracking-tight truncate">
+                {localize(activeProfile.language, 'Privacy & Security', 'الخصوصية والأمان')}
+              </h1>
             </header>
             <PrivacySecurityCenter
               currentStudent={activeProfile.studentState}

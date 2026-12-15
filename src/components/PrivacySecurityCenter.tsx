@@ -247,15 +247,16 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="tool-auto w-full min-h-screen bg-[#0B0F14] text-slate-100 p-4 sm:p-8 font-sans relative">
+    <div className="tool-auto w-full min-h-screen p-4 sm:p-8 font-sans relative">
       {/* Background glow ambiance */}
       <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto space-y-8 relative z-10">
-        {/* Plain-language disclosure: who can see what */}
-        <div className="p-4 sm:p-5 text-xs leading-relaxed space-y-1.5">
-          <p className="font-bold text-slate-100">
+        {/* Plain-language disclosure: who can see what. It is a card like every
+            other block on the page, not a full-bleed strip. */}
+        <div className="rf-card-surface rounded-2xl p-4 sm:p-5 text-xs leading-relaxed space-y-1.5">
+          <p className="font-bold">
             {isArabic ? 'مين يقدر يشوف بياناتك؟' : L('Who can see your data?')}
           </p>
           <p>
@@ -308,7 +309,12 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => {
+                    setActiveTab(tab.id as any);
+                    requestAnimationFrame(() => {
+                      document.getElementById('privacy-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                  }}
                   aria-pressed={isActive}
                   className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-xl text-sm text-start leading-snug transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isActive ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
@@ -325,7 +331,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 2: Self-Service Data Export */}
         {activeTab === 'export' && (
-          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -387,7 +393,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 3: Cascade Erasure */}
         {activeTab === 'erasure' && (
-          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div>
               <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
                 <Trash2 className="w-5 h-5" />
@@ -480,7 +486,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 4: Tamper-Resistant Audit Trail */}
         {activeTab === 'audit' && (
-          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">

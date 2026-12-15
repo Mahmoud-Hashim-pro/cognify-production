@@ -918,7 +918,9 @@ export default function AccessibleProductivityWorkspaceView({
                   <button
                     type="button"
                     onClick={toggleSpeechRecognition}
-                    className={`flex-1 min-w-[160px] min-h-[48px] px-4 py-2 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                    /* The primary takes the room and its label never wraps; the
+                       secondary keeps the narrower slot. */
+                    className={`flex-[2] min-w-0 min-h-[48px] px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center justify-center gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
                       isListening
                         ? 'bg-red-600 text-white animate-pulse shadow-lg'
                         : 'bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-md'
