@@ -245,23 +245,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const breadcrumbs = getBreadcrumbTitle();
   const userInitial = (profile.name || profile.email || 'U').trim().charAt(0).toUpperCase();
 
-  // Her saved access mode in words, not a raw English token; "not set" stays honest.
-  const accessModeLabel = (() => {
-    const mode = profile.accessibilityMode;
-    if (!mode) return t('Access mode not set', 'نمط الوصول غير محدد');
-    const labels: Record<string, [string, string]> = {
-      Visual: ['Visual', 'بصري'],
-      Hearing: ['Hearing', 'سمعي'],
-      Motor: ['Motor', 'حركي'],
-      Cognitive: ['Cognitive', 'إدراكي'],
-      Speech: ['Speech', 'نطق'],
-      Multiple: ['Multiple', 'متعدد'],
-      None: ['General Access', 'وصول شامل'],
-    };
-    const pair = labels[mode];
-    return pair ? t(pair[0], pair[1]) : mode;
-  })();
-
   // Removed (Esraa, Dec 2026): the header bell and its panel. It carried two notices
   // derived from this same profile (passport active, onboarding unfinished) that the
   // page already tells her, and it opened over half the screen to do it. Nothing else
@@ -612,13 +595,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-200 text-slate-900'
               } shadow-xl p-2 z-50 text-start space-y-1 animate-in fade-in duration-150`}
             >
-              {/* User info chip: only what her account really has */}
+              {/* User info chip: only what her account really has. The access-mode pill
+                  is gone (Esraa, Dec 15): she asked for that label under her name to be
+                  deleted, not reworded, and it was the same label in another place. */}
               <div className="p-2.5 pb-2 border-b border-slate-200 dark:border-[#24476F] mb-1">
                 {profile.name && <p className="text-xs font-black truncate">{profile.name}</p>}
                 {profile.email && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{profile.email}</p>}
-                <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1]">
-                  {accessModeLabel}
-                </span>
               </div>
 
               {/* Language (phone: the header switcher is hidden) */}
