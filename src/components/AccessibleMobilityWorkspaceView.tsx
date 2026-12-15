@@ -639,7 +639,7 @@ export default function AccessibleMobilityWorkspaceView({
         )}
         {activeTool === 'place_desc' && (
           <div className="space-y-3">
-            <div role="group" aria-label={localize(profile.language, 'What are you photographing?', 'بتصوّر إيه؟')} className="flex flex-wrap gap-2 px-1">
+            <div role="group" aria-label={localize(profile.language, 'What are you photographing?', 'بتصوّر إيه؟')} className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-1">
               {([
                 { id: 'place', ar: 'مكان', en: 'Place' },
                 { id: 'sign', ar: 'لافتة', en: 'Sign' },

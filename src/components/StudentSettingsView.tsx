@@ -911,10 +911,13 @@ export default function StudentSettingsView({
       dir={isAr ? 'rtl' : 'ltr'}
       className="rf-field-page flex-1 w-full min-h-full text-white p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
-      <div className="max-w-7xl mx-auto space-y-6 pb-20">
+      <div className="max-w-7xl mx-auto space-y-4 pb-20">
 
-        {/* ── PAGE HEADER (Exact Match with Reference & Canonical Requirements) ── */}
-        <div className="space-y-3 text-start">
+        {/* ── PAGE HEADER ──
+            A card surface like every other screen's header. As a bare div it sat
+            on the raw field, so the blue gradient showed through and the title
+            took the page's white ink while the other screens read dark on grey. */}
+        <header className="rf-card-surface rounded-2xl px-4 py-3 space-y-3 text-start">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               {onNavigateBack && (
@@ -923,7 +926,7 @@ export default function StudentSettingsView({
                   onClick={onNavigateBack}
                   aria-label={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                   title={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] hover:border-[#1769AA]/50 text-slate-700 dark:text-[#C4D3E5] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-2 py-2 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] rounded-xl"
                 >
                   <ArrowLeft className="w-4 h-4 rtl:rotate-180 text-[#1769AA] dark:text-[#4B9FE1]" />
                   <span className="text-xs font-bold hidden sm:inline">{localize(profile.language, 'Back', 'رجوع')}</span>
@@ -939,13 +942,8 @@ export default function StudentSettingsView({
 
             {/* Switcher, online dot and "..." menu (Reset All Defaults) */}
             <div className="flex items-center gap-2 shrink-0">
-              <span
-                role="status"
-                title={isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
-                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
-              >
-                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-sky-500'}`} aria-hidden="true" />
-                <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
+              <span role="status" className="sr-only">
+                {isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
               </span>
               <ToolSwitcherSlot />
               <HeaderMenu
@@ -1032,7 +1030,7 @@ export default function StudentSettingsView({
               );
             })}
           </div>
-        </div>
+        </header>
 
         {/* ═════════════════════════════════════════════════════════════════
             TAB 1: GENERAL & ACCOMMODATION PASSPORT (العام وجواز التيسير)
@@ -1065,7 +1063,7 @@ export default function StudentSettingsView({
                     </p>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {/* Font Scaling */}
                     <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
