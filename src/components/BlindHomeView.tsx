@@ -111,7 +111,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
               type="button"
               onClick={b.onClick}
               aria-label={`${isArabic ? b.labelAr : L(b.labelEn)}. ${isArabic ? b.hintAr : L(b.hintEn)}`}
-              className="noc-row min-h-[84px] focus:outline-none"
+              className="noc-row min-h-[64px] focus:outline-none"
             >
               <span className="text-[#A8A29A] shrink-0 [&>svg]:w-6 [&>svg]:h-6" aria-hidden="true">
                 {b.icon}

@@ -247,103 +247,59 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="tool-auto w-full min-h-screen p-4 sm:p-8 font-sans relative">
-      {/* Background glow ambiance */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
-      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="noc-bloom tool-auto w-full min-h-screen text-slate-100 font-sans relative" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div className="max-w-[430px] mx-auto px-[26px] pt-8 pb-16">
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10">
-        {/* Plain-language disclosure: who can see what. It is a card like every
-            other block on the page, not a full-bleed strip. */}
-        <div className="rf-card-surface rounded-2xl p-4 sm:p-5 text-xs leading-relaxed space-y-1.5">
-          <p className="font-bold">
-            {isArabic ? 'مين يقدر يشوف بياناتك؟' : L('Who can see your data?')}
-          </p>
-          <p>
-            {isArabic
-              ? 'محادثاتك وذاكرة الكاميرا المكانية ليك إنت بس. فريق الدعم (الأدمن) يقدر يشوف بيانات الحساب والذاكرة التعليمية عند حل مشكلة، وده بيتسجل في سجل التدقيق. ممنوع أي حد تاني يقرا بياناتك.'
-              : L('Your chats and spatial camera memory are visible to you alone. Support admins can view account and learning-memory data when resolving an issue, and this is recorded in the audit trail. No one else can read your data.')}
-          </p>
-        </div>
+        <p className="noc-eyebrow">{isArabic ? 'الخصوصية والأمان' : L('Privacy and safety')}</p>
 
-        {/* Header Cockpit */}
-        <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-4 sm:p-8 backdrop-blur-xl shadow-2xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1]">
-                  <Shield className="w-7 h-7" />
-                </div>
-                <div>
-                  <h1 className="text-lg sm:text-3xl font-bold tracking-tight text-white">
-                    {isArabic ? 'مركز ذكاء الخصوصية والأمان' : L('Privacy & Security Intelligence')}
-                  </h1>
-                  <p className="hidden sm:block text-sm text-slate-400 mt-1">
-                    {isArabic
-                      ? 'الخصوصية التفاضلية، محو البيانات الشامل GDPR/FERPA، وسجل تدقيق غير قابل للتلاعب'
-                      : L('Epsilon-Differential Privacy, GDPR Article 17 Cascade Erasure, and Cryptographic Chained Audit Logging')}
-                  </p>
-                </div>
-              </div>
-            </div>
+        <h1 className="noc-display noc-display-l mt-4">
+          {isArabic ? 'بياناتك على الجهاز' : L('Your data stays on this phone')}
+        </h1>
 
-            <div className="hidden sm:flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Lock className="w-3.5 h-3.5" /> {isArabic ? 'متوافق مع FERPA / GDPR' : L('FERPA / GDPR Compliant')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/30">
-                <Cpu className="w-3.5 h-3.5" /> {isArabic ? 'محمي بتوقيع SHA-256' : L('SHA-256 Guarded')}
-              </span>
-            </div>
-          </div>
+        <p className="noc-sub mt-3">
+          {isArabic
+            ? 'محادثاتك وذاكرة الكاميرا المكانية ليك إنت بس. فريق الدعم (الأدمن) يقدر يشوف بيانات الحساب والذاكرة التعليمية عند حل مشكلة، وده بيتسجل في سجل التدقيق. ممنوع أي حد تاني يقرا بياناتك.'
+            : L('Your chats and spatial camera memory are visible to you alone. Support admins can view account and learning-memory data when resolving an issue, and this is recorded in the audit trail. No one else can read your data.')}
+        </p>
 
-          {/* Navigation Tabs */}
-          {/* Not a box inside the box: the rows sit in the card's own padding, and
-              space - not a frame or a divider - separates them from the heading. */}
-          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-1 mt-6 sm:mt-8">
-            {[
-              { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
-              { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
-              { id: 'audit', label: isArabic ? 'سجل التدقيق المشفر' : L('Chained Audit Trail'), icon: FileCheck }
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id as any);
-                    requestAnimationFrame(() => {
-                      document.getElementById('privacy-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    });
-                  }}
-                  aria-pressed={isActive}
-                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-xl text-sm text-start leading-snug transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    isActive ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
-                  }`}
+        <div className="mt-9">
+          {[
+            { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
+            { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
+            { id: 'audit', label: isArabic ? 'سجل التدقيق المشفر' : L('Chained Audit Trail'), icon: FileCheck },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as any)}
+                aria-pressed={isActive}
+                className="noc-row min-h-[68px]"
+              >
+                <span
+                  className={`shrink-0 [&>svg]:w-5 [&>svg]:h-5 ${isActive ? 'text-[#E3C08A]' : 'text-[#8A857E]'}`}
+                  aria-hidden="true"
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+                  <Icon />
+                </span>
+                <span className="noc-row-title">{tab.label}</span>
+                {isActive && <span className="ms-auto w-1.5 h-1.5 rounded-full bg-[#E3C08A] shrink-0" aria-hidden="true" />}
+              </button>
+            );
+          })}
         </div>
 
-
-        {/* Tab 2: Self-Service Data Export */}
+{/* Tab 2: Self-Service Data Export */}
         {activeTab === 'export' && (
-          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex items-start gap-3">
-                  <span className="p-2.5 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1] shrink-0">
-                    <Download className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-lg font-bold pt-1.5">
-                    {isArabic ? 'تصدير البيانات الشخصية (GDPR - المادة 20)' : L('Self-Service Data Portability')}
-                  </h3>
-                </div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Download className="w-5 h-5 text-[#4B9FE1]" />
+                  {isArabic ? 'تصدير البيانات الشخصية (GDPR - المادة 20)' : L('Self-Service Data Portability')}
+                </h3>
                 <p className="text-xs text-slate-400 mt-1">
                   {isArabic
                     ? 'صدّر سجلّك الأكاديمي كامل: الحالة، المرحلة المعرفية، إتقان المفاهيم، المراجعة المتباعدة، والذاكرة المكانية في ملف JSON موقّع.'
@@ -399,16 +355,12 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 3: Cascade Erasure */}
         {activeTab === 'erasure' && (
-          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div>
-              <div className="flex items-start gap-3">
-                <span className="p-2.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-400 shrink-0">
-                  <Trash2 className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-bold text-rose-400 pt-1.5">
-                  {isArabic ? 'الحق في المحو الكامل (GDPR - المادة 17)' : L('Right to be Forgotten (Cascade Erasure)')}
-                </h3>
-              </div>
+              <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                {isArabic ? 'الحق في المحو الكامل (GDPR - المادة 17)' : L('Right to be Forgotten (Cascade Erasure)')}
+              </h3>
               <p className="text-xs text-slate-400 mt-1">
                 {isArabic
                   ? 'يمسح حالة الطالب نهائياً، ويعمّم الحذف على سجلات الأحداث، ويمسح ذاكرة العناصر المكانية، ويصدر إيصالاً مشفراً بالعملية.'
@@ -496,17 +448,13 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 4: Tamper-Resistant Audit Trail */}
         {activeTab === 'audit' && (
-          <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="flex items-start gap-3">
-                  <span className="p-2.5 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1] shrink-0">
-                    <FileCheck className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-lg font-bold pt-1.5">
-                    {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
-                  </h3>
-                </div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <FileCheck className="w-5 h-5 text-[#4B9FE1]" />
+                  {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
+                </h3>
                 <p className="text-xs text-slate-400 mt-1">
                   {L('Every security action is cryptographically chained to previous entries via SHA-256 block hashing.')}
                 </p>

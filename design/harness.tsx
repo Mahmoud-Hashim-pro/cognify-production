@@ -66,6 +66,21 @@ function Screen() {
   }
 }
 
+// Diagnostic: report which ancestor paints the field (dev-only).
+setTimeout(() => {
+  const el = document.elementFromPoint(200, 420);
+  const chain: string[] = [];
+  let n: Element | null = el;
+  while (n && n !== document.documentElement) {
+    const cs = getComputedStyle(n);
+    if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') {
+      chain.push(`${n.tagName}.${String((n as HTMLElement).className).slice(0, 70)} | ${cs.backgroundColor} | ${cs.backgroundImage.slice(0, 60)}`);
+    }
+    n = n.parentElement;
+  }
+  document.body.setAttribute('data-dbg', chain.join('  >>  '));
+}, 2500);
+
 createRoot(document.getElementById('stage')!).render(
   <React.StrictMode>
     <div style={{ width: 390, height: 844, overflow: 'hidden', background: '#08080A' }}>
