@@ -1667,3 +1667,29 @@ textarea:not(.vision-ref *):focus {
   border-radius: var(--rf-radius-card) !important;
   box-shadow: var(--rf-surface-shadow) !important;
 }
+
+/* Second pass: the surfaces that were not white to begin with.
+   - Cards that build their surface from slate-50/slate-100 instead of white.
+   - Cards that hard-code a navy token; the light adapter already rewrites those
+     backgrounds to white, so here they only need the same radius and shadow to
+     read as the same system.
+   Radius and shadow only; backgrounds and text stay where they are. */
+:root:not(.dark) :is(.bg-slate-50, .bg-slate-100).rounded-2xl.border,
+:root:not(.dark) :is(.bg-slate-50, .bg-slate-100).rounded-3xl.border {
+  border-color: var(--rf-surface-hairline) !important;
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
+
+:root:not(.dark) :is(.bg-\[\#112C4F\], .bg-\[\#17355C\], .bg-\[\#0E2745\], .bg-\[\#0D2542\]).rounded-2xl,
+:root:not(.dark) :is(.bg-\[\#112C4F\], .bg-\[\#17355C\], .bg-\[\#0E2745\], .bg-\[\#0D2542\]).rounded-3xl {
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
+
+/* Dialogs: same language. */
+:root:not(.dark) [role="dialog"].rounded-2xl,
+:root:not(.dark) [role="dialog"].rounded-3xl {
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.45) !important;
+}
