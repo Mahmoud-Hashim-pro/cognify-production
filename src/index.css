@@ -2605,3 +2605,21 @@ html.dark .rf-chrome.rf-chrome.rf-chrome {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* The glyph itself follows the control's ink. The button's colour was already
+   right; a glyph that carried its own text-white stayed white on the white bar. */
+.rf-chrome.rf-chrome.rf-chrome :is(svg, i),
+.rf-field-page header :is(svg, i) {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+/* The menu and the account initial are bare too - the last two boxes in the
+   icon row, and the initial is the one she has asked about three times. */
+.rf-chrome.rf-chrome.rf-chrome :is(button[aria-label*="navigation menu"], button[aria-label*="menu"], .rf-account-control),
+.rf-chrome.rf-chrome.rf-chrome .rf-account-control * {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

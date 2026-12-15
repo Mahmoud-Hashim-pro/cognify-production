@@ -1676,7 +1676,8 @@ export default function App() {
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
 
-        <PwaInstallPrompt language={profile?.language} />
+        {/* The install prompt is a card in the page flow, not a layer over it:
+            as a fixed overlay it painted on top of the tool cards on every screen. */}
         <ReadAloudSelection language={profile?.language} />
 
         {/* Mobile menu backdrop */}
@@ -1798,6 +1799,7 @@ export default function App() {
             aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
             className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
+            <PwaInstallPrompt language={profile?.language} />
             <Suspense
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#17212B] text-teal-400">
