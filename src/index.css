@@ -1868,28 +1868,19 @@ textarea:not(.vision-ref *):focus {
    #7C3AED is 5.70:1, so the whole ramp clears the floor at its lightest point
    without a scrim. The two radial blooms are the same colours at 95%, so they
    cannot lift the luminance above the lightest linear stop. */
-.rf-field {
+/* Nocturne field (Dec 2026): one near-black field with a single warm bloom at
+   the top. Same layer, same mechanism as before; the blue->violet ramp is gone,
+   because the system has one accent and no gradients. */
+.rf-field,
+.dark .rf-field {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: #4F46E5;
+  background-color: #08080A;
   background-image:
-    radial-gradient(120% 80% at 12% 0%, rgba(37, 99, 235, 0.95) 0%, rgba(37, 99, 235, 0) 70%),
-    radial-gradient(120% 80% at 88% 100%, rgba(124, 58, 237, 0.95) 0%, rgba(124, 58, 237, 0) 72%),
-    linear-gradient(155deg, #2563EB 0%, #4F46E5 48%, #7C3AED 100%);
-}
-
-/* Dark (Esraa: «حلو طبقه كمان عالغامق»): the same blue -> violet flow, one step
-   deeper than the light ramp instead of a near-black field. In dark the page IS
-   the field on the tool screens too, so muted text lands on it, not only white:
-   white 8.98-10.36:1, muted #BAC7D9 5.24-6.05:1 across the whole ramp. */
-.dark .rf-field {
-  background-color: #3730A3;
-  background-image:
-    radial-gradient(120% 80% at 12% 0%, rgba(30, 58, 138, 0.95) 0%, rgba(30, 58, 138, 0) 70%),
-    radial-gradient(120% 80% at 88% 100%, rgba(91, 33, 182, 0.95) 0%, rgba(91, 33, 182, 0) 72%),
-    linear-gradient(155deg, #1E3A8A 0%, #3730A3 48%, #5B21B6 100%);
+    radial-gradient(78% 30% at 50% 2%, rgba(236, 203, 152, 0.17), rgba(236, 203, 152, 0) 58%),
+    radial-gradient(54% 18% at 50% 10%, rgba(255, 216, 164, 0.08), rgba(8, 8, 10, 0) 70%);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -2657,3 +2648,827 @@ html.dark .rf-chrome.rf-chrome.rf-chrome {
   color: inherit !important;
   stroke: currentColor;
 }
+
+/* ==========================================================================
+   NOCTURNE — the app's single visual system (Dec 2026)
+   Near-black field, one champagne accent, one serif idea per screen,
+   no cards, no boxes, no gradients, hairlines only.
+   Everything below is unlayered on purpose: it must beat Tailwind utilities.
+   ========================================================================== */
+
+@theme {
+  /* Nocturne palette — the only colours the product uses. */
+  --color-noc-bg: #08080A;
+  --color-noc-surface: #0A0A0D;
+  --color-noc-surface-2: #0E0E12;
+  --color-noc-surface-3: #141419;
+  --color-noc-ink: #F8F5EF;
+  --color-noc-ink-2: #C4BEB5;   /* ~9:1 on #08080A */
+  --color-noc-ink-3: #A8A29A;   /* ~7:1 — secondary floor for low vision */
+  --color-noc-ink-4: #8A857E;   /* ~5.3:1 — labels only, never body */
+  --color-noc-accent: #E3C08A;
+  --color-noc-accent-press: #CBA76F;
+  --color-noc-accent-soft: rgba(227,192,138,.12);
+  --color-noc-hairline: rgba(245,241,234,.12);
+  --color-noc-hairline-accent: rgba(227,192,138,.42);
+  --color-noc-success: #7FD3A0;
+  --color-noc-danger: #E58F99;
+
+  /* Type */
+  --font-serif: "Instrument Serif", "Amiri", Georgia, serif;
+  --font-serif-ar: "Amiri", "Instrument Serif", Georgia, serif;
+
+  /* Radii — the product has no rounded boxes. Only pills and circles. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  /* Elevation — flat. Separation is a hairline, never a shadow. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+}
+
+html { color-scheme: dark; }
+
+body,
+:root:root:root #root {
+  background-color: #08080A !important;
+  color: #F8F5EF !important;
+}
+
+::selection { background: rgba(227,192,138,.26); color: #F8F5EF; }
+
+/* ── The one warm light in the app ─────────────────────────────────────── */
+.noc-bloom { position: relative; isolation: isolate; }
+:root:root:root .noc-bloom::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(78% 30% at 50% 4%, rgba(236,203,152,.17), rgba(236,203,152,0) 58%),
+    radial-gradient(54% 18% at 50% 12%, rgba(255,216,164,.08), rgba(8,8,10,0) 70%);
+}
+
+/* ── Surfaces: the old light/slate palette folds into one dark ladder ──── */
+.bg-white, .bg-white\/95, .bg-white\/80,
+.bg-slate-50, .bg-slate-100,
+.bg-bg-card, .bg-bg-main,
+:root:root:root .bg-\[\#f1f5f9\], .bg-\[\#F5F9FD\], .bg-\[\#ffffff\], .bg-\[\#FFFFFF\] {
+  background-color: #0A0A0D !important;
+}
+.bg-slate-200, .bg-\[\#DCE7F3\] { background-color: #0E0E12 !important; }
+.bg-slate-300 { background-color: #141419 !important; }
+.bg-slate-600, .bg-slate-700 { background-color: #17171D !important; }
+.bg-slate-800, .bg-slate-800\/60, .bg-slate-800\/80, .bg-slate-750 { background-color: #101014 !important; }
+.bg-slate-900, .bg-slate-950, .bg-black { background-color: #08080A !important; }
+
+/* Brand-blue literals fold to surface or accent depending on role */
+.bg-\[\#112C4F\], .bg-\[\#17355C\], .bg-\[\#0A2342\], .bg-\[\#24476F\],
+.bg-\[\#0B131E\], .bg-\[\#0A0C14\], .bg-\[\#0a0c14\], .bg-\[\#0E111D\], .bg-\[\#0e111d\],
+.bg-\[\#121524\], .bg-\[\#181C2E\] { background-color: #0E0E12 !important; }
+
+/* ── Text: two bright tiers, one secondary floor at ~7:1 ──────────────── */
+.text-slate-900, .text-black, .text-text-main, .text-\[\#0E1726\], .text-\[\#0F172A\] { color: #F8F5EF !important; }
+.text-white { color: #F8F5EF !important; }
+.text-slate-800, .text-slate-700 { color: #EDE9E1 !important; }
+.text-slate-600, .text-text-muted, .text-\[\#4B5C74\] { color: #C4BEB5 !important; }
+.text-slate-500, .text-slate-400, .text-faint { color: #A8A29A !important; }
+.text-slate-300, .text-slate-200 { color: #D6D0C7 !important; }
+
+/* ── Hairlines, never boxes ───────────────────────────────────────────── */
+.border-slate-100, .border-slate-200, .border-slate-300, .border-slate-400,
+.border-border, .border-border-2, .border-\[\#DCE7F3\], .border-\[\#C5D8EC\],
+:root:root:root .border-\[\#24476F\], .border-white\/10, .border-white\/20 {
+  border-color: rgba(245,241,234,.12) !important;
+}
+.border-slate-600, .border-slate-700, .border-slate-800, .border-slate-900 { border-color: rgba(245,241,234,.16) !important; }
+
+/* ── One accent: every cool hue in the old palette becomes champagne ──── */
+.text-sky-300, .text-sky-400, .text-sky-500,
+.text-blue-300, .text-blue-400, .text-blue-500, .text-blue-600,
+.text-indigo-300, .text-indigo-400, .text-indigo-500,
+.text-teal-300, .text-teal-400, .text-teal-500,
+.text-cyan-300, .text-cyan-400, .text-cyan-500,
+.text-violet-300, .text-violet-400, .text-violet-500,
+.text-purple-300, .text-purple-400, .text-purple-500,
+.text-primary, .text-accent, .text-rafiqi-primary, .text-rafiqi-indigo, .text-rafiqi-teal,
+:root:root:root .text-\[\#1769AA\], .text-\[\#0D4778\], .text-\[\#4B9FE1\], .text-\[\#0284C7\], .text-\[\#38BDF8\] {
+  color: #E3C08A !important;
+}
+
+.bg-sky-300, .bg-sky-400, .bg-sky-500,
+.bg-blue-300, .bg-blue-400, .bg-blue-500, .bg-blue-600,
+.bg-indigo-300, .bg-indigo-400, .bg-indigo-500,
+.bg-teal-300, .bg-teal-400, .bg-teal-500,
+.bg-cyan-300, .bg-cyan-400, .bg-cyan-500,
+.bg-violet-300, .bg-violet-400, .bg-violet-500,
+.bg-purple-300, .bg-purple-400, .bg-purple-500,
+.bg-primary, .bg-accent, .bg-rafiqi-primary, .bg-rafiqi-indigo, .bg-rafiqi-teal,
+.bg-rafiqi-primary-dark, .bg-rafiqi-primary-light, .bg-rafiqi-primary-muted,
+.bg-rafiqi-surface-dark, .bg-rafiqi-surface-elevated, .bg-rafiqi-bg-dark,
+:root:root:root .bg-\[\#1769AA\], .bg-\[\#0D4778\], .bg-\[\#4B9FE1\], .bg-\[\#0284C7\], .bg-\[\#38BDF8\] {
+  background-color: #0E0E12 !important;
+  color: #F8F5EF !important;
+}
+
+/* Filled accent buttons: champagne plate, near-black ink on it. */
+.bg-primary.text-white, .bg-accent.text-white, .bg-rafiqi-primary.text-white,
+:root:root:root .bg-\[\#1769AA\].text-white, .bg-slate-900.text-white {
+  background-color: #E3C08A !important;
+  color: #08080A !important;
+}
+:root:root:root .bg-rafiqi-primary-light, .bg-primary-soft, .bg-accent-soft, .bg-rafiqi-info-light {
+  background-color: rgba(227,192,138,.10) !important;
+  color: #E3C08A !important;
+}
+
+.border-sky-300, .border-sky-400, .border-blue-300, .border-blue-400, .border-blue-500,
+.border-indigo-400, .border-teal-400, .border-cyan-400, .border-violet-400,
+.border-primary, .border-accent, .border-rafiqi-primary,
+:root:root:root .border-\[\#1769AA\], .border-\[\#0D4778\] {
+  border-color: rgba(227,192,138,.38) !important;
+}
+
+/* Semantic states stay — an accessibility product cannot hide a failure. */
+.text-emerald-400, .text-emerald-500, .text-green-500, .text-rafiqi-success { color: #7FD3A0 !important; }
+.text-red-400, .text-red-500, .text-rose-400, .text-rose-500, .text-rafiqi-error { color: #E58F99 !important; }
+.bg-emerald-500, .bg-green-500 { background-color: #7FD3A0 !important; color: #08080A !important; }
+.bg-red-500, .bg-rose-500, .bg-rafiqi-error { background-color: #E58F99 !important; color: #08080A !important; }
+
+/* ── No gradients anywhere ────────────────────────────────────────────── */
+.bg-gradient-to-r, .bg-gradient-to-l, .bg-gradient-to-t, .bg-gradient-to-b,
+.bg-gradient-to-tr, .bg-gradient-to-tl, .bg-gradient-to-br, .bg-gradient-to-bl,
+.bg-linear-to-r, .bg-linear-to-l, .bg-linear-to-t, .bg-linear-to-b,
+.bg-linear-to-tr, .bg-linear-to-tl, .bg-linear-to-br, .bg-linear-to-bl,
+:root:root:root .bg-radial, .bg-conic {
+  background-image: none !important;
+}
+:root:root:root .rafiqi-aurora-bg {
+  background: #08080A !important;
+  background-image:
+    radial-gradient(78% 30% at 50% 2%, rgba(236,203,152,.16), rgba(236,203,152,0) 58%) !important;
+}
+:root:root:root .rafiqi-burgundy-hero {
+  background: #08080A !important;
+  background-image: radial-gradient(60% 40% at 50% 0%, rgba(236,203,152,.14), rgba(8,8,10,0) 70%) !important;
+}
+
+/* ── Shared surfaces become hairlines, not cards ──────────────────────── */
+.rafiqi-card, .rafiqi-card:hover, .dark .rafiqi-card, .dark .rafiqi-card:hover,
+:root:root:root .obsidian-card, .obsidian-card-interactive, .rf-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:root:root .glass-pill {
+  background: rgba(245,241,234,.04) !important;
+  border: 1px solid rgba(245,241,234,.12) !important;
+  border-radius: 999px !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.rafiqi-glow-primary, .rafiqi-glow-subtle, .rafiqi-glow-accent, .aurora-card-glow { box-shadow: none !important; filter: none !important; }
+
+/* ── Buttons: one hairline pill, one flat row — nothing else ──────────── */
+:root:root:root .rafiqi-btn-primary {
+  background: linear-gradient(180deg, rgba(227,192,138,.10), rgba(227,192,138,.045)) !important;
+  border: 1px solid rgba(227,192,138,.42) !important;
+  border-radius: 999px !important;
+  color: #F3E7D4 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+.rafiqi-btn-primary:hover { background: rgba(227,192,138,.16) !important; border-color: rgba(227,192,138,.62) !important; }
+:root:root:root .rafiqi-btn-secondary {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #C4BEB5 !important;
+  box-shadow: none !important;
+}
+.rafiqi-btn-secondary:hover { color: #F8F5EF !important; background: rgba(245,241,234,.04) !important; }
+
+/* ── Nocturne primitives ──────────────────────────────────────────────── */
+:root:root:root .noc-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -.012em;
+  line-height: 1.04;
+  color: #F8F5EF;
+}
+html[dir="rtl"] .noc-display {
+  font-family: var(--font-serif-ar);
+  letter-spacing: normal;
+  line-height: 1.42;
+}
+.noc-display-xl { font-size: 46px; line-height: 1.0; }
+.noc-display-l  { font-size: 36px; line-height: 1.14; }
+.noc-display-m  { font-size: 31px; line-height: 1.2; }
+html[dir="rtl"] .noc-display-xl { font-size: 44px; line-height: 1.42; }
+html[dir="rtl"] .noc-display-l  { font-size: 34px; line-height: 1.45; }
+
+:root:root:root .noc-eyebrow {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .27em;
+  text-transform: uppercase; color: rgba(227,192,138,.9);
+}
+html[dir="rtl"] .noc-eyebrow { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+.noc-sub { font-size: 16.5px; line-height: 1.55; color: #C4BEB5; }
+html[dir="rtl"] .noc-sub { line-height: 1.8; }
+
+.noc-meta { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #A8A29A; }
+html[dir="rtl"] .noc-meta { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+/* Rows: one hairline between, never a box around. */
+:root:root:root .noc-row {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 64px; width: 100%;
+  padding-block: 12px;
+  background: transparent; border: 0; border-radius: 0;
+  border-block-end: 1px solid rgba(245,241,234,.10);
+  text-align: start;
+}
+.noc-row:last-child { border-block-end: 0; }
+.noc-row:hover, .noc-row:focus-visible { background: rgba(245,241,234,.035); }
+.noc-row-title { font-size: 18px; font-weight: 500; color: #F8F5EF; line-height: 1.3; }
+html[dir="rtl"] .noc-row-title { font-size: 18px; }
+.noc-row-sub { font-size: 12.5px; font-weight: 400; color: #A8A29A; line-height: 1.5; margin-block-start: 3px; }
+
+/* The single primary action: a hairline pill. */
+:root:root:root .noc-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+  min-height: 58px; width: 100%; padding-inline: 22px;
+  border: 1px solid rgba(227,192,138,.42); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(227,192,138,.10), rgba(227,192,138,.045));
+  color: #F3E7D4; font-size: 16.5px; font-weight: 500;
+  box-shadow: none;
+}
+.noc-cta:hover { background: rgba(227,192,138,.16); border-color: rgba(227,192,138,.62); }
+
+/* Nav: champagne dot under the active item, nothing else moves. */
+:root:root:root .noc-nav-dot {
+  position: absolute; inset-inline-start: 50%; transform: translateX(-50%);
+  inset-block-end: -7px; width: 4px; height: 4px; border-radius: 50%;
+  background: #E3C08A;
+}
+
+/* Focus stays loud — this is an accessibility product. */
+:focus-visible {
+  outline: 2px solid #E3C08A !important;
+  outline-offset: 2px !important;
+}
+
+/* Nocturne: the semantic token names the app already uses now resolve to the
+   Nocturne palette, so any screen built on tokens follows without an edit. */
+@theme {
+  --color-bg-main: #08080A;
+  --color-bg-card: #0A0A0D;
+  --color-surface-2: #0E0E12;
+  --color-surface-3: #141419;
+  --color-text-main: #F8F5EF;
+  --color-text-muted: #C4BEB5;
+  --color-faint: #A8A29A;
+  --color-border: rgba(245,241,234,.12);
+  --color-border-2: rgba(245,241,234,.2);
+  --color-primary: #E3C08A;
+  --color-primary-press: #CBA76F;
+  --color-primary-soft: rgba(227,192,138,.12);
+  --color-secondary: #C4BEB5;
+  --color-accent: #E3C08A;
+  --color-accent-soft: rgba(227,192,138,.12);
+  --color-success: #7FD3A0;
+  --color-warning: #E3C08A;
+  --color-danger: #E58F99;
+  --color-danger-soft: rgba(229,143,153,.12);
+
+  --color-rafiqi-primary: #E3C08A;
+  --color-rafiqi-primary-dark: #CBA76F;
+  --color-rafiqi-primary-light: rgba(227,192,138,.12);
+  --color-rafiqi-primary-muted: rgba(227,192,138,.6);
+  --color-rafiqi-bg: #08080A;
+  --color-rafiqi-bg-dark: #08080A;
+  --color-rafiqi-surface-dark: #0A0A0D;
+  --color-rafiqi-surface-elevated: #0E0E12;
+  --color-rafiqi-border-dark: rgba(245,241,234,.12);
+  --color-rafiqi-success: #7FD3A0;
+  --color-rafiqi-warning: #E3C08A;
+  --color-rafiqi-error: #E58F99;
+  --color-rafiqi-indigo: #E3C08A;
+  --color-rafiqi-indigo-dark: #CBA76F;
+  --color-rafiqi-indigo-light: rgba(227,192,138,.6);
+  --color-rafiqi-teal: #E3C08A;
+  --color-rafiqi-teal-dark: #CBA76F;
+  --color-rafiqi-teal-light: rgba(227,192,138,.6);
+  --color-rafiqi-bg-light: #08080A;
+  --color-rafiqi-surface-light: #0A0A0D;
+  --color-rafiqi-text-primary: #F8F5EF;
+  --color-rafiqi-text-secondary: #C4BEB5;
+  --color-rafiqi-border-light: rgba(245,241,234,.12);
+  --color-rafiqi-text-dark-primary: #F8F5EF;
+  --color-rafiqi-text-dark-secondary: #C4BEB5;
+  --color-rafiqi-focus: #E3C08A;
+  --color-rafiqi-success-light: rgba(127,211,160,.12);
+  --color-rafiqi-success-text-light: #7FD3A0;
+  --color-rafiqi-success-dark: rgba(127,211,160,.12);
+  --color-rafiqi-success-text-dark: #7FD3A0;
+  --color-rafiqi-warning-light: rgba(227,192,138,.12);
+  --color-rafiqi-warning-text-light: #E3C08A;
+  --color-rafiqi-warning-dark: rgba(227,192,138,.12);
+  --color-rafiqi-warning-text-dark: #E3C08A;
+  --color-rafiqi-error-light: rgba(229,143,153,.12);
+  --color-rafiqi-error-text-light: #E58F99;
+  --color-rafiqi-error-dark: rgba(229,143,153,.12);
+  --color-rafiqi-error-text-dark: #E58F99;
+  --color-rafiqi-info-light: rgba(227,192,138,.12);
+  --color-rafiqi-info-text-light: #E3C08A;
+  --color-rafiqi-info-dark: rgba(227,192,138,.12);
+  --color-rafiqi-info-text-dark: #E3C08A;
+
+  --color-brand-warm: #08080A;
+  --color-brand-surface: #0A0A0D;
+  --color-brand-accent: #E3C08A;
+  --color-brand-accent-glow: rgba(227,192,138,.6);
+  --color-brand-calm: #7FD3A0;
+  --color-brand-burgundy: #CBA76F;
+  --color-brand-wine: #E3C08A;
+  --color-brand-ruby: #CBA76F;
+  --color-brand-gold: #E3C08A;
+  --color-brand-gold-glow: rgba(227,192,138,.6);
+}
+
+/* ── Nocturne: every cool hue, every shade, folds into the one accent ─────
+   Substring selectors on purpose: the app carries hundreds of hue utilities
+   across every shade, and the system says there is one accent, so they all
+   resolve to champagne (text/border) or to a flat surface (fills). */
+[class*="text-sky-"], [class*="text-blue-"], [class*="text-indigo-"],
+[class*="text-teal-"], [class*="text-cyan-"], [class*="text-violet-"],
+[class*="text-purple-"], [class*="text-fuchsia-"] { color: #E3C08A !important; }
+
+[class*="bg-sky-"], [class*="bg-blue-"], [class*="bg-indigo-"],
+[class*="bg-teal-"], [class*="bg-cyan-"], [class*="bg-violet-"],
+[class*="bg-purple-"], [class*="bg-fuchsia-"],
+[class*="bg-amber-"], [class*="bg-yellow-"] { background-color: #0E0E12 !important; }
+
+[class*="border-sky-"], [class*="border-blue-"], [class*="border-indigo-"],
+[class*="border-teal-"], [class*="border-cyan-"], [class*="border-violet-"],
+[class*="border-purple-"], [class*="border-fuchsia-"],
+[class*="border-amber-"], [class*="border-yellow-"] { border-color: rgba(227,192,138,.32) !important; }
+
+[class*="ring-sky-"], [class*="ring-blue-"], [class*="ring-indigo-"],
+[class*="ring-teal-"], [class*="ring-cyan-"], [class*="ring-violet-"],
+[class*="ring-purple-"] { --tw-ring-color: rgba(227,192,138,.45) !important; }
+
+[class*="from-sky-"], [class*="from-blue-"], [class*="from-indigo-"], [class*="from-teal-"],
+[class*="from-cyan-"], [class*="from-violet-"], [class*="from-purple-"],
+[class*="via-sky-"], [class*="via-blue-"], [class*="via-indigo-"], [class*="via-teal-"],
+[class*="to-sky-"], [class*="to-blue-"], [class*="to-indigo-"], [class*="to-teal-"],
+:root:root:root [class*="to-cyan-"], [class*="to-violet-"], [class*="to-purple-"] {
+  --tw-gradient-from: transparent !important;
+  --tw-gradient-via: transparent !important;
+  --tw-gradient-to: transparent !important;
+}
+
+/* Old coloured tiles keep their shape but lose their colour: a hairline, no fill. */
+[class*="bg-teal-6"], [class*="bg-sky-7"], [class*="bg-indigo-7"],
+:root:root:root [class*="bg-emerald-6"], [class*="bg-blue-7"] {
+  background-color: #0A0A0D !important;
+  border: 1px solid rgba(245,241,234,.12) !important;
+  color: #F8F5EF !important;
+}
+
+/* ── Nocturne: the page-level rules ─────────────────────────────────────── */
+body, #root { background-image: none !important; }
+
+/* The one serif idea on a screen is its h1. */
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -.012em;
+  line-height: 1.08;
+}
+html[dir="rtl"] h1 {
+  font-family: var(--font-serif-ar);
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+/* Primary actions are a hairline pill, never a filled slab. */
+button[class*="bg-[#1769AA]"], button[class*="bg-[#0D4778]"], button[class*="bg-[#4B9FE1]"],
+button[class*="bg-sky-"], button[class*="bg-blue-"], button[class*="bg-teal-"],
+button[class*="bg-indigo-"], button[class*="bg-cyan-"],
+:root:root:root a[class*="bg-[#1769AA]"], a[class*="bg-[#0D4778]"] {
+  background: rgba(227,192,138,.12) !important;
+  border: 1px solid rgba(227,192,138,.55) !important;
+  border-radius: 999px !important;
+  color: #F5E8D2 !important;
+  box-shadow: none !important;
+}
+button[class*="bg-[#1769AA]"]:hover, button[class*="bg-[#0D4778]"]:hover,
+button[class*="bg-sky-"]:hover, button[class*="bg-blue-"]:hover, button[class*="bg-teal-"]:hover,
+:root:root:root button[class*="bg-indigo-"]:hover {
+  background: rgba(227,192,138,.2) !important;
+  border-color: rgba(227,192,138,.75) !important;
+}
+
+/* No boxes: panel containers lose their fill and their frame. */
+[class*="rounded-2xl"][class*="border"]:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]),
+:root:root:root [class*="rounded-3xl"][class*="border"]:not([role="dialog"]):not([role="alertdialog"]):not([aria-modal="true"]) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Fields are a line, not a box. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+textarea, select {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-block-end: 1px solid rgba(245,241,234,.18) !important;
+  border-radius: 0 !important;
+  color: #F8F5EF !important;
+  box-shadow: none !important;
+}
+input::placeholder, textarea::placeholder { color: #8A857E !important; }
+
+/* ── Nocturne: the literal hexes the app paints by hand fold into the system ──
+   Arbitrary Tailwind values cannot be reached by a theme token, so each
+   brand hex the codebase still carries is remapped here once. */
+[class*="bg-[#1769AA]"] { background-color: #0A0A0D !important }
+[class*="border-[#1769AA]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#1769AA]"] { color: #E3C08A !important }
+[class*="ring-[#1769AA]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#1769AA]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#1769AA]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#1769AA]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#1769AA]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#1769AA]"] { box-shadow: none !important }
+[class*="bg-[#4B9FE1]"] { background-color: #0A0A0D !important }
+[class*="border-[#4B9FE1]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#4B9FE1]"] { color: #E3C08A !important }
+[class*="ring-[#4B9FE1]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#4B9FE1]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#4B9FE1]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#4B9FE1]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#4B9FE1]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#4B9FE1]"] { box-shadow: none !important }
+[class*="bg-[#24476F]"] { background-color: #0A0A0D !important }
+[class*="border-[#24476F]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#24476F]"] { color: #E3C08A !important }
+[class*="ring-[#24476F]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#24476F]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#24476F]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#24476F]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#24476F]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#24476F]"] { box-shadow: none !important }
+[class*="bg-[#16395E]"] { background-color: #0A0A0D !important }
+[class*="border-[#16395E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#16395E]"] { color: #E3C08A !important }
+[class*="ring-[#16395E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#16395E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#16395E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#16395E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#16395E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#16395E]"] { box-shadow: none !important }
+[class*="bg-[#0A2342]"] { background-color: #0A0A0D !important }
+[class*="border-[#0A2342]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0A2342]"] { color: #E3C08A !important }
+[class*="ring-[#0A2342]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0A2342]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0A2342]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0A2342]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0A2342]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0A2342]"] { box-shadow: none !important }
+[class*="bg-[#112C4F]"] { background-color: #0A0A0D !important }
+[class*="border-[#112C4F]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#112C4F]"] { color: #E3C08A !important }
+[class*="ring-[#112C4F]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#112C4F]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#112C4F]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#112C4F]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#112C4F]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#112C4F]"] { box-shadow: none !important }
+[class*="bg-[#17355C]"] { background-color: #0A0A0D !important }
+[class*="border-[#17355C]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#17355C]"] { color: #E3C08A !important }
+[class*="ring-[#17355C]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#17355C]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#17355C]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#17355C]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#17355C]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#17355C]"] { box-shadow: none !important }
+[class*="bg-[#0D4778]"] { background-color: #0A0A0D !important }
+[class*="border-[#0D4778]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0D4778]"] { color: #E3C08A !important }
+[class*="ring-[#0D4778]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0D4778]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0D4778]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0D4778]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0D4778]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0D4778]"] { box-shadow: none !important }
+[class*="bg-[#07558A]"] { background-color: #0A0A0D !important }
+[class*="border-[#07558A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#07558A]"] { color: #E3C08A !important }
+[class*="ring-[#07558A]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#07558A]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#07558A]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#07558A]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#07558A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#07558A]"] { box-shadow: none !important }
+[class*="bg-[#082344]"] { background-color: #0A0A0D !important }
+[class*="border-[#082344]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#082344]"] { color: #E3C08A !important }
+[class*="ring-[#082344]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#082344]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#082344]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#082344]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#082344]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#082344]"] { box-shadow: none !important }
+[class*="bg-[#33404E]"] { background-color: #0A0A0D !important }
+[class*="border-[#33404E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#33404E]"] { color: #E3C08A !important }
+[class*="ring-[#33404E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#33404E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#33404E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#33404E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#33404E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#33404E]"] { box-shadow: none !important }
+[class*="bg-[#0D2542]"] { background-color: #0A0A0D !important }
+[class*="border-[#0D2542]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0D2542]"] { color: #E3C08A !important }
+[class*="ring-[#0D2542]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0D2542]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0D2542]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0D2542]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0D2542]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0D2542]"] { box-shadow: none !important }
+[class*="bg-[#092747]"] { background-color: #0A0A0D !important }
+[class*="border-[#092747]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#092747]"] { color: #E3C08A !important }
+[class*="ring-[#092747]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#092747]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#092747]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#092747]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#092747]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#092747]"] { box-shadow: none !important }
+[class*="bg-[#0A96A5]"] { background-color: #0A0A0D !important }
+[class*="border-[#0A96A5]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0A96A5]"] { color: #E3C08A !important }
+[class*="ring-[#0A96A5]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0A96A5]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0A96A5]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0A96A5]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0A96A5]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0A96A5]"] { box-shadow: none !important }
+[class*="bg-[#0878BD]"] { background-color: #0A0A0D !important }
+[class*="border-[#0878BD]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0878BD]"] { color: #E3C08A !important }
+[class*="ring-[#0878BD]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0878BD]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0878BD]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0878BD]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0878BD]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0878BD]"] { box-shadow: none !important }
+[class*="bg-[#0A203A]"] { background-color: #0A0A0D !important }
+[class*="border-[#0A203A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0A203A]"] { color: #E3C08A !important }
+[class*="ring-[#0A203A]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0A203A]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0A203A]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0A203A]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0A203A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0A203A]"] { box-shadow: none !important }
+[class*="bg-[#17212B]"] { background-color: #0A0A0D !important }
+[class*="border-[#17212B]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#17212B]"] { color: #E3C08A !important }
+[class*="ring-[#17212B]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#17212B]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#17212B]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#17212B]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#17212B]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#17212B]"] { box-shadow: none !important }
+[class*="bg-[#1E3A8A]"] { background-color: #0A0A0D !important }
+[class*="border-[#1E3A8A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#1E3A8A]"] { color: #E3C08A !important }
+[class*="ring-[#1E3A8A]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#1E3A8A]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#1E3A8A]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#1E3A8A]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#1E3A8A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#1E3A8A]"] { box-shadow: none !important }
+[class*="bg-[#3730A3]"] { background-color: #0A0A0D !important }
+[class*="border-[#3730A3]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#3730A3]"] { color: #E3C08A !important }
+[class*="ring-[#3730A3]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#3730A3]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#3730A3]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#3730A3]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#3730A3]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#3730A3]"] { box-shadow: none !important }
+[class*="bg-[#5B21B6]"] { background-color: #0A0A0D !important }
+[class*="border-[#5B21B6]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#5B21B6]"] { color: #E3C08A !important }
+[class*="ring-[#5B21B6]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#5B21B6]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#5B21B6]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#5B21B6]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#5B21B6]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#5B21B6]"] { box-shadow: none !important }
+[class*="bg-[#0B0F14]"] { background-color: #0A0A0D !important }
+[class*="border-[#0B0F14]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0B0F14]"] { color: #E3C08A !important }
+[class*="ring-[#0B0F14]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0B0F14]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0B0F14]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0B0F14]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0B0F14]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0B0F14]"] { box-shadow: none !important }
+[class*="bg-[#0B131E]"] { background-color: #0A0A0D !important }
+[class*="border-[#0B131E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0B131E]"] { color: #E3C08A !important }
+[class*="ring-[#0B131E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0B131E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0B131E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0B131E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0B131E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0B131E]"] { box-shadow: none !important }
+[class*="bg-[#131E2E]"] { background-color: #0A0A0D !important }
+[class*="border-[#131E2E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#131E2E]"] { color: #E3C08A !important }
+[class*="ring-[#131E2E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#131E2E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#131E2E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#131E2E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#131E2E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#131E2E]"] { box-shadow: none !important }
+[class*="bg-[#1A283D]"] { background-color: #0A0A0D !important }
+[class*="border-[#1A283D]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#1A283D]"] { color: #E3C08A !important }
+[class*="ring-[#1A283D]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#1A283D]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#1A283D]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#1A283D]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#1A283D]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#1A283D]"] { box-shadow: none !important }
+[class*="bg-[#22354E]"] { background-color: #0A0A0D !important }
+[class*="border-[#22354E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#22354E]"] { color: #E3C08A !important }
+[class*="ring-[#22354E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#22354E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#22354E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#22354E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#22354E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#22354E]"] { box-shadow: none !important }
+[class*="bg-[#334E72]"] { background-color: #0A0A0D !important }
+[class*="border-[#334E72]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#334E72]"] { color: #E3C08A !important }
+[class*="ring-[#334E72]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#334E72]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#334E72]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#334E72]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#334E72]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#334E72]"] { box-shadow: none !important }
+[class*="bg-[#0F172A]"] { background-color: #0A0A0D !important }
+[class*="border-[#0F172A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0F172A]"] { color: #E3C08A !important }
+[class*="ring-[#0F172A]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0F172A]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0F172A]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0F172A]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0F172A]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0F172A]"] { box-shadow: none !important }
+[class*="bg-[#1E293B]"] { background-color: #0A0A0D !important }
+[class*="border-[#1E293B]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#1E293B]"] { color: #E3C08A !important }
+[class*="ring-[#1E293B]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#1E293B]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#1E293B]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#1E293B]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#1E293B]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#1E293B]"] { box-shadow: none !important }
+[class*="bg-[#0E111D]"] { background-color: #0A0A0D !important }
+[class*="border-[#0E111D]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0E111D]"] { color: #E3C08A !important }
+[class*="ring-[#0E111D]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0E111D]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0E111D]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0E111D]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0E111D]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0E111D]"] { box-shadow: none !important }
+[class*="bg-[#121524]"] { background-color: #0A0A0D !important }
+[class*="border-[#121524]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#121524]"] { color: #E3C08A !important }
+[class*="ring-[#121524]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#121524]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#121524]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#121524]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#121524]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#121524]"] { box-shadow: none !important }
+[class*="bg-[#181C2E]"] { background-color: #0A0A0D !important }
+[class*="border-[#181C2E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#181C2E]"] { color: #E3C08A !important }
+[class*="ring-[#181C2E]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#181C2E]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#181C2E]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#181C2E]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#181C2E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#181C2E]"] { box-shadow: none !important }
+[class*="bg-[#0E1626]"] { background-color: #0A0A0D !important }
+[class*="border-[#0E1626]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#0E1626]"] { color: #E3C08A !important }
+[class*="ring-[#0E1626]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#0E1626]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#0E1626]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#0E1626]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#0E1626]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#0E1626]"] { box-shadow: none !important }
+[class*="bg-[#101B2C]"] { background-color: #0A0A0D !important }
+[class*="border-[#101B2C]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#101B2C]"] { color: #E3C08A !important }
+[class*="ring-[#101B2C]"] { --tw-ring-color: rgba(227,192,138,.45) !important }
+[class*="from-[#101B2C]"] { --tw-gradient-from: transparent !important }
+[class*="via-[#101B2C]"] { --tw-gradient-via: transparent !important }
+[class*="to-[#101B2C]"] { --tw-gradient-to: transparent !important }
+[class*="divide-[#101B2C]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="shadow-[#101B2C]"] { box-shadow: none !important }
+[class*="text-[#38BDF8]"] { color: #E3C08A !important }
+[class*="bg-[#38BDF8]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#38BDF8]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#7DD3FC]"] { color: #E3C08A !important }
+[class*="bg-[#7DD3FC]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#7DD3FC]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#60A5FA]"] { color: #E3C08A !important }
+[class*="bg-[#60A5FA]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#60A5FA]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#93C5FD]"] { color: #E3C08A !important }
+[class*="bg-[#93C5FD]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#93C5FD]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#22D3EE]"] { color: #E3C08A !important }
+[class*="bg-[#22D3EE]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#22D3EE]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#2DD4BF]"] { color: #E3C08A !important }
+[class*="bg-[#2DD4BF]"] { background-color: rgba(227,192,138,.12) !important }
+[class*="border-[#2DD4BF]"] { border-color: rgba(227,192,138,.4) !important }
+[class*="text-[#F8FAFC]"] { color: #F8F5EF !important }
+[class*="bg-[#F8FAFC]"] { background-color: #0E0E12 !important }
+[class*="border-[#F8FAFC]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#F4F7FB]"] { color: #F8F5EF !important }
+[class*="bg-[#F4F7FB]"] { background-color: #0E0E12 !important }
+[class*="border-[#F4F7FB]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#F5F8FF]"] { color: #F8F5EF !important }
+[class*="bg-[#F5F8FF]"] { background-color: #0E0E12 !important }
+[class*="border-[#F5F8FF]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#FFFFFF]"] { color: #F8F5EF !important }
+[class*="bg-[#FFFFFF]"] { background-color: #0E0E12 !important }
+[class*="border-[#FFFFFF]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#B9CDE3]"] { color: #C4BEB5 !important }
+[class*="bg-[#B9CDE3]"] { background-color: #0E0E12 !important }
+[class*="border-[#B9CDE3]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#A9C4DD]"] { color: #C4BEB5 !important }
+[class*="bg-[#A9C4DD]"] { background-color: #0E0E12 !important }
+[class*="border-[#A9C4DD]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#B8C7D9]"] { color: #C4BEB5 !important }
+[class*="bg-[#B8C7D9]"] { background-color: #0E0E12 !important }
+[class*="border-[#B8C7D9]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#CBD5E1]"] { color: #C4BEB5 !important }
+[class*="bg-[#CBD5E1]"] { background-color: #0E0E12 !important }
+[class*="border-[#CBD5E1]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#94A3B8]"] { color: #A8A29A !important }
+[class*="bg-[#94A3B8]"] { background-color: #0E0E12 !important }
+[class*="border-[#94A3B8]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#64748B]"] { color: #A8A29A !important }
+[class*="bg-[#64748B]"] { background-color: #0E0E12 !important }
+[class*="border-[#64748B]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#475569]"] { color: #A8A29A !important }
+[class*="bg-[#475569]"] { background-color: #0E0E12 !important }
+[class*="border-[#475569]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#8A857E]"] { color: #8A857E !important }
+[class*="bg-[#8A857E]"] { background-color: #0E0E12 !important }
+[class*="border-[#8A857E]"] { border-color: rgba(245,241,234,.12) !important }
+[class*="text-[#C43D4D]"] { color: #E58F99 !important }
+[class*="bg-[#C43D4D]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#C43D4D]"] { border-color: rgba(229,143,153,.4) !important }
+[class*="text-[#4A1224]"] { color: #E58F99 !important }
+[class*="bg-[#4A1224]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#4A1224]"] { border-color: rgba(229,143,153,.4) !important }
+[class*="text-[#FFA4A4]"] { color: #E58F99 !important }
+[class*="bg-[#FFA4A4]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#FFA4A4]"] { border-color: rgba(229,143,153,.4) !important }
+[class*="text-[#E11D48]"] { color: #E58F99 !important }
+[class*="bg-[#E11D48]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#E11D48]"] { border-color: rgba(229,143,153,.4) !important }
+[class*="text-[#9F1239]"] { color: #E58F99 !important }
+[class*="bg-[#9F1239]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#9F1239]"] { border-color: rgba(229,143,153,.4) !important }
+[class*="text-[#F87171]"] { color: #E58F99 !important }
+[class*="bg-[#F87171]"] { background-color: rgba(229,143,153,.12) !important }
+[class*="border-[#F87171]"] { border-color: rgba(229,143,153,.4) !important }
