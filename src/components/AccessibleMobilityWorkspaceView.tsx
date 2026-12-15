@@ -603,7 +603,9 @@ export default function AccessibleMobilityWorkspaceView({
                 }}
                 /* One card surface, no fill in any state: the open tool is
                    weight and ink. */
-                className="rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0"
+                className={`rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0 ${
+                  idx === tools.length - 1 && tools.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''
+                }`}
               >
                 <span className="relative shrink-0">
                   <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`}>
