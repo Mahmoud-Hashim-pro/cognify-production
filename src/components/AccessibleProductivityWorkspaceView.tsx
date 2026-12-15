@@ -808,7 +808,7 @@ export default function AccessibleProductivityWorkspaceView({
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Productivity Workspace Tools', 'أدوات مساحة الإنتاجية')}
-        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
+        className="px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (same organization as the home hub) */}
         <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
@@ -825,18 +825,16 @@ export default function AccessibleProductivityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border ${
-                  isActive
-                    ? 'bg-[#1769AA]/20 border-[#1769AA]/60 text-white'
-                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
-                }`}
+                /* The home page's card, the same class and the same resolved
+                   value. No fill in any state: the open tool is weight and ink. */
+                className="rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0"
               >
                 <span className="relative shrink-0">
                   <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold text-white' : 'font-bold text-[#E2E8F0]'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
                 <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>

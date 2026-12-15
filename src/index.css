@@ -1807,22 +1807,11 @@ textarea:not(.vision-ref *):focus {
 /* Removed: the per-page .rf-wash layer. The field is app chrome on <body>
    now (see ONE PAGE FIELD at the end of this file), so no screen paints its own. */
 
+/* .rf-card-glass is the home page's card class. Its values are declared once,
+   together with .rf-card-surface (see THE ONE CARD SURFACE near the end of this
+   file), so the two names cannot drift into a close match. */
 .rf-card-glass {
-  background-color: rgba(255, 255, 255, 0.94);
-  border: 1px solid transparent;
   border-radius: var(--rf-radius-card);
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.10),
-    0 10px 24px -12px rgba(15, 23, 42, 0.18);
-  backdrop-filter: blur(10px);
-}
-
-.dark .rf-card-glass {
-  background-color: rgba(38, 50, 63, 0.94);
-  border-color: transparent;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 18px 40px -26px rgba(99, 102, 241, 0.35);
 }
 
 /* Icon tiles and the primary action: #2563EB -> #7C3AED keeps white text at
@@ -2322,7 +2311,12 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    glass in dark, same shadow, own ink. The install banner uses it too, so
    nothing is a shape without a surface.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-card-surface {
+/* The home page's card class and the alias the tool screens use, in one rule, so
+   their resolved value is the same by construction - fill, shadow and ink.
+   Repeated three times on purpose: the legacy dark adapters further up this file
+   paint panel tokens with !important at a higher specificity. */
+.rf-card-glass.rf-card-glass.rf-card-glass,
+.rf-card-surface.rf-card-surface.rf-card-surface {
   background-color: rgba(255, 255, 255, 0.94) !important;
   background-image: none !important;
   color: #0B1220 !important;
@@ -2331,14 +2325,16 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   backdrop-filter: blur(10px);
 }
 
-.dark .rf-card-surface {
+.dark .rf-card-glass.rf-card-glass.rf-card-glass,
+.dark .rf-card-surface.rf-card-surface.rf-card-surface {
   background-color: rgba(38, 50, 63, 0.94) !important;
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
 
-.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time) {
+.rf-card-glass :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]),
+.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]) {
   color: inherit !important;
 }
 
@@ -2447,8 +2443,8 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
    its own segmented control keep their design.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]),
-.rf-field-page :is([role="tab"], [role="radio"]) {
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface),
+.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface) {
   background-color: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
@@ -2458,7 +2454,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 
 .rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
   [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
-) {
+):not(.rf-card-surface) {
   font-weight: 600 !important;
   opacity: 0.9;
 }
@@ -2467,4 +2463,35 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 .rf-field-page :is([role="tablist"], [role="radiogroup"]) {
   border-top-color: transparent !important;
   border-bottom-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE CARD SURFACE, WHATEVER TOKEN THE PANEL WAS BUILT WITH
+   (Esraa: the six tool cards on Work & Create were visibly darker than the home
+   page's cards. They were not on the card token at all: the panel token mapping
+   above only covered fifteen of the dark navy fills the screens were built with,
+   and the rest fell through to the legacy adapter or to their own opaque colour.)
+
+   So the remaining panel tokens resolve to the same value as .rf-card-surface -
+   the home page's grey at 94%, the same shadow, the home card's ink. Limited to
+   block elements (a div, section, article, form, list) so an accent-filled
+   button or badge keeps its own colour, and to the field so the restored
+   sign-in screen is untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
+    [class*="bg-[#1A232E]"], [class*="bg-[#0B2A4A]"], [class*="bg-[#17212B]"],
+    [class*="bg-[#111622]"], [class*="bg-[#24344D]"], [class*="bg-[#102035]"],
+    [class*="bg-[#142338]"], [class*="bg-[#1E2F48]"], [class*="bg-[#232F3C]"],
+    [class*="bg-[#161A30]"], [class*="bg-[#181D36]"], [class*="bg-[#14182B]"],
+    [class*="bg-[#09101A]"], [class*="bg-[#121B1E]"], [class*="bg-[#162327]"],
+    [class*="bg-[#171E2E]"], [class*="bg-[#1E2E44]"], [class*="bg-[#0E1621]"]
+  ):not(
+    [role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *,
+    [role="listbox"], [aria-modal="true"], [aria-modal="true"] *,
+    [class*="bg-[#1769AA]"], [class*="bg-gradient"]
+  ) {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
