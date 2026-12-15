@@ -1974,3 +1974,67 @@ textarea:not(.vision-ref *):focus {
   background-color: transparent !important;
   border-color: transparent !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   APP CHROME BELONGS TO THE PAGE
+   (Esraa: «خلي الشريط اللي فوق بردو نفس الالوان», then «وده» for the drawer)
+
+   The header bar, the sidebar rail and the mobile drawer stop painting their own
+   slab: the field runs through them, text and icons are white, and every control
+   keeps a visible boundary as a translucent surface with a white edge. Accent
+   controls (new chat, active theme button) keep their accent; the destructive
+   action keeps a rose edge instead of a red slab.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome {
+  /* Ink wash over the field: white text 7.7:1 on the light ramp's lightest stop and
+     11.6:1 on the dark ramp's darkest; the white edge holds 3.5:1 against the wash
+     it outlines, so a control boundary reads as a boundary. */
+  --rf-chrome-fill: rgba(15, 23, 42, 0.30);
+  --rf-chrome-line: rgba(255, 255, 255, 0.55);
+  --rf-chrome-active: rgba(15, 23, 42, 0.45);
+}
+
+.rf-chrome.rf-chrome.rf-chrome {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome :where(span, p, h1, h2, h3, h4, h5, h6, label, strong, small, time, li, dt, dd) {
+  color: #FFFFFF !important;
+}
+
+/* Neutral controls and rows: a boundary you can see, on the page's colours. */
+.rf-chrome.rf-chrome.rf-chrome
+  :is(button, a, [role="button"], [role="tab"], select, input, textarea):not(
+    [class*="bg-[#1769AA]"], [class*="bg-[#0D4778]"], [class*="bg-indigo"],
+    [class*="bg-rafiqi-primary"], [class*="bg-primary"], [class*="bg-accent"], [class*="bg-gradient"]
+  ) {
+  background-color: var(--rf-chrome-fill) !important;
+  border-color: var(--rf-chrome-line) !important;
+  color: #FFFFFF !important;
+}
+
+/* Slabs inside the chrome (account chip, nav rows, drawers' own cards). */
+.rf-chrome.rf-chrome.rf-chrome
+  :is([class*=" bg-[#112C4F]"], [class*=" bg-[#0E2745]"], [class*=" bg-[#17355C]"],
+      [class*=" bg-[#0E1621]"], [class*=" bg-white"], [class*=" bg-slate-50"]) {
+  background-color: var(--rf-chrome-fill) !important;
+  border-color: var(--rf-chrome-line) !important;
+}
+
+/* The selected conversation row. */
+.rf-chrome.rf-chrome.rf-chrome :is([class*="bg-[#1769AA]/20"], [class*="bg-[#1769AA]/10"]) {
+  background-color: var(--rf-chrome-active) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Destructive: white label (a red label cannot reach 4.5:1 on a saturated blue
+   field) carried by a rose edge and a rose wash, not a red slab. */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome :is(button, a, span)[class*="text-rose"] {
+  color: #FFFFFF !important;
+  background-color: rgba(244, 63, 94, 0.35) !important;
+  border-color: rgba(255, 205, 210, 0.90) !important;
+}
