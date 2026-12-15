@@ -511,10 +511,12 @@ export default function AccessibleMobilityWorkspaceView({
       <aside
         role="alert"
         aria-label={localize(profile.language, 'Orientation & Mobility Safety Advisory', 'إشعار السلامة والأمان الحركي')}
-        className="bg-sky-500/10 border-b border-sky-400/70 px-4 sm:px-6 py-2.5 text-xs text-sky-200"
+        /* A notice is a surface, not an accent: the same card grey as every other
+           card, with its own margin and radius instead of a full-bleed band. */
+        className="rf-card-surface mx-3 sm:mx-6 my-3 rounded-2xl px-4 py-3 text-xs"
       >
-        <div className="max-w-7xl mx-auto flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-[#1769AA] dark:text-[#64B5EF] shrink-0 mt-0.5" />
           {/* Safety text is shown in full, never clamped: a truncated warning reads
               as a broken banner and a safety advisory must not look optional. */}
           <p className="flex-1 min-w-0 leading-relaxed font-semibold">
@@ -526,7 +528,7 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── SUB-NAV: 7 ACCESSIBLE MOBILITY TABS ── */}
       <nav
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
-        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
+        className="px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (Esraa: كل الكروت تبقى زي بعضها، مفيش صغير وكبير) */}
         <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">

@@ -2561,3 +2561,77 @@ html.dark .rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [r
   color: #F8FAFC !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE CHROME SURFACE, AND THE ICONS ARE NOT BOXES
+   (Esraa: the icon row sat on the raw field while the row below it was card
+   grey - two systems on one screen. And the icons disagreed: menu, back, the
+   overflow and the account initial were each in a filled box, sun/moon/laptop
+   were bare, and the search circle read as a selected control.)
+
+   So the header is a card surface like every other surface, with the body's ink
+   for its theme, and every control in it is bare: no fill, no circle, no edge,
+   no shadow. Equal weight, ink only. The account initial keeps no box at all.
+   ═══════════════════════════════════════════════════════════════════════════ */
+header.rf-chrome.rf-chrome.rf-chrome {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  --rf-chrome-ink: #0B1220;
+  --rf-chrome-fill: rgba(15, 23, 42, 0.06);
+  --rf-chrome-line: rgba(15, 23, 42, 0.12);
+  --rf-chrome-active: rgba(15, 23, 42, 0.10);
+  --rf-chrome-active-line: rgba(15, 23, 42, 0.18);
+  color: #0B1220 !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+html.dark header.rf-chrome.rf-chrome.rf-chrome {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  --rf-chrome-ink: #F8FAFC;
+  --rf-chrome-fill: rgba(255, 255, 255, 0.06);
+  --rf-chrome-line: rgba(255, 255, 255, 0.14);
+  --rf-chrome-active: rgba(255, 255, 255, 0.10);
+  --rf-chrome-active-line: rgba(255, 255, 255, 0.18);
+  color: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Every control in the header is bare - the glass box the header used to give
+   its buttons is gone, and with it the search circle that read as selected. */
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
+    [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#112C4F]"],
+    button[class*="border-slate-200"], button[class*="border-[#24476F]"],
+    button[class*="rounded-xl"][class*="border"], button[class*="rounded-full"][class*="border"]
+  ):not([class*="bg-[#1769AA]"], [class*="bg-gradient"], .rf-account-control) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A NOTICE IS A SURFACE, NOT AN ACCENT
+   (Esraa, Mobility & Places: the safety advisory was the only blue surface on the
+   page, full-bleed with no radius and its first glyph against the screen edge.)
+
+   Any advisory or alert band inside the field takes the card surface, with a
+   margin and the card's radius. Nothing that is a notice is painted with the
+   accent.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(aside, section, div)[role="alert"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  color: #0B1220 !important;
+  border: 0 !important;
+  border-radius: var(--rf-radius-card, 1.5rem);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+  margin-inline: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+html.dark .rf-field-page :is(aside, section, div)[role="alert"] {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
