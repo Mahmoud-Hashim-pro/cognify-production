@@ -1635,8 +1635,11 @@ textarea:not(.vision-ref *):focus {
 :root {
   --rf-surface-page: #F5F9FD;
   --rf-surface-card: #FFFFFF;
-  --rf-surface-hairline: #E9EFF6;
-  --rf-surface-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.30);
+  /* Visible on BOTH the white card and the #F1F5F9 page: #E9EFF6 was 1.1:1
+     against the page and disappeared. Two-part shadow — a tight contact layer so
+     the edge registers at laptop size, plus a soft ambient layer for depth. */
+  --rf-surface-hairline: #D6E1EC;
+  --rf-surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 24px -14px rgba(15, 23, 42, 0.22);
   --rf-radius-card: 24px;
   --rf-accent: #0284C7;
   --rf-accent-strong: #0369A1;
@@ -1692,4 +1695,97 @@ textarea:not(.vision-ref *):focus {
 :root:not(.dark) [role="dialog"].rounded-3xl {
   border-radius: var(--rf-radius-card) !important;
   box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.45) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TELEGRAM DARK PALETTE (Esraa, Dec 2026: «خليه لون التليجرام»)
+
+   page #17212B · raised card #232E3C · inset #0E1621 · selected #2B5278
+   accent #64B5EF · primary text #FFFFFF · muted #708499 (lifted to #8FA3B8 —
+   Telegram's own grey is 4.26:1 on the page and 3.64:1 on a card, both under
+   the 4.5:1 body floor).
+
+   The components still write the old navy tokens, so this block maps them onto
+   the Telegram palette in one place, the same way the light adapter above does.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.dark {
+  --rf-tg-page: #17212B;
+  --rf-tg-raised: #232E3C;
+  --rf-tg-inset: #0E1621;
+  --rf-tg-selected: #2B5278;
+  --rf-tg-accent: #64B5EF;
+  --rf-tg-muted: #8FA3B8;
+  --rf-tg-border: #3A4A5C;
+}
+
+.dark body,
+.dark #root {
+  background-color: var(--rf-tg-page) !important;
+}
+
+/* page-level navy surfaces -> page */
+.dark .bg-\[\#0A2342\],
+.dark .bg-\[\#0A2342\]\/95,
+.dark .bg-\[\#0A2342\]\/85,
+.dark .bg-\[\#0A2342\]\/80,
+.dark .bg-\[\#0B0F14\],
+.dark .bg-\[\#0B131E\] {
+  background-color: var(--rf-tg-page) !important;
+}
+
+/* raised surfaces -> card */
+.dark .bg-\[\#112C4F\],
+.dark .bg-\[\#112C4F\]\/95,
+.dark .bg-\[\#112C4F\]\/60,
+.dark .bg-\[\#1A232E\],
+.dark .bg-\[\#0D2542\],
+.dark .bg-\[\#082344\] {
+  background-color: var(--rf-tg-raised) !important;
+}
+
+/* hover / selected */
+.dark .bg-\[\#17355C\],
+.dark .bg-\[\#17355C\]\/60 {
+  background-color: var(--rf-tg-selected) !important;
+}
+
+/* inset fields and the header bar */
+.dark .bg-\[\#0E2745\],
+.dark .bg-\[\#0E2745\]\/95 {
+  background-color: var(--rf-tg-inset) !important;
+}
+
+.dark .border-\[\#24476F\],
+.dark .border-\[\#24476F\]\/50,
+.dark .border-\[\#24476F\]\/40,
+.dark .border-\[\#1E2E44\],
+.dark .border-\[\#33404E\] {
+  border-color: var(--rf-tg-border) !important;
+}
+
+.dark .rf-card {
+  background-color: var(--rf-tg-raised) !important;
+  border-color: var(--rf-tg-border) !important;
+  box-shadow: none !important;
+}
+
+/* accent: links, active controls, chevrons */
+.dark .text-\[\#4B9FE1\],
+.dark .text-\[\#8CC6F2\],
+.dark .text-\[\#7DD3FC\],
+.dark .text-\[\#38BDF8\] {
+  color: var(--rf-tg-accent) !important;
+}
+
+/* muted body text, lifted for contrast */
+.dark .text-\[\#94A3B8\],
+.dark .text-\[\#A9C4DD\] {
+  color: var(--rf-tg-muted) !important;
+}
+
+/* filled primary buttons: Telegram's selected blue, white label (8.0:1) */
+.dark .bg-\[\#1769AA\],
+.dark .bg-\[\#0D4778\],
+.dark .bg-\[\#0369A1\] {
+  background-color: var(--rf-tg-selected) !important;
 }

@@ -104,7 +104,9 @@ export async function runUnifiedBlueThemeVerification(): Promise<{ passed: numbe
   // #F1F5F9 so white cards read as cards. The invariant is a light, cool page
   // background, not one hex value.
   assert(appContent.includes('bg-[#F1F5F9]'), 'App.tsx uses #F1F5F9 as the light page background');
-  assert(appContent.includes('bg-[#0A2342]'), 'App.tsx uses #0A2342 (navy) as dark background');
+  // Dec 15 Telegram dark palette: the dark page moved from #0A2342 to #17212B
+  // (she asked for Telegram's colours). The invariant is a dark page background.
+  assert(appContent.includes('bg-[#17212B]'), 'App.tsx uses #17212B as the dark page background');
 
   const sidebarPath = path.resolve(process.cwd(), 'src', 'components', 'Sidebar.tsx');
   const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');
