@@ -298,7 +298,9 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="rf-card-surface grid grid-cols-1 sm:flex sm:flex-wrap gap-1 p-1 mt-4 sm:mt-8">
+          {/* Not a box inside the box: the rows sit in the card's own padding, and
+              space - not a frame or a divider - separates them from the heading. */}
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-1 mt-6 sm:mt-8">
             {[
               { id: 'export', label: isArabic ? 'تصدير البيانات المستقل' : L('Self-Service Export'), icon: Download },
               { id: 'erasure', label: isArabic ? 'محو البيانات (الحق في النسيان)' : L('Cascade Erasure'), icon: Trash2 },
@@ -334,10 +336,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Download className="w-5 h-5 text-[#4B9FE1]" />
-                  {isArabic ? 'تصدير البيانات الشخصية (GDPR - المادة 20)' : L('Self-Service Data Portability')}
-                </h3>
+                <div className="flex items-start gap-3">
+                  <span className="p-2.5 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1] shrink-0">
+                    <Download className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="text-lg font-bold pt-1.5">
+                    {isArabic ? 'تصدير البيانات الشخصية (GDPR - المادة 20)' : L('Self-Service Data Portability')}
+                  </h3>
+                </div>
                 <p className="text-xs text-slate-400 mt-1">
                   {isArabic
                     ? 'صدّر سجلّك الأكاديمي كامل: الحالة، المرحلة المعرفية، إتقان المفاهيم، المراجعة المتباعدة، والذاكرة المكانية في ملف JSON موقّع.'
@@ -395,10 +401,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
         {activeTab === 'erasure' && (
           <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
-                <Trash2 className="w-5 h-5" />
-                {isArabic ? 'الحق في المحو الكامل (GDPR - المادة 17)' : L('Right to be Forgotten (Cascade Erasure)')}
-              </h3>
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 bg-rose-500/10 border border-rose-500/30 rounded-2xl text-rose-400 shrink-0">
+                  <Trash2 className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-lg font-bold text-rose-400 pt-1.5">
+                  {isArabic ? 'الحق في المحو الكامل (GDPR - المادة 17)' : L('Right to be Forgotten (Cascade Erasure)')}
+                </h3>
+              </div>
               <p className="text-xs text-slate-400 mt-1">
                 {isArabic
                   ? 'يمسح حالة الطالب نهائياً، ويعمّم الحذف على سجلات الأحداث، ويمسح ذاكرة العناصر المكانية، ويصدر إيصالاً مشفراً بالعملية.'
@@ -489,10 +499,14 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
           <div id="privacy-panel" className="bg-[#1A232E] border border-[#33404E] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-[#4B9FE1]" />
-                  {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
-                </h3>
+                <div className="flex items-start gap-3">
+                  <span className="p-2.5 bg-[#1769AA]/15 border border-[#1769AA]/40 rounded-2xl text-[#4B9FE1] shrink-0">
+                    <FileCheck className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="text-lg font-bold pt-1.5">
+                    {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
+                  </h3>
+                </div>
                 <p className="text-xs text-slate-400 mt-1">
                   {L('Every security action is cryptographically chained to previous entries via SHA-256 block hashing.')}
                 </p>
