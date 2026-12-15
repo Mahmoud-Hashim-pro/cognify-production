@@ -826,7 +826,7 @@ export default function AccessibleBookStudioView({
                       key={group.id}
                       className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 transition-all ${
                         isSelected
-                          ? 'border-[#1769AA] bg-[#EAF4FC] dark:bg-[#1769AA]/15 ring-2 ring-[#1769AA] shadow-md'
+                          ? 'bg-[#1769AA]/12 dark:bg-[#1769AA]/20'
                           : isDarkMode
                           ? 'border-stone-800 bg-rafiqi-surface-dark'
                           : 'border-stone-200 bg-white shadow-sm'

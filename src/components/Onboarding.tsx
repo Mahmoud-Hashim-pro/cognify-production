@@ -773,7 +773,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   return (
     <div 
       dir={isRtl ? 'rtl' : 'ltr'} 
-      className="fixed inset-0 bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
+      className="rf-field-page fixed inset-0 text-white z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
     >
       {/* Top Header: Skip Directly to Dashboard + Log Out */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6 z-50">

@@ -2273,3 +2273,12 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   border-color: transparent !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
 }
+
+/* Cross-token nesting: the named mismatches where an inner panel uses a
+   different fill from the card it sits in (Communication's privacy notice inside
+   the tool card). The card stays the one plane. */
+.rf-field-page [class*="bg-[#112C4F]"] [class*="bg-[#0D2542]"],
+.rf-field-page [class*="bg-[#0D2542]"] [class*="bg-[#112C4F]"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}

@@ -560,7 +560,7 @@ Return STRICT JSON:
   });
 
   return (
-    <div className="flex-1 flex flex-col bg-[#080409] text-slate-100 h-full overflow-hidden relative selection:bg-[#38BDF8]/30 selection:text-[#38BDF8] font-sans">
+    <div className="rf-field-page flex-1 flex flex-col text-white h-full overflow-y-auto relative selection:bg-[#38BDF8]/30 selection:text-[#38BDF8] font-sans">
       {/* Ambient Lighting Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[140px]" />
