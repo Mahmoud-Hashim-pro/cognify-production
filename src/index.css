@@ -3554,3 +3554,13 @@ html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-w
   border-radius: 50%;
   background: #E3C08A;
 }
+
+/* A section on the field: a hairline above it, never a box around it. */
+:root:root:root .noc-section {
+  border-block-start: 1px solid rgba(245, 241, 234, .12);
+  padding-block-start: 24px;
+  margin-block-start: 28px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
