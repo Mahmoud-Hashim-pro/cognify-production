@@ -289,7 +289,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   return (
     <header 
       aria-label={t('Global Application Header', 'شريط العنوان والتحكم الرئيسي')}
-      className={`rf-chrome relative ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-16 md:flex-nowrap md:py-0' : 'h-16'} w-full shrink-0 border-b ${
+      className={`rf-chrome rf-chrome-glass relative ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-16 md:flex-nowrap md:py-0' : 'h-16'} w-full shrink-0 border-b ${
         isDarkMode 
           ? 'bg-[#0E2745]/95 border-[#1E2E44] text-slate-100' 
           : 'bg-white/95 border-[#D6E1EC] text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
