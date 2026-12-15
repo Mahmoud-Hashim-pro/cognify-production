@@ -2443,8 +2443,8 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
    its own segmented control keep their design.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface),
-.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface) {
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
+.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface):not(.rf-card-glass) {
   background-color: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
@@ -2454,7 +2454,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 
 .rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
   [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
-):not(.rf-card-surface) {
+):not(.rf-card-surface):not(.rf-card-glass) {
   font-weight: 600 !important;
   opacity: 0.9;
 }
@@ -2494,4 +2494,25 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD'S TEXT TAKES THE CARD'S INK
+   (Light mode, Mobility & Places: the tool card titles were rgb(226,232,240) on
+   a white card - 1.23:1, invisible. Fourth hard-coded-ink defect of the night,
+   so this is the class of bug, not the instance.)
+
+   In light a card surface is white, so any pale fixed ink inside it is wrong by
+   construction and becomes the card's own ink. Text inside a filled element - a
+   badge, an accent chip - is left alone, because there the pale ink is right.
+   Dark needs nothing: the card is dark and pale ink is what belongs on it.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root:not(.dark) :is(.rf-card-glass, .rf-card-surface)
+  :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time, dt, dd):is(
+    [class*="text-white"], [class*="text-[#F8FAFC]"], [class*="text-[#E2E8F0]"],
+    [class*="text-[#94A3B8]"], [class*="text-[#CBD5E1]"],
+    [class*="text-slate-100"], [class*="text-slate-200"],
+    [class*="text-slate-300"], [class*="text-slate-400"]
+  ):not([class*=" bg-"] *, [class^="bg-"] *) {
+  color: inherit !important;
 }
