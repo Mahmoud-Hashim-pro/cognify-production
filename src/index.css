@@ -1804,7 +1804,7 @@ textarea:not(.vision-ref *):focus {
    now (see ONE PAGE FIELD at the end of this file), so no screen paints its own. */
 
 .rf-card-glass {
-  background-color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.94);
   border: 1px solid transparent;
   border-radius: var(--rf-radius-card);
   box-shadow:
@@ -1865,24 +1865,37 @@ textarea:not(.vision-ref *):focus {
    checked. A fixed div behaves the same everywhere, never scrolls, and cannot
    band at the fold because it is not attached to the content. z-index:-1 keeps
    it behind every screen; it takes no pointer events and is hidden from AT. */
+/* A real blue -> violet field (Esraa, Dec 2026: «اللون السائح ده»). At 9-10%
+   opacity it was invisible, which is why every attempt read as "not right".
+
+   The stops are the 600 shades rather than the 400/500 ones in the reference:
+   white text sits directly on this field, and white needs the background at
+   L <= 0.183 for 4.5:1. #3B82F6 is L 0.236 (3.66:1) and #6366F1 is L 0.185
+   (4.47:1) — both fail. #2563EB is L 0.153 (5.17:1), #4F46E5 is 6.29:1 and
+   #7C3AED is 5.70:1, so the whole ramp clears the floor at its lightest point
+   without a scrim. The two radial blooms are the same colours at 95%, so they
+   cannot lift the luminance above the lightest linear stop. */
 .rf-field {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: #F1F5F9;
+  background-color: #4F46E5;
   background-image:
-    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 80%),
-    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.09) 0%, rgba(59, 130, 246, 0) 82%),
-    linear-gradient(180deg, #F0F3FB 0%, #F2F5FB 42%, #F1F5F9 76%, #F1F5F9 100%);
+    radial-gradient(120% 80% at 12% 0%, rgba(37, 99, 235, 0.95) 0%, rgba(37, 99, 235, 0) 70%),
+    radial-gradient(120% 80% at 88% 100%, rgba(124, 58, 237, 0.95) 0%, rgba(124, 58, 237, 0) 72%),
+    linear-gradient(155deg, #2563EB 0%, #4F46E5 48%, #7C3AED 100%);
 }
 
+/* Dark: the same ramp two steps down onto the Telegram base, continuous and soft
+   at the transitions, white text on it (9.0:1 at the darkest stop, 10.3:1 at the
+   lightest). */
 .dark .rf-field {
-  background-color: #17212B;
+  background-color: #3730A3;
   background-image:
-    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.09) 0%, rgba(139, 92, 246, 0) 80%),
-    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0) 82%),
-    linear-gradient(180deg, #19222F 0%, #182230 44%, #17212B 74%, #17212B 100%);
+    radial-gradient(120% 80% at 12% 0%, rgba(30, 58, 138, 0.95) 0%, rgba(30, 58, 138, 0) 70%),
+    radial-gradient(120% 80% at 88% 100%, rgba(91, 33, 182, 0.95) 0%, rgba(91, 33, 182, 0) 72%),
+    linear-gradient(155deg, #1E3A8A 0%, #3730A3 48%, #5B21B6 100%);
 }
 
 /* Page-colour surfaces step aside so the field is what you see. */
