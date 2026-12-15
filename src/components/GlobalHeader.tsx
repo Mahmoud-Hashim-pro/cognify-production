@@ -520,7 +520,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isAr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-white/80 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             عربي
@@ -533,7 +533,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               !isAr && !isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-white/80 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             EN
@@ -546,7 +546,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-white/80 hover:text-white'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             FR
@@ -571,7 +571,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             /* The control is box-less; its glass comes from the chrome, so the ink
                has to come from the theme too: dark on the light glass, light on
                the dark one. The ring follows the same rule, or it disappears. */
-            className="rf-account-control flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-[#0B1220] dark:text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] dark:focus-visible:ring-white/70 hover:bg-white/10 transition-all" 
+            className="rf-account-control flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-[#0B1220] dark:text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] dark:focus-visible:ring-white/70 hover:bg-slate-900/5 dark:hover:bg-white/10 transition-all" 
           >
             <div className="w-7 h-7 rounded-xl bg-transparent text-[#0B1220] dark:text-white text-xs font-bold flex items-center justify-center shrink-0">
               {profile.photoURL ? (
