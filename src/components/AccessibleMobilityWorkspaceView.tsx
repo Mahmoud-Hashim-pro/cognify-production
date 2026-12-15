@@ -623,8 +623,8 @@ export default function AccessibleMobilityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT ── */}
-      <main
-        id="main-content"
+      <div
+        
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
@@ -823,7 +823,7 @@ export default function AccessibleMobilityWorkspaceView({
             </div>
           </section>
         )}
-      </main>
+      </div>
 
       {/* ── SAFETY MODAL ── */}
       <AnimatePresence>

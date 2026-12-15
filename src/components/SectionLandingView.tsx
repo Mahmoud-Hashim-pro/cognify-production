@@ -299,6 +299,10 @@ export default function SectionLandingView({
             // handwriting/voice-notes cards removed as duplicate doors (Esraa, Dec 2026);
             // form/payment ids never had features.
             featureIds: [
+              // The section's main workspace had no card here, so the landing showed a
+              // single tile and the communication workspace was unreachable from it
+              // (found in the Dec 15 pass).
+              'feat_accessible_communication_workspace',
               'feat_social_message_describer',
             ],
           },

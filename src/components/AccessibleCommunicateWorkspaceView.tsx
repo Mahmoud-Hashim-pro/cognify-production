@@ -523,7 +523,7 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main
+      <div
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
@@ -1239,7 +1239,7 @@ ${incomingMessageText}`;
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* ── SAFETY & PRIVACY NOTICE MODAL ── */}
       {showPrivacyModal && (

@@ -1144,7 +1144,21 @@ export default function StudentSettingsView({
                           type="checkbox"
                           checked={reduceMotion}
                           aria-label={localize(profile.language, 'Reduce Motion', 'تقليل الحركة والوميض')}
-                          onChange={(e) => setReduceMotion(e.target.checked)}
+                          onChange={(e) => {
+                            const next = e.target.checked;
+                            setReduceMotion(next);
+                            // Apply the class at the moment of the change and keep the stored
+                            // fallback in step. The effect below also runs, but App's
+                            // profile-driven effect can re-add the class from a passport
+                            // snapshot that has not caught up yet, which left reduce-motion
+                            // on <html> until the next load (found in the Dec 15 pass).
+                            document.documentElement.classList.toggle('reduce-motion', next);
+                            try {
+                              localStorage.setItem('rafiqi_reduce_motion', String(next));
+                            } catch {
+                              /* storage can be unavailable; the class is already applied */
+                            }
+                          }}
                           className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA]"
                         />
                         <span className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">

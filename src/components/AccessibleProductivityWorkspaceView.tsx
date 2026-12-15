@@ -882,8 +882,8 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main
-        id="main-content"
+      <div
+        
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
@@ -2297,7 +2297,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
           </section>
         )}
-      </main>
+      </div>
 
       {/* ── MODAL: DOCUMENT REPLACEMENT CONFIRMATION GUARD ── */}
       <AnimatePresence>

@@ -1736,8 +1736,14 @@ export default function AudioDocumentIntelligenceView({
         })}
       </nav>
 
-      {/* Main Content Viewport */}
-      <main className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4">
+      {/* Main Content Viewport. A labelled region, not a second main landmark:
+          this view renders inside the app shell's main element, and two nested
+          unnamed landmarks are worse than one. */}
+      <div
+        role="region"
+        aria-label="Audio and documents workspace"
+        className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4"
+      >
 
         {/* ═══════════════════════════════════════════════════════════════
             SUBPHASE 6.1: LECTURE INTELLIGENCE
@@ -3406,7 +3412,7 @@ export default function AudioDocumentIntelligenceView({
           </div>
         )}
 
-      </main>
+      </div>
     </div>
   );
 }

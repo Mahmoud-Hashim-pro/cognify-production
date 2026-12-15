@@ -435,12 +435,17 @@ export default function App() {
       root.classList.remove('font-scale-normal', 'font-scale-medium', 'font-scale-large', 'font-scale-extra-large');
       root.classList.add(`font-scale-${fontScale}`);
 
-      // High contrast mode
-      const isHighContrast = Boolean(savedPassport?.highContrast || localStorage.getItem('rafiqi_high_contrast') === 'true');
+      // High contrast mode. The stored flag wins over the passport when it exists:
+      // the settings screen writes it the moment the user flips the control, while
+      // the passport arrives later, and a stale `true` in the passport used to make
+      // the switch impossible to turn off (found in the Dec 15 pass).
+      const storedHighContrast = localStorage.getItem('rafiqi_high_contrast');
+      const isHighContrast = storedHighContrast !== null ? storedHighContrast === 'true' : Boolean(savedPassport?.highContrast);
       root.classList.toggle('high-contrast', isHighContrast);
 
-      // Reduce motion
-      const isReduceMotion = Boolean(savedPassport?.reduceMotion || localStorage.getItem('rafiqi_reduce_motion') === 'true');
+      // Reduce motion, same rule and the same reason.
+      const storedReduceMotion = localStorage.getItem('rafiqi_reduce_motion');
+      const isReduceMotion = storedReduceMotion !== null ? storedReduceMotion === 'true' : Boolean(savedPassport?.reduceMotion);
       root.classList.toggle('reduce-motion', isReduceMotion);
     } catch (e) {
       console.warn('Failed to apply global accessibility attributes:', e);
