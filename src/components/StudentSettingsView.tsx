@@ -911,13 +911,10 @@ export default function StudentSettingsView({
       dir={isAr ? 'rtl' : 'ltr'}
       className="rf-field-page flex-1 w-full min-h-full text-white p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
-      <div className="max-w-7xl mx-auto space-y-4 pb-20">
+      <div className="max-w-7xl mx-auto space-y-6 pb-20">
 
-        {/* ── PAGE HEADER ──
-            A card surface like every other screen's header. As a bare div it sat
-            on the raw field, so the blue gradient showed through and the title
-            took the page's white ink while the other screens read dark on grey. */}
-        <header className="rf-card-surface rounded-2xl px-4 py-3 space-y-3 text-start">
+        {/* ── PAGE HEADER (Exact Match with Reference & Canonical Requirements) ── */}
+        <div className="space-y-3 text-start">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               {onNavigateBack && (
@@ -926,7 +923,7 @@ export default function StudentSettingsView({
                   onClick={onNavigateBack}
                   aria-label={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                   title={localize(profile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-2 py-2 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] rounded-xl"
+                  className="shrink-0 whitespace-nowrap min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] hover:border-[#1769AA]/50 text-slate-700 dark:text-[#C4D3E5] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 >
                   <ArrowLeft className="w-4 h-4 rtl:rotate-180 text-[#1769AA] dark:text-[#4B9FE1]" />
                   <span className="text-xs font-bold hidden sm:inline">{localize(profile.language, 'Back', 'رجوع')}</span>
@@ -942,8 +939,13 @@ export default function StudentSettingsView({
 
             {/* Switcher, online dot and "..." menu (Reset All Defaults) */}
             <div className="flex items-center gap-2 shrink-0">
-              <span role="status" className="sr-only">
-                {isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
+              <span
+                role="status"
+                title={isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
+                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
+              >
+                <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-sky-500'}`} aria-hidden="true" />
+                <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
               </span>
               <ToolSwitcherSlot />
               <HeaderMenu
@@ -974,7 +976,7 @@ export default function StudentSettingsView({
           <div 
             role="tablist"
             aria-label={localize(profile.language, 'Personalization Sections', 'أقسام التخصيص والإعدادات')}
-            className="rf-card-surface grid grid-cols-2 gap-1 p-1 mb-4"
+            className="grid grid-cols-2 gap-2 pb-4 pt-2 border-b border-slate-200 dark:border-[#33404E]"
           >
             {tabsConfig.map((t, tabIndex) => {
               const TabIcon = t.icon;
@@ -1018,17 +1020,19 @@ export default function StudentSettingsView({
                     const el = document.getElementById(`tab-${target.id}`);
                     el?.focus();
                   }}
-                  className={`${tabsConfig.length % 2 === 1 && tabIndex === tabsConfig.length - 1 ? 'col-span-2' : ''} min-w-0 min-h-[48px] px-3 py-2 rounded-xl text-xs flex items-center justify-start gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    isSelected ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
+                  className={`${tabsConfig.length % 2 === 1 && tabIndex === tabsConfig.length - 1 ? 'col-span-2' : ''} min-w-0 min-h-[48px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-start gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    isSelected 
+                      ? 'bg-[#1769AA] text-white shadow-md' 
+                      : 'bg-white dark:bg-[#1A232E] text-slate-800 dark:text-[#A9C4DD] hover:text-slate-900 hover:dark:text-[#F4F7FB] hover:bg-slate-50 hover:dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E]'
                   }`}
                 >
-                  <TabIcon className="w-4 h-4" aria-hidden="true" />
+                  <TabIcon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#1769AA] dark:text-[#4B9FE1]'}`} />
                   <span className="min-w-0 leading-snug">{isAr ? t.labelAr : L(t.labelEn)}</span>
                 </button>
               );
             })}
           </div>
-        </header>
+        </div>
 
         {/* ═════════════════════════════════════════════════════════════════
             TAB 1: GENERAL & ACCOMMODATION PASSPORT (العام وجواز التيسير)
@@ -1061,21 +1065,23 @@ export default function StudentSettingsView({
                     </p>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     {/* Font Scaling */}
                     <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Font Size Scale', 'حجم الخط في الواجهة')}
                       </label>
-                      <div className="rf-card-surface grid grid-cols-2 sm:grid-cols-4 gap-1 p-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {(['normal', 'medium', 'large', 'extra-large'] as const).map((scale) => (
                           <button
                             key={scale}
                             type="button"
                             aria-pressed={fontSizeScale === scale}
                             onClick={() => setFontSizeScale(scale)}
-                            className={`min-h-[48px] py-2 px-3 rounded-xl text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                              fontSizeScale === scale ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
+                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                              fontSizeScale === scale
+                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
+                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
                             }`}
                           >
                             {scale === 'normal' && (isAr ? 'عادي (100%)' : L('Normal'))}

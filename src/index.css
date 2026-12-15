@@ -2443,8 +2443,8 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
    its own segmented control keep their design.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
-.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface):not(.rf-card-glass) {
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface),
+.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface) {
   background-color: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
@@ -2452,9 +2452,9 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   color: inherit !important;
 }
 
-.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
   [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
-):not(.rf-card-surface):not(.rf-card-glass) {
+):not(.rf-card-surface) {
   font-weight: 600 !important;
   opacity: 0.9;
 }
@@ -2494,189 +2494,4 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   A CARD'S TEXT TAKES THE CARD'S INK
-   (Light mode, Mobility & Places: the tool card titles were rgb(226,232,240) on
-   a white card - 1.23:1, invisible. Fourth hard-coded-ink defect of the night,
-   so this is the class of bug, not the instance.)
-
-   In light a card surface is white, so any pale fixed ink inside it is wrong by
-   construction and becomes the card's own ink. Text inside a filled element - a
-   badge, an accent chip - is left alone, because there the pale ink is right.
-   Dark needs nothing: the card is dark and pale ink is what belongs on it.
-   ═══════════════════════════════════════════════════════════════════════════ */
-:root:not(.dark) :is(.rf-card-glass, .rf-card-surface)
-  :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time, dt, dd):is(
-    [class*="text-white"], [class*="text-[#F8FAFC]"], [class*="text-[#E2E8F0]"],
-    [class*="text-[#94A3B8]"], [class*="text-[#CBD5E1]"],
-    [class*="text-slate-100"], [class*="text-slate-200"],
-    [class*="text-slate-300"], [class*="text-slate-400"]
-  ):not([class*=" bg-"] *, [class^="bg-"] *) {
-  color: inherit !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   A TAB ROW IS ONE GROUPED SURFACE
-   (Esraa: «ازاي يبقوا سايحين كده المفروض لون مختلف زي اللي تحت والفواصل مزعجه» -
-   with the individual fills gone the four tabs floated on the field, and what
-   she wanted was the box around the ROW, in the same grey as the card below it.
-   The black boxes per tab were the complaint, never the row's own surface.)
-
-   So: the row is one card-grey surface, the tabs inside carry no fill at all,
-   selection is ink and weight, and there is no line anywhere near it - not under
-   the row, not between the row and the card, not at its edges. A row of two
-   reads as one grouped control by the same rule. Rows that already sit inside a
-   card keep no second surface, and neither does a row whose items ARE cards (the
-   workspace tool grids): the card is the surface there.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
-  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
-):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
-/* Any row that holds two or more selectors and was stripped to bare text by the
-   aria rule gets the same grouped surface: the state rule removed the boxes
-   everywhere, so the surface is owed everywhere it applied. */
-.rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
-  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
-):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  background-image: none !important;
-  color: #0B1220 !important;
-  border: 0 !important;
-  border-radius: var(--rf-radius-card, 1.5rem);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
-  backdrop-filter: blur(10px);
-  padding: 0.5rem !important;
-  gap: 0.375rem !important;
-}
-
-html.dark .rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
-  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
-):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
-html.dark .rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
-  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
-):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
-  background-color: rgba(38, 50, 63, 0.94) !important;
-  color: #F8FAFC !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   ONE CHROME SURFACE, AND THE ICONS ARE NOT BOXES
-   (Esraa: the icon row sat on the raw field while the row below it was card
-   grey - two systems on one screen. And the icons disagreed: menu, back, the
-   overflow and the account initial were each in a filled box, sun/moon/laptop
-   were bare, and the search circle read as a selected control.)
-
-   So the header is a card surface like every other surface, with the body's ink
-   for its theme, and every control in it is bare: no fill, no circle, no edge,
-   no shadow. Equal weight, ink only. The account initial keeps no box at all.
-   ═══════════════════════════════════════════════════════════════════════════ */
-header.rf-chrome.rf-chrome.rf-chrome {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  --rf-chrome-ink: #0B1220;
-  --rf-chrome-fill: rgba(15, 23, 42, 0.06);
-  --rf-chrome-line: rgba(15, 23, 42, 0.12);
-  --rf-chrome-active: rgba(15, 23, 42, 0.10);
-  --rf-chrome-active-line: rgba(15, 23, 42, 0.18);
-  color: #0B1220 !important;
-  border-color: transparent !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
-}
-
-html.dark header.rf-chrome.rf-chrome.rf-chrome {
-  background-color: rgba(38, 50, 63, 0.94) !important;
-  --rf-chrome-ink: #F8FAFC;
-  --rf-chrome-fill: rgba(255, 255, 255, 0.06);
-  --rf-chrome-line: rgba(255, 255, 255, 0.14);
-  --rf-chrome-active: rgba(255, 255, 255, 0.10);
-  --rf-chrome-active-line: rgba(255, 255, 255, 0.18);
-  color: #F8FAFC !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
-}
-
-/* Every control in the header is bare - the glass box the header used to give
-   its buttons is gone, and with it the search circle that read as selected. */
-.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
-    [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#112C4F]"],
-    button[class*="border-slate-200"], button[class*="border-[#24476F]"],
-    button[class*="rounded-xl"][class*="border"], button[class*="rounded-full"][class*="border"]
-  ):not([class*="bg-[#1769AA]"], [class*="bg-gradient"], .rf-account-control) {
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  color: var(--rf-chrome-ink) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   A NOTICE IS A SURFACE, NOT AN ACCENT
-   (Esraa, Mobility & Places: the safety advisory was the only blue surface on the
-   page, full-bleed with no radius and its first glyph against the screen edge.)
-
-   Any advisory or alert band inside the field takes the card surface, with a
-   margin and the card's radius. Nothing that is a notice is painted with the
-   accent.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is(aside, section, div)[role="alert"] {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  background-image: none !important;
-  color: #0B1220 !important;
-  border: 0 !important;
-  border-radius: var(--rf-radius-card, 1.5rem);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
-  margin-inline: 0.75rem;
-  margin-block: 0.75rem;
-}
-
-html.dark .rf-field-page :is(aside, section, div)[role="alert"] {
-  background-color: rgba(38, 50, 63, 0.94) !important;
-  color: #F8FAFC !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   THE OPEN CARD KEEPS ITS CARD
-   (Light mode, Mobility & Places: the selected tool lost its surface and sat
-   as loose text on the field while its two siblings stayed white cards.)
-
-   The :not(.rf-card-surface) guard on the aria rule was not enough on its own:
-   adding a :not() raises that rule's specificity above the card's own rule, so
-   the transparent fill still won. Here the card states its surface once more,
-   with matching specificity, after the aria rule - so any card that marks its
-   state with ARIA keeps its surface in every state.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > .rf-card-surface[aria-selected="true"],
-.rf-field-page .rf-card-surface[aria-selected="true"] {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  color: #0B1220 !important;
-}
-
-.dark .rf-field-page :is([role="tablist"], [role="radiogroup"]) > .rf-card-surface[aria-selected="true"],
-.dark .rf-field-page .rf-card-surface[aria-selected="true"] {
-  background-color: rgba(38, 50, 63, 0.94) !important;
-  color: #F8FAFC !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   A CARD HOLDS CONTENT, NOT ANOTHER FRAMED CARD
-   (Esraa, twice in one review: the explanation inside the Communication card and
-   the Font Size Scale inside the Accessibility Settings card each drew a second
-   border and a second radius about 27px inside the first, so the frame read as
-   doubled.)
-
-   A framed panel that sits inside a card loses its frame and keeps its padding.
-   Anything that carries its own fill stays: a badge, an accent chip, an inset
-   panel that is a surface in its own right.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is(.rf-card-surface, .rf-card-glass)
-  :is(div, section, article):is(
-    [class*="rounded-2xl"][class*="border"],
-    [class*="rounded-xl"][class*="border"],
-    [class*="rounded-3xl"][class*="border"]
-  ):not([class*="bg-"]):not(button):not(a):not([role="group"]):not([role="tablist"]) {
-  border-color: transparent !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
 }

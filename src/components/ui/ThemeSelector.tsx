@@ -104,8 +104,8 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                    it - accent and full weight when selected, dimmer when not, no
                    fill and no outline around any segment. */
                 isSelected
-                  ? 'text-[#0B1220] dark:text-[#64B5EF] font-bold'
-                  : 'text-slate-500 dark:text-white/45 hover:text-slate-900 dark:hover:text-white font-normal'
+                  ? 'text-white dark:text-[#64B5EF] font-bold'
+                  : 'text-white/55 dark:text-white/45 hover:text-white font-normal'
               )}
             >
               {opt.icon}
