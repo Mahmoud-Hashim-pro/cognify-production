@@ -1615,3 +1615,55 @@ textarea:not(.vision-ref *):focus {
 }
 :root:not(.dark) #chat-composer { color: #0F172A !important; }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REFERENCE SURFACE LANGUAGE (Esraa, Dec 2026: «بص الابيض هنا حلو ازاي»)
+
+   One definition for the whole app, so screens cannot drift:
+   - pure white cards on the app's tinted page (#F5F9FD), never grey;
+   - separation from a soft drop shadow and a large radius, not from a drawn
+     border — the hairline below exists only to keep the edge crisp on cheap
+     phone screens;
+   - sky blue (#0284C7) as the accent on interactive things, never as body text.
+   Dark keeps the same hierarchy with the shadow removed and a real border.
+
+   .rf-card is the surface new code should use. The rule after it upgrades the
+   app's existing inline card recipe (white + border + large radius) so the
+   screens that were written before this language inherit it without a
+   screen-by-screen rewrite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --rf-surface-page: #F5F9FD;
+  --rf-surface-card: #FFFFFF;
+  --rf-surface-hairline: #E9EFF6;
+  --rf-surface-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.30);
+  --rf-radius-card: 24px;
+  --rf-accent: #0284C7;
+  --rf-accent-strong: #0369A1;
+}
+
+.rf-card {
+  background-color: var(--rf-surface-card);
+  border: 1px solid var(--rf-surface-hairline);
+  border-radius: var(--rf-radius-card);
+  box-shadow: var(--rf-surface-shadow);
+}
+
+.dark .rf-card {
+  background-color: #112C4F;
+  border-color: #24476F;
+  border-radius: var(--rf-radius-card);
+  box-shadow: none;
+}
+
+/* The app's existing card recipe: a white surface that also declares a border
+   and a large radius. Inputs and buttons in this codebase use rounded-xl, so
+   they are deliberately not matched. Light theme only; dark keeps its borders. */
+:root:not(.dark) .bg-white.rounded-2xl.border,
+:root:not(.dark) .bg-white.rounded-3xl.border,
+:root:not(.dark) .bg-white\/95.rounded-2xl.border,
+:root:not(.dark) .bg-white\/95.rounded-3xl.border {
+  border-color: var(--rf-surface-hairline) !important;
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
