@@ -1101,35 +1101,7 @@ export default function StudentSettingsView({
                       </p>
                     </div>
 
-                    {/* High Contrast Mode */}
-                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">
-                      <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
-                        {localize(profile.language, 'Display Theme & Contrast', 'السمة وتباين الألوان')}
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {(['dark', 'light'] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            aria-pressed={contrastMode === mode}
-                            onClick={() => {
-                              setContrastMode(mode);
-                              if (toggleTheme && ((mode === 'dark' && !isDarkMode) || (mode === 'light' && isDarkMode))) {
-                                toggleTheme();
-                              }
-                            }}
-                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                              contrastMode === mode
-                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
-                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
-                            }`}
-                          >
-                            {mode === 'dark' && (isAr ? 'داكن أزرق' : L('Dark Blue'))}
-                            {mode === 'light' && (isAr ? 'فاتح' : L('Light'))}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    {/* Nocturne (Dec 2026): the theme/contrast pair is retired — one theme. */}
 
                     {/* Reduce Motion & Screen Reader Auto-Speak */}
                     <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-300 dark:border-[#33404E] p-4">

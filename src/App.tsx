@@ -349,15 +349,8 @@ export default function App() {
   }, [direction, profile?.language, currentView, disabilityTab, currentSection, user]);
 
   // Theme management: Default to system, but respect manual override if present
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved === 'dark';
-      return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : true;
-    } catch {
-      return true;
-    }
-  });
+  // Nocturne (Dec 2026): one theme only. The field is near-black, always.
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   // Sync theme with machine/system changes
   useEffect(() => {
@@ -365,25 +358,10 @@ export default function App() {
     
     // Function to apply theme based on system or manual selection
     const applyTheme = (e?: MediaQueryListEvent | MediaQueryList) => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem('theme');
-      } catch {}
-
-      // If user has a manual preference, prioritize it
-      if (saved) {
-        const shouldBeDark = saved === 'dark';
-        setIsDarkMode(shouldBeDark);
-        if (shouldBeDark) document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
-        return;
-      }
-
-      // Otherwise follow the system
-      const systemIsDark = e ? (e as MediaQueryList).matches : (mediaQuery ? mediaQuery.matches : true);
-      setIsDarkMode(systemIsDark);
-      if (systemIsDark) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
+      // Nocturne (Dec 2026): one theme. Never follow the OS or a stale saved value.
+      void e; void mediaQuery;
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
     };
 
     // Initial check
@@ -452,12 +430,13 @@ export default function App() {
     }
   }, [profile?.accessibilityPassport]);
 
-  // Handle manual theme toggle
+  // Nocturne (Dec 2026): the light/dark control is retired. Kept as a no-op so the
+  // prop signature across the views stays unchanged; it only re-asserts the field.
   const toggleTheme = () => {
-    const newMode = !isDarkMode;
-    setIsDarkMode(newMode);
+    document.documentElement.classList.add('dark');
+    setIsDarkMode(true);
     try {
-      localStorage.setItem('theme', newMode ? 'dark' : 'light');
+      localStorage.setItem('theme', 'dark');
     } catch {}
   };
 

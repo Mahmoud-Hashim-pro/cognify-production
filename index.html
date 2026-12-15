@@ -100,11 +100,8 @@
     <script>
       (function() {
         try {
-          if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
+          // Nocturne (Dec 2026): the app ships one theme — the near-black field.
+          document.documentElement.classList.add('dark');
         } catch (_) {}
 
         // Register Service Worker for PWA mobile installability.

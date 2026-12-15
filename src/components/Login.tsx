@@ -484,25 +484,9 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
         {t('Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
       </a>
 
-      {/* Chosen full-page sign-in artwork behind everything, with a readability scrim.
-          Mobile crops to the woman (her face, phone and the sonar waves); from md up the
-          frame centers, so wide screens show the full scene including the bus. */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <img
-          src="/assets/signin-bg-street.webp"
-          alt=""
-          width={1280}
-          height={720}
-          className="absolute inset-0 w-full h-full object-cover object-[35%_center] md:object-center select-none"
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-        />
-        {/* Mobile: light scrim so the artwork shows through; a short top gradient keeps the
-            white header text readable. Desktop keeps the original even scrim (md+ unchanged). */}
-        <div className="absolute inset-0 bg-slate-950/20 dark:bg-slate-950/40 md:bg-slate-950/45 md:dark:bg-slate-950/60" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/55 to-transparent md:hidden" />
-      </div>
+      {/* Nocturne (Dec 2026): the field is the background. The full-page artwork and its
+          scrim are gone; the warm bloom lives in the page shell instead. */}
+
 
       {/* ── TOP HEADER: Brand Identity + Language Switcher + Theme Selector ── */}
       <header className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between z-10 py-2 gap-x-1.5 gap-y-2">

@@ -488,15 +488,7 @@ export default function AccessibleBookStudioView({
                 icon: <History className="w-4 h-4" />,
                 onSelect: () => setShowHistoryModal(true),
               },
-              ...(toggleTheme
-                ? [{
-                    key: 'theme',
-                    label: isDarkMode ? (isArLocale ? 'الوضع النهاري' : L('Light mode')) : (isArLocale ? 'الوضع الليلي' : L('Dark mode')),
-                    ariaLabel: 'Toggle theme',
-                    icon: isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />,
-                    onSelect: toggleTheme,
-                  }]
-                : []),
+              // Nocturne (Dec 2026): one theme, so the theme entry is gone.
               ...(onMenuClick
                 ? [{
                     key: 'menu',
