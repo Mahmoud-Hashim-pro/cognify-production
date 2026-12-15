@@ -48,8 +48,10 @@ export default function BottomNav({ currentView, isArabic, onNavigate }: BottomN
             className={`noc-nav-item ${active ? 'is-active' : ''}`}
           >
             <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
-            <span className="noc-nav-label">{isArabic ? item.ar : item.en}</span>
-            {active && <span className="noc-nav-dot" aria-hidden="true" />}
+            <span className="noc-nav-label-wrap">
+              {active && <span className="noc-nav-dot" aria-hidden="true" />}
+              <span className="noc-nav-label">{isArabic ? item.ar : item.en}</span>
+            </span>
           </button>
         );
       })}

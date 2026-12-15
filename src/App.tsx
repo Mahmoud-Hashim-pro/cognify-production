@@ -1328,6 +1328,7 @@ export default function App() {
             profile={activeProfile}
             isArabic={isArabicLocale(activeProfile.language)}
             onNavigate={navigateTo}
+            onStartListening={() => window.dispatchEvent(new Event('rafiqi-start-listening'))}
           />
         );
       case 'voice_navigation':

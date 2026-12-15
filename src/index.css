@@ -3482,3 +3482,75 @@ input::placeholder, textarea::placeholder { color: #8A857E !important; }
   background-color: #08080A !important;
   background-image: none !important;
 }
+
+/* ── Nocturne bottom nav ────────────────────────────────────────────────── */
+:root:root:root .noc-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: calc(54px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline: 12px;
+  background-color: rgba(8, 8, 10, .94);
+  border-block-start: 1px solid rgba(245, 241, 234, .12);
+  backdrop-filter: blur(12px);
+}
+:root:root:root .noc-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #8A857E;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+:root:root:root .noc-nav-item.is-active { color: #E3C08A; }
+:root:root:root .noc-nav-label { font-size: 10.5px; letter-spacing: .16em; }
+html[dir="rtl"] .noc-nav-item,
+html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+/* The active dot sits just above the word, as the reference has it. */
+:root:root:root .noc-nav-label-wrap { position: relative; display: inline-block; }
+:root:root:root .noc-nav-dot {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  z-index: 1;
+  border-radius: 50%;
+  background: #E3C08A;
+}
+
+/* The active dot sits in the flow, above the word: no positioning to collide
+   with the icon, so it is always visible. */
+:root:root:root .noc-nav-label-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+:root:root:root .noc-nav-dot {
+  position: static;
+  inset: auto;
+  transform: none;
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #E3C08A;
+}

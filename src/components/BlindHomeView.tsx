@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { L } from '../lib/translations';
-import { Camera, BookOpen, Footprints, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Camera, BookOpen, Footprints, ChevronLeft, ChevronRight, Mic } from 'lucide-react';
 import { UserProfile } from '../types';
 import { AppView } from '../lib/access';
 import { DisabilityTab } from '../lib/navigation';
@@ -11,13 +11,15 @@ export interface BlindHomeViewProps {
   profile: UserProfile;
   isArabic: boolean;
   onNavigate: (view: AppView, tab?: DisabilityTab) => void;
+  /** Asks the shell's global microphone to start. One mic, not a second one. */
+  onStartListening?: () => void;
 }
 
 /**
  * Blind-first home: one voice-first screen with three huge buttons and spoken
  * guidance from the first moment. No visual navigation required at all.
  */
-const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavigate }) => {
+const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavigate, onStartListening }) => {
   const welcomedRef = useRef(false);
 
   useEffect(() => {
@@ -32,10 +34,10 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
     const msg = isArabic
       ? alreadyWelcomed
         ? 'رجعت للشاشة الرئيسية. قول الأمر اللي تحبه أو اختار من الأزرار الثلاثة.'
-        : `أهلاً بيك${name ? ' يا ' + name : ''} في رفيقي. ثلاث اختيارات كبيرة: وصف المشهد، قراءة نص، وتنقل. وفي أي شاشة، دوس مطولا على زر الميكروفون الأخضر واتكلم.`
+        : `أهلاً بيك${name ? ' يا ' + name : ''} في رفيقي. ثلاث اختيارات كبيرة: وصف المشهد، قراءة نص، وتنقل. وفي أي شاشة، دوس مطولا على الميكروفون واتكلم.`
       : alreadyWelcomed
         ? 'Back to the home screen. Say a command or pick one of the three buttons.'
-        : `Welcome to Rafiqi${name ? ', ' + name : ''}. Three big choices: describe scene, read text, and navigate. On any screen, press and hold the green microphone button and talk.`;
+        : `Welcome to Rafiqi${name ? ', ' + name : ''}. Three big choices: describe scene, read text, and navigate. On any screen, press and hold the microphone and talk.`;
     const timer = window.setTimeout(() => {
       speak(msg, isArabic ? 'Arabic' : 'English');
     }, 400);
@@ -100,9 +102,18 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
 
         <p className="noc-sub mt-4" aria-live="polite">
           {isArabic
-            ? 'دوس مطولا على زر الميكروفون تحت واتكلم، أو اختار من التلاتة.'
-            : L('Press and hold the microphone below and talk, or pick one of the three.')}
+            ? 'أقرا لك إيه الليلة، أو أوصفلك اللي حواليك، أو أكتب رسالة؟'
+            : L('What should I read to you, describe, or write tonight?')}
         </p>
+
+        <button
+          type="button"
+          onClick={() => onStartListening?.()}
+          className="noc-cta mt-8"
+        >
+          <Mic className="w-[18px] h-[18px]" aria-hidden="true" />
+          {isArabic ? 'ابدأ الاستماع' : L('Start listening')}
+        </button>
 
         <div className="mt-9 flex flex-col">
           {buttons.map((b) => (

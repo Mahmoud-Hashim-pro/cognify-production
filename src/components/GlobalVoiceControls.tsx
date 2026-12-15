@@ -207,6 +207,23 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
     voice.startListening();
   }, [voice, profile]);
 
+  // Nocturne (Dec 2026): a screen's primary action can ask for this same
+  // microphone, so the app keeps exactly one implementation of listening. The
+  // request goes through the same consent gate and the same start call.
+  useEffect(() => {
+    const start = () => {
+      if (latchedRef.current || voice.status === 'listening') return;
+      if (!hasMediaConsent(profile)) {
+        setShowMediaConsent(true);
+        return;
+      }
+      setLatch(true);
+      voice.startListening();
+    };
+    window.addEventListener('rafiqi-start-listening', start);
+    return () => window.removeEventListener('rafiqi-start-listening', start);
+  }, [voice, profile, setLatch]);
+
   return (
     <>
       {/* One-time informed consent before first microphone use (spoken + written) */}
