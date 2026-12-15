@@ -2223,3 +2223,32 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
     padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD IS ONE PLANE, HOWEVER DEEP THE COMPONENTS NEST
+   (Esraa: the Social Image Descriptor card stacks two more dark fills inside
+   itself.) A filled element sitting inside another element that carries the same
+   fill steps aside, so the outermost one owns the surface. Done per token, not
+   with one generic rule, so a deliberate inner accent panel is not flattened.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page [class*="bg-[#112C4F]"] [class*="bg-[#112C4F]"],
+.rf-field-page [class*="bg-[#0D2542]"] [class*="bg-[#0D2542]"],
+.rf-field-page [class*="bg-[#0A2342]"] [class*="bg-[#0A2342]"],
+.rf-field-page [class*="bg-[#0E1416]"] [class*="bg-[#0E1416]"],
+.rf-field-page [class*="bg-[#0B0F14]"] [class*="bg-[#0B0F14]"],
+.rf-field-page [class*="bg-[#17355C]"] [class*="bg-[#17355C]"],
+.rf-field-page [class*="bg-[#16395E]"] [class*="bg-[#16395E]"],
+.rf-field-page [class*="bg-[#092747]"] [class*="bg-[#092747]"],
+.rf-field-page [class*="bg-[#071B33]"] [class*="bg-[#071B33]"],
+.rf-field-page [class*="bg-[#0A203A]"] [class*="bg-[#0A203A]"],
+.rf-field-page [class*="bg-[#102C4D]"] [class*="bg-[#102C4D]"],
+.rf-field-page [class*="bg-[#082344]"] [class*="bg-[#082344]"],
+.rf-field-page [class*="bg-slate-900"] [class*="bg-slate-900"],
+.rf-field-page [class*="bg-slate-950"] [class*="bg-slate-950"],
+.rf-field-page [class*="bg-stone-900"] [class*="bg-stone-900"],
+.rf-field-page [class*="bg-rafiqi-surface-dark"] [class*="bg-rafiqi-surface-dark"],
+.rf-field-page [class*="bg-rafiqi-bg-dark"] [class*="bg-rafiqi-bg-dark"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
