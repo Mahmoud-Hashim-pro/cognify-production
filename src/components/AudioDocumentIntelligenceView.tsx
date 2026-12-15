@@ -1667,7 +1667,7 @@ export default function AudioDocumentIntelligenceView({
       </div>
 
       {/* Top Header: back, title, tool switcher, "..." menu */}
-      <header className="px-3 sm:px-4 py-2.5 border-b border-[#1769AA]/30 bg-[#0D2542] flex items-center gap-2 shadow-md">
+      <header className="px-3 sm:px-4 py-2.5 border-b border-[#1769AA]/30 bg-transparent flex items-center gap-2">
         {onNavigateBack && (
           <button
             type="button"
@@ -1704,7 +1704,7 @@ export default function AudioDocumentIntelligenceView({
       <nav
         role="tablist"
         aria-label={isAr ? 'أقسام ذكاء الصوت والمستندات' : L('Intelligence subphases')}
-        className="shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 px-3 sm:px-4 py-3 bg-[#112C4F] border-b border-[#24476F]"
+        className="shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 px-3 sm:px-4 py-3 bg-transparent border-b border-white/20"
       >
         {[
           { id: 'lecture' as const, labelAr: 'تفريغ ومحاضرات ذكية', labelEn: 'Lecture Intelligence', shortAr: 'محاضرات', shortEn: 'Lecture', Icon: Mic },
@@ -1792,7 +1792,7 @@ export default function AudioDocumentIntelligenceView({
                   onClick={isRecordingLecture ? stopLectureRecording : startLectureRecording}
                   aria-live="polite"
                   className={`w-full min-h-[48px] px-4 py-2 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer ${
-                    isRecordingLecture ? 'bg-[#C43D4D] hover:bg-[#A93240]' : 'bg-[#16845B] hover:bg-[#116B49]'
+                    isRecordingLecture ? 'bg-[#C43D4D] hover:bg-[#A93240]' : 'bg-[#1769AA] hover:bg-[#0D4778]'
                   }`}
                 >
                   {isRecordingLecture ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -1844,7 +1844,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={startTranscription}
                       disabled={isTranscribing}
-                      className="px-4 py-2 rounded-xl bg-[#16845B] hover:bg-[#16845B]/80 text-white font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#1769AA]/80 text-white font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                     >
                       {isTranscribing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                       <span>{isTranscribing ? (isAr ? 'جارٍ التفريغ...' : L('Transcribing...')) : (isAr ? 'بدء التفريغ الصوتي' : L('Start Transcription'))}</span>
@@ -1937,7 +1937,7 @@ export default function AudioDocumentIntelligenceView({
                               <button
                                 type="button"
                                 onClick={() => handleSaveChapter(chap.id)}
-                                className="px-2 py-0.5 rounded bg-[#16845B] text-white text-xs font-bold"
+                                className="px-2 py-0.5 rounded bg-[#1769AA] text-white text-xs font-bold"
                               >
                                 {isAr ? 'حفظ' : L('Save')}
                               </button>
@@ -2074,7 +2074,7 @@ export default function AudioDocumentIntelligenceView({
                                 <button
                                   type="button"
                                   onClick={() => handleSaveSegment(seg.id)}
-                                  className="px-3 py-1 rounded-xl bg-[#16845B] text-white font-bold flex items-center gap-1 text-xs cursor-pointer"
+                                  className="px-3 py-1 rounded-xl bg-[#1769AA] text-white font-bold flex items-center gap-1 text-xs cursor-pointer"
                                 >
                                   <Save className="w-3.5 h-3.5" />
                                   <span>{isAr ? 'حفظ' : L('Save')}</span>
@@ -2989,7 +2989,7 @@ export default function AudioDocumentIntelligenceView({
                                 className={`w-full p-2 rounded-xl text-start transition-all cursor-pointer ${
                                   isChosen
                                     ? isCorrect
-                                      ? 'bg-[#16845B]/30 border border-[#16845B] text-[#93FFD8]'
+                                      ? 'bg-[#1769AA]/30 border border-[#1769AA] text-[#93FFD8]'
                                       : 'bg-[#C43D4D]/30 border border-[#C43D4D] text-[#FFA4A4]'
                                     : 'bg-[#0A2342] border border-[#24476F] text-[#94A3B8] hover:text-white'
                                 }`}
@@ -3011,7 +3011,7 @@ export default function AudioDocumentIntelligenceView({
                             {isAr ? 'اعرض الإجابة الصحيحة' : L('Show correct answer')}
                           </button>
                           {revealedShortAnswers[q.id] && (
-                            <div className="p-2.5 rounded-xl bg-[#16845B]/20 border border-[#16845B]/40 text-xs space-y-1">
+                            <div className="p-2.5 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 text-xs space-y-1">
                               <span className="font-bold text-[#93FFD8] block">{isAr ? 'الإجابة الصحيحة:' : L('Correct answer:')}</span>
                               <p className="text-white">{q.options[q.correctOptionIndex ?? 0]}</p>
                               <p className="text-xs text-[#94A3B8]">{q.groundedExplanation}</p>
@@ -3040,7 +3040,7 @@ export default function AudioDocumentIntelligenceView({
                             </button>
                           </div>
                           {revealedShortAnswers[q.id] && (
-                            <div className="p-2.5 rounded-xl bg-[#16845B]/20 border border-[#16845B]/40 text-xs space-y-1">
+                            <div className="p-2.5 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 text-xs space-y-1">
                               <span className="font-bold text-[#93FFD8] block">{isAr ? 'الإجابة النموذجية المستخرجة:' : L('Model Answer:')}</span>
                               <p className="text-white">{q.correctAnswerText}</p>
                               <p className="text-xs text-[#94A3B8] pt-1">{isAr ? 'التفسير المدعوم:' : L('Grounded explanation:')} {q.groundedExplanation}</p>

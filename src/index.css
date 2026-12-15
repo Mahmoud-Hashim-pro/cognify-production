@@ -2135,3 +2135,91 @@ textarea:not(.vision-ref *):focus {
 .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]) :where(span, p, strong, small, kbd, svg, time, label) {
   color: inherit !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOOL SCREENS: CARDS TAKE THE FIELD, ONE CONTROL LANGUAGE
+   (Esraa, Dec 2026: the audio screen and Book Studio read as a different app -
+   opaque near-black cards on the gradient, a saturated green button, a bright
+   purple button, a muted purple button and a purple badge on one screen.)
+
+   1. In dark, the tool screens' card and panel tokens stop painting an opaque
+      slab and become a dark wash over the field: the card still separates, but
+      it is the page's colour, not another app's.
+   2. Stray hues in tool views resolve to the app's accent; a tinted variant
+      stays a tint instead of becoming a solid brand fill. States differ by
+      weight, not by hue.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.dark .rf-field-page :is(
+    [class*="bg-[#0E1416]"], [class*="bg-[#0B0F14]"], [class*="bg-[#0B131E]"],
+    [class*="bg-[#0A2342]"], [class*="bg-[#082344]"], [class*="bg-[#0D2542]"],
+    [class*="bg-[#092747]"], [class*="bg-[#112C4F]"], [class*="bg-[#16395E]"],
+    [class*="bg-[#17355C]"], [class*="bg-[#102C4D]"], [class*="bg-[#0E1621]"],
+    [class*="bg-[#071B33]"], [class*="bg-[#0A203A]"],
+    [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-stone-900"],
+    [class*="bg-rafiqi-bg-dark"], [class*="bg-rafiqi-surface-dark"]
+  ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *, [role="listbox"], [aria-modal="true"], [aria-modal="true"] *) {
+  background-color: rgba(9, 14, 24, 0.42) !important;
+  border-color: transparent !important;
+}
+
+/* A tinted accent variant stays a tint: the substring match that used to turn
+   bg-[#1769AA]/15 into a solid brand fill is undone here. */
+html.dark [class*="bg-[#1769AA]/15"],
+html.dark [class*="bg-[#1769AA]/10"],
+html.dark [class*="bg-[#1769AA]/20"],
+html.dark [class*="bg-[#1769AA]/25"],
+html.dark [class*="bg-[#1769AA]/30"] {
+  background-color: rgba(23, 105, 170, 0.18) !important;
+}
+
+/* Stray hues in tool views join the app accent. */
+.rf-field-page :is(
+    [class*=" bg-purple-600"], [class*=" bg-purple-700"], [class*=" bg-violet-600"],
+    [class*=" bg-indigo-500"], [class*=" bg-indigo-600"], [class*=" bg-indigo-700"],
+    [class*=" bg-teal-600"], [class*=" bg-teal-700"],
+    [class*=" bg-emerald-600"], [class*=" bg-emerald-700"],
+    [class*=" bg-green-700"], [class*=" bg-green-800"], [class*=" bg-cyan-600"]
+  ) {
+  background-color: #1769AA !important;
+}
+
+.rf-field-page :is(
+    [class*="bg-purple-600/"], [class*="bg-violet-600/"], [class*="bg-indigo-600/"],
+    [class*="bg-teal-600/"], [class*="bg-emerald-600/"]
+  ) {
+  background-color: rgba(23, 105, 170, 0.18) !important;
+}
+
+/* Stray accent text (the teal link in a tool panel) joins the app accent. */
+html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"], [class*="text-teal-700"], [class*="text-[#0D4564]"]) {
+  color: #4B9FE1 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EVERY SCREEN SCROLLS ONCE (Esraa: the tool screens will not scroll to the
+   bottom, reported twice)
+
+   The shell is a fixed-height box with overflow hidden (App root h-[100dvh]
+   overflow-hidden, then a flex column wrapper, then <main> overflow-hidden), so
+   a screen only scrolls if it is its own scroll container. The screens that
+   worked already carried overflow-y-auto; the workspace views, Audio & Documents
+   and Book Studio did not, so their tail was clipped by <main>.
+
+   Screens whose root is overflow-hidden on purpose (the chat shell, the
+   disability shell with its own inner scroller) are left alone: making those a
+   scroller too would give two nested scrollers and a gesture that fights itself.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* The Voice control pill floats over the bottom of the viewport, so a screen that
+   now scrolls must end above it: 56px pill + 12px inset + safe area, plus room. */
+@media (max-width: 767px) {
+  .rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
