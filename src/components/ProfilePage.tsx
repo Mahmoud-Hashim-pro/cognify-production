@@ -427,7 +427,7 @@ export default function ProfilePage({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'} 
-      className="flex-1 w-full min-h-full bg-[#071B33] text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="rf-field-page flex-1 w-full min-h-full text-white p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       {/* Ambient Deep Navy Glowing Backdrops */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">

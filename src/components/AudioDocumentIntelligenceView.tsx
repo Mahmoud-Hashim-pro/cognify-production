@@ -1651,8 +1651,8 @@ export default function AudioDocumentIntelligenceView({
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
-        isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'tool-light bg-[#F5F9FD] text-slate-900'
+      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
+        isDarkMode ? 'text-white' : 'tool-light text-white'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
     >

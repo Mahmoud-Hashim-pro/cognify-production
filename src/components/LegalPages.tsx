@@ -23,7 +23,7 @@ const shell = (
   updated: string,
   children: React.ReactNode
 ) => (
-  <div className="flex-1 flex flex-col bg-[#F5F9FD] dark:bg-[#0E1416] text-slate-900 dark:text-stone-100 overflow-y-auto custom-scrollbar p-4 md:p-8" dir={isAr ? 'rtl' : 'ltr'}>
+  <div className="rf-field-page flex-1 flex flex-col text-white overflow-y-auto custom-scrollbar p-4 md:p-8" dir={isAr ? 'rtl' : 'ltr'}>
     <header className="flex items-center gap-3 mb-6">
       {onBack && (
         <button
