@@ -548,12 +548,12 @@ export default function AccessibleMobilityWorkspaceView({
                 className="rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0"
               >
                 <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-[#1769AA] dark:text-[#64B5EF]' : 'text-slate-500 dark:text-[#94A3B8]'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold text-white' : 'font-bold text-[#E2E8F0]'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold' : 'font-bold'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-[10px] leading-snug text-slate-600 dark:text-[#94A3B8]`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>
