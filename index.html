@@ -100,11 +100,8 @@
     <script>
       (function() {
         try {
-          if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
+          // Nocturne (Dec 2026): the app ships one theme — the near-black field.
+          document.documentElement.classList.add('dark');
         } catch (_) {}
 
         // Register Service Worker for PWA mobile installability.
@@ -138,7 +135,16 @@
     </script>
   </head>
   <body>
-    <noscript>Rafiqi (رفيقي) — Assistive Companion for Blind Users requires JavaScript to run.</noscript>
+    <noscript>
+      <!-- The app's locale is Arabic; this wall used to be English only. Both
+           languages are here, each with its own lang so it is read correctly. -->
+      <div dir="rtl" lang="ar" style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 24px 24px 8px; line-height: 1.8; font-size: 16px;">
+        رفيقي محتاج JavaScript عشان يشتغل. فعّل JavaScript في المتصفح، وبعد كده افتح الصفحة تاني.
+      </div>
+      <div dir="ltr" lang="en" style="font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 0 24px 24px; line-height: 1.6; font-size: 14px; opacity: 0.85;">
+        Rafiqi needs JavaScript to run. Turn JavaScript on in your browser, then open this page again.
+      </div>
+    </noscript>
 
     <!-- Inline splash: paints instantly from raw HTML/CSS (before React boots),
          removed by main.tsx as soon as the app mounts. Mirrors the React splash

@@ -58,15 +58,15 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
       aria-modal="true"
       aria-labelledby="media-consent-title"
     >
-      <div className="w-full max-w-lg rounded-3xl bg-[#0E1416] border-2 border-sky-500/60 p-6 sm:p-8 text-white shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div className="w-full max-w-lg rounded-[16px] bg-[#0C0C0F] border-2 border-[#C9A227]/40 p-6 sm:p-8 text-white shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
         <div className="flex items-center gap-3 mb-4">
-          <ShieldCheck className="w-10 h-10 text-sky-400 shrink-0" aria-hidden="true" />
+          <ShieldCheck className="w-10 h-10 text-[#E4C766] shrink-0" aria-hidden="true" />
           <h2 id="media-consent-title" className="text-2xl font-black">
             {isAr ? 'قبل أول استخدام' : L('Before first use')}
           </h2>
         </div>
 
-        <ul className="space-y-3 text-base leading-relaxed text-stone-200 font-bold list-none">
+        <ul className="space-y-3 text-base leading-relaxed text-[#D6D3CB] font-bold list-none">
           <li>
             {isAr
               ? '• صور الكاميرا بتتبعت لخدمة ذكاء اصطناعي من جوجل (Gemini) عشان توصفها. مش بنخزن الصور عندنا.'
@@ -89,13 +89,13 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
           </li>
         </ul>
 
-        <p className="mt-4 text-sm text-stone-400 font-bold">
+        <p className="mt-4 text-sm text-[#A7A7AD] font-bold">
           {isAr ? 'اقرأ التفاصيل كاملة في ' : L('Read the full details in our ')}
-          <a href="#/privacy-policy" className="text-sky-400 underline">
+          <a href="#/privacy-policy" className="text-[#E4C766] underline">
             {isAr ? 'سياسة الخصوصية' : L('Privacy Policy')}
           </a>
           {isAr ? ' و' : L(' and ')}
-          <a href="#/terms" className="text-sky-400 underline">
+          <a href="#/terms" className="text-[#E4C766] underline">
             {isAr ? 'شروط الاستخدام' : L('Terms of Use')}
           </a>
           {isAr ? `. نسخة الموافقة: ${MEDIA_CONSENT_VERSION}` : (isFrenchLocale(language) ? `. Version du consentement : ${MEDIA_CONSENT_VERSION}` : `. Consent version: ${MEDIA_CONSENT_VERSION}`)}
@@ -106,20 +106,20 @@ const MediaConsentGate: React.FC<MediaConsentGateProps> = ({ language, onConsent
             type="button"
             onClick={onConsent}
             autoFocus
-            className="w-full min-h-[64px] rounded-xl bg-sky-500 text-black text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
+            className="w-full min-h-[64px] rounded-[12px] bg-[#C9A227] text-black text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
           >
             {isAr ? 'موافق' : L('I agree')}
           </button>
           <button
             type="button"
             onClick={onDecline}
-            className="w-full min-h-[64px] rounded-xl bg-stone-800 border-2 border-stone-600 text-white text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400"
+            className="w-full min-h-[64px] rounded-[12px] bg-[#141419] border-2 border-[#232327] text-white text-2xl font-black active:scale-95 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#C9A227]/40"
           >
             {isAr ? 'لا' : 'No'}
           </button>
         </div>
 
-        <p className="mt-3 text-xs text-stone-500 text-center font-bold">
+        <p className="mt-3 text-xs text-[#6E6E75] text-center font-bold">
           {isAr
             ? 'لو اخترت "لا" مش هنقدر نشغل الكاميرا أو المايكروفون، وباقي التطبيق شغال عادي.'
             : L('If you choose "No" we cannot turn on the camera or microphone; the rest of the app keeps working.')}

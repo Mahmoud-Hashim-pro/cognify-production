@@ -67,6 +67,24 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
           onNavigate('blind_home');
           say('رجعت للشاشة الرئيسية', 'Back to the home screen');
           return true;
+        case 'open_screen': {
+          const destinations: Record<string, { view: any; tab?: any; ar: string; en: string }> = {
+            settings: { view: 'settings', ar: 'بفتح الإعدادات', en: 'Opening settings' },
+            chat: { view: 'chat', ar: 'بفتح المحادثة', en: 'Opening the conversation' },
+            book_studio: { view: 'book_studio', ar: 'بفتح استوديو الكتاب', en: 'Opening Book Studio' },
+            audio_documents: {
+              view: 'audio_document_intelligence',
+              ar: 'بفتح الصوت والمستندات',
+              en: 'Opening audio and documents',
+            },
+            mobility: { view: 'mobility', ar: 'بفتح الحركة والاستكشاف', en: 'Opening Mobility and Places' },
+          };
+          const dest = destinations[intent.screen];
+          if (!dest) return false;
+          onNavigate(dest.view, dest.tab);
+          say(dest.ar, dest.en);
+          return true;
+        }
         case 'read_screen': {
           const main = document.getElementById('main-content');
           const text = (main?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
@@ -189,6 +207,23 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
     voice.startListening();
   }, [voice, profile]);
 
+  // Nocturne (Dec 2026): a screen's primary action can ask for this same
+  // microphone, so the app keeps exactly one implementation of listening. The
+  // request goes through the same consent gate and the same start call.
+  useEffect(() => {
+    const start = () => {
+      if (latchedRef.current || voice.status === 'listening') return;
+      if (!hasMediaConsent(profile)) {
+        setShowMediaConsent(true);
+        return;
+      }
+      setLatch(true);
+      voice.startListening();
+    };
+    window.addEventListener('rafiqi-start-listening', start);
+    return () => window.removeEventListener('rafiqi-start-listening', start);
+  }, [voice, profile, setLatch]);
+
   return (
     <>
       {/* One-time informed consent before first microphone use (spoken + written) */}
@@ -229,7 +264,7 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         aria-label={isArabic ? 'التحكم الصوتي' : L('Voice control')}
         data-voice-dock
         className="fixed end-3 z-[60] pointer-events-none"
-        style={{ bottom: 'var(--rafiqi-voice-bottom, calc(12px + env(safe-area-inset-bottom, 0px)))' }}
+        style={{ bottom: 'var(--rafiqi-voice-bottom, calc(92px + env(safe-area-inset-bottom, 0px)))' }}
       >
       <button
         type="button"
@@ -247,10 +282,12 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         onContextMenu={(e) => e.preventDefault()}
         className={`pointer-events-auto inline-flex items-center gap-1.5 h-14 px-4 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white shadow-xl border-2 transition-all select-none touch-none ${
           voice.status === 'listening'
-            ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
+            ? 'bg-[#C43D4D] border-[#C43D4D] scale-110 animate-pulse'
+            : voice.status === 'starting'
+            ? 'bg-[#C9A227] border-white opacity-80'
             : voice.status === 'processing'
-            ? 'bg-sky-500 border-sky-200'
-            : 'bg-[#1769AA] border-white hover:bg-[#0D4778]'
+            ? 'bg-[#C9A227] border-[#C9A227]/40'
+            : 'bg-[#C9A227] border-white hover:bg-[#B08F1F]'
         } text-white`}
         style={{ minWidth: 56, minHeight: 56 }}
       >
@@ -261,6 +298,8 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         <span className="sr-only" aria-live="polite">
           {voice.status === 'listening'
             ? (isArabic ? 'بسمعك دلوقتي' : L('Listening now'))
+            : voice.status === 'starting'
+            ? (isArabic ? 'بفتح الميكروفون' : L('Opening the microphone'))
             : voice.status === 'processing'
             ? (isArabic ? 'بفهم الأمر' : L('Understanding'))
             : ''}

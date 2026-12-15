@@ -48,7 +48,6 @@ import {
   Clock,
   Layers,
   Sparkle,
-  Radio,
   Ear,
   ScanLine,
   Navigation,
@@ -129,14 +128,14 @@ export default function SectionLandingView({
 
   if (!section) {
     return (
-      <div className={`p-8 text-center space-y-4 ${isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'bg-[#F5F9FD] text-slate-900'}`}>
-        <p className="text-sm text-slate-400">
+      <div className={`p-8 text-center space-y-4 ${isDarkMode ? 'bg-[#0C0C0F] text-[#F4F1EA]' : 'bg-[#F4F1EA] text-[#08080A]'}`}>
+        <p className="text-sm text-[#A7A7AD]">
           {isAr ? 'القسم المطلوب غير موجود.' : L('Section not found.')}
         </p>
         <button
           type="button"
           onClick={onNavigateBack}
-          className="px-5 py-2.5 bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white rounded-xl text-xs font-bold transition-all shadow-md"
+          className="px-5 py-2.5 bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white rounded-[12px] text-xs font-bold transition-all shadow-md"
         >
           {isAr ? 'الرجوع إلى لوحة التحكم' : L('Return to Dashboard Hub')}
         </button>
@@ -262,7 +261,7 @@ export default function SectionLandingView({
             descEn: 'Qualitative clock-face directions for rooms, counters, and doors without metric hallucination.',
             descAr: 'توجيهات اتجاهية بساعة الاتجاهات للمداخل والأروقة دون افتعال مسافات رقمية وهمية.',
             icon: Compass,
-            featureIds: ['feat_mobility_workspace', 'feat_place_description', 'feat_entrance_door_assistant'],
+            featureIds: ['feat_place_description', 'feat_entrance_door_assistant'],
           },
           {
             id: 'grp_signs_indoor',
@@ -282,15 +281,10 @@ export default function SectionLandingView({
             icon: Navigation,
             featureIds: ['feat_public_transit_assistant', 'feat_navigation_gps_integration'],
           },
-          {
-            id: 'grp_hazard_radar',
-            titleEn: 'Hazard Pulses & Ambient Sound Radar',
-            titleAr: 'تنبيه العوائق ورادار الأصوات المحيطة',
-            descEn: 'Haptic vibration alerts for steps/drop-offs and visual radar for environmental sounds.',
-            descAr: 'نبضات اهتزاز لمسية فورية عند السلالم ورادار بصري للأصوات المحيطة لتأمين الحركة.',
-            icon: Radio,
-            featureIds: [], // spatial/hazard/radar cards removed (duplicates + stale) — Esraa, Dec 2026
-          },
+          // Removed (Esraa, Dec 2026): this group promised haptic obstacle
+          // detection and an ambient sound radar. Neither exists anywhere in the
+          // app, and the group had no features behind it, so it advertised an
+          // empty door. Removed rather than reworded: there is nothing to open.
         ];
 
       case 'communicate':
@@ -305,6 +299,10 @@ export default function SectionLandingView({
             // handwriting/voice-notes cards removed as duplicate doors (Esraa, Dec 2026);
             // form/payment ids never had features.
             featureIds: [
+              // The section's main workspace had no card here, so the landing showed a
+              // single tile and the communication workspace was unreachable from it
+              // (found in the Dec 15 pass).
+              'feat_accessible_communication_workspace',
               'feat_social_message_describer',
             ],
           },
@@ -378,9 +376,7 @@ export default function SectionLandingView({
 
   return (
     <div
-      className={`min-h-full flex flex-col p-3 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
-        isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'bg-[#F5F9FD] text-slate-900'
-      }`}
+      className={`rf-field-page min-h-full flex flex-col p-3 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 select-none transition-colors duration-200 text-white`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* ── BREADCRUMB NAVIGATION & ACTIONS ── */}
@@ -388,23 +384,23 @@ export default function SectionLandingView({
         aria-label={isAr ? 'مسار التنقل التفصيلي' : L('Breadcrumb navigation')}
         className="hidden"
       >
-        <div className="flex items-center gap-2 text-slate-400 font-medium">
+        <div className="flex items-center gap-2 text-[#A7A7AD] font-medium">
           <button
             type="button"
             onClick={onNavigateBack}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] transition-colors cursor-pointer ${
               isDarkMode
-                ? 'hover:text-white hover:bg-[#17355C]'
-                : 'hover:text-slate-900 hover:bg-slate-200'
+                ? 'hover:text-white hover:bg-[#1A1A1F]'
+                : 'hover:text-[#08080A] hover:bg-[#E6E1D6]'
             }`}
           >
             {isAr ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
             <span>{isAr ? 'الرئيسية' : L('Home')}</span>
           </button>
 
-          <span className="text-slate-600">/</span>
+          <span className="text-[#6E6E75]">/</span>
 
-          <span className="font-bold text-rafiqi-primary dark:text-[#4B9FE1] flex items-center gap-1">
+          <span className="font-bold text-rafiqi-primary dark:text-[#E4C766] flex items-center gap-1">
             <span>
               {isAr
                 ? `القسم ${section.numericOrder}: ${section.titleAr}`
@@ -417,10 +413,10 @@ export default function SectionLandingView({
         <button
           type="button"
           onClick={() => setActiveHelpModal(!activeHelpModal)}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-[12px] text-xs font-semibold border transition-all ${
             isDarkMode
-              ? 'bg-[#112C4F] border-[#24476F] text-slate-300 hover:text-white hover:border-rafiqi-primary'
-              : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-rafiqi-primary'
+              ? 'bg-[#1A1A1F] border-[#232327] text-[#D6D3CB] hover:text-white hover:border-rafiqi-primary'
+              : 'bg-white border-[#232327] text-[#3A3A40] hover:text-[#08080A] hover:border-rafiqi-primary'
           }`}
           aria-expanded={activeHelpModal}
           aria-label={isAr ? 'عرض إرشادات لوحة المفاتيح والإتاحة' : L('Toggle accessibility & keyboard tips')}
@@ -441,8 +437,8 @@ export default function SectionLandingView({
             onClick={onNavigateBack}
             data-testid="section-back"
             aria-label={isAr ? 'رجوع' : L('Back')}
-            className={`w-11 h-11 shrink-0 rounded-xl border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary ${
-              isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-300 text-slate-800'
+            className={`w-11 h-11 shrink-0 rounded-[12px] border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary ${
+              isDarkMode ? 'bg-[#1A1A1F] border-[#232327] text-white' : 'bg-white border-[#232327] text-[#1A1A1F]'
             }`}
           >
             {isAr ? <ArrowRight className="w-5 h-5" /> : <ArrowLeft className="w-5 h-5" />}
@@ -450,7 +446,7 @@ export default function SectionLandingView({
           <div className="space-y-1 flex-1 min-w-0 text-start">
             {/* Top Order Badge */}
             <div className="hidden items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black tracking-wide bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] border border-rafiqi-primary/30">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black tracking-wide bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#E4C766] border border-rafiqi-primary/30">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
                   {isAr
@@ -464,22 +460,22 @@ export default function SectionLandingView({
             <h1
               id="section-hero-title"
               className={`text-xl sm:text-2xl font-black tracking-tight flex items-center gap-3 ${
-                isDarkMode ? 'text-white' : 'text-slate-900'
+                isDarkMode ? 'text-white' : 'text-[#08080A]'
               }`}
             >
-              <div className="w-10 h-10 rounded-xl bg-rafiqi-primary/20 border border-rafiqi-primary/30 flex items-center justify-center text-rafiqi-primary dark:text-[#4B9FE1] shrink-0 shadow-sm">
+              <div className="w-10 h-10 rounded-[12px] bg-rafiqi-primary/20 border border-rafiqi-primary/30 flex items-center justify-center text-rafiqi-primary dark:text-[#E4C766] shrink-0 shadow-sm">
                 <SectionIcon className="w-6 h-6" />
               </div>
               <span>{isAr ? section.titleAr : L(section.titleEn)}</span>
             </h1>
 
             {/* Short Explanation */}
-            <p className={`hidden text-sm sm:text-base leading-snug font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+            <p className={`hidden text-sm sm:text-base leading-snug font-medium ${isDarkMode ? 'text-[#D6D3CB]' : 'text-[#3A3A40]'}`}>
               {isAr ? section.shortExplanationAr : L(section.shortExplanationEn)}
             </p>
 
             {/* Detailed Purpose */}
-            <p className={`hidden text-xs leading-relaxed max-w-2xl line-clamp-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+            <p className={`hidden text-xs leading-relaxed max-w-2xl line-clamp-2 ${isDarkMode ? 'text-[#D6D3CB]' : 'text-[#3A3A40]'}`}>
               {isAr ? section.detailedPurposeAr : L(section.detailedPurposeEn)}
             </p>
           </div>
@@ -491,7 +487,7 @@ export default function SectionLandingView({
             aria-expanded={activeHelpModal}
             aria-label={isAr ? 'معلومات وإرشادات عن هذا القسم' : L('Notes and tips about this section')}
             className={`w-11 h-11 shrink-0 rounded-full border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-rafiqi-primary ${
-              isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-300'
+              isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-white border-[#232327]'
             }`}
           >
             <Info className="w-5 h-5" />
@@ -506,17 +502,17 @@ export default function SectionLandingView({
                 aria-label={`${isAr ? 'تشغيل الميزة الأساسية للقسم:' : L('Launch primary feature:')} ${
                   isAr ? primaryFeature.titleAr : L(primaryFeature.titleEn)
                 }`}
-                className="w-full max-w-full min-h-[52px] px-4 py-2.5 rounded-xl bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-rafiqi-primary/30 flex items-center justify-between gap-3 cursor-pointer transition-all duration-150 focus-visible:ring-4 focus-visible:ring-rafiqi-primary/50"
+                className="w-full max-w-full min-h-[52px] px-4 py-2.5 rounded-[12px] bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-rafiqi-primary/30 flex items-center justify-between gap-3 cursor-pointer transition-all duration-150 focus-visible:ring-4 focus-visible:ring-rafiqi-primary/50"
               >
                 <div className="text-start min-w-0">
-                  <div className="text-xs font-medium text-blue-200 uppercase tracking-wider">
+                  <div className="text-xs font-medium text-[#E4C766] uppercase tracking-wider">
                     {isAr ? 'الميزة الأساسية' : L('Primary Quick Start')}
                   </div>
                   <div className="text-sm font-bold line-clamp-2 break-words">
                     {isAr ? primaryFeature.titleAr : L(primaryFeature.titleEn)}
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-[12px] bg-white/20 flex items-center justify-center shrink-0">
                   {isAr ? (
                     <ArrowLeft className="w-5 h-5 text-white" />
                   ) : (
@@ -525,7 +521,7 @@ export default function SectionLandingView({
                 </div>
               </button>
 
-              <p className="hidden lg:block text-xs text-center text-slate-400">
+              <p className="hidden lg:block text-xs text-center text-[#A7A7AD]">
                 {isAr ? 'اضغط Enter أو المس لتشغيل الأداة فوراً' : L('Press Enter or click to launch instantly')}
               </p>
             </div>
@@ -538,13 +534,13 @@ export default function SectionLandingView({
       {sectionId === 'see_understand' && (
         <section
           aria-label={isAr ? 'تنبيه إرشادات الكاميرا الحية' : L('Live Camera Guidance')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
+          className={`p-3 rounded-[12px] border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#102035] border-[#1769AA]/40 text-blue-100'
-              : 'bg-blue-50 border-blue-200 text-blue-950'
+              ? 'bg-[#141419] border-[#C9A227]/40 text-[#E4C766]'
+              : 'bg-[#C9A227]/10 border-[#C9A227]/40 text-[#C9A227]'
           }`}
         >
-          <div className="p-2 rounded-xl bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#4B9FE1] shrink-0">
+          <div className="p-2 rounded-[12px] bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#E4C766] shrink-0">
             <Eye className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -563,8 +559,8 @@ export default function SectionLandingView({
       {sectionId === 'read_learn' && (
         <section
           aria-label={isAr ? 'إجراءات التعلم السريعة' : L('Quick Learning Actions')}
-          className={`p-3 rounded-xl border ${
-            isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
+          className={`p-3 rounded-[12px] border ${
+            isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-white border-[#232327]'
           }`}
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -574,18 +570,18 @@ export default function SectionLandingView({
                 const bookFeat = section.features.find((f) => f.id === 'feat_book_studio') || primaryFeature;
                 onSelectFeature(bookFeat);
               }}
-              className={`min-h-[48px] p-2.5 rounded-xl border flex items-center gap-3 text-start transition-all ${
+              className={`min-h-[48px] p-2.5 rounded-[12px] border flex items-center gap-3 text-start transition-all ${
                 isDarkMode
-                  ? 'bg-[#17355C] border-[#24476F] hover:border-rafiqi-primary text-white'
-                  : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
+                  ? 'bg-[#1A1A1F] border-[#232327] hover:border-rafiqi-primary text-white'
+                  : 'bg-[#F4F1EA] border-[#232327] hover:border-rafiqi-primary text-[#08080A]'
               }`}
             >
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[12px] bg-[#C9A227] text-[#E4C766] flex items-center justify-center shrink-0">
                 <Play className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-xs font-bold">{isAr ? 'استئناف القراءة' : L('Resume Reading')}</div>
-                <div className="text-xs text-slate-400">{isAr ? 'متابعة الكتاب الحالي' : L('Continue current book')}</div>
+                <div className="text-xs text-[#A7A7AD]">{isAr ? 'متابعة الكتاب الحالي' : L('Continue current book')}</div>
               </div>
             </button>
 
@@ -595,18 +591,18 @@ export default function SectionLandingView({
                 const lectureFeat = section.features.find((f) => f.id === 'feat_audio_doc_intelligence') || primaryFeature;
                 onSelectFeature(lectureFeat);
               }}
-              className={`min-h-[48px] p-2.5 rounded-xl border flex items-center gap-3 text-start transition-all ${
+              className={`min-h-[48px] p-2.5 rounded-[12px] border flex items-center gap-3 text-start transition-all ${
                 isDarkMode
-                  ? 'bg-[#17355C] border-[#24476F] hover:border-rafiqi-primary text-white'
-                  : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
+                  ? 'bg-[#1A1A1F] border-[#232327] hover:border-rafiqi-primary text-white'
+                  : 'bg-[#F4F1EA] border-[#232327] hover:border-rafiqi-primary text-[#08080A]'
               }`}
             >
-              <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[12px] bg-[#C9A227] text-[#E4C766] flex items-center justify-center shrink-0">
                 <Upload className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-xs font-bold">{isAr ? 'رفع محاضرة صوتية' : L('Upload Lecture')}</div>
-                <div className="text-xs text-slate-400">{isAr ? 'تفريغ وتلخيص ذكي' : L('Transcribe & summarize')}</div>
+                <div className="text-xs text-[#A7A7AD]">{isAr ? 'تفريغ وتلخيص ذكي' : L('Transcribe & summarize')}</div>
               </div>
             </button>
 
@@ -616,18 +612,18 @@ export default function SectionLandingView({
                 const tutorFeat = section.features.find((f) => f.id === 'feat_accessible_tutor') || primaryFeature;
                 onSelectFeature(tutorFeat);
               }}
-              className={`min-h-[48px] p-2.5 rounded-xl border flex items-center gap-3 text-start transition-all ${
+              className={`min-h-[48px] p-2.5 rounded-[12px] border flex items-center gap-3 text-start transition-all ${
                 isDarkMode
-                  ? 'bg-[#17355C] border-[#24476F] hover:border-rafiqi-primary text-white'
-                  : 'bg-slate-50 border-slate-200 hover:border-rafiqi-primary text-slate-900'
+                  ? 'bg-[#1A1A1F] border-[#232327] hover:border-rafiqi-primary text-white'
+                  : 'bg-[#F4F1EA] border-[#232327] hover:border-rafiqi-primary text-[#08080A]'
               }`}
             >
-              <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-[12px] bg-[#C9A227] text-[#E4C766] flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-xs font-bold">{isAr ? 'مواصلة التعلّم' : L('Continue Learning')}</div>
-                <div className="text-xs text-slate-400">{isAr ? 'معلم الذكاء الاصطناعي' : L('Adaptive AI tutor')}</div>
+                <div className="text-xs text-[#A7A7AD]">{isAr ? 'معلم الذكاء الاصطناعي' : L('Adaptive AI tutor')}</div>
               </div>
             </button>
           </div>
@@ -637,13 +633,13 @@ export default function SectionLandingView({
       {sectionId === 'work_create' && (
         <section
           aria-label={isAr ? 'ضمان أمانة النص الأصلي' : L('Verbatim Source Text Preservation Guarantee')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
+          className={`p-3 rounded-[12px] border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#0F231D] border-emerald-500/40 text-emerald-100'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+              ? 'bg-[#0C0C0F] border-[#C9A227]/40 text-[#E4C766]'
+              : 'bg-[#C9A227]/10 border-[#C9A227]/40 text-[#C9A227]'
           }`}
         >
-          <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 shrink-0">
+          <div className="p-2 rounded-[12px] bg-[#C9A227] text-[#E4C766] shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -662,13 +658,13 @@ export default function SectionLandingView({
       {sectionId === 'move_explore' && (
         <section
           aria-label={isAr ? 'تنبيه أمان الحركة والملاحة' : L('Critical Mobility and Road Safety Notice')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
+          className={`p-3 rounded-[12px] border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#0B2A4A] border-sky-400/70 text-sky-100'
-              : 'bg-sky-50 border-sky-200 text-sky-950'
+              ? 'bg-[#141419] border-[#C9A227]/40 text-[#E4C766]'
+              : 'bg-[#C9A227]/10 border-[#C9A227]/40 text-[#C9A227]'
           }`}
         >
-          <div className="p-2 rounded-xl bg-sky-500/20 text-sky-400 shrink-0">
+          <div className="p-2 rounded-[12px] bg-[#C9A227] text-[#E4C766] shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -687,13 +683,13 @@ export default function SectionLandingView({
       {sectionId === 'personalize' && (
         <section
           aria-label={isAr ? 'إتاحة شاملة دون شروط إفصاح' : L('Universal Accessibility Guarantee')}
-          className={`p-3 rounded-xl border flex items-start gap-3 ${
+          className={`p-3 rounded-[12px] border flex items-start gap-3 ${
             isDarkMode
-              ? 'bg-[#142338] border-rafiqi-primary/40 text-blue-100'
-              : 'bg-blue-50 border-blue-200 text-blue-950'
+              ? 'bg-[#141419] border-rafiqi-primary/40 text-[#E4C766]'
+              : 'bg-[#C9A227]/10 border-[#C9A227]/40 text-[#C9A227]'
           }`}
         >
-          <div className="p-2 rounded-xl bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#4B9FE1] shrink-0">
+          <div className="p-2 rounded-[12px] bg-rafiqi-primary/20 text-rafiqi-primary dark:text-[#E4C766] shrink-0">
             <Shield className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
@@ -728,14 +724,16 @@ export default function SectionLandingView({
                   key={g.id}
                   type="button"
                   role="tab"
+                  id={`section-group-tab-${g.id}`}
+                  aria-controls={`section-group-panel-${g.id}`}
                   aria-selected={selected}
                   onClick={() => setActiveGroupId(g.id)}
-                  className={`min-h-[48px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
+                  className={`min-h-[48px] px-3.5 rounded-[12px] border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
                     selected
                       ? 'bg-rafiqi-primary text-white border-rafiqi-primary'
                       : isDarkMode
-                      ? 'bg-[#112C4F] border-[#24476F] text-slate-200 hover:border-rafiqi-primary'
-                      : 'bg-white border-slate-200 text-slate-800 hover:border-rafiqi-primary'
+                      ? 'bg-[#1A1A1F] border-[#232327] text-[#D6D3CB] hover:border-rafiqi-primary'
+                      : 'bg-white border-[#232327] text-[#1A1A1F] hover:border-rafiqi-primary'
                   }`}
                 >
                   <TabIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -754,24 +752,30 @@ export default function SectionLandingView({
           if (useTabs && group.id !== currentGroupId) return null;
 
           return (
-            <div key={group.id} className="space-y-2">
+            <div
+              key={group.id}
+              role={useTabs ? 'tabpanel' : undefined}
+              id={useTabs ? `section-group-panel-${group.id}` : undefined}
+              aria-labelledby={useTabs ? `section-group-tab-${group.id}` : undefined}
+              className="space-y-2"
+            >
               {/* Group Header */}
-              <div className={`${useTabs || hideGroupHeaders ? 'hidden ' : ''}flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-slate-200 dark:border-[#24476F]`}>
+              <div className={`${useTabs || hideGroupHeaders ? 'hidden ' : ''}flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-[#232327] dark:border-[#232327]`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-xl bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-[12px] bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#E4C766] flex items-center justify-center shrink-0">
                     <GroupIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                    <h2 className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-[#08080A]'}`}>
                       {isAr ? (GROUP_SHORT_NAMES[group.id]?.[1] ?? group.titleAr) : L(GROUP_SHORT_NAMES[group.id]?.[0] ?? group.titleEn)}
                     </h2>
-                    <p className={`hidden text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    <p className={`hidden text-xs ${isDarkMode ? 'text-[#A7A7AD]' : 'text-[#6E6E75]'}`}>
                       {isAr ? group.descAr : L(group.descEn)}
                     </p>
                   </div>
                 </div>
 
-                <span className="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200/50 dark:bg-[#17355C] text-slate-600 dark:text-slate-400 self-center">
+                <span className="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6E1D6] dark:bg-[#1A1A1F] text-[#6E6E75] dark:text-[#A7A7AD] self-center">
                   {isAr ? `${groupFeatures.length} أدوات` : `${groupFeatures.length} features`}
                 </span>
               </div>
@@ -797,22 +801,22 @@ export default function SectionLandingView({
                       aria-label={`${isAr ? feature.titleAr : L(feature.titleEn)} — ${
                         isAr ? feature.statusLabelAr : L(feature.statusLabelEn)
                       }`}
-                      className={`group relative flex flex-col items-center justify-center text-center min-h-[96px] p-3 rounded-xl border min-w-0 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary ${
+                      className={`group relative flex flex-col items-center justify-center text-center min-h-[96px] p-3 rounded-[12px] border min-w-0 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary ${
                         feature.id === primaryFeature?.id
                           ? 'bg-rafiqi-primary border-rafiqi-primary text-white hover:bg-rafiqi-primary-dark'
                           : isDarkMode
-                          ? 'bg-[#17355C] border-[#24476F] hover:border-rafiqi-primary hover:bg-[#1E2F48]'
-                          : 'bg-white border-slate-200 hover:border-rafiqi-primary hover:bg-slate-50'
+                          ? 'bg-[#1A1A1F] border-[#232327] hover:border-rafiqi-primary hover:bg-[#1A1A1F]'
+                          : 'bg-white border-[#232327] hover:border-rafiqi-primary hover:bg-[#F4F1EA]'
                       }`}
                     >
                       <div className="flex flex-col items-center gap-2 min-w-0">
                         {/* Top: Icon + Status Badge */}
                         <div className="flex items-center justify-center">
                           <div
-                            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 shadow-xs ${
+                            className={`w-9 h-9 rounded-[12px] border flex items-center justify-center transition-all duration-200 shadow-xs ${
                               isDarkMode
-                                ? 'bg-[#112C4F] border-[#24476F] text-[#4B9FE1] group-hover:bg-rafiqi-primary group-hover:text-white'
-                                : 'bg-slate-100 border-slate-200 text-rafiqi-primary group-hover:bg-rafiqi-primary group-hover:text-white'
+                                ? 'bg-[#1A1A1F] border-[#232327] text-[#E4C766] group-hover:bg-rafiqi-primary group-hover:text-white'
+                                : 'bg-[#F4F1EA] border-[#232327] text-rafiqi-primary group-hover:bg-rafiqi-primary group-hover:text-white'
                             }`}
                           >
                             <FeatIcon className="w-4 h-4 transition-transform group-hover:scale-110" />
@@ -822,8 +826,8 @@ export default function SectionLandingView({
                           <span
                             className={`hidden items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                               isReady
-                                ? 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30'
-                                : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/70'
+                                ? 'bg-[#C9A227] text-[#E4C766] dark:text-[#E4C766] border border-[#C9A227]/40'
+                                : 'bg-[#C9A227] text-[#C9A227] dark:text-[#E4C766] border border-[#C9A227]/40'
                             }`}
                           >
                             {isReady && <CheckCircle2 className="w-3 h-3" />}
@@ -837,8 +841,8 @@ export default function SectionLandingView({
                             feature.id === primaryFeature?.id
                               ? '!text-white'
                               : isDarkMode
-                              ? 'text-white group-hover:text-[#4B9FE1]'
-                              : 'text-slate-900 group-hover:text-rafiqi-primary'
+                              ? 'text-white group-hover:text-[#E4C766]'
+                              : 'text-[#08080A] group-hover:text-rafiqi-primary'
                           }`}
                         >
                           {isAr ? (FEATURE_SHORT_NAMES[feature.id]?.[1] ?? feature.titleAr) : L(FEATURE_SHORT_NAMES[feature.id]?.[0] ?? feature.titleEn)}
@@ -847,7 +851,7 @@ export default function SectionLandingView({
                         {/* Description */}
                         <p
                           className={`hidden text-xs leading-snug ${
-                            isDarkMode ? 'text-slate-400' : 'text-slate-600'
+                            isDarkMode ? 'text-[#A7A7AD]' : 'text-[#6E6E75]'
                           }`}
                         >
                           {isAr ? feature.descAr : L(feature.descEn)}
@@ -858,10 +862,10 @@ export default function SectionLandingView({
                           {(isAr ? feature.tagsAr : feature.tagsEn).map((tag, tIdx) => (
                             <span
                               key={tIdx}
-                              className={`px-2 py-0.5 rounded-md text-xs border ${
+                              className={`px-2 py-0.5 rounded-[12px] text-xs border ${
                                 isDarkMode
-                                  ? 'bg-[#112C4F] text-slate-400 border-[#24476F]'
-                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                                  ? 'bg-[#1A1A1F] text-[#A7A7AD] border-[#232327]'
+                                  : 'bg-[#F4F1EA] text-[#6E6E75] border-[#232327]'
                               }`}
                             >
                               {tag}
@@ -871,7 +875,7 @@ export default function SectionLandingView({
                       </div>
 
                       {/* Bottom Action Hint */}
-                      <div className="hidden pt-4 mt-4 border-t border-slate-200 dark:border-[#24476F] items-center justify-between text-xs font-bold text-rafiqi-primary dark:text-[#4B9FE1]">
+                      <div className="hidden pt-4 mt-4 border-t border-[#232327] dark:border-[#232327] items-center justify-between text-xs font-bold text-rafiqi-primary dark:text-[#E4C766]">
                         <span>{isAr ? 'فتح الأداة مباشرة' : L('Launch Feature')}</span>
                         <ChevronRight
                           className={`w-4 h-4 transition-transform ${
@@ -891,18 +895,18 @@ export default function SectionLandingView({
       {/* ── 3. REAL RECENT ACTIVITY & HONEST EMPTY STATE ── */}
       <section
         aria-labelledby="recent-activity-heading"
-        className={`hidden p-3 rounded-xl border ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
+        className={`hidden p-3 rounded-[12px] border ${
+          isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-white border-[#232327]'
         }`}
       >
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-rafiqi-primary dark:text-[#4B9FE1]" />
+            <Clock className="w-4 h-4 text-rafiqi-primary dark:text-[#E4C766]" />
             <h2 id="recent-activity-heading" className="text-sm font-bold">
               {isAr ? 'النشاط الأخير في هذا القسم' : L('Recent Section Activity')}
             </h2>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#A7A7AD]">
             {recentItems.length > 0
               ? isAr
                 ? `${recentItems.length} سجلات نشطة`
@@ -918,18 +922,18 @@ export default function SectionLandingView({
             {recentItems.map((item, idx) => (
               <div
                 key={item.id || idx}
-                className={`p-3 rounded-xl border flex flex-col justify-between text-start ${
-                  isDarkMode ? 'bg-[#17355C] border-[#24476F]' : 'bg-slate-50 border-slate-200'
+                className={`p-3 rounded-[12px] border flex flex-col justify-between text-start ${
+                  isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-[#F4F1EA] border-[#232327]'
                 }`}
               >
                 <div className="text-xs font-bold truncate mb-1">{item.label}</div>
-                <div className="text-xs text-slate-400">{item.timestamp}</div>
+                <div className="text-xs text-[#A7A7AD]">{item.timestamp}</div>
               </div>
             ))}
           </div>
         ) : (
           <div className="text-center py-2 px-4 space-y-2">
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-[#A7A7AD] max-w-md mx-auto">
               {sectionId === 'see_understand' &&
                 (isAr
                   ? 'لا توجد عمليات فحص بصري سابقة. ابدأ بتوجيه الكاميرا نحو أي مشهد أو مستند للبدء.'
@@ -959,7 +963,7 @@ export default function SectionLandingView({
               <button
                 type="button"
                 onClick={() => onSelectFeature(primaryFeature)}
-                className="px-4 py-2 bg-rafiqi-primary/15 hover:bg-rafiqi-primary/25 text-rafiqi-primary dark:text-[#4B9FE1] rounded-xl text-xs font-bold border border-rafiqi-primary/30 transition-all cursor-pointer"
+                className="px-4 py-2 bg-rafiqi-primary/15 hover:bg-rafiqi-primary/25 text-rafiqi-primary dark:text-[#E4C766] rounded-[12px] text-xs font-bold border border-rafiqi-primary/30 transition-all cursor-pointer"
               >
                 {isAr ? 'بدء النشاط الأول الآن' : L('Start First Session')}
               </button>
@@ -973,18 +977,18 @@ export default function SectionLandingView({
       <section
         data-testid="section-quick-tips"
         aria-label={isAr ? 'إرشادات الوصول السريع والتنقل' : L('Accessibility and Keyboard Tips')}
-        className={`p-5 rounded-2xl border space-y-2.5 transition-all ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
+        className={`p-5 rounded-[16px] border space-y-2.5 transition-all ${
+          isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-white border-[#232327]'
         }`}
       >
-        <div className="flex items-center gap-2 text-rafiqi-primary dark:text-[#4B9FE1]">
+        <div className="flex items-center gap-2 text-rafiqi-primary dark:text-[#E4C766]">
           <Info className="w-4 h-4 shrink-0" />
-          <h3 className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+          <h3 className={`text-xs font-bold ${isDarkMode ? 'text-white' : 'text-[#08080A]'}`}>
             {isAr ? 'إرشادات الوصول السريع والتنقل الميسر' : L('Accessibility & Keyboard Shortcuts')}
           </h3>
         </div>
 
-        <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+        <p className={`text-xs leading-relaxed ${isDarkMode ? 'text-[#D6D3CB]' : 'text-[#3A3A40]'}`}>
           {isAr
             ? 'يمكنك التنقل بين هذه الأدوات باستخدام لوحة المفاتيح عبر زر Tab والتنقل العكسي بـ Shift+Tab والضغط على Enter لتشغيل الأداة مباشرة. تدعم جميع الأدوات التوجيه الصوتي وتكبير الخط وقارئات الشاشة (NVDA / TalkBack / VoiceOver).'
             : L('Navigate between features using Tab, reverse with Shift+Tab, and press Enter to launch. All tools support screen readers (NVDA, TalkBack, VoiceOver), spoken prompts, high-contrast themes, and dynamic font scaling.')}

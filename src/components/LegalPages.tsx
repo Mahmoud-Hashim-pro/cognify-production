@@ -10,8 +10,8 @@ interface LegalPageProps {
 
 const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section className="mb-6">
-    <h2 className="text-lg font-black text-slate-900 dark:text-white mb-2">{title}</h2>
-    <div className="text-sm leading-relaxed text-slate-700 dark:text-stone-300 font-semibold space-y-2">{children}</div>
+    <h2 className="text-lg font-black text-[#08080A] dark:text-white mb-2">{title}</h2>
+    <div className="text-sm leading-relaxed text-[#3A3A40] dark:text-[#D6D3CB] font-semibold space-y-2">{children}</div>
   </section>
 );
 
@@ -23,14 +23,14 @@ const shell = (
   updated: string,
   children: React.ReactNode
 ) => (
-  <div className="flex-1 flex flex-col bg-[#F5F9FD] dark:bg-[#0E1416] text-slate-900 dark:text-stone-100 overflow-y-auto custom-scrollbar p-4 md:p-8" dir={isAr ? 'rtl' : 'ltr'}>
+  <div className="rf-field-page flex-1 flex flex-col text-white overflow-y-auto custom-scrollbar p-4 md:p-8" dir={isAr ? 'rtl' : 'ltr'}>
     <header className="flex items-center gap-3 mb-6">
       {onBack && (
         <button
           type="button"
           onClick={onBack}
           aria-label={isAr ? 'رجوع' : L('Back')}
-          className="min-h-[44px] min-w-[44px] p-2.5 text-slate-700 dark:text-stone-300 bg-white dark:bg-[#162327] border border-slate-300 dark:border-stone-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-stone-800 shadow-sm rounded-xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]"
+          className="min-h-[44px] min-w-[44px] p-2.5 text-[#3A3A40] dark:text-[#D6D3CB] bg-white dark:bg-[#141419] border border-[#232327] dark:border-[#232327] hover:text-[#08080A] dark:hover:text-white hover:bg-[#F4F1EA] dark:hover:bg-[#141419] shadow-sm rounded-[12px] active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#E4C766]"
         >
           <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
           <span className="text-xs font-bold hidden sm:inline">{isAr ? 'رجوع' : L('Back')}</span>
@@ -38,8 +38,8 @@ const shell = (
       )}
       {icon}
       <div>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">{title}</h1>
-        <p className="text-xs text-slate-600 dark:text-stone-500 font-bold">{updated}</p>
+        <h1 className="text-2xl font-black text-[#08080A] dark:text-white">{title}</h1>
+        <p className="text-xs text-[#6E6E75] dark:text-[#6E6E75] font-bold">{updated}</p>
       </div>
     </header>
     <main className="max-w-3xl">{children}</main>
@@ -80,7 +80,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ language, onBack }
     </>
   ) : isFr ? (
     <>
-      <p className="text-xs font-bold text-slate-600 dark:text-stone-400 mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
+      <p className="text-xs font-bold text-[#6E6E75] dark:text-[#A7A7AD] mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
       <Section title="Photos et caméra">
         <p>Les photos prises avec le Compagnon visuel sont envoyées chiffrées (TLS) à l'IA Gemini de Google pour être décrites sur le moment. Nous ne stockons pas les photos sur nos serveurs et ne les écrivons dans aucune de nos bases de données. La conservation par Google dépend du niveau d'API et de la politique de Google ; cela échappe à notre contrôle et nous le précisons ici plutôt que d'affirmer le contraire.</p>
       </Section>
@@ -138,7 +138,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ language, onBack }
   return shell(
     isAr,
     onBack,
-    <ShieldCheck className="w-9 h-9 text-sky-400 shrink-0" aria-hidden="true" />,
+    <ShieldCheck className="w-9 h-9 text-[#E4C766] shrink-0" aria-hidden="true" />,
     isAr ? 'سياسة الخصوصية' : L('Privacy Policy'),
     updated,
     content
@@ -170,7 +170,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ language, onBack 
     </>
   ) : isFr ? (
     <>
-      <p className="text-xs font-bold text-slate-600 dark:text-stone-400 mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
+      <p className="text-xs font-bold text-[#6E6E75] dark:text-[#A7A7AD] mb-4">Traduction fournie à titre d’information. Seule la version anglaise fait foi en cas de divergence.</p>
       <Section title="Le service">
         <p>Rafiqi est un assistant d'accessibilité par IA : description de scènes, lecture de textes, de médicaments et de monnaie, commandes vocales, navigation et alertes d'urgence. Le service est une aide, et non un remplacement de la canne blanche, du chien guide ou d'un avis médical.</p>
       </Section>
@@ -210,7 +210,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ language, onBack 
   return shell(
     isAr,
     onBack,
-    <FileText className="w-9 h-9 text-sky-400 shrink-0" aria-hidden="true" />,
+    <FileText className="w-9 h-9 text-[#E4C766] shrink-0" aria-hidden="true" />,
     isAr ? 'شروط الاستخدام' : L('Terms of Use'),
     updated,
     content

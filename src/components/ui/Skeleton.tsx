@@ -27,11 +27,11 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       style={customStyle}
       className={cn(
         'animate-pulse motion-reduce:animate-none',
-        'bg-slate-200 dark:bg-slate-800/80',
-        variant === 'text' && 'h-4 w-full rounded-md',
+        'bg-[#E6E1D6] dark:bg-[#141419]',
+        variant === 'text' && 'h-4 w-full rounded-[12px]',
         variant === 'circular' && 'rounded-full w-10 h-10',
-        variant === 'rectangular' && 'rounded-xl w-full h-24',
-        variant === 'card' && 'rounded-2xl w-full h-48 border border-slate-200 dark:border-slate-800',
+        variant === 'rectangular' && 'rounded-[12px] w-full h-24',
+        variant === 'card' && 'rounded-[16px] w-full h-48 border border-[#232327] dark:border-[#232327]',
         className
       )}
       {...props}

@@ -624,10 +624,10 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
   if (!isAdmin) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#0A2342] text-slate-100 p-6">
-        <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#0C0C0F] text-[#F4F1EA] p-6">
+        <ShieldAlert className="w-16 h-16 text-[#E58F99] mb-4" />
         <h2 className="text-2xl font-black uppercase tracking-tighter">{t('Access Denied', 'الوصول مرفوض')}</h2>
-        <p className="text-slate-400 font-medium text-sm mt-2">{t('You do not have administrative privileges.', 'ليس لديك صلاحيات إدارية.')}</p>
+        <p className="text-[#A7A7AD] font-medium text-sm mt-2">{t('You do not have administrative privileges.', 'ليس لديك صلاحيات إدارية.')}</p>
       </div>
     );
   }
@@ -636,27 +636,27 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
     <div
       dir={isAr ? 'rtl' : 'ltr'}
       data-security-zone={adminView === 'database' ? 'database-dashboard' : 'admin-dashboard'}
-      className={`flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#0A2342] text-slate-100 relative overflow-hidden custom-scrollbar font-sans ${isDarkTheme ? "" : "admin-light"} admin-stack selection:bg-emerald-500/30 selection:text-emerald-300 min-h-screen`}
+      className={`rf-field-page flex-1 flex flex-col min-w-0 w-full max-w-full text-white relative overflow-hidden custom-scrollbar font-sans ${isDarkTheme ? "" : "admin-light"} admin-stack selection:bg-[#C9A227] selection:text-[#E4C766] min-h-screen`}
     >
       {/* Background Nagm Gradient Accents */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute top-1/3 left-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#C9A227] rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute top-1/3 left-10 w-96 h-96 bg-[#C9A227] rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute bottom-10 right-10 w-80 h-80 bg-[#C43D4D] rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* ── TOP REAL-TIME DEVTOOLS INSPECT SECURITY ALERT BANNER ────────────────── */}
       {activeSecurityAlert && isInspectOwner && (
-        <div className="bg-rose-950/90 border-b border-rose-500/40 p-4 px-6 md:px-10 flex items-center justify-between gap-4 backdrop-blur-xl animate-in slide-in-from-top-4 duration-300 z-50 shadow-2xl">
+        <div className="bg-[#C43D4D] border-b border-[#C43D4D] p-4 px-6 md:px-10 flex items-center justify-between gap-4 backdrop-blur-xl animate-in slide-in-from-top-4 duration-300 z-50 shadow-2xl">
           <div className="flex items-center gap-3 min-w-0">
             <span className="relative flex h-3.5 w-3.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C43D4D] opacity-75" />
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#C43D4D]" />
             </span>
-            <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0" />
-            <div className="text-xs md:text-sm text-slate-100 min-w-0 truncate">
-              <span className="font-black text-rose-400 uppercase tracking-wider mr-2">{t('🚨 DevTools Inspect Detected:', '🚨 تم رصد فتح أدوات المطور:')}</span>
+            <ShieldAlert className="w-5 h-5 text-[#E58F99] shrink-0" />
+            <div className="text-xs md:text-sm text-[#F4F1EA] min-w-0 truncate">
+              <span className="font-black text-[#E58F99] uppercase tracking-wider mr-2">{t('🚨 DevTools Inspect Detected:', '🚨 تم رصد فتح أدوات المطور:')}</span>
               <span className="font-bold text-white mr-1.5">{activeSecurityAlert.name || activeSecurityAlert.email}</span>
-              <span className="text-slate-300 mr-2">({activeSecurityAlert.email})</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-rose-900/60 border border-rose-500/40 px-2 py-0.5 rounded text-rose-200">
+              <span className="text-[#D6D3CB] mr-2">({activeSecurityAlert.email})</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#C43D4D] border border-[#C43D4D] px-2 py-0.5 rounded-[10px] text-[#E58F99]">
                 IP: {activeSecurityAlert.ip}
                 <button
                   onClick={() => copyToClipboard(activeSecurityAlert.ip, `IP copied: ${activeSecurityAlert.ip}`)}
@@ -666,21 +666,21 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   <Copy className="w-3 h-3" />
                 </button>
               </span>
-              <span className="text-slate-400 ml-2 hidden lg:inline">
-                Trigger: <span className="text-rose-300 font-semibold">{activeSecurityAlert.eventType}</span> on <span className="font-mono text-slate-300">{activeSecurityAlert.path}</span>
+              <span className="text-[#A7A7AD] ml-2 hidden lg:inline">
+                Trigger: <span className="text-[#E58F99] font-semibold">{activeSecurityAlert.eventType}</span> on <span className="font-mono text-[#D6D3CB]">{activeSecurityAlert.path}</span>
               </span>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => { setAdminView('security'); setActiveSecurityAlert(null); }}
-              className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg active:scale-95"
+              className="px-3.5 py-1.5 bg-[#C43D4D] hover:bg-[#C43D4D] text-white font-black text-xs uppercase tracking-wider rounded-[12px] transition-all shadow-lg active:scale-95"
             >
               View Feed
             </button>
             <button
               onClick={() => setActiveSecurityAlert(null)}
-              className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-rose-900/50 transition-colors"
+              className="p-1.5 text-[#A7A7AD] hover:text-white rounded-[12px] hover:bg-[#C43D4D] transition-colors"
               title={t('Dismiss Alert', 'إخفاء التنبيه')}
             >
               <X className="w-4 h-4" />
@@ -690,11 +690,11 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
       )}
 
       {/* ── HEADER ───────────────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-4 p-4 md:p-8 shrink-0 min-w-0 border-b border-[#16395E]/60 bg-[#0A2342]/80 backdrop-blur-xl shadow-lg z-20">
+      <header className="flex flex-wrap md:flex-nowrap items-center gap-3 md:gap-4 p-4 md:p-8 shrink-0 min-w-0 border-b border-[#1A1A1F]/60 bg-[#0C0C0F]/80 backdrop-blur-xl shadow-lg z-20">
         {onNavigateBack && (
           <button
             onClick={onNavigateBack}
-            className="p-2.5 text-slate-400 hover:text-slate-100 bg-[#082344]/90 hover:bg-slate-800/90 border border-[#16395E]/50/70 rounded-xl active:scale-95 transition-all flex items-center gap-1.5 shrink-0"
+            className="p-2.5 text-[#A7A7AD] hover:text-[#F4F1EA] bg-[#0C0C0F]/90 hover:bg-[#141419] border border-[#1A1A1F]/50/70 rounded-[12px] active:scale-95 transition-all flex items-center gap-1.5 shrink-0"
             title="Back to Assistant / العودة للمساعد"
           >
             <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
@@ -705,30 +705,30 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           onClick={onMenuClick}
           aria-label={t('Toggle menu', 'فتح القائمة')}
           title={t('Open Menu', 'فتح القائمة')}
-          className="p-2.5 text-slate-400 hover:text-slate-100 bg-[#082344]/90 hover:bg-slate-800/90 border border-[#16395E]/50/70 rounded-xl active:scale-95 shrink-0"
+          className="p-2.5 text-[#A7A7AD] hover:text-[#F4F1EA] bg-[#0C0C0F]/90 hover:bg-[#141419] border border-[#1A1A1F]/50/70 rounded-[12px] active:scale-95 shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="basis-full md:basis-0 flex-1 min-w-0 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-3 rounded-2xl shrink-0 bg-[#1769AA]/15 border border-white/10 shadow-inner">
+            <div className="p-3 rounded-[16px] shrink-0 bg-[#C9A227]/15 border border-white/10 shadow-inner">
               {adminView === 'database' ? (
-                <Database className="w-6 h-6 text-emerald-400" />
+                <Database className="w-6 h-6 text-[#E4C766]" />
               ) : adminView === 'security' ? (
-                <ShieldAlert className="w-6 h-6 text-rose-400" />
+                <ShieldAlert className="w-6 h-6 text-[#E58F99]" />
               ) : adminView === 'accessibility' ? (
-                <Accessibility className="w-6 h-6 text-rose-400" />
+                <Accessibility className="w-6 h-6 text-[#E58F99]" />
               ) : adminView === 'analytics' ? (
-                <BarChart2 className="w-6 h-6 text-indigo-400" />
+                <BarChart2 className="w-6 h-6 text-[#E4C766]" />
               ) : adminView === 'tenancy' ? (
-                <Building2 className="w-6 h-6 text-cyan-400" />
+                <Building2 className="w-6 h-6 text-[#E4C766]" />
               ) : adminView === 'api' ? (
-                <Terminal className="w-6 h-6 text-sky-400" />
+                <Terminal className="w-6 h-6 text-[#E4C766]" />
               ) : adminView === 'resilience' ? (
-                <Activity className="w-6 h-6 text-emerald-400" />
+                <Activity className="w-6 h-6 text-[#E4C766]" />
               ) : (
-                <Users className="w-6 h-6 text-[#4B9FE1]" />
+                <Users className="w-6 h-6 text-[#E4C766]" />
               )}
             </div>
             <div className="min-w-0">
@@ -737,12 +737,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   {t('Rafiqi Admin Hub', 'لوحة تحكم رفيقى')}
                 </h2>
                 {isSuperAdmin && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-widest bg-sky-500/15 text-sky-400 border border-sky-400/70">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black uppercase tracking-widest bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40">
                     <Crown className="w-3 h-3" /> {t('Super Admin', 'مشرف عام')}
                   </span>
                 )}
               </div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 break-words">
+              <p className="text-xs font-bold text-[#A7A7AD] uppercase tracking-widest mt-1 break-words">
                 {adminView === 'database' ? t('Infrastructure & Database Operations (Frankfurt europe-west1)', 'البنية التحتية وعمليات قاعدة البيانات (فرانكفورت europe-west1)') :
                  adminView === 'security' ? t('Security & DevTools Inspect Telemetry Stream', 'سجل الأمان ومراقبة أدوات المطور') :
                  adminView === 'accessibility' ? t('Accessibility Center · Accessibility Users Command', 'مركز إمكانية الوصول · إدارة مستخدميها') :
@@ -757,27 +757,27 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
           {/* Navigation Tabs Pill */}
           <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
-            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-2 p-2 w-full sm:w-auto max-w-full [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl backdrop-blur-md">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:flex-wrap gap-2 p-2 w-full sm:w-auto max-w-full [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1 bg-[#0C0C0F]/95 border border-[#1A1A1F]/60 rounded-[16px] backdrop-blur-md">
               <button
                 onClick={() => setAdminView('directory')}
-                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'directory' ? 'bg-[#1769AA] text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'directory' ? 'bg-[#C9A227] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" /> {t('Directory', 'الدليل')}
               </button>
               <button
                 onClick={() => setAdminView('accessibility')}
-                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'accessibility' ? 'bg-rose-500 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'accessibility' ? 'bg-[#C43D4D] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                 }`}
               >
                 <Accessibility className="w-3.5 h-3.5" /> {t('Accessibility', 'إمكانية الوصول')}
               </button>
               <button
                 onClick={() => setAdminView('analytics')}
-                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                  adminView === 'analytics' ? 'bg-indigo-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                  adminView === 'analytics' ? 'bg-[#C9A227] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                 }`}
               >
                 <BarChart2 className="w-3.5 h-3.5" /> {t('Insights', 'الإحصائيات')}
@@ -785,28 +785,28 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {isAdmin && (
                 <button
                   onClick={() => setAdminView('database')}
-                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                    adminView === 'database' ? 'bg-emerald-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                    adminView === 'database' ? 'bg-[#C9A227] text-[#08080A] shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" /> {t('Database', 'قاعدة البيانات')}
                   {isSuperAdmin ? (
-                    <Crown className="w-3 h-3 text-sky-300" />
+                    <Crown className="w-3 h-3 text-[#E4C766]" />
                   ) : (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="w-2 h-2 rounded-full bg-[#C9A227]" />
                   )}
                 </button>
               )}
               {isInspectOwner && (
                 <button
                   onClick={() => setAdminView('security')}
-                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 relative ${
-                    adminView === 'security' ? 'bg-rose-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                  className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 relative ${
+                    adminView === 'security' ? 'bg-[#C43D4D] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                   }`}
                 >
                   <ShieldAlert className="w-3.5 h-3.5" /> {t('Inspect Tracker', 'متتبع الفحص')}
                   {securityAudits.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-xs bg-rose-500/40 text-white border border-rose-400/50 font-mono">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs bg-[#C43D4D] text-white border border-[#C43D4D] font-mono">
                       {securityAudits.length}
                     </span>
                   )}
@@ -816,24 +816,24 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <>
                   <button
                     onClick={() => setAdminView('tenancy')}
-                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'tenancy' ? 'bg-cyan-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'tenancy' ? 'bg-[#C9A227] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                     }`}
                   >
                     <Building2 className="w-3.5 h-3.5" /> {t('Tenancy', 'المنظمات')}
                   </button>
                   <button
                     onClick={() => setAdminView('api')}
-                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'api' ? 'bg-sky-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'api' ? 'bg-[#C9A227] text-[#08080A] shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                     }`}
                   >
                     <Terminal className="w-3.5 h-3.5" /> API
                   </button>
                   <button
                     onClick={() => setAdminView('resilience')}
-                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
-                      adminView === 'resilience' ? 'bg-emerald-600 text-white shadow-md font-extrabold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-600'
+                    className={`flex items-center justify-center gap-1.5 min-h-[48px] px-2.5 sm:px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all min-w-0 ${
+                      adminView === 'resilience' ? 'bg-[#C9A227] text-white shadow-md font-extrabold' : 'text-[#D6D3CB] hover:text-white hover:bg-[#141419] border border-[#232327]'
                     }`}
                   >
                     <Activity className="w-3.5 h-3.5" /> {t('Resilience', 'المرونة')}
@@ -844,19 +844,19 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
             {/* Cloud Firestore Status Pill */}
             {isAdmin && (
-              <div className="hidden xl:flex items-center gap-2 px-3 py-2 bg-[#082344]/95 border border-[#16395E]/60 rounded-xl text-xs font-bold text-slate-300 shadow-inner">
+              <div className="hidden xl:flex items-center gap-2 px-3 py-2 bg-[#0C0C0F]/95 border border-[#1A1A1F]/60 rounded-[12px] text-xs font-bold text-[#D6D3CB] shadow-inner">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9A227] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C9A227]" />
                 </span>
                 <span>Frankfurt europe-west1</span>
                 {dbHealth && (
                   <span className={`font-mono text-xs font-bold ${
                     dbHealth.latencyMs < 300
-                      ? 'text-emerald-400'
+                      ? 'text-[#E4C766]'
                       : dbHealth.latencyMs < 600
-                      ? 'text-sky-400'
-                      : 'text-rose-400'
+                      ? 'text-[#E4C766]'
+                      : 'text-[#E58F99]'
                   }`}>({dbHealth.latencyMs}ms)</span>
                 )}
               </div>
@@ -873,24 +873,24 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           {adminView === 'directory' && (
             <div className="space-y-6 animate-in fade-in duration-200">
               {usersError && (
-                <div role="alert" className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-500/10 border border-sky-400/70 text-sky-900 dark:text-sky-200 flex items-start gap-3 backdrop-blur-xl">
-                  <AlertCircle className="w-5 h-5 text-sky-700 dark:text-sky-400 shrink-0 mt-0.5" />
+                <div role="alert" className="p-4 rounded-[16px] bg-[#C9A227]/10 dark:bg-[#C9A227] border border-[#C9A227]/40 text-[#C9A227] dark:text-[#E4C766] flex items-start gap-3 backdrop-blur-xl">
+                  <AlertCircle className="w-5 h-5 text-[#C9A227] dark:text-[#E4C766] shrink-0 mt-0.5" />
                   <div className="flex-1 text-sm">
                     <p className="font-bold mb-0.5">{t('Directory Data Notice', 'تنبيه بيانات الدليل')}</p>
-                    <p className="text-xs text-sky-800 dark:text-sky-300/90 leading-relaxed">{usersError}</p>
+                    <p className="text-xs text-[#C9A227] dark:text-[#E4C766]/90 leading-relaxed">{usersError}</p>
                   </div>
                 </div>
               )}
               {/* Super Admin Team Section */}
-              <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
+              <section className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-6">
                 <div className="flex items-center justify-between gap-3 mb-5">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-sky-500/15 text-sky-400 border border-sky-400/70 rounded-2xl">
+                    <div className="p-2.5 bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 rounded-[16px]">
                       <Crown className="w-5 h-5" />
                     </div>
                     <div>
                       <h3 className="text-base font-black text-white uppercase tracking-tight">{t('Super Admin Team', 'فريق المشرفين العامين')}</h3>
-                      <p className="text-xs font-medium text-slate-400 mt-0.5">
+                      <p className="text-xs font-medium text-[#A7A7AD] mt-0.5">
                         {t(`${superAdmins.length} verified Super Admin Users`, `${superAdmins.length} مشرف عام موثّق`)}
                         {canManageAdmins ? t(' · Super admin management active', ' · إدارة المشرفين العامين مفعّلة') : t(' · Standard admin access', ' · وصول مشرف عادي')}
                       </p>
@@ -905,7 +905,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                     return (
                       <div
                         key={a.uid}
-                        className="flex items-center gap-3 p-3.5 rounded-2xl border backdrop-blur-md transition-all bg-sky-500/10 border-sky-400/70 shadow-lg shadow-sky-500/5"
+                        className="flex items-center gap-3 p-3.5 rounded-[16px] border backdrop-blur-md transition-all bg-[#C9A227] border-[#C9A227]/40 shadow-lg shadow-[#C9A227]"
                       >
                         <div
                           className="relative cursor-pointer shrink-0"
@@ -922,26 +922,26 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                               src={a.photoURL}
                               alt={a.name || t('Super Admin Avatar', 'صورة مشرف عام')}
                               onError={() => setFailedAvatarUrls(prev => ({ ...prev, [a.photoURL!]: true }))}
-                              className="w-10 h-10 rounded-2xl object-cover border border-sky-400/70 hover:border-[#1769AA] transition-all shadow-md bg-slate-800"
+                              className="w-10 h-10 rounded-[16px] object-cover border border-[#C9A227]/40 hover:border-[#C9A227] transition-all shadow-md bg-[#141419]"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm bg-sky-500/20 text-sky-300 border border-sky-400/70">
+                            <div className="w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 font-black text-sm bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40">
                               {(a.name || a.email || '?').charAt(0).toUpperCase()}
                             </div>
                           )}
                           <span
-                            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-900 ${getUserPresenceStatus(a).dotCls}`}
+                            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#232327] ${getUserPresenceStatus(a).dotCls}`}
                             title={isAr ? `الحالة: ${presenceLabel(getUserPresenceStatus(a))}` : `${t('Status:', 'الحالة:')} ${presenceLabel(getUserPresenceStatus(a))}`}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-white text-sm truncate">{a.name || a.email?.split('@')[0]}</span>
-                            {isMe && <span className="text-xs font-black text-slate-400 uppercase tracking-wider">{t('(you)', '(أنت)')}</span>}
+                            {isMe && <span className="text-xs font-black text-[#A7A7AD] uppercase tracking-wider">{t('(you)', '(أنت)')}</span>}
                           </div>
-                          <div className="text-xs text-slate-400 truncate" title={a.email}>{a.email}</div>
+                          <div className="text-xs text-[#A7A7AD] truncate" title={a.email}>{a.email}</div>
                         </div>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 bg-sky-500/20 text-sky-300 border border-sky-400/70">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px] text-xs font-black uppercase tracking-wider shrink-0 bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40">
                           <Crown className="w-3 h-3" />
                           {t('Super Admin', 'مشرف عام')}
                         </span>
@@ -950,7 +950,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                             onClick={() => setPasswordModalUser(a)}
                             disabled={busyUid === a.uid}
                             title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${a.email}` : `${t('Change / Reset Password for', 'تغيير / إعادة تعيين كلمة المرور لـ')} ${a.email}`}
-                            className="p-1.5 rounded-xl text-sky-300 hover:bg-sky-500/20 transition-colors disabled:opacity-50 shrink-0"
+                            className="p-1.5 rounded-[12px] text-[#E4C766] hover:bg-[#C9A227] transition-colors disabled:opacity-50 shrink-0"
                           >
                             <Key className="w-3.5 h-3.5" />
                           </button>
@@ -960,7 +960,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                             onClick={() => handleToggleSuperAdmin(a, false)}
                             disabled={busyUid === a.uid}
                             title={t('Remove Super Admin', 'إزالة المشرف العام')}
-                            className="p-1.5 rounded-xl text-rose-400 hover:bg-rose-500/20 transition-colors disabled:opacity-50 shrink-0"
+                            className="p-1.5 rounded-[12px] text-[#E58F99] hover:bg-[#C43D4D] transition-colors disabled:opacity-50 shrink-0"
                           >
                             {busyUid === a.uid ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />}
                           </button>
@@ -973,22 +973,22 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
 
               {/* Users summary cards (all non-super-admin accounts are shown as ordinary Users) */}
               <section className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-3xl border min-w-0 backdrop-blur-xl bg-[#16395E]/40 border-[#1769AA]/50 ring-2 ring-[#1769AA]/20 shadow-xl">
-                  <div className="p-3 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] border border-[#1769AA]/30 shrink-0">
+                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-[16px] border min-w-0 backdrop-blur-xl bg-[#1A1A1F]/40 border-[#C9A227]/50 ring-2 ring-[#C9A227]/20 shadow-xl">
+                  <div className="p-3 rounded-[16px] bg-[#1A1A1F]/60 text-[#E4C766] border border-[#C9A227]/30 shrink-0">
                     <Users className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-2xl md:text-3xl font-black text-white leading-none">{users.length}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{t('Total', 'الإجمالي')}</div>
+                    <div className="text-xs font-bold text-[#A7A7AD] uppercase tracking-widest mt-1.5 break-words">{t('Total', 'الإجمالي')}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-3xl border min-w-0 backdrop-blur-xl bg-[#082344]/70 border-[#16395E]/60">
-                  <div className="p-3 rounded-2xl bg-[#16395E]/60 text-[#4B9FE1] border border-[#1769AA]/30 shrink-0">
+                <div className="flex items-center gap-3 p-4 sm:p-5 rounded-[16px] border min-w-0 backdrop-blur-xl bg-[#0C0C0F]/70 border-[#1A1A1F]/60">
+                  <div className="p-3 rounded-[16px] bg-[#1A1A1F]/60 text-[#E4C766] border border-[#C9A227]/30 shrink-0">
                     <UserIcon className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-2xl md:text-3xl font-black text-white leading-none">{normalUserCount}</div>
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 break-words">{t('Users', 'المستخدمون')}</div>
+                    <div className="text-xs font-bold text-[#A7A7AD] uppercase tracking-widest mt-1.5 break-words">{t('Users', 'المستخدمون')}</div>
                   </div>
                 </div>
               </section>
@@ -997,55 +997,55 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
                 <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center flex-1">
                   <div className="relative w-full max-w-md">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6E75]" />
                     <input
                       type="text"
                       placeholder={t('Search by name, email, UID, faculty, disability...', 'ابحثي بالاسم أو الإيميل أو UID أو الكلية أو نوع الإعاقة...')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all px-4 py-2.5"
+                      className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#0C0C0F]/90 border border-[#1A1A1F]/60 rounded-[16px] text-sm font-medium text-white placeholder:text-[#6E6E75] focus:ring-2 focus:ring-[#C9A227]/30 focus:border-[#C9A227] outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] transition-all px-4 py-2.5"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl flex-wrap max-w-full">
+                  <div className="flex items-center gap-1.5 p-1 bg-[#0C0C0F]/95 border border-[#1A1A1F]/60 rounded-[16px] flex-wrap max-w-full">
                     <button
                       onClick={() => setRoleFilter('all')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
-                        roleFilter === 'all' ? 'bg-slate-700 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                      className={`px-3 py-2 rounded-[12px] text-xs font-black uppercase tracking-wider transition-all ${
+                        roleFilter === 'all' ? 'bg-[#1A1A1F] text-white font-bold' : 'text-[#A7A7AD] hover:text-white hover:bg-[#141419]'
                       }`}
                     >
                       {t('All Roles', 'كل الأدوار')}
                     </button>
                     <button
                       onClick={() => setRoleFilter('superadmin')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
-                        roleFilter === 'superadmin' ? 'bg-sky-500 text-slate-950 font-black shadow-lg shadow-sky-500/20' : 'text-sky-400 hover:text-sky-300 hover:bg-sky-500/10'
+                      className={`px-3 py-2 rounded-[12px] text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                        roleFilter === 'superadmin' ? 'bg-[#C9A227] text-[#08080A] font-black shadow-lg shadow-[#C9A227]' : 'text-[#E4C766] hover:text-[#E4C766] hover:bg-[#C9A227]'
                       }`}
                     >
                       <Crown className="w-3 h-3" /> {t('Super Admins', 'المشرفون العامون')} ({superAdminCount})
                     </button>
                     <button
                       onClick={() => setRoleFilter('normal')}
-                      className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
-                        roleFilter === 'normal' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                      className={`px-3 py-2 rounded-[12px] text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                        roleFilter === 'normal' ? 'bg-[#C9A227] text-white font-bold' : 'text-[#A7A7AD] hover:text-white hover:bg-[#141419]'
                       }`}
                     >
                       <UserIcon className="w-3 h-3" /> {t('Users', 'المستخدمون')} ({normalUserCount})
                     </button>
 
-                    <div className="w-px h-5 bg-slate-800 my-auto mx-1" />
+                    <div className="w-px h-5 bg-[#141419] my-auto mx-1" />
 
                     <button
                       onClick={() => setOnlyOnlineFilter(prev => !prev)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                      className={`px-3.5 py-2 rounded-[12px] text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                         onlyOnlineFilter
-                          ? 'bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/20'
-                          : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                          ? 'bg-[#C9A227] text-[#08080A] font-black shadow-lg shadow-[#C9A227]'
+                          : 'text-[#A7A7AD] hover:text-white hover:bg-[#141419]'
                       }`}
                       title={t('Filter users who are active on Rafiqi right now', 'عرض النشطين على رفيقى الآن فقط')}
                     >
                       <span className="relative flex h-2 w-2">
-                        <span className={`animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 ${onlyOnlineFilter ? 'inline-flex' : 'hidden'}`} />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        <span className={`animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9A227] opacity-75 ${onlyOnlineFilter ? 'inline-flex' : 'hidden'}`} />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C9A227]" />
                       </span>
                       {t('Online Now', 'متصل الآن')} ({onlineUsersCount})
                     </button>
@@ -1055,19 +1055,19 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <button
                     onClick={copyAllDirectoryEmails}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-xl border border-[#16395E]/50 transition-all shadow-md active:scale-95"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#141419] hover:bg-[#141419] text-white text-xs font-black uppercase tracking-widest rounded-[12px] border border-[#1A1A1F]/50 transition-all shadow-md active:scale-95"
                   >
                     <Copy className="w-3.5 h-3.5" /> {t('Copy Emails', 'نسخ الإيميلات')}
                   </button>
                   <button
                     onClick={exportAllCsv}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#C9A227] hover:bg-[#C9A227] text-white text-xs font-black uppercase tracking-widest rounded-[12px] transition-all shadow-md active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" /> CSV
                   </button>
                   <button
                     onClick={exportAllJson}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#C9A227] hover:bg-[#C9A227] text-white text-xs font-black uppercase tracking-widest rounded-[12px] transition-all shadow-md active:scale-95"
                   >
                     <FileJson className="w-3.5 h-3.5" /> {t('JSON Backup', 'نسخة JSON')}
                   </button>
@@ -1077,15 +1077,15 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               {/* User Directory Table */}
               {loading ? (
                 <div className="flex flex-col items-center justify-center p-24">
-                  <Loader2 className="w-10 h-10 text-[#4B9FE1] animate-spin" />
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-4">{t('Loading directory...', 'جاري تحميل الدليل...')}</p>
+                  <Loader2 className="w-10 h-10 text-[#E4C766] animate-spin" />
+                  <p className="text-[#A7A7AD] text-xs font-bold uppercase tracking-widest mt-4">{t('Loading directory...', 'جاري تحميل الدليل...')}</p>
                 </div>
               ) : (
-                <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl overflow-hidden">
+                <div className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] overflow-hidden">
                   <div className="md:overflow-x-auto">
                     <table className="w-full text-left border-collapse max-md:block">
                       <thead className="max-md:hidden">
-                        <tr className="bg-[#082344]/95 text-xs uppercase font-black tracking-widest text-slate-400 border-b border-[#16395E]/60">
+                        <tr className="bg-[#0C0C0F]/95 text-xs uppercase font-black tracking-widest text-[#A7A7AD] border-b border-[#1A1A1F]/60">
                           <th className="p-4">{t('User & Profile Photo', 'المستخدم والصورة الشخصية')}</th>
                           <th className="p-4">{t('System Role', 'الدور')}</th>
                           <th className="p-4">{t('Points', 'النقاط')}</th>
@@ -1095,14 +1095,14 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           <th className="p-4 text-right">{t('Actions', 'إجراءات')}</th>
                         </tr>
                       </thead>
-                      <tbody className="text-sm font-medium text-slate-200 divide-y divide-slate-800/60 max-md:block">
+                      <tbody className="text-sm font-medium text-[#D6D3CB] divide-y border-[#232327] max-md:block">
                         {filteredUsers.length > 0 ? filteredUsers.map((u) => {
                           const presence = getUserPresenceStatus(u);
                           return (
                           <tr
                             key={u.uid}
                             onClick={() => setSelectedUserForModal(u)}
-                            className="hover:bg-slate-800/40 transition-colors cursor-pointer group max-md:block max-md:border-b max-md:border-[#16395E]/60"
+                            className="hover:bg-[#141419] transition-colors cursor-pointer group max-md:block max-md:border-b max-md:border-[#1A1A1F]/60"
                           >
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex items-center gap-3">
@@ -1122,39 +1122,39 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                       src={u.photoURL}
                                       alt={u.name || t('User Avatar', 'صورة المستخدم')}
                                       onError={() => setFailedAvatarUrls(prev => ({ ...prev, [u.photoURL!]: true }))}
-                                      className="w-10 h-10 rounded-2xl object-cover border border-[#16395E]/60 group-hover/avatar:border-[#1769AA] group-hover/avatar:scale-105 transition-all shadow-md bg-slate-800"
+                                      className="w-10 h-10 rounded-[16px] object-cover border border-[#1A1A1F]/60 group-hover/avatar:border-[#C9A227] group-hover/avatar:scale-105 transition-all shadow-md bg-[#141419]"
                                     />
                                   ) : (
-                                    <div className="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm bg-gradient-to-br from-slate-800 to-slate-900 border border-[#16395E]/60 text-[#4B9FE1] shadow-inner">
+                                    <div className="w-10 h-10 rounded-[16px] flex items-center justify-center font-black text-sm bg-gradient-to-br from-[#A7A7AD] to-[#A7A7AD] border border-[#1A1A1F]/60 text-[#E4C766] shadow-inner">
                                       {(u.name || u.email || '?').charAt(0).toUpperCase()}
                                     </div>
                                   )}
                                   <span
-                                    className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-900 ${presence.dotCls}`}
+                                    className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[#232327] ${presence.dotCls}`}
                                     title={isAr ? `الحالة: ${presenceLabel(presence)}` : `${t('Status:', 'الحالة:')} ${presenceLabel(presence)}`}
                                   />
                                 </div>
 
                                 <div className="min-w-0">
-                                  <div className="font-bold text-white group-hover:text-[#4B9FE1] transition-colors flex items-center gap-1.5 truncate">
+                                  <div className="font-bold text-white group-hover:text-[#E4C766] transition-colors flex items-center gap-1.5 truncate">
                                     <span className="truncate">{u.name || u.email?.split('@')[0] || t('Unnamed User', 'مستخدم بلا اسم')}</span>
                                     {presence.status === 'online' && (
-                                      <span className="px-1.5 py-0.2 rounded text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                      <span className="px-1.5 py-0.2 rounded-[10px] text-xs font-black uppercase tracking-wider bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40">
                                         {t('Live', 'متصل')}
                                       </span>
                                     )}
-                                    <Sliders className="w-3.5 h-3.5 text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                                    <Sliders className="w-3.5 h-3.5 text-[#6E6E75] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="font-mono text-xs text-slate-400 bg-slate-800/80 px-1.5 py-0.5 rounded border border-[#16395E]/50/50" title={u.uid}>
+                                    <span className="font-mono text-xs text-[#A7A7AD] bg-[#141419] px-1.5 py-0.5 rounded-[10px] border border-[#1A1A1F]/50/50" title={u.uid}>
                                       {u.uid.slice(0, 8)}…
                                     </span>
                                     <button
                                       onClick={(e) => { e.stopPropagation(); copyToClipboard(u.uid, `UID copied: ${u.uid}`); }}
-                                      className="text-slate-500 hover:text-[#4B9FE1] p-0.5 transition-colors"
+                                      className="text-[#6E6E75] hover:text-[#E4C766] p-0.5 transition-colors"
                                       title={t('Copy Firebase UID', 'نسخ معرّف Firebase')}
                                     >
-                                      {copiedText === u.uid ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                                      {copiedText === u.uid ? <Check className="w-3 h-3 text-[#E4C766]" /> : <Copy className="w-3 h-3" />}
                                     </button>
                                   </div>
                                 </div>
@@ -1163,47 +1163,47 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1.5 items-start">
                                 {isSuperAdminUser(u) ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/70 shadow-sm shadow-sky-500/10">
-                                    <Crown className="w-3 h-3 text-sky-400" /> {t('Super Admin User', 'مشرف عام')}
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] text-xs font-black uppercase tracking-wider bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 shadow-sm shadow-[#C9A227]">
+                                    <Crown className="w-3 h-3 text-[#E4C766]" /> {t('Super Admin User', 'مشرف عام')}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-800/90 text-slate-300 border border-[#16395E]/50/70">
-                                    <UserIcon className="w-3 h-3 text-slate-400" /> {t('User', 'مستخدم')}
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] text-xs font-black uppercase tracking-wider bg-[#141419] text-[#D6D3CB] border border-[#1A1A1F]/50/70">
+                                    <UserIcon className="w-3 h-3 text-[#A7A7AD]" /> {t('User', 'مستخدم')}
                                   </span>
                                 )}
-                                <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+                                <div className="flex items-center gap-1.5 text-xs text-[#A7A7AD] font-medium">
                                   <span>{roleLabel(u.role)}</span>
                                   <span>•</span>
                                   <span className="uppercase">{levelLabel(u.level)}</span>
                                   {u.country && u.country !== 'Unknown' && u.country !== 'N/A' && (
                                     <>
                                       <span>•</span>
-                                      <span className="text-emerald-400 font-bold">{u.country}</span>
+                                      <span className="text-[#E4C766] font-bold">{u.country}</span>
                                     </>
                                   )}
                                 </div>
                               </div>
                             </td>
-                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-white"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Points', 'النقاط')}</span>{u.points || 0}</td>
-                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-slate-300"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-slate-400" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Score', 'الدرجة')}</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">{t('Not set', 'غير محددة')}</span><span className="max-md:hidden">--</span></span>}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-white"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-[#A7A7AD]" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Points', 'النقاط')}</span>{u.points || 0}</td>
+                            <td className="max-md:flex max-md:items-baseline max-md:gap-3 max-md:!py-2 p-4 font-black text-[#D6D3CB]"><span className="md:hidden text-xs font-bold uppercase tracking-wider text-[#A7A7AD]" style={{ minWidth: "5rem", display: "inline-block", marginInlineEnd: "0.75rem" }}>{t('Score', 'الدرجة')}</span>{u.iqScore || <span className="font-semibold"><span className="md:hidden">{t('Not set', 'غير محددة')}</span><span className="max-md:hidden">--</span></span>}</td>
                             <td className="max-md:block max-md:!py-2 p-4">
                               <div className="flex flex-col gap-1 items-start">
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[12px] text-xs font-black uppercase tracking-wider ${presence.badgeCls}`}>
                                   <span className={`w-1.5 h-1.5 rounded-full ${presence.dotCls}`} />
                                   {presenceLabel(presence)}
                                 </span>
-                                <span className="text-xs text-slate-500 font-mono">
+                                <span className="text-xs text-[#6E6E75] font-mono">
                                   {formatDate(newestActiveIso(u))}
                                 </span>
                               </div>
                             </td>
-                            <td className="max-md:block max-md:!py-2 p-4 text-xs text-slate-300 truncate max-w-[180px] max-md:max-w-full max-md:whitespace-normal max-md:break-all" title={u.email}>{u.email}</td>
+                            <td className="max-md:block max-md:!py-2 p-4 text-xs text-[#D6D3CB] truncate max-w-[180px] max-md:max-w-full max-md:whitespace-normal max-md:break-all" title={u.email}>{u.email}</td>
                             <td className="max-md:block max-md:!py-2 p-4 text-right" onClick={(e) => e.stopPropagation()}>
                               <div className="flex items-center justify-end gap-1.5 flex-wrap">
                                 <button
                                   onClick={() => setSelectedUserForModal(u)}
                                   title={t('Inspect full profile & details', 'عرض الملف الكامل والتفاصيل')}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-xl border border-[#16395E]/50 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#141419] hover:bg-[#1A1A1F] text-white text-xs font-bold uppercase tracking-widest rounded-[12px] border border-[#1A1A1F]/50 transition-colors"
                                 >
                                   <Sliders className="w-3 h-3" /> {t('Details', 'التفاصيل')}
                                 </button>
@@ -1213,7 +1213,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     onClick={() => setPasswordModalUser(u)}
                                     disabled={busyUid === u.uid}
                                     title={isAr ? `تغيير / إعادة تعيين كلمة المرور لـ ${u.name || u.email}` : `${t('Change / Reset Password for', 'تغيير / إعادة تعيين كلمة المرور لـ')} ${u.name || u.email}`}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#C9A227] hover:bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 text-xs font-bold uppercase tracking-widest rounded-[12px] transition-colors disabled:opacity-50"
                                   >
                                     <Key className="w-3 h-3" /> {t('Reset Pass', 'إعادة كلمة السر')}
                                   </button>
@@ -1222,13 +1222,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 {isSuperAdminUser(u) ? (
                                   isFounderSuperAdmin(u.email) ? (
                                     <span
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/10 text-sky-400 border border-sky-500/25 text-xs font-black uppercase tracking-widest rounded-xl"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 text-xs font-black uppercase tracking-widest rounded-[12px]"
                                       title={t('Founder Super Admin (Permanent)', 'مشرف عام مؤسس (دائم)')}
                                     >
-                                      <Crown className="w-3 h-3 text-sky-400" /> {t('Founder', 'مؤسس')}
+                                      <Crown className="w-3 h-3 text-[#E4C766]" /> {t('Founder', 'مؤسس')}
                                     </span>
                                   ) : norm(profile.email) === norm(u.email) ? (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 text-slate-400 border border-[#16395E]/50 text-xs font-bold uppercase tracking-widest rounded-xl">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#141419] text-[#A7A7AD] border border-[#1A1A1F]/50 text-xs font-bold uppercase tracking-widest rounded-[12px]">
                                       {t('(You)', '(أنت)')}
                                     </span>
                                   ) : canManageSuperAdmin(profile, u) ? (
@@ -1236,12 +1236,12 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                       onClick={() => handleToggleSuperAdmin(u, false)}
                                       disabled={busyUid === u.uid}
                                       title={t('Remove Super Admin', 'إزالة المشرف العام')}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#C43D4D] hover:bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D] text-xs font-bold uppercase tracking-widest rounded-[12px] transition-colors disabled:opacity-50"
                                     >
                                       {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserMinus className="w-3 h-3" />} {t('Make Normal', 'تحويل لمستخدم')}
                                     </button>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 text-xs font-bold uppercase tracking-widest rounded-[12px]">
                                       <Crown className="w-3 h-3" /> {t('Super Admin', 'مشرف عام')}
                                     </span>
                                   )
@@ -1250,7 +1250,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                     onClick={() => handleToggleSuperAdmin(u, true)}
                                     disabled={busyUid === u.uid}
                                     title={t('Promote to Super Admin User', 'ترقية لمشرف عام')}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold uppercase tracking-widest rounded-xl transition-colors disabled:opacity-50"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#C9A227] hover:bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 text-xs font-bold uppercase tracking-widest rounded-[12px] transition-colors disabled:opacity-50"
                                   >
                                     {busyUid === u.uid ? <Loader2 className="w-3 h-3 animate-spin" /> : <Crown className="w-3 h-3" />} {t('Make Super Admin', 'تعيين مشرف عام')}
                                   </button>
@@ -1259,7 +1259,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                                 {canDeleteUser(u) && (
                                   <button
                                     onClick={() => handleDeleteUser(u)}
-                                    className="inline-flex items-center p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-xl transition-colors"
+                                    className="inline-flex items-center p-1.5 bg-[#C43D4D] hover:bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D] rounded-[12px] transition-colors"
                                     title={t('Delete User', 'حذف المستخدم')}
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1271,7 +1271,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                           );
                         }) : (
                           <tr>
-                            <td colSpan={8} className="p-12 text-center text-slate-500 font-medium">
+                            <td colSpan={8} className="p-12 text-center text-[#6E6E75] font-medium">
                               {t('No users found matching', 'لا يوجد مستخدمون مطابقون لـ')} &quot;{searchTerm}&quot;
                             </td>
                           </tr>
@@ -1364,49 +1364,49 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
           onClick={closePhotoLightbox}
         >
           <div
-            className="relative max-w-lg w-full bg-[#0D2542] border border-[#16395E]/60 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200"
+            className="relative max-w-lg w-full bg-[#141419] border border-[#1A1A1F]/60 rounded-[16px] overflow-hidden shadow-2xl p-6 space-y-4 animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-[#16395E]/40 text-[#4B9FE1] border border-[#1769AA]/30">
+                <div className="p-2 rounded-[12px] bg-[#1A1A1F]/40 text-[#E4C766] border border-[#C9A227]/30">
                   <Eye className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-white">
                     {photoLightboxUser?.name || photoLightboxUser?.email || t('User Profile Photo', 'الصورة الشخصية')}
                   </h4>
-                  <p className="text-xs text-slate-400">{photoLightboxUser?.email}</p>
+                  <p className="text-xs text-[#A7A7AD]">{photoLightboxUser?.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={closePhotoLightbox}
                 aria-label={t('Close photo viewer', 'إغلاق عارض الصور')}
-                className="min-h-[48px] p-2 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none px-4 py-2.5"
+                className="min-h-[48px] p-2 text-[#A7A7AD] hover:text-white bg-[#141419] hover:bg-[#1A1A1F] rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-primary focus:outline-none px-4 py-2.5"
                 title={t('Close photo viewer', 'إغلاق عارض الصور')}
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden bg-[#0A2342] border border-[#16395E]/60 flex items-center justify-center p-2 min-h-[280px]">
+            <div className="relative rounded-[16px] overflow-hidden bg-[#0C0C0F] border border-[#1A1A1F]/60 flex items-center justify-center p-2 min-h-[280px]">
               {photoLightboxUrl && !failedAvatarUrls[photoLightboxUrl] ? (
                 <img
                   src={photoLightboxUrl}
                   alt={photoLightboxUser?.name || t('High resolution profile avatar', 'الصورة الشخصية بدقة عالية')}
                   onError={() => setFailedAvatarUrls(prev => ({ ...prev, [photoLightboxUrl!]: true }))}
-                  className="max-h-[60vh] max-w-full rounded-xl object-contain shadow-2xl"
+                  className="max-h-[60vh] max-w-full rounded-[12px] object-contain shadow-2xl"
                 />
               ) : (
-                <div className="w-24 h-24 rounded-3xl flex items-center justify-center font-black text-3xl bg-slate-800 border border-[#16395E]/50 text-[#4B9FE1]">
+                <div className="w-24 h-24 rounded-[16px] flex items-center justify-center font-black text-3xl bg-[#141419] border border-[#1A1A1F]/50 text-[#E4C766]">
                   {(photoLightboxUser?.name || photoLightboxUser?.email || '?').charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-[#A7A7AD]">
                 {photoLightboxUser && (() => {
                   const p = getUserPresenceStatus(photoLightboxUser);
                   return (
@@ -1422,13 +1422,13 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                   href={photoLightboxUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-colors border border-[#16395E]/50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#141419] hover:bg-[#1A1A1F] text-white rounded-[12px] text-xs font-bold transition-colors border border-[#1A1A1F]/50"
                 >
                   {t('Open Original', 'فتح الأصلية')}
                 </a>
                 <button
                   onClick={() => copyToClipboard(photoLightboxUrl, t('Photo URL copied', 'تم نسخ رابط الصورة'))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1769AA] hover:bg-[#1769AA] text-white rounded-xl text-xs font-black transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9A227] hover:bg-[#C9A227] text-white rounded-[12px] text-xs font-black transition-colors"
                 >
                   <Copy className="w-3 h-3" /> {t('Copy URL', 'نسخ الرابط')}
                 </button>

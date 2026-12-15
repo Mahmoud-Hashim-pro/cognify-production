@@ -71,7 +71,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           />
           <div
             className={cn(
-              'w-5 h-5 rounded-lg border flex items-center justify-center transition-all duration-150',
+              'w-5 h-5 rounded-[12px] border flex items-center justify-center transition-all duration-150',
               'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border-rafiqi-border-light dark:border-rafiqi-border-dark',
               'peer-checked:bg-rafiqi-primary peer-checked:border-rafiqi-primary peer-checked:text-white',
               'peer-indeterminate:bg-rafiqi-primary peer-indeterminate:border-rafiqi-primary peer-indeterminate:text-white',

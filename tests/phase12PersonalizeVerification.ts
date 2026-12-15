@@ -339,8 +339,14 @@ export async function runPhase12PersonalizeTests(): Promise<{ passed: number; fa
 
   // 8. Minimal dark palette tokens used (Esraa, Dec 2026: التخصيص re-themed from the old
   // Unified Blue navy to the app's minimal dark palette - the old colors rendered off-theme)
-  const usesMinimalPalette = settingsCode.includes('#0B0F14') && settingsCode.includes('#1A232E') && settingsCode.includes('#33404E');
-  assert(usesMinimalPalette, 'Design System & Regression', 'StudentSettingsView uses the minimal dark palette tokens (#0B0F14, #1A232E, #33404E)');
+  // Dec 15 field pass (Esraa): the view's #0B0F14 page block is gone on purpose - the
+  // page is the fixed .rf-field gradient now, so no near-black slab may paint over it.
+  // The invariant is "the minimal dark surfaces are used and no page block returns".
+  // Nocturne moved the dark ramp: the card surface is #141419 and the border is
+  // #3A3A40 (the old #1A232E / #33404E pair). The invariant is the same - the
+  // settings screen paints the dark surfaces and never the old page block.
+  const usesMinimalPalette = settingsCode.includes('#141419') && settingsCode.includes('#3A3A40') && !settingsCode.includes('#0B0F14');
+  assert(usesMinimalPalette, 'Design System & Regression', 'StudentSettingsView uses the Nocturne dark surfaces (#141419, #3A3A40) and paints no #0B0F14 page block');
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;

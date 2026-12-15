@@ -6,7 +6,7 @@
  * 2. Single Sidebar Invariant (No duplicate sidebars on desktop; internal drawer guarded when onMenuClick is passed).
  * 3. Official 6 Primary Product Sections in Sidebar + Separate Utilities.
  * 4. Admin Guard Security Invariant for Users & Database.
- * 5. GlobalHeader Capabilities (Dynamic breadcrumbs, search, language switcher, ThemeSelector, real notifications, user menu).
+ * 5. GlobalHeader Capabilities (Dynamic breadcrumbs, search, language switcher, ThemeSelector, user menu).
  * 6. Premium Home Dashboard (Time-of-day greeting, dominant primary visual action, secondary quick actions, 6 section cards).
  * 7. Real Data Integrity Invariant (Zero fabricated usage statistics, empty states with actionable CTAs).
  * 8. User Preference-Driven Recommendations (Visual, Vocal-Deaf, Speech, General).
@@ -118,8 +118,13 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(globalHeaderCode.includes('ThemeSelector') || (globalHeaderCode.includes('toggleTheme') && globalHeaderCode.includes('isDarkMode')), 'GlobalHeader must integrate theme selection');
 
   // Real Notifications (Never fake)
-  assert(globalHeaderCode.includes('notifications') && globalHeaderCode.includes('Bell'), 'GlobalHeader must provide functional notifications dropdown');
-  assert(!globalHeaderCode.includes('fake_notification') && !globalHeaderCode.includes('mock_alert_unverified'), 'GlobalHeader notifications must not contain fabricated data');
+  // Removed (Esraa, Dec 2026): the bell and its panel are gone. It carried two notices
+  // derived from her own profile and opened over half the screen to say them. This
+  // guards against the panel coming back, not against it being built wrong.
+  assert(!globalHeaderCode.includes('Functional notifications') && !globalHeaderCode.includes('isNotificationsOpen'),
+    'GlobalHeader must not carry the removed notifications bell or its panel');
+  assert(!globalHeaderCode.includes('fake_notification') && !globalHeaderCode.includes('mock_alert_unverified'),
+    'GlobalHeader must not contain fabricated notices');
 
   // User Profile Menu
   assert(globalHeaderCode.includes('isProfileMenuOpen'), 'GlobalHeader must manage profile dropdown state');
@@ -137,7 +142,7 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   // The old "Quick Access" row was removed because it repeated Section 1 and the
   // Passport that the user menu and Section 6 already offer.
   assert(!homeDashboardCode.includes('QUICK ACTIONS'), 'HomeDashboard must not duplicate the sections with a Quick Access shortcut row');
-  assert(homeDashboardCode.includes('The Six Official Product Sections') || homeDashboardCode.includes('أقسام رفيقي الستة الرسمية'),
+  assert(homeDashboardCode.includes('أقسام رفيقي الستة') || homeDashboardCode.includes('The six Rafiqi sections'),
     'HomeDashboard primary action is the official six sections list');
 
   // No duplicate shortcuts: the removed hearing suite stays out, and the Passport
@@ -151,24 +156,25 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(!homeDashboardCode.includes('{sec.numericOrder}'), 'HomeDashboard section cards must not show numbered badges');
   assert(homeDashboardCode.includes('sec.taglineEn') || homeDashboardCode.includes('sec.titleEn'), 'HomeDashboard section cards display titles and taglines');
 
-  // Real History Data Invariant (Zero Fake Data)
-  assert(homeDashboardCode.includes('recentReadingItems') && homeDashboardCode.includes('recentTasks') && homeDashboardCode.includes('recentThreads'),
-    'HomeDashboard must read actual recent reading, tasks, and threads');
-  assert(homeDashboardCode.includes('No recent reading or working history yet') || homeDashboardCode.includes('لم تبدأ قراءة أي كتاب أو مستند بعد'),
-    'HomeDashboard must display honest empty state when reading history is empty');
-  assert(homeDashboardCode.includes('recentTasks') && homeDashboardCode.includes('profile.tasks'),
-    'HomeDashboard must inspect real user tasks without fabrication');
-  assert(homeDashboardCode.includes('No conversations started yet') || homeDashboardCode.includes('لا توجد محادثات مسجلة بعد'),
+  // Real Data Invariant (Zero Fake Data)
+  // Direction «فهرس هادئ» (Esraa, Dec 2026): one recent-activity surface only. The home
+  // page reads the real conversations and shows the single most recent one; the full
+  // list lives in the sidebar, so nothing is offered twice.
+  assert(homeDashboardCode.includes('profile.chatThreads') && homeDashboardCode.includes('lastThread'),
+    'HomeDashboard must read the real conversations and show the most recent one');
+  assert(homeDashboardCode.includes('No conversations yet') || homeDashboardCode.includes('لا توجد محادثات مسجلة بعد'),
     'HomeDashboard must display honest empty state when chat history is empty');
+  assert(!homeDashboardCode.includes('recentReadingItems') && !homeDashboardCode.includes('consolidatedRecentActivity'),
+    'HomeDashboard must not bring back the three-row activity panel');
 
-  // Preference-Driven Recommendations
-  assert(homeDashboardCode.includes('recommendedTools') && homeDashboardCode.includes('profile.accessibilityMode'),
-    'HomeDashboard must personalize recommendations according to accessibility mode');
-  assert(homeDashboardCode.includes('Visual') && !homeDashboardCode.includes('Vocal-Deaf'),
-    'HomeDashboard supports Visual personalized tools only (hearing suite removed)');
+  // One search field that really searches, and Arabic-Indic numerals on the page
+  assert(homeDashboardCode.includes('scoreFeature') && homeDashboardCode.includes('searchHits'),
+    'HomeDashboard search must run over every section feature (no dead search box)');
+  assert(homeDashboardCode.includes('toArabicIndic'),
+    'HomeDashboard numerals are Arabic-Indic (counts, dates, times)');
 
-  // Quick Access Shortcuts to Settings and Support
-  assert(homeDashboardCode.includes('Support') || homeDashboardCode.includes('الدعم والمساعدة'), 'HomeDashboard must provide quick access to Support');
+  // Support stays in section 6 only: the home page must not open a second door to it.
+  assert(!homeDashboardCode.includes('onOpenPassport'), 'HomeDashboard must not duplicate the Passport shortcut');
 
   // ── [Suite 6] Role-Based Admin Protection Invariant ──
   console.log('\n--- [Suite 6] Role-Based Admin Protection Invariant ---');

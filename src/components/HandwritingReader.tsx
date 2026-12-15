@@ -65,11 +65,11 @@ export default function HandwritingReader({ lang }: { lang: UiLang }) {
 
   return (
     <div className="space-y-4 text-start">
-              <p className="text-xs text-[#A9C4DD]">
+              <p className="text-xs text-[#A7A7AD]">
                 {loc('The photo is sent to an AI service to be read. It is not saved by Rafiqi.', 'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.')}
               </p>
-              <div className="p-3.5 rounded-xl bg-white shadow-sm border border-sky-600 dark:bg-sky-950/30 dark:border-sky-400/70 flex items-start gap-2.5 text-slate-900 dark:text-sky-300 text-xs">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
+              <div className="p-3.5 rounded-[12px] bg-white shadow-sm border border-[#232327] dark:bg-[#141419] dark:border-[#C9A227]/40 flex items-start gap-2.5 text-[#08080A] dark:text-[#E4C766] text-xs">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#E4C766] mt-0.5" />
                 <span>
                   {loc(
                     'Medical warning: handwriting is easy to misread. Never take a medicine or dose based only on this reading. Ask the doctor or pharmacist to confirm.',
@@ -79,33 +79,33 @@ export default function HandwritingReader({ lang }: { lang: UiLang }) {
               </div>
               <ImagePickButtons id="handwriting-upload" isAr={isAr} onChange={handleHandwritingPicked} />
               {hwPreview && (
-                <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
+                <img src={hwPreview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-56 rounded-[16px] border-2 border-[#C9A227]/40 shadow-md bg-white dark:bg-[#1A1A1F] p-1" />
               )}
               {hwStatus === 'working' && (
-                <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
+                <p aria-live="polite" className="text-xs text-[#A7A7AD] flex items-center gap-2">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   <span>{loc('Reading the handwriting...', 'جاري قراءة الخط...')}</span>
                 </p>
               )}
-              {hwError && <p role="alert" className="text-xs text-rose-300">{hwError}</p>}
+              {hwError && <p role="alert" className="text-xs text-[#E58F99]">{hwError}</p>}
               {hwStatus === 'idle' && !hwText && (
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[#A7A7AD]">
                   {loc('Nothing read yet. Choose a photo to start.', 'لسه ماقريناش حاجة. اختار صورة عشان نبدأ.')}
                 </p>
               )}
               {hwText && (
-                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
-                  <p className="text-xs font-bold text-[#94A3B8]">
+                <div className="p-5 rounded-[16px] bg-[#1A1A1F] border border-[#232327] space-y-3">
+                  <p className="text-xs font-bold text-[#A7A7AD]">
                     {loc('Reading (uncertain words are in brackets):', 'القراءة (الكلمات غير المؤكدة بين أقواس):')}
                   </p>
-                  <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">
+                  <p className="text-sm text-[#F4F1EA] leading-relaxed whitespace-pre-wrap">
                     {hwText.split(/(\[[^\]]*\])/g).map((part, idx) =>
                       /^\[[^\]]*\]$/.test(part)
-                        ? <span key={idx} className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/80 font-bold">{part}</span>
+                        ? <span key={idx} className="px-1.5 py-0.5 rounded-[10px] bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 font-bold">{part}</span>
                         : <span key={idx}>{part}</span>
                     )}
                   </p>
-                  <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
+                  <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
                   <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} lang={lang} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}

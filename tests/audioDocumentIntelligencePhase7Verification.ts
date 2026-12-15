@@ -9,7 +9,7 @@
  * 5. Grounded Ask Your Lecture: Timestamp citation, strict non-found honesty without hallucination.
  * 6. Document Reader: PDF, DOCX, EPUB (zero-dependency zip/xhtml parsing), plain text, reading modes, reading progress with user consent, table reader, math verbalizer.
  * 7. Study Tools: Quiz generation (MCQ, True/False, Short Answer), structured study notes, vocabulary lookup & storage, Grade 1 Braille Unicode.
- * 8. Universal Accessibility: WCAG 2.2 AA contrast, Unified Blue Design System (#1769AA, #0D4778, #F5F9FD, #4B9FE1, no #00AEB8), ARIA live regions, keyboard shortcuts.
+ * 8. Universal Accessibility: WCAG 2.2 AA contrast, Unified Blue Design System (#C9A227, #B08F1F, #F4F1EA, #E4C766, no #00AEB8), ARIA live regions, keyboard shortcuts.
  * 9. Privacy & Security: Zero exposed API keys, no unconsented storage, accurate cloud processing notices.
  * 10. Resilience & Error Handling: Fallbacks, cancellation and session reset flows.
  */
@@ -538,8 +538,8 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     assert(!viewContent.includes('#00AEB8'), 'AudioDocumentIntelligenceView contains ZERO legacy cyan (#00AEB8)');
 
     // Uses Unified Blue palette tokens
-    assert(viewContent.includes('#1769AA'), 'Uses Unified Blue primary token #1769AA');
-    assert(viewContent.includes('#0D4778') || viewContent.includes('#0D2542'), 'Uses Unified Blue deep container tokens');
+    assert(viewContent.includes('#C9A227'), 'Uses Unified Blue primary token #C9A227');
+    assert(viewContent.includes('#B08F1F') || viewContent.includes('#0D2542'), 'Uses Unified Blue deep container tokens');
 
     // Screen-reader live region
     assert(
@@ -548,7 +548,16 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     );
 
     // Semantic landmarks
-    assert(viewContent.includes('<header') && viewContent.includes('<nav') && viewContent.includes('<main'), 'Contains semantic HTML5 landmarks (header, nav, main)');
+    // Dec 15 accessibility pass: this view renders inside the app shell's
+    // <main id="main-content">, so its own <main> was a second, unnamed main
+    // landmark. The invariant is "header and nav here, and no nested main".
+    assert(
+      viewContent.includes('<header') &&
+        viewContent.includes('<nav') &&
+        viewContent.includes('role="region"') &&
+        !viewContent.includes('<main'),
+      'Contains semantic landmarks (header, nav) and no nested <main> inside the app shell'
+    );
 
     // Keyboard shortcuts
     assert(

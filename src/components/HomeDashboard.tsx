@@ -1,41 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { scoreFeature } from '../lib/featureSearch';
-import { 
-  UserProfile, 
-  ChatThread 
-} from '../types';
-import { 
-  PRODUCT_SECTIONS, 
-  ProductSectionId, 
-  getProductSection, 
+import { UserProfile, ChatThread } from '../types';
+import {
+  PRODUCT_SECTIONS,
+  ProductSectionId,
   getSectionIconComponent,
-  SectionFeatureItem 
 } from '../lib/sections';
-import { isArabicLocale, localize, L, isFrenchActive } from '../lib/translations';
+import { isArabicLocale, L, isFrenchActive } from '../lib/translations';
 import { sectionToolButtons } from './SectionToolBar';
 import { FEATURE_SHORT_NAMES } from '../lib/sectionShortNames';
-import { 
-  Eye, 
-  BookOpen, 
-  Briefcase, 
-  Compass, 
-  MessageSquare, 
-  Settings, 
-  Sparkles, 
-  ArrowRight, 
-  ArrowDown,
-  Clock, 
-  FileText, 
-  CheckCircle2, 
-  Layers, 
-  ChevronRight, 
-  Mic, 
-  Sliders, 
-  HelpCircle, 
-  Plus, 
-  Activity, 
+import {
+  toArabicIndic,
+  arabicDateLabel,
+  arabicRecentLabel,
+} from '../lib/arabicNumerals';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MessageSquare,
   Search,
-  X
+  X,
 } from 'lucide-react';
 
 export interface HomeDashboardProps {
@@ -43,24 +28,59 @@ export interface HomeDashboardProps {
   onSelectSection: (sectionId: ProductSectionId) => void;
   onSelectTab: (tab: any) => void;
   onNavigate?: (view: string, tab?: string) => void;
-  onOpenPassport: () => void;
+  /**
+   * Opens one saved conversation. The sidebar keeps the full conversation list
+   * (that is how she reopens a chat); the home page carries one row only, so the
+   * same conversation is never offered twice on one screen.
+   */
+  onOpenThread?: (threadId: string) => void;
+  onSignOut?: () => void;
   isDarkMode: boolean;
 }
 
+interface SearchHit {
+  key: string;
+  kind: 'section' | 'feature';
+  sectionId: ProductSectionId;
+  sectionTitle: string;
+  title: string;
+  detail: string;
+  iconName: string;
+  targetView?: string;
+  targetTab?: string;
+}
+
+/**
+ * Home page — direction «فهرس هادئ» (approved Dec 2026).
+ *
+ * Reading order is the page's job here: the six sections appear exactly once,
+ * as cards. There is no breadcrumb, no top-bar sections menu and no second
+ * search field on this page (GlobalHeader hides all three while home is open),
+ * so a screen reader hears each section once instead of three times.
+ */
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   profile,
   onSelectSection,
   onSelectTab,
   onNavigate,
-  onOpenPassport,
+  onOpenThread,
+  onSignOut,
   isDarkMode,
 }) => {
   const isAr = isArabicLocale(profile.language);
   const t = (en: string, ar: string) => (isAr ? ar : L(en));
 
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const firstResultRef = useRef<HTMLButtonElement>(null);
 
-  // 1. Time-of-day personalized greeting
+  // ── Numerals: Arabic-Indic everywhere on this page ──
+  const toolsWord = (n: number) =>
+    isAr ? `${toArabicIndic(n)} أدوات` : isFrenchActive() ? `${n} outils` : `${n} tools`;
+
+  // ── Greeting ──
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     const name = profile.name || profile.email?.split('@')[0] || (isAr ? 'صديقي' : isFrenchActive() ? 'ami' : 'Friend');
@@ -73,531 +93,507 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     return isAr ? `مساء الخير، ${name}` : isFrenchActive() ? `Bonsoir, ${name}` : `Good evening, ${name}`;
   }, [profile.name, profile.email, isAr]);
 
-  // 2. Read actual recent reading history (Zero fake data)
-  const recentReadingItems = useMemo(() => {
-    try {
-      const saved = localStorage.getItem('rafiqi_recent_books');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 3);
-      }
-    } catch {}
-    return [];
-  }, []);
-
-  // 3. Read actual recent working tasks (Zero fake data)
-  const recentTasks = useMemo(() => {
-    if (profile.tasks && profile.tasks.length > 0) {
-      return profile.tasks.slice(0, 3);
+  const todayLabel = useMemo(() => {
+    const today = new Date();
+    if (!isAr) {
+      return today.toLocaleDateString(isFrenchActive() ? 'fr-FR' : 'en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      });
     }
-    return [];
-  }, [profile.tasks]);
+    const date = arabicDateLabel(today);
+    return profile.city ? `${date} · ${profile.city}` : date;
+  }, [isAr, profile.city]);
 
-  // 4. Read actual chat threads (Zero fake data)
-  const recentThreads = useMemo(() => {
-    if (profile.chatThreads && profile.chatThreads.length > 0) {
-      return profile.chatThreads.slice(-3).reverse();
-    }
-    return [];
-  }, [profile.chatThreads]);
-
-  // Consolidated Recent Activity: Maximum 3 items across all actual activity
-  const consolidatedRecentActivity = useMemo(() => {
-    const combined: Array<{
-      id: string;
-      title: string;
-      category: 'reading' | 'task' | 'chat';
-      categoryLabel: string;
-      desc: string;
-      action: () => void;
-      actionLabel: string;
-      icon: typeof BookOpen;
-    }> = [];
-
-    recentReadingItems.forEach((item: any, idx: number) => {
-      combined.push({
-        id: `reading-${item.id || idx}`,
-        title: item.title || t('Saved Document', 'مستند محفوظ'),
-        category: 'reading',
-        categoryLabel: t('Reading', 'قراءة'),
-        desc: item.snippet || item.fileType?.toUpperCase() || t('Book / Document', 'كتاب / مستند'),
-        action: () => onSelectSection('read_learn'),
-        actionLabel: t('Resume Reading', 'متابعة القراءة'),
-        icon: BookOpen,
-      });
-    });
-
-    recentTasks.forEach((task: any, idx: number) => {
-      combined.push({
-        id: `task-${task.id || idx}`,
-        title: task.title || t('Active Task', 'مهمة قيد التنفيذ'),
-        category: 'task',
-        categoryLabel: t('Task', 'مهمة'),
-        desc: task.category || t('Workspace item', 'عنصر في مساحة العمل'),
-        action: () => onSelectSection('work_create'),
-        actionLabel: t('View Task', 'عرض المهمة'),
-        icon: Briefcase,
-      });
-    });
-
-    recentThreads.forEach((th: any, idx: number) => {
-      combined.push({
-        id: `chat-${th.id || idx}`,
-        title: th.title || t('Assistive Session', 'جلسة مساندة'),
-        category: 'chat',
-        categoryLabel: t('Conversation', 'محادثة'),
-        desc: th.lastMessageSnippet || t('Active discussion', 'جلسة حوارية'),
-        action: () => onNavigate?.('chat'),
-        actionLabel: t('Open Chat', 'فتح المحادثة'),
-        icon: MessageSquare,
-      });
-    });
-
-    return combined.slice(0, 3);
-  }, [recentReadingItems, recentTasks, recentThreads, isAr, onSelectSection, onNavigate]);
-
-  // Search results across all 6 sections and constituent features
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  // ── Search: every tool in every section, plus the sections themselves ──
+  const searchHits = useMemo<SearchHit[]>(() => {
+    const q = searchQuery.trim();
     if (!q) return [];
 
-    const matches: Array<{
-      type: 'feature' | 'section';
-      sectionId: ProductSectionId;
-      sectionTitle: string;
-      title: string;
-      desc: string;
-      iconName: string;
-      targetTab?: string;
-      targetView?: string;
-      score?: number;
-    }> = [];
+    const hits: Array<SearchHit & { score: number }> = [];
 
     PRODUCT_SECTIONS.forEach((sec) => {
-      const secTitle = isAr ? sec.titleAr : L(sec.titleEn);
-      const secMatch = 
-        sec.titleEn.toLowerCase().includes(q) ||
-        sec.titleAr.toLowerCase().includes(q) ||
-        sec.shortExplanationEn.toLowerCase().includes(q) ||
-        sec.shortExplanationAr.toLowerCase().includes(q);
-
-      if (secMatch) {
-        matches.push({
-          type: 'section',
+      const sectionTitle = isAr ? sec.titleAr : L(sec.titleEn);
+      const sectionText = [sec.titleEn, sec.titleAr, sec.shortExplanationEn, sec.shortExplanationAr]
+        .join(' ')
+        .toLowerCase();
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      if (words.length > 0 && words.every((w) => sectionText.includes(w))) {
+        hits.push({
+          key: `section-${sec.id}`,
+          kind: 'section',
           sectionId: sec.id,
-          sectionTitle: secTitle,
-          title: secTitle,
-          desc: isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn),
+          sectionTitle,
+          title: sectionTitle,
+          detail: isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn),
           iconName: sec.iconName,
+          score: 6,
         });
       }
 
-      sec.features.forEach((feat) => {
-        const featScore = scoreFeature(feat, q);
-
-        if (featScore > 0) {
-          matches.push({
-            score: featScore,
-            type: 'feature',
-            sectionId: sec.id,
-            sectionTitle: secTitle,
-            title: isAr ? feat.titleAr : L(feat.titleEn),
-            desc: isAr ? feat.descAr : L(feat.descEn),
-            iconName: feat.iconName,
-            targetTab: feat.targetTab,
-            targetView: feat.targetView,
-          });
-        }
+      sec.features.forEach((feature) => {
+        const score = scoreFeature(feature, q);
+        if (score <= 0) return;
+        const short = FEATURE_SHORT_NAMES[feature.id];
+        hits.push({
+          key: `feature-${feature.id}`,
+          kind: 'feature',
+          sectionId: sec.id,
+          sectionTitle,
+          title: isAr ? feature.titleAr : L(feature.titleEn),
+          detail: short ? (isAr ? short[1] : L(short[0])) : isAr ? feature.descAr : L(feature.descEn),
+          iconName: feature.iconName,
+          targetView: feature.targetView,
+          targetTab: feature.targetTab,
+          score,
+        });
       });
     });
 
-    const secs = matches.filter((m) => m.type === 'section');
-    const feats = matches.filter((m) => m.type === 'feature').sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-    return [...feats, ...secs].slice(0, 8);
+    return hits
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map(({ score, ...hit }) => hit);
   }, [searchQuery, isAr]);
 
-  // Recommended tools customized by authentic user preferences (Phase 3 invariant)
-  const recommendedTools = useMemo(() => {
-    const mode = profile.accessibilityMode;
-    if (mode === 'Visual') {
-      return [
-        {
-          id: 'camera_desc',
-          title: t('Scene Description', 'وصف المشهد بالكاميرا'),
-          desc: t('Live spatial descriptions and barrier avoidance.', 'أوصاف فورية وتجنب العوائق.'),
-          icon: Eye,
-          action: () => onSelectTab('vision'),
-        },
-        {
-          id: 'text_ocr',
-          title: t('Document & Text OCR', 'قراءة المستندات والنصوص'),
-          desc: t('Real-time text readout and document extraction.', 'قراءة فورية للنصوص والأوراق المصورة.'),
-          icon: FileText,
-          action: () => onSelectSection('read_learn'),
-        },
-        {
-          id: 'object_finder',
-          title: t('Object & Key Finder', 'البحث عن الأغراض والمفاتيح'),
-          desc: t('Locate personal items using spatial memory.', 'استرجاع موقع الأغراض بالذاكرة المكانية.'),
-          icon: Compass,
-          action: () => onSelectTab('vision'),
-        },
-      ];
+  const openSearchHit = (hit: SearchHit) => {
+    setSearchQuery('');
+    if (hit.kind === 'section') {
+      onSelectSection(hit.sectionId);
+      return;
     }
-    if (mode === 'Speech') {
-      return [
-        {
-          id: 'aac_composer',
-          title: t('AAC Communication Board', 'لوحة التواصل البديل AAC'),
-          desc: t('Symbol-to-sentence composition with speech output.', 'تأليف الجمل بالرموز والنطق الصوتي.'),
-          icon: MessageSquare,
-          action: () => onSelectSection('communicate'),
-        },
-        {
-          id: 'quick_phrases',
-          title: t('Emergency Quick Phrases', 'العبارات السريعة للطوارئ'),
-          desc: t('One-tap essential communication phrases.', 'عبارات أساسية جاهزة للنطق بنقرة واحدة.'),
-          icon: Sparkles,
-          action: () => onSelectSection('communicate'),
-        },
-        {
-          id: 'speech_tutor',
-          title: t('Accessible Speech Assistant', 'المساعد الصوتي الميسر'),
-          desc: t('Conversational mentor with adaptive pacing.', 'مساعد حواري بوتيرة ونبرة مخصصة.'),
-          icon: Sliders,
-          action: () => onNavigate?.('chat'),
-        },
-      ];
+    if (hit.targetView === 'disability') {
+      if (hit.targetTab) onSelectTab(hit.targetTab);
+      else onSelectSection(hit.sectionId);
+      return;
     }
-    // Default / General Learner
-    return [
-      {
-        id: 'visual_assistant',
-        title: t('Visual Assistant', 'المساعد البصري الذكي'),
-        desc: t('Real-time visual scene and camera guidance.', 'توجيه بصري ذكي ومباشر بالكاميرا.'),
-        icon: Eye,
-        action: () => onSelectTab('vision'),
-      },
-      {
-        id: 'book_studio',
-        title: t('Accessible Library', 'المكتبة التعليمية الميسرة'),
-        desc: t('Read books with customizable font and contrast.', 'قراءة الكتب بأحجام خطوط وتباين مخصص.'),
-        icon: BookOpen,
-        action: () => onSelectSection('read_learn'),
-      },
-    ];
-  }, [profile.accessibilityMode, isAr, onSelectTab, onSelectSection, onNavigate]);
+    if (hit.targetView && onNavigate) {
+      onNavigate(hit.targetView === 'communicate' ? 'communication' : hit.targetView, hit.targetTab);
+      return;
+    }
+    if (hit.targetTab) {
+      onSelectTab(hit.targetTab);
+      return;
+    }
+    onSelectSection(hit.sectionId);
+  };
 
-  const handleScrollToSections = () => {
-    const el = document.getElementById('six-product-sections');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      onSelectSection('see_understand');
+  // Ctrl/⌘ + K focuses the page search. The header's own shortcut is off on home.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchHits.length > 0) openSearchHit(searchHits[0]);
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' && searchHits.length > 0) {
+      e.preventDefault();
+      firstResultRef.current?.focus();
+    }
+    if (e.key === 'Escape') {
+      setSearchQuery('');
     }
   };
 
-  return (
-    <div 
-      className="max-w-6xl mx-auto space-y-4 pb-24 text-start select-none"
-      aria-label={t('Rafiqi Home Dashboard', 'لوحة التحكم الرئيسية لرفيقي')}
-    >
-      {/* ── A. COMPACT WELCOME AREA (Replaces Oversized Hero) ── */}
-      <section 
-        aria-label={t('Personal Welcome', 'الترحيب الشخصي')}
-        className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-colors ${
-          isDarkMode 
-            ? 'bg-[#112C4F] border-[#24476F]' 
-            : 'bg-white border-slate-300 shadow-sm'
-        }`}
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          {/* Left: Concise Greeting + 1 Supporting Sentence */}
-          <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {greeting}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#94A3B8] font-normal leading-relaxed max-w-2xl">
-              {t(
-                'Your everyday companion for inclusive learning and independent living.',
-                'رفيقك في كل خطوة نحو استقلالية كاملة في التعليم، والتواصل، والحياة اليومية.'
-              )}
-            </p>
-          </div>
+  // ── One recent conversation, the most recent one ──
+  const lastThread: ChatThread | undefined = useMemo(() => {
+    const threads = profile.chatThreads || [];
+    if (threads.length === 0) return undefined;
+    return [...threads].sort(
+      (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
+    )[0];
+  }, [profile.chatThreads]);
 
-          {/* Right: Exactly ONE Primary Action: Explore Your Tools */}
-          <div className="hidden flex items-center gap-2.5 shrink-0">
+  const openLastThread = () => {
+    if (lastThread && onOpenThread) {
+      onOpenThread(lastThread.id);
+      return;
+    }
+    onNavigate?.('chat');
+  };
+
+  // A section's badge counts the tools that ship. Some sections list their own
+  // door card as one more entry, and that entry is not a tool (dead controls,
+  // Dec 2026: «٧ أدوات» on a card that opens six is the padding she objects to).
+  const toolsInSection = (sec: (typeof PRODUCT_SECTIONS)[number]) => sec.toolCount ?? sec.features.length;
+  const totalTools = PRODUCT_SECTIONS.reduce((sum, sec) => sum + toolsInSection(sec), 0);
+
+  // Surfaces, following her reference (Esraa, Dec 2026: «بص الابيض هنا حلو ازاي»).
+  // Light: pure white cards on the app's tinted page, separated by a soft drop
+  // shadow and a large radius instead of a drawn border — the hairline below is
+  // barely there and exists only to keep the edge crisp on cheap phone screens.
+  // Dark: the shadow goes and a real border carries the same hierarchy.
+  // Sky blue is the accent on interactive things only, and never as text colour on
+  // white: #232327 is 4.0:1 (icons and chevrons, where 3:1 is the floor) and the
+  // filled primary uses #232327 at 5.9:1 so its white label still passes 4.5:1.
+  // Home-only gradient/glass variant (Esraa, Dec 2026). The panel is near-opaque
+  // white so every character sits on a solid surface; only the wash behind the
+  // page and the accent gradient carry colour.
+  const cardSurface = '';
+  const titleColor = isDarkMode ? 'text-white' : 'text-[#08080A]';
+  // Light secondary darkened from #B08F1F so it still clears 4.5:1 on the
+  // strongest part of the page field (the violet bloom sits behind the greeting).
+  const bodyColor = isDarkMode ? 'text-[#A7A7AD]' : 'text-[#232327]';
+  const rowDivider = isDarkMode ? 'border-[#232327]' : 'border-[#E4C766]';
+  const accentText = isDarkMode ? 'text-[#D9BE5C]' : 'text-[#232327]';
+  // Glyph ramp: white on #E4C766..#E4C766 stays above the 3:1 icon floor.
+  // Same accent as the Search button: one accent for every action on the page.
+  const iconTile = 'rf-accent-solid';
+  const focusRing =
+    'outline-none focus-visible:ring-2 focus-visible:ring-[#232327] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+
+  const Chevron = isAr ? ChevronLeft : ChevronRight;
+
+  return (
+    // pb-40 clears the fixed chrome at the bottom of the phone: the voice dock sits
+    // 12px + safe area off the floor and is ~56px tall, so 96px (pb-24) let the last
+    // card slide under it (Esraa, Dec 2026). The two section headings carry
+    // scroll-mt-24 so a jump to them never lands beneath the sticky header.
+    <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
+
+      {/* ── A. WELCOME ───────────────────────────────────────────────── */}
+      <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
+        <p className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] font-medium text-white/60">
+          <div className="relative shrink-0" ref={accountRef}>
             <button
               type="button"
-              onClick={handleScrollToSections}
-              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-              aria-label={t('Explore Your Tools', 'استكشف أدواتك')}
+              onClick={() => setAccountOpen((v) => !v)}
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              aria-label={t('Account menu', 'قائمة الحساب')}
+              className="grid place-items-center w-11 h-11 -ms-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766] rounded-full"
             >
-              <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{t('Explore Your Tools', 'استكشف أدواتك')}</span>
-              <ArrowDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <svg width="13" height="18" viewBox="0 0 13 18" fill="none" aria-hidden="true">
+                <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#E4C766" strokeWidth="1.5" strokeLinecap="square" />
+              </svg>
             </button>
+            {accountOpen && (
+              <div
+                role="menu"
+                className="absolute start-0 top-full mt-1 z-50 w-44 rounded-[16px] border border-white/10 bg-[#08080A] p-1 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setAccountOpen(false); onNavigate?.('profile'); }}
+                  className="w-full text-start px-3 py-3 rounded-[12px] text-sm text-white hover:bg-white/5 cursor-pointer"
+                >
+                  {t('Profile', 'الملف الشخصي')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setAccountOpen(false); onSignOut?.(); }}
+                  className="w-full text-start px-3 py-3 rounded-[12px] text-sm text-white/80 hover:bg-white/5 cursor-pointer"
+                >
+                  {t('Sign out', 'تسجيل الخروج')}
+                </button>
+              </div>
+            )}
           </div>
-        </div>
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] shrink-0" aria-hidden="true" />
+          <span>{todayLabel}</span>
+        </p>
+        <h1 className="font-serif-ar text-[34px] leading-[1.25] text-white sm:text-5xl">
+          {greeting}
+        </h1>
+        <p className="text-sm sm:text-base leading-relaxed max-w-2xl text-white">
+          {t(
+            'Your companion at every step toward full independence in learning, communication, and daily life.',
+            'رفيقك في كل خطوة نحو استقلالية كاملة في التعليم، والتواصل، والحياة اليومية.'
+          )}
+        </p>
+      </section>
 
-        {/* Global Compact Tool Search Bar */}
-        <div className="relative mt-3.5 pt-3 border-t border-slate-200 dark:border-[#24476F]/80">
-          <div className="relative">
-            <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-slate-400">
-              <Search className="w-4 h-4" aria-hidden="true" />
-            </div>
+      {/* ── B. ONE SEARCH FIELD (it really searches) ─────────────────── */}
+      <section aria-label={t('Search tools', 'البحث في الأدوات')} className="space-y-2">
+        <form role="search" onSubmit={handleSearchSubmit} className="relative">
+          <div
+            className="flex items-center gap-2 border-b border-white/15 min-h-[52px] transition-colors"
+          >
+            <Search className={`w-5 h-5 shrink-0 ${accentText}`} aria-hidden="true" />
             <input
+              ref={searchInputRef}
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('Search any tool', 'ابحث عن أي أداة')}
-              className={`w-full min-h-[48px] text-sm font-medium ps-9 pe-10 py-2 rounded-xl border ${
-                isDarkMode 
-                  ? 'bg-[#0E2745] border-[#24476F] text-white placeholder-slate-400 focus:border-[#1769AA]' 
-                  : 'bg-slate-50 border-slate-200 text-slate-900 placeholder-slate-400 focus:border-[#1769AA]'
-              } transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/30`}
-              aria-label={t('Global Tool Search', 'البحث في الأدوات والخدمات')}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={t(
+                'Search any tool, for example: the visual assistant',
+                'ابحث عن أي أداة، مثل: المساعد البصري'
+              )}
+              aria-label={t('Search every tool in Rafiqi', 'البحث في كل أدوات رفيقي')}
+              aria-describedby="home-search-status"
+              className={`flex-1 min-w-0 min-h-[56px] bg-transparent text-sm sm:text-base font-medium outline-none ${
+                isDarkMode ? 'text-white placeholder-slate-400' : 'text-[#141419] placeholder-[#B08F1F]'
+              }`}
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute inset-y-0 end-0 pe-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                onClick={() => {
+                  setSearchQuery('');
+                  searchInputRef.current?.focus();
+                }}
                 aria-label={t('Clear search', 'مسح البحث')}
+                className={`min-h-[48px] min-w-[48px] grid place-items-center rounded-[12px] cursor-pointer ${focusRing} ${
+                  isDarkMode ? 'text-[#D6D3CB] hover:bg-[#141419]' : 'text-[#232327] hover:bg-[#F4F1EA]'
+                }`}
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             )}
+            <kbd
+              className={`hidden sm:inline-block px-2 py-1 rounded-[12px] text-[11px] font-mono border ${
+                isDarkMode ? 'border-[#232327] text-[#D6D3CB]' : 'border-[#E4C766] text-[#232327]'
+              }`}
+              aria-hidden="true"
+            >
+              Ctrl K
+            </kbd>
+            <button
+              type="submit"
+              className="min-h-[44px] px-2 text-sm font-medium text-[#C9A227] cursor-pointer outline-none"
+            >
+              {t('Search', 'ابحث')}
+            </button>
           </div>
+        </form>
 
-          {/* Interactive Search Results Dropdown */}
-          {searchQuery.trim().length > 0 && (
-            <div className={`mt-2 rounded-xl border ${
-              isDarkMode ? 'bg-[#0E2745] border-[#24476F]' : 'bg-white border-slate-200'
-            } shadow-lg p-2 space-y-1 z-20`}>
-              {searchResults.length > 0 ? (
-                searchResults.map((item, idx) => (
-                  <button
-                    key={`${item.sectionId}-${item.title}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      if (item.type === 'section') {
-                        onSelectSection(item.sectionId);
-                      } else if (item.targetTab) {
-                        onSelectTab(item.targetTab);
-                      } else if (item.targetView) {
-                        onNavigate?.(item.targetView);
-                      } else {
-                        onSelectSection(item.sectionId);
-                      }
-                    }}
-                    className={`w-full min-h-[48px] px-3 py-1.5 rounded-xl text-start flex items-center justify-between gap-3 text-xs transition-colors cursor-pointer ${
-                      isDarkMode ? 'hover:bg-[#17355C] text-slate-200' : 'hover:bg-slate-100 text-slate-800'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-white truncate">{item.title}</span>
-                        <span className="text-xs font-semibold px-2 py-0.2 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] shrink-0">
-                          {item.sectionTitle}
+        <p id="home-search-status" role="status" aria-live="polite" className="text-xs font-semibold text-white">
+          {searchQuery.trim()
+            ? searchHits.length > 0
+              ? isAr
+                ? `${toArabicIndic(searchHits.length)} نتيجة`
+                : `${searchHits.length} results`
+              : t('No tool matches your search.', 'لا توجد أداة تطابق بحثك.')
+            : ''}
+        </p>
+
+        {searchQuery.trim() && searchHits.length > 0 && (
+          <div className={`overflow-hidden ${cardSurface}`}>
+            <ul>
+              {searchHits.map((hit, index) => {
+                const HitIcon = getSectionIconComponent(hit.iconName);
+                return (
+                  <li key={hit.key} className={`border-b last:border-b-0 ${rowDivider}`}>
+                    <button
+                      ref={index === 0 ? firstResultRef : undefined}
+                      type="button"
+                      onClick={() => openSearchHit(hit)}
+                      className={`w-full min-h-[56px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
+                        isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <HitIcon className={`w-4 h-4 shrink-0 ${accentText}`} aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className={`block text-sm font-bold truncate ${titleColor}`}>{hit.title}</span>
+                          <span className={`block text-xs truncate ${bodyColor}`}>{hit.detail}</span>
                         </span>
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.desc}</p>
-                    </div>
-                    <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} />
-                  </button>
-                ))
-              ) : (
-                <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                  {t('No tools matching your search.', 'لم يتم العثور على نتائج تطابق بحثك.')}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                      </span>
+                      <span className={`shrink-0 text-xs font-bold px-2 py-1 rounded-full ${
+                        isDarkMode ? 'bg-[#E4C766]/15 text-[#D9BE5C]' : 'bg-[#E4C766] text-[#232327]'
+                      }`}>
+                        {hit.sectionTitle}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </section>
 
-      {/* ── B. SIX OFFICIAL PRODUCT SECTIONS (Primary Heart of Dashboard) ── */}
-      <section 
-        id="six-product-sections"
-        aria-label={t('The Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}
-        className="space-y-3"
-      >
-        <div className="flex items-center justify-between px-1">
-          <div>
-            <h2 className="text-sm font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
-              <span>{t('The Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}</span>
-            </h2>
-            <p className="hidden text-xs text-slate-500 dark:text-[#94A3B8] mt-0.5">
-              {t(
-                'Explore the complete assistive ecosystem. Each section holds a specialized suite of tools.',
-                'استكشف المنظومة الكاملة. يتضمن كل قسم مجموعة أدوات متخصصة لدعمك في مختلف المهام.'
-              )}
-            </p>
-          </div>
+      {/* ── C. THE SIX SECTIONS (the only place they are named on this page) ── */}
+      <section aria-labelledby="home-sections-heading" className="space-y-3 scroll-mt-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/15 pb-3">
+          <h2 id="home-sections-heading" className="font-serif-ar text-[26px] leading-tight text-white">
+            {t('The six Rafiqi sections', 'أقسام رفيقي الستة')}
+          </h2>
+          <p className="text-xs sm:text-sm font-semibold text-white">
+            {isAr
+              ? `${toArabicIndic(totalTools)} أداة في ستة أقسام`
+              : `${totalTools} tools in six sections`}
+          </p>
         </div>
 
-        {/* Clean, balanced 6-card grid with consistent height and spacing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="home-rows grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:auto-rows-fr">
           {PRODUCT_SECTIONS.map((sec) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
+            const title = isAr ? sec.titleAr : L(sec.titleEn);
+            const description = isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn);
+            const rows = sectionToolButtons(sec.id);
+
+            // Six identical cards (Esraa, Dec 2026: «مش حلو خليهم قد بعض», then
+            // «الرؤية والفهم لونهم بايظ في الفاتح والغامق»). No section gets its own
+            // palette any more: same surface, same border, same text colours, same icon
+            // tile and the same sky-blue accent, in both themes. Section 1 is told apart
+            // by its icon and its name, nothing else.
+            //
+            // sm:auto-rows-fr makes every grid row the height of the tallest one and each
+            // card stretches to its row, so the six read as a regular 3x2 at lg and 2x3 at
+            // sm. Tool rows are pinned to the bottom (mt-auto) so they line up across the
+            // grid. The phone keeps one column at each card's natural height.
+            const toolLabel = (f: (typeof rows)[number]) => {
+              const short = FEATURE_SHORT_NAMES[f.id];
+              return short ? (isAr ? short[1] : L(short[0])) : isAr ? f.titleAr : L(f.titleEn);
+            };
+
             return (
-              <div
+              <article
                 key={sec.id}
                 id={`section-card-${sec.id}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectSection(sec.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectSection(sec.id);
-                  }
-                }}
-                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
-                  isDarkMode 
-                    ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
-                    : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
-                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
+                className={`overflow-hidden flex flex-col ${cardSurface}`}
               >
-                <div className="flex items-center gap-2.5">
-                  <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] group-hover:bg-[#1769AA] group-hover:text-white flex items-center justify-center transition-colors">
-                      <SecIcon className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
-                      {isAr ? sec.titleAr : L(sec.titleEn)}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
-                      {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 self-start text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                    {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
-                  </span>
-                </div>
-
-                {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
-                    no hidden dropdowns - the home hub carries every page openly. */}
-                <div className="flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
-                    {sectionToolButtons(sec.id).map((f) => {
-                      const FIcon = getSectionIconComponent(f.iconName);
-                      const short = FEATURE_SHORT_NAMES[f.id];
-                      const label = short ? (isAr ? short[1] : L(short[0])) : (isAr ? f.titleAr : L(f.titleEn));
-                      return (
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base sm:text-lg font-black leading-tight">
                         <button
-                          key={f.id}
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
-                          }}
-                          onKeyDown={(e) => e.stopPropagation()}
-                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
-                            isDarkMode
-                              ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'
-                          }`}
+                          onClick={() => onSelectSection(sec.id)}
+                          className={`min-h-[48px] w-full text-start rounded-[12px] cursor-pointer ${focusRing} ${titleColor} hover:underline`}
                         >
-                          <FIcon className="w-3.5 h-3.5 shrink-0 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
-                          <span>{label}</span>
+                          {title}
                         </button>
+                      </h3>
+                      <p className={`text-xs font-semibold ${bodyColor}`}>{toolsWord(toolsInSection(sec))}</p>
+                    </div>                    <span
+                      className="w-6 h-6 grid place-items-center shrink-0 text-white"
+                      aria-hidden="true"
+                    >
+                      <SecIcon className="w-5 h-5" />
+                    </span>
+                  </div>
+                  <p
+                    className={`mt-2.5 text-sm leading-relaxed sm:line-clamp-2 sm:min-h-[3.25em] ${bodyColor}`}
+                  >
+                    {description}
+                  </p>                </div>
+
+                {rows.length > 0 && (
+                  <ul
+                    className={`mt-auto ${rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''}`}
+                  >
+                    {rows.map((f) => {
+                      const FIcon = getSectionIconComponent(f.iconName);
+                      return (
+                        <li key={f.id}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate?.(
+                                f.targetView === 'communicate' ? 'communication' : f.targetView,
+                                f.targetTab
+                              )
+                            }
+                            className={`w-full min-h-[52px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
+                              isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <FIcon className={`w-4 h-4 shrink-0 ${accentText}`} aria-hidden="true" />
+                              <span className={`text-sm font-bold truncate ${titleColor}`}>
+                                {toolLabel(f)}
+                              </span>
+                            </span>
+                            <Chevron className={`w-4 h-4 shrink-0 ${accentText}`} aria-hidden="true" />
+                          </button>
+                        </li>
                       );
                     })}
-                  </div>
-              </div>
+                  </ul>
+                )}
+              </article>
             );
           })}
         </div>
       </section>
 
-      {/* ── D. CONSOLIDATED RECENT ACTIVITY (Small Area, Max 3 Items, Honest Data) ── */}
-      <section 
-        aria-label={t('Recent Activity', 'النشاط الأخير')}
-        className="space-y-2.5"
-      >
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-            <Clock className="w-3.5 h-3.5 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
-            <span>{t('Recent Activity', 'النشاط الأخير')}</span>
+      {/* ── D. ONE RECENT CONVERSATION ──────────────────────────────── */}
+      <section aria-labelledby="home-last-chat-heading" className="space-y-3 scroll-mt-24">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/25 pb-2">
+          <h2 id="home-last-chat-heading" className="font-serif-ar text-[26px] leading-tight text-white">
+            {t('Last conversation', 'آخر محادثة')}
           </h2>
-          {consolidatedRecentActivity.length > 0 && (
-            <span className="text-xs text-slate-500 dark:text-[#94A3B8]">
-              {t(`${consolidatedRecentActivity.length} recent items`, `${consolidatedRecentActivity.length} عناصر حديثة`)}
-            </span>
-          )}
+          <p className="text-xs sm:text-sm font-semibold text-white">
+            {t('Every conversation stays in the sidebar', 'كل محادثاتك محفوظة في القائمة الجانبية')}
+          </p>
         </div>
 
-        {consolidatedRecentActivity.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {consolidatedRecentActivity.map((item) => (
-              <div
-                key={item.id}
-                className={`p-3.5 rounded-2xl border text-start flex flex-col justify-between gap-2 ${
-                  isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
-                } shadow-xs`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                      {item.categoryLabel}
-                    </span>
-                  </div>
-                  <h3 className="text-xs font-bold text-slate-900 dark:text-white mt-1.5 truncate">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-[#94A3B8] line-clamp-1 mt-0.5">
-                    {item.desc}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={item.action}
-                  className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center justify-between pt-1 cursor-pointer outline-none focus-visible:underline"
-                >
-                  <span>{item.actionLabel}</span>
-                  <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          /* Honest Empty State for new users without reading, tasks, or conversations */
-          <div className={`p-4 sm:p-5 rounded-2xl border text-center space-y-2 ${
-            isDarkMode ? 'bg-[#112C4F]/60 border-[#24476F]' : 'bg-slate-50 border-slate-200'
-          }`}>
-            <Clock className="w-5 h-5 text-slate-400 mx-auto" aria-hidden="true" />
-            <div className="space-y-0.5">
-              <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {t('No recent reading or working history yet', 'لم تبدأ قراءة أي كتاب أو مستند بعد')}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-[#94A3B8] max-w-md mx-auto">
-                {t(
-                  'Open an educational book or document to start. Your reading and listening history appears here. No conversations started yet.',
-                  'افتح كتابًا أو مستندًا للبدء. سجل القراءة والاستماع يظهر هنا. لا توجد محادثات مسجلة بعد.'
-                )}
-              </p>
-            </div>
+        {lastThread ? (
+          <div className={`overflow-hidden ${cardSurface}`}>
             <button
               type="button"
-              onClick={() => onSelectSection('read_learn')}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+              onClick={openLastThread}
+              className={`w-full min-h-[72px] px-4 py-3 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
+                isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
+              }`}
             >
-              <span>{t('Explore Read & Learn', 'استكشف قسم القراءة والتعلّم')}</span>
-              <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
+              <span className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${iconTile}`}
+                  aria-hidden="true"
+                >
+                  <MessageSquare className="w-5 h-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-sm font-black truncate ${titleColor}`}>
+                    {lastThread.title === 'New Chat' || lastThread.title === 'محادثة جديدة'
+                      ? t('New chat', 'محادثة جديدة')
+                      : lastThread.title}
+                  </span>
+                  <span className={`block text-xs truncate ${bodyColor}`}>
+                    {lastThread.lastMessageSnippet || t('No messages yet', 'لا توجد رسائل بعد')}
+                  </span>
+                  <span className={`block text-xs mt-0.5 ${bodyColor}`}>
+                    {isAr
+                      ? arabicRecentLabel(new Date(lastThread.updatedAt || Date.now()))
+                      : new Date(lastThread.updatedAt || Date.now()).toLocaleString()}
+                  </span>
+                </span>
+              </span>
+              <span className={`shrink-0 inline-flex items-center gap-1 text-xs font-black ${accentText}`}>
+                {t('Open conversation', 'فتح المحادثة')}
+                <Chevron className="w-4 h-4" aria-hidden="true" />
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="py-6 text-center space-y-2">
+            <Clock className={`w-5 h-5 mx-auto ${bodyColor}`} aria-hidden="true" />
+            <h3 className={`text-sm font-bold ${titleColor}`}>
+              {t('No conversations yet', 'لا توجد محادثات مسجلة بعد')}
+            </h3>
+            <p className={`text-xs max-w-md mx-auto ${bodyColor}`}>
+              {t(
+                'Start a conversation and it will appear here, and in the sidebar.',
+                'ابدأ محادثة وستظهر هنا وفي القائمة الجانبية.'
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate?.('chat')}
+              className={`min-h-[40px] px-0 text-xs font-medium text-white/70 cursor-pointer ${focusRing}`}
+            >
+              {t('Start a conversation', 'ابدأ محادثة')}
             </button>
           </div>
         )}
       </section>
-
-      {/* Removed (Esraa, Dec 2026): support shortcut footer - الدعم والمساعدة has one door now,
-          inside قسم التخصيص والإعدادات. One-door rule: no duplicate entry points. */}
-
     </div>
   );
 };

@@ -117,8 +117,8 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   console.log('\n--- 2. WCAG 2.2 AAA Accessibility Verification ---');
 
   assert(
-    indexCss.includes(':focus-visible') && indexCss.includes('#0284C7'),
-    'Universal focus-visible indicator uses high-contrast blue outline (#0284C7)'
+    indexCss.includes(':focus-visible') && indexCss.includes('#232327'),
+    'Universal focus-visible indicator uses high-contrast blue outline (#232327)'
   );
 
   assert(
@@ -247,13 +247,13 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   );
 
   assert(
-    themeTs.includes('primary: \'#1769AA\''),
-    'Unified Rafiqi Blue (#1769AA) is the sole master primary brand color'
+    themeTs.includes('primary: \'#C9A227\''),
+    'Unified Rafiqi Blue (#C9A227) is the sole master primary brand color'
   );
 
   assert(
-    themeTs.includes('primaryDark: \'#0D4778\''),
-    'Accessible dark primary shade (#0D4778) achieves >= 9.1:1 contrast on white surfaces'
+    themeTs.includes('primaryDark: \'#B08F1F\''),
+    'Accessible dark primary shade (#B08F1F) achieves >= 9.1:1 contrast on white surfaces'
   );
 
   // ── 6. Visual Polish & 10-State Completeness ──

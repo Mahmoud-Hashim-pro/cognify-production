@@ -18,6 +18,7 @@ export type VoiceIntent =
   | { type: 'open_known_people' }
   | { type: 'go_back' }
   | { type: 'go_home' }
+  | { type: 'open_screen'; screen: 'settings' | 'chat' | 'book_studio' | 'audio_documents' | 'mobility' }
   | { type: 'read_screen' }
   | { type: 'repeat' }
   | { type: 'stop' }
@@ -51,6 +52,15 @@ const has = (t: string, ...words: string[]) => {
   const flat = flatPunct(t);
   return words.some((w) => t.includes(w) || flat.includes(w));
 };
+/**
+ * Whole-word match. `has` is a substring test, which made «الإعدادات» contain
+ * «اعد» and resolve to "repeat" - a real wrong-destination bug found on 15 Dec.
+ * Short words that are also fragments of other words must use this instead.
+ */
+const hasWord = (t: string, ...words: string[]) => {
+  const tokens = flatPunct(t).split(' ').filter(Boolean);
+  return words.some((w) => tokens.includes(w));
+};
 
 /** Parse one spoken utterance into an intent. Returns null when nothing matches. */
 export function parseVoiceCommand(rawText: string): VoiceIntent | null {
@@ -60,8 +70,34 @@ export function parseVoiceCommand(rawText: string): VoiceIntent | null {
   if (has(t, 'arrete', 'tais toi', 'silence', 'وقف', 'قف', 'اسكت', 'بطل كلام', 'كفايه', 'stop', 'quiet', 'silence')) {
     return { type: 'stop' };
   }
-  if (has(t, 'repete', 'encore une fois', 'repeter', 'اعد', 'كرر', 'تاني', 'repeat', 'again', 'say again')) {
+  if (
+    has(t, 'repete', 'encore une fois', 'repeter', 'repeat', 'say again', 'again') ||
+    hasWord(t, 'اعد', 'كرر', 'تاني', 'تاني.')
+  ) {
     return { type: 'repeat' };
+  }
+
+  // The app's own screens. These were missing entirely: saying «بوك ستوديو» or
+  // «المحادثة» fell through to the intent classifier and usually came back as
+  // "I did not understand", and «الإعدادات» resolved to "repeat" because of the
+  // substring match above (found on 15 Dec).
+  if (has(t, 'الاعدادات', 'اعدادات', 'الضبط', 'settings')) {
+    return { type: 'open_screen', screen: 'settings' };
+  }
+  if (has(t, 'المحادثه', 'محادثه', 'الشات', 'chat', 'ai tutor', 'المعلم')) {
+    return { type: 'open_screen', screen: 'chat' };
+  }
+  if (has(t, 'بوك ستوديو', 'استوديو الكتاب', 'استوديو الكتب', 'book studio')) {
+    return { type: 'open_screen', screen: 'book_studio' };
+  }
+  if (has(t, 'الصوت والمستندات', 'المستندات', 'الوثائق', 'audio and documents', 'audio documents')) {
+    return { type: 'open_screen', screen: 'audio_documents' };
+  }
+  if (has(t, 'الحركه والاستكشاف', 'الحركه', 'mobility')) {
+    return { type: 'open_screen', screen: 'mobility' };
+  }
+  if (has(t, 'الرئيسيه', 'الصفحه الرئيسيه', 'الشاشه الرئيسيه', 'go home', 'home screen')) {
+    return { type: 'go_home' };
   }
 
   // Speed control (also covers "علي الصوت"/"وطي الصوت" which web apps map to speech rate).

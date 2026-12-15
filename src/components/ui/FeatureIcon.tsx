@@ -21,32 +21,32 @@ export interface FeatureIconProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const toneStyles: Record<FeatureIconTone, { bg: string; text: string }> = {
   indigo: {
-    bg: 'bg-[#243B73]/10 dark:bg-[#34529B]/20 border border-[#243B73]/20 dark:border-[#34529B]/30',
-    text: 'text-[#243B73] dark:text-[#93C5FD]',
+    bg: 'bg-[#232327]/10 dark:bg-[#B08F1F]/20 border border-[#232327]/20 dark:border-[#B08F1F]/30',
+    text: 'text-[#232327] dark:text-[#E4C766]',
   },
   teal: {
-    bg: 'bg-[#087F8C]/10 dark:bg-[#087F8C]/20 border border-[#087F8C]/20 dark:border-[#087F8C]/30',
-    text: 'text-[#087F8C] dark:text-[#5EEAD4]',
+    bg: 'bg-[#232327]/10 dark:bg-[#232327]/20 border border-[#232327]/20 dark:border-[#232327]/30',
+    text: 'text-[#232327] dark:text-[#E4C766]',
   },
   amber: {
-    bg: 'bg-sky-500/10 dark:bg-sky-500/20 border border-sky-400/70 dark:border-sky-400/70',
-    text: 'text-sky-700 dark:text-sky-300',
+    bg: 'bg-[#C9A227] dark:bg-[#C9A227] border border-[#C9A227]/40 dark:border-[#C9A227]/40',
+    text: 'text-[#C9A227] dark:text-[#E4C766]',
   },
   emerald: {
-    bg: 'bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/20 dark:border-emerald-500/30',
-    text: 'text-emerald-700 dark:text-emerald-300',
+    bg: 'bg-[#C9A227] dark:bg-[#C9A227] border border-[#C9A227]/40 dark:border-[#C9A227]/40',
+    text: 'text-[#C9A227] dark:text-[#E4C766]',
   },
   purple: {
-    bg: 'bg-purple-500/10 dark:bg-purple-500/20 border border-purple-500/20 dark:border-purple-500/30',
-    text: 'text-purple-700 dark:text-purple-300',
+    bg: 'bg-[#C9A227] dark:bg-[#C9A227] border border-[#C9A227]/40 dark:border-[#C9A227]/40',
+    text: 'text-[#C9A227] dark:text-[#E4C766]',
   },
   rose: {
-    bg: 'bg-rose-500/10 dark:bg-rose-500/20 border border-rose-500/20 dark:border-rose-500/30',
-    text: 'text-rose-700 dark:text-rose-300',
+    bg: 'bg-[#C43D4D] dark:bg-[#C43D4D] border border-[#C43D4D] dark:border-[#C43D4D]',
+    text: 'text-[#E58F99] dark:text-[#E58F99]',
   },
   neutral: {
-    bg: 'bg-stone-200/60 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700',
-    text: 'text-stone-700 dark:text-stone-300',
+    bg: 'bg-[#E6E1D6] dark:bg-[#141419] border border-[#232327] dark:border-[#232327]',
+    text: 'text-[#3A3A40] dark:text-[#D6D3CB]',
   },
 };
 
@@ -57,9 +57,9 @@ const sizeStyles: Record<FeatureIconSize, { container: string; icon: string }> =
 };
 
 const roundedMap = {
-  lg: 'rounded-lg',
-  xl: 'rounded-xl',
-  '2xl': 'rounded-2xl',
+  lg: 'rounded-[12px]',
+  xl: 'rounded-[12px]',
+  '2xl': 'rounded-[16px]',
   full: 'rounded-full',
 };
 

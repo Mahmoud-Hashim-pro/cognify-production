@@ -1561,7 +1561,7 @@ export function buildPrintableHtmlDocument(
           font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
           direction: ${dir};
           text-align: ${textAlign};
-          color: #0f172a;
+          color: #0C0C0F;
           line-height: 1.7;
           margin: 0;
           padding: 24px;
@@ -1571,24 +1571,24 @@ export function buildPrintableHtmlDocument(
           page-break-after: always;
           padding-top: 60px;
         }
-        .cover-institution { font-size: 16pt; color: #475569; font-weight: bold; }
-        .cover-title { font-size: 28pt; color: #1e3a8a; margin: 40px 0 16px 0; font-weight: 900; }
-        .cover-subtitle { font-size: 16pt; color: #2563eb; margin-bottom: 40px; }
-        .cover-divider { width: 120px; height: 4px; background: #2563eb; margin: 0 auto 50px auto; border-radius: 2px; }
-        .cover-meta { font-size: 12pt; color: #334155; margin: 8px 0; }
-        .sec-heading { color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 24px; }
+        .cover-institution { font-size: 16pt; color: #232327; font-weight: bold; }
+        .cover-title { font-size: 28pt; color: #232327; margin: 40px 0 16px 0; font-weight: 900; }
+        .cover-subtitle { font-size: 16pt; color: #B08F1F; margin-bottom: 40px; }
+        .cover-divider { width: 120px; height: 4px; background: #B08F1F; margin: 0 auto 50px auto; border-radius: 2px; }
+        .cover-meta { font-size: 12pt; color: #1A1A1F; margin: 8px 0; }
+        .sec-heading { color: #232327; border-bottom: 2px solid #E4C766; padding-bottom: 6px; margin-top: 24px; }
         h1.sec-heading { font-size: 20pt; }
-        h2.sec-heading { font-size: 15pt; color: #0f766e; }
-        h3.sec-heading { font-size: 13pt; color: #334155; }
+        h2.sec-heading { font-size: 15pt; color: #1A1A1F; }
+        h3.sec-heading { font-size: 13pt; color: #1A1A1F; }
         p { margin: 8px 0; font-size: 11pt; }
-        .question-block { margin: 16px 0; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .question-block { margin: 16px 0; padding: 10px; background: #F4F1EA; border-radius: 8px; border: 1px solid #E4C766; }
         .question-title { font-size: 11pt; margin-bottom: 8px; }
-        .points-badge { color: #059669; font-weight: bold; font-size: 9pt; }
+        .points-badge { color: #232327; font-weight: bold; font-size: 9pt; }
         .option-item { margin: 4px 12px; font-size: 10.5pt; }
         .tf-options { margin: 8px 12px; font-weight: bold; }
-        .ruled-line { border-bottom: 1px solid #cbd5e1; height: 26px; }
-        .dots-line { color: #94a3b8; font-size: 10pt; line-height: 22px; }
-        .answer-box { border: 1px solid #94a3b8; background: #fff; border-radius: 6px; margin-top: 8px; }
+        .ruled-line { border-bottom: 1px solid #D6D3CB; height: 26px; }
+        .dots-line { color: #A7A7AD; font-size: 10pt; line-height: 22px; }
+        .answer-box { border: 1px solid #A7A7AD; background: #fff; border-radius: 6px; margin-top: 8px; }
         @media print {
           body { padding: 0; }
           .question-block { break-inside: avoid; }

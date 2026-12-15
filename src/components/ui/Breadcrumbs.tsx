@@ -42,10 +42,10 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
           onClick={onNavigateBack}
           aria-label={backLabel ? `${backLabel} · Back` : 'Go back to previous screen'}
           title={backLabel || 'Go back'}
-          className={`min-h-[44px] min-w-[44px] p-2.5 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] ${
+          className={`min-h-[44px] min-w-[44px] p-2.5 rounded-[12px] border flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#E4C766] ${
             isDarkMode
-              ? 'bg-rafiqi-surface-dark border-rafiqi-border-dark text-stone-300 hover:text-white hover:bg-rafiqi-surface-elevated'
-              : 'bg-rafiqi-primary-light/60 border-rafiqi-border-dark/20 text-stone-700 hover:text-stone-950 hover:bg-rafiqi-primary-light'
+              ? 'bg-rafiqi-surface-dark border-rafiqi-border-dark text-[#D6D3CB] hover:text-white hover:bg-rafiqi-surface-elevated'
+              : 'bg-rafiqi-primary-light/60 border-rafiqi-border-dark/20 text-[#3A3A40] hover:text-[#08080A] hover:bg-rafiqi-primary-light'
           }`}
         >
           <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
@@ -63,7 +63,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
             <li key={item.id} className="flex items-center gap-1.5">
               {index > 0 && (
                 <ChevronRight
-                  className="w-3.5 h-3.5 text-stone-400 rtl:rotate-180 shrink-0"
+                  className="w-3.5 h-3.5 text-[#A7A7AD] rtl:rotate-180 shrink-0"
                   aria-hidden="true"
                 />
               )}
@@ -71,7 +71,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
               {isLast ? (
                 <span
                   aria-current="page"
-                  className={`min-h-[36px] flex items-center px-2 py-1 font-bold rounded-lg max-w-[150px] sm:max-w-xs md:max-w-md truncate ${
+                  className={`min-h-[36px] flex items-center px-2 py-1 font-bold rounded-[12px] max-w-[150px] sm:max-w-xs md:max-w-md truncate ${
                     isDarkMode ? 'text-rafiqi-primary-muted' : 'text-rafiqi-primary-dark'
                   }`}
                   title={item.label}
@@ -83,10 +83,10 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                   type="button"
                   onClick={() => onNavigate(item.view, item.tab)}
                   title={item.label}
-                  className={`min-h-[44px] flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] max-w-[130px] sm:max-w-[180px] md:max-w-none ${
+                  className={`min-h-[44px] flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#E4C766] max-w-[130px] sm:max-w-[180px] md:max-w-none ${
                     isDarkMode
-                      ? 'text-stone-400 hover:text-white hover:bg-stone-800/60'
-                      : 'text-stone-600 hover:text-stone-950 hover:bg-stone-200/60'
+                      ? 'text-[#A7A7AD] hover:text-white hover:bg-[#141419]'
+                      : 'text-[#6E6E75] hover:text-[#08080A] hover:bg-[#E6E1D6]'
                   }`}
                 >
                   {item.id === 'hub' && <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}

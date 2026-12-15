@@ -63,11 +63,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             }
             className={cn(
               // Minimum touch ergonomics (WCAG 2.5.5)
-              'w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-150',
+              'w-full min-h-[44px] px-3.5 py-2 rounded-[12px] text-sm font-medium transition-all duration-150',
               // Base colors
               'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary placeholder:text-rafiqi-text-secondary dark:placeholder:text-rafiqi-text-dark-secondary',
               // Focus state: high contrast gold
-              'outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-rafiqi-focus focus:border-transparent',
+              'outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:ring-2 focus:ring-rafiqi-focus focus:border-transparent',
               // Normal vs Error border
               isInvalid
                 ? 'border-rafiqi-error-text-light focus:ring-rafiqi-error-text-light dark:border-rafiqi-error-text-dark dark:focus:ring-rafiqi-error-text-dark'

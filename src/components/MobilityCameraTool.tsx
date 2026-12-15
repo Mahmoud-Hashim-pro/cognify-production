@@ -4,8 +4,25 @@ import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { descriptionDetailInstruction, getDescriptionDetail } from '../lib/descriptionDetail';
+import { loadPersonalizePreferences } from '../lib/personalizeEngine';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
+import {
+  hasUnmeasuredDistanceClaim,
+  UNMEASURED_DISTANCE_NOTICE_AR,
+  UNMEASURED_DISTANCE_NOTICE_EN,
+} from '../lib/mobilityEngine';
+
+/**
+ * A photo cannot measure distance. The vision model still writes "about two
+ * steps" unless it is caught, so a place or door description that carries a
+ * distance is disclosed before it is read: a blind user moving on an invented
+ * distance is the one mistake this screen must not make.
+ */
+function withDistanceNotice(text: string, isAr: boolean): string {
+  if (!hasUnmeasuredDistanceClaim(text)) return text;
+  return `${isAr ? UNMEASURED_DISTANCE_NOTICE_AR : L(UNMEASURED_DISTANCE_NOTICE_EN)}\n\n${text}`;
+}
 
 export type MobilityCameraKind = 'place' | 'sign' | 'entrance' | 'transit';
 
@@ -16,9 +33,9 @@ const COPY: Record<MobilityCameraKind, { en: string; ar: string; btnEn: string; 
     btnEn: 'Take or choose a photo of the place',
     btnAr: 'صوّر أو اختار صورة للمكان',
     promptEn:
-      'You are describing a photo for a blind person who is walking. Describe the place and the landmarks you can see: what is ahead, left and right (use simple directions), doors, stairs, counters, signs, and anything in the way. Do not say whether it is safe to walk or cross. Say plainly what you cannot see or are unsure about. Keep it short and plain.',
+      'You are describing a photo for a blind person who is walking. Describe the place and the landmarks you can see: what is ahead, left and right (use simple directions), doors, stairs, counters, signs, and anything in the way. Do not say whether it is safe to walk or cross. Say plainly what you cannot see or are unsure about. Never give a distance in steps, metres, feet or centimetres: one photo cannot measure distance. If distance matters, say you cannot tell it from the photo. Keep it short and plain.',
     promptAr:
-      'بتوصف صورة لشخص كفيف ماشي. صف المكان والمعالم اللي ظاهرة: إيه قدام ويمين وشمال (بكلمات بسيطة)، أبواب، سلالم، كاونترات، لافتات، وأي حاجة في الطريق. ماتقولش إن الطريق آمن أو إن العبور آمن. قل بوضوح اللي مش ظاهر أو مش متأكد منه. خليها قصيرة وبسيطة بالعربية المصرية.',
+      'بتوصف صورة لشخص كفيف ماشي. صف المكان والمعالم اللي ظاهرة: إيه قدام ويمين وشمال (بكلمات بسيطة)، أبواب، سلالم، كاونترات، لافتات، وأي حاجة في الطريق. ماتقولش إن الطريق آمن أو إن العبور آمن. قل بوضوح اللي مش ظاهر أو مش متأكد منه. ماتديش أي مسافة بالخطوات أو الأمتار أو السنتيمترات: الصورة الواحدة مش بتقيس مسافة. لو المسافة مهمة قول إنك مش قادر تحددها من الصورة. خليها قصيرة وبسيطة بالعربية المصرية.',
   },
   sign: {
     en: 'Sign Reader',
@@ -36,9 +53,9 @@ const COPY: Record<MobilityCameraKind, { en: string; ar: string; btnEn: string; 
     btnEn: 'Take or choose a photo of the door or entrance',
     btnAr: 'صوّر أو اختار صورة الباب أو المدخل',
     promptEn:
-      'Describe the door or entrance in this photo for a blind person: type of door (glass, revolving, sliding, double), where the handle or button is, whether it looks like push or pull, steps or ramp, and any sign on it. Say plainly what you cannot see. Do not say it is safe to walk through.',
+      'Describe the door or entrance in this photo for a blind person: type of door (glass, revolving, sliding, double), where the handle or button is, whether it looks like push or pull, steps or ramp, and any sign on it. Say plainly what you cannot see. Do not say it is safe to walk through. Never give a distance in steps, metres, feet or centimetres: one photo cannot measure distance. If distance matters, say you cannot tell it from the photo.',
     promptAr:
-      'صف الباب أو المدخل في الصورة لشخص كفيف: نوع الباب (زجاج، دوار، منزلق، ضلفتين)، فين المقبض أو الزرار، شكله زق ولا سحب، فيه درج أو مطلع، وأي كتابة عليه. قل بوضوح اللي مش ظاهر. ماتقولش إن العبور آمن.',
+      'صف الباب أو المدخل في الصورة لشخص كفيف: نوع الباب (زجاج، دوار، منزلق، ضلفتين)، فين المقبض أو الزرار، شكله زق ولا سحب، فيه درج أو مطلع، وأي كتابة عليه. قل بوضوح اللي مش ظاهر. ماتقولش إن العبور آمن. ماتديش أي مسافة بالخطوات أو الأمتار أو السنتيمترات: الصورة الواحدة مش بتقيس مسافة. لو المسافة مهمة قول إنك مش قادر تحددها من الصورة.',
   },
   transit: {
     en: 'Transit Assistant',
@@ -94,11 +111,22 @@ export default function MobilityCameraTool({
     try {
       const dataUrl = await downscaleImageFile(file);
       setPreview(dataUrl);
-      const detailExtra = kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '';
+      // The measurement units chosen in settings shape how distances are spoken.
+      const storedUnits = loadPersonalizePreferences().descriptions.measurementUnits;
+      const unitsExtra =
+        kind === 'place' || kind === 'entrance'
+          ? storedUnits === 'imperial'
+            ? (isAr ? '\nوحدات القياس: استخدم القدم والبوصة للمسافات.' : L('\nUnits: use feet and inches for distances.'))
+            : (isAr ? '\nوحدات القياس: استخدم المتر والسنتيمتر للمسافات.' : L('\nUnits: use meters and centimeters for distances.'))
+          : '';
+      const detailExtra = (kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '') + unitsExtra;
       const res = await readImageWithPrompt(dataUrl, (isAr ? c.promptAr : c.promptEn) + detailExtra);
       if (res.ok && res.text) {
-        setText(res.text);
-        onResult?.(res.text);
+        const guarded = kind === 'place' || kind === 'entrance'
+          ? withDistanceNotice(res.text, isAr)
+          : res.text;
+        setText(guarded);
+        onResult?.(guarded);
         setStatus('done');
       } else {
         setStatus('error');
@@ -117,16 +145,16 @@ export default function MobilityCameraTool({
   return (
     <section
       aria-label={loc(c.en, c.ar)}
-      className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-5 shadow-lg space-y-3 text-start"
+      className="bg-[#1A1A1F] border border-[#232327] rounded-[16px] p-5 shadow-lg space-y-3 text-start"
     >
-      <h2 className="text-base font-bold text-[#F8FAFC]">{loc(c.en, c.ar)}</h2>
-      <p className="text-xs text-[#A9C4DD]">
+      <h2 className="text-base font-bold text-[#F4F1EA]">{loc(c.en, c.ar)}</h2>
+      <p className="text-xs text-[#A7A7AD]">
         {loc(
           'The photo is sent to an AI service to be read. It is not saved by Rafiqi.',
           'الصورة بتتبعت لخدمة ذكاء اصطناعي عشان تتقرأ. رفيقي مابيحفظهاش.'
         )}
       </p>
-      <p className="text-xs text-sky-300">
+      <p className="text-xs text-[#E4C766]">
         {loc(
           'This is a help, not a guide. It can be wrong. Never use it to decide whether it is safe to walk, cross a road or board a vehicle.',
           'دي مساعدة مش مرشد. ممكن تغلط. ماتستخدمهاش عشان تقرر إن المشي أو عبور الطريق أو ركوب مركبة آمن.'
@@ -135,7 +163,7 @@ export default function MobilityCameraTool({
       <div className="flex flex-col gap-2">
         <label
           htmlFor={`${inputId}-camera`}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#E4C766]"
         >
           <Camera className="w-4 h-4" />
           <span>{loc('Take a photo with the camera', 'تصوير بالكاميرا')}</span>
@@ -143,7 +171,7 @@ export default function MobilityCameraTool({
         </label>
         <label
           htmlFor={inputId}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#1769AA] text-[#1769AA] dark:text-[#4B9FE1] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#4B9FE1]"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-[12px] border border-[#C9A227] text-[#C9A227] dark:text-[#E4C766] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#E4C766]"
         >
           <ImageUp className="w-4 h-4" />
           <span>{loc('Choose a photo from your device', 'اختيار صورة من الجهاز')}</span>
@@ -151,22 +179,22 @@ export default function MobilityCameraTool({
         </label>
       </div>
       {preview && (
-        <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />
+        <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-[16px] border-2 border-[#C9A227]/40 shadow-md bg-white dark:bg-[#1A1A1F] p-1" />
       )}
       {status === 'working' && (
-        <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
+        <p aria-live="polite" className="text-xs text-[#A7A7AD] flex items-center gap-2">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           <span>{loc('Reading the photo...', 'جاري قراءة الصورة...')}</span>
         </p>
       )}
-      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+      {error && <p role="alert" className="text-xs text-[#E58F99]">{error}</p>}
       {status === 'idle' && !text && (
-        <p className="text-xs text-[#94A3B8]">{loc('Nothing read yet. Choose a photo to start.', 'لسه ماقريناش حاجة. اختار صورة عشان نبدأ.')}</p>
+        <p className="text-xs text-[#A7A7AD]">{loc('Nothing read yet. Choose a photo to start.', 'لسه ماقريناش حاجة. اختار صورة عشان نبدأ.')}</p>
       )}
       {text && (
-        <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-3">
-          <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
-          <ListenButton isAr={isAr} onSpeak={() => speakText(text)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
+        <div className="p-4 rounded-[12px] bg-[#1A1A1F] border border-[#232327] space-y-3">
+          <p className="text-sm text-[#F4F1EA] leading-relaxed whitespace-pre-wrap">{text}</p>
+          <ListenButton isAr={isAr} onSpeak={() => speakText(text)} className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
           <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
         </div>
       )}

@@ -18,101 +18,101 @@
 
   /* ═════════════════════════════════════════════════════════════════════════
      RAFIQI UNIFIED BLUE DESIGN SYSTEM (Phase 1 Specification)
-     Primary: #1769AA | Dark: #0D4778 | Light: #EAF4FC | BG: #F5F9FD
-     Success: #16845B | Warning: #0C5A8F | Error: #C43D4D
+     Primary: #C9A227 | Dark: #B08F1F | Light: #F3ECDA | BG: #F4F1EA
+     Success: #16845B | Warning: #B08F1F | Error: #C43D4D
      ═════════════════════════════════════════════════════════════════════════ */
-  --color-rafiqi-primary: #1769AA;
-  --color-rafiqi-primary-dark: #0D4778;
-  --color-rafiqi-primary-light: #EAF4FC;
-  --color-rafiqi-primary-muted: #4B9FE1;
-  --color-rafiqi-bg: #F5F9FD;
-  --color-rafiqi-bg-dark: #0A2342;
-  --color-rafiqi-surface-dark: #112C4F;
-  --color-rafiqi-surface-elevated: #17355C;
-  --color-rafiqi-border-dark: #24476F;
+  --color-rafiqi-primary: #C9A227;
+  --color-rafiqi-primary-dark: #B08F1F;
+  --color-rafiqi-primary-light: #F3ECDA;
+  --color-rafiqi-primary-muted: #E4C766;
+  --color-rafiqi-bg: #F4F1EA;
+  --color-rafiqi-bg-dark: #0C0C0F;
+  --color-rafiqi-surface-dark: #1A1A1F;
+  --color-rafiqi-surface-elevated: #1A1A1F;
+  --color-rafiqi-border-dark: #232327;
   --color-rafiqi-success: #16845B;
-  --color-rafiqi-warning: #0C5A8F;
+  --color-rafiqi-warning: #B08F1F;
   --color-rafiqi-error: #C43D4D;
 
   /* Master Brand Design Tokens (Mapped to Rafiqi Blue) */
-  --color-rafiqi-indigo: #1769AA;
-  --color-rafiqi-indigo-dark: #0D4778;
-  --color-rafiqi-indigo-light: #4B9FE1;
-  --color-rafiqi-teal: #1769AA;
-  --color-rafiqi-teal-dark: #0D4778;
-  --color-rafiqi-teal-light: #4B9FE1;
-  --color-rafiqi-bg-light: #F5F9FD;
-  --color-rafiqi-surface-light: #FFFFFF;
-  --color-rafiqi-text-primary: #0E1726;
-  --color-rafiqi-text-secondary: #4B5C74;
-  --color-rafiqi-border-light: #DCE7F3;
+  --color-rafiqi-indigo: #C9A227;
+  --color-rafiqi-indigo-dark: #B08F1F;
+  --color-rafiqi-indigo-light: #E4C766;
+  --color-rafiqi-teal: #C9A227;
+  --color-rafiqi-teal-dark: #B08F1F;
+  --color-rafiqi-teal-light: #E4C766;
+  --color-rafiqi-bg-light: #F4F1EA;
+  --color-rafiqi-surface-light: #C9A227;
+  --color-rafiqi-text-primary: #141419;
+  --color-rafiqi-text-secondary: #232327;
+  --color-rafiqi-border-light: #E6E1D6;
   
-  --color-rafiqi-bg-dark: #0A2342;
-  --color-rafiqi-surface-dark: #112C4F;
-  --color-rafiqi-surface-elevated: #17355C;
-  --color-rafiqi-text-dark-primary: #F8FAFC;
-  --color-rafiqi-text-dark-secondary: #94A3B8;
-  --color-rafiqi-border-dark: #24476F;
+  --color-rafiqi-bg-dark: #0C0C0F;
+  --color-rafiqi-surface-dark: #1A1A1F;
+  --color-rafiqi-surface-elevated: #1A1A1F;
+  --color-rafiqi-text-dark-primary: #F4F1EA;
+  --color-rafiqi-text-dark-secondary: #A7A7AD;
+  --color-rafiqi-border-dark: #232327;
 
-  --color-rafiqi-focus: #0284C7;
+  --color-rafiqi-focus: #232327;
 
-  --color-rafiqi-success-light: #EBF7F1;
+  --color-rafiqi-success-light: #E4C766;
   --color-rafiqi-success-text-light: #16845B;
-  --color-rafiqi-success-dark: #0A261A;
+  --color-rafiqi-success-dark: #0C0C0F;
   --color-rafiqi-success-text-dark: #22C55E;
 
-  --color-rafiqi-warning-light: #E8F4FD;
-  --color-rafiqi-warning-text-light: #0C5A8F;
-  --color-rafiqi-warning-dark: #0B2A4A;
-  --color-rafiqi-warning-text-dark: #7DD3FC;
+  --color-rafiqi-warning-light: #E4C766;
+  --color-rafiqi-warning-text-light: #B08F1F;
+  --color-rafiqi-warning-dark: #141419;
+  --color-rafiqi-warning-text-dark: #D9BE5C;
 
   --color-rafiqi-error-light: #FDF1F2;
   --color-rafiqi-error-text-light: #C43D4D;
   --color-rafiqi-error-dark: #2D0D12;
   --color-rafiqi-error-text-dark: #F87171;
 
-  --color-rafiqi-info-light: #EAF4FC;
-  --color-rafiqi-info-text-light: #1769AA;
-  --color-rafiqi-info-dark: #0F2744;
-  --color-rafiqi-info-text-dark: #60A5FA;
+  --color-rafiqi-info-light: #F3ECDA;
+  --color-rafiqi-info-text-light: #C9A227;
+  --color-rafiqi-info-dark: #141419;
+  --color-rafiqi-info-text-dark: #E4C766;
 
-  --color-primary: #1769AA;
-  --color-primary-press: #0D4778;
-  --color-primary-soft: #EAF4FC;
-  --color-secondary: #4B5C74;
+  --color-primary: #C9A227;
+  --color-primary-press: #B08F1F;
+  --color-primary-soft: #F3ECDA;
+  --color-secondary: #232327;
   --color-success: #16845B;
-  --color-warning: #0C5A8F;
-  --color-accent: #1769AA;
-  --color-accent-soft: #EAF4FC;
+  --color-warning: #B08F1F;
+  --color-accent: #C9A227;
+  --color-accent-soft: #F3ECDA;
   --color-danger: #C43D4D;
   --color-danger-soft: #FDF1F2;
-  --color-bg-main: #F5F9FD;
-  --color-bg-card: #FFFFFF;
-  --color-surface-2: #F0F6FC;
-  --color-surface-3: #E1EDF8;
-  --color-text-main: #0E1726;
-  --color-text-muted: #4B5C74;
-  --color-faint: #5A6D87;
-  --color-border: #DCE7F3;
-  --color-border-2: #C5D8EC;
+  --color-bg-main: #F4F1EA;
+  --color-bg-card: #C9A227;
+  --color-surface-2: #E4C766;
+  --color-surface-3: #E4C766;
+  --color-text-main: #141419;
+  --color-text-muted: #232327;
+  --color-faint: #B08F1F;
+  --color-border: #E6E1D6;
+  --color-border-2: #E4C766;
 
   /* Overwrite low-contrast default slate tokens to guarantee WCAG AA (>= 4.5:1 on dark) */
-  --color-slate-500: #94A3B8; /* Contrast 6.96:1 - Pass WCAG AA */
-  --color-slate-600: #CBD5E1; /* High contrast pass (WCAG AAA) */
+  --color-slate-500: #A7A7AD; /* Contrast 6.96:1 - Pass WCAG AA */
+  --color-slate-600: #D6D3CB; /* High contrast pass (WCAG AAA) */
 
   /* Dignified Accessible Brand Palette */
-  --color-brand-warm: #0B131E;
-  --color-brand-surface: #112C4F;
-  --color-brand-accent: #38BDF8;
-  --color-brand-accent-glow: #BAE6FD;
+  --color-brand-warm: #08080A;
+  --color-brand-surface: #1A1A1F;
+  --color-brand-accent: #E4C766;
+  --color-brand-accent-glow: #E4C766;
   --color-brand-calm: #16845B;
 
   /* Rafiqi Blue Theme Identity */
-  --color-brand-burgundy: #0D4778;
-  --color-brand-wine: #1769AA;
-  --color-brand-ruby: #4B9FE1;
-  --color-brand-gold: #1769AA;
-  --color-brand-gold-glow: #BAE6FD;
+  --color-brand-burgundy: #B08F1F;
+  --color-brand-wine: #C9A227;
+  --color-brand-ruby: #E4C766;
+  --color-brand-gold: #C9A227;
+  --color-brand-gold-glow: #E4C766;
 }
 
 @layer base {
@@ -202,11 +202,11 @@ bdi,
 
 /* Premium Obsidian & Frosted Glass Design Tokens - Rafiqi Unified Blue */
 .rafiqi-aurora-bg {
-  background-color: #0B131E;
+  background-color: #08080A;
   background-image: 
-    radial-gradient(at 15% 15%, rgba(23, 105, 170, 0.22) 0px, transparent 55%),
-    radial-gradient(at 85% 20%, rgba(13, 71, 120, 0.25) 0px, transparent 50%),
-    radial-gradient(at 50% 85%, rgba(75, 159, 225, 0.12) 0px, transparent 55%);
+    radial-gradient(at 15% 15%, rgba(201, 162, 39, 0.22) 0px, transparent 55%),
+    radial-gradient(at 85% 20%, rgba(176, 143, 31, 0.25) 0px, transparent 50%),
+    radial-gradient(at 50% 85%, rgba(228, 199, 102, 0.12) 0px, transparent 55%);
 }
 
 .aurora-card-glow {
@@ -214,27 +214,27 @@ bdi,
   background: rgba(19, 30, 46, 0.88);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rafiqi-burgundy-hero {
   position: relative;
-  background: radial-gradient(circle at 50% 15%, rgba(23, 105, 170, 0.32) 0%, rgba(13, 71, 120, 0.4) 45%, rgba(11, 19, 30, 0.98) 100%);
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  background: radial-gradient(circle at 50% 15%, rgba(201, 162, 39, 0.32) 0%, rgba(176, 143, 31, 0.4) 45%, rgba(11, 19, 30, 0.98) 100%);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
 }
 
 .aurora-card-glow:hover {
-  border-color: rgba(23, 105, 170, 0.5);
-  box-shadow: 0 8px 24px -4px rgba(23, 105, 170, 0.2);
+  border-color: rgba(201, 162, 39, 0.5);
+  box-shadow: 0 8px 24px -4px rgba(201, 162, 39, 0.2);
   transform: translateY(-1px);
 }
 
 .obsidian-card {
   background: rgba(19, 30, 46, 0.88);
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 1.5rem;
@@ -243,7 +243,7 @@ bdi,
 
 .obsidian-card-interactive {
   background: rgba(19, 30, 46, 0.88);
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 1.5rem;
@@ -252,21 +252,21 @@ bdi,
 }
 
 .obsidian-card-interactive:hover {
-  border-color: rgba(23, 105, 170, 0.5);
+  border-color: rgba(201, 162, 39, 0.5);
   transform: translateY(-1px);
   box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
 }
 
 .glass-pill {
-  background: rgba(23, 105, 170, 0.15);
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  background: rgba(201, 162, 39, 0.15);
+  border: 1px solid rgba(201, 162, 39, 0.25);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .glass-pill:hover {
-  background: rgba(23, 105, 170, 0.28);
-  border-color: rgba(23, 105, 170, 0.5);
+  background: rgba(201, 162, 39, 0.28);
+  border-color: rgba(201, 162, 39, 0.5);
 }
 
 /* Universal WCAG 2.4.7 Interactive Focus Visible Indicator */
@@ -278,7 +278,7 @@ textarea:focus-visible,
 summary:focus-visible,
 [role="button"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #38BDF8 !important;
+  outline: 3px solid #E4C766 !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 5px rgba(229, 169, 60, 0.35) !important;
   z-index: 50 !important;
@@ -313,13 +313,13 @@ html.font-scale-extra-large { font-size: 23px; }
 
 /* Universal High-Contrast Mode */
 html.high-contrast body,
-html.high-contrast .bg-slate-900,
-html.high-contrast .bg-slate-950,
-html.high-contrast .bg-\[\#0A0C14\],
-html.high-contrast .bg-\[\#121524\] {
+html.high-contrast .bg-[#0C0C0F],
+html.high-contrast .bg-[#0C0C0F],
+html.high-contrast .bg-\[\#0C0C0F\],
+html.high-contrast .bg-\[\#141419\] {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
-  border-color: #FFFFFF !important;
+  color: #C9A227 !important;
+  border-color: #C9A227 !important;
 }
 html.high-contrast p,
 html.high-contrast span,
@@ -327,8 +327,7 @@ html.high-contrast h1,
 html.high-contrast h2,
 html.high-contrast h3,
 html.high-contrast h4,
-html.high-contrast label {
-  color: #FFFFFF !important;
+html.high-contrast label { color: #F4F1EA !important;
 }
 html.high-contrast a:focus-visible,
 html.high-contrast button:focus-visible {
@@ -339,7 +338,7 @@ html.high-contrast button:focus-visible {
 
 /* Universal Accessible Focus Rings (WCAG 2.2 AA) */
 :focus-visible {
-  outline: 2px solid #38BDF8 !important;
+  outline: 2px solid #E4C766 !important;
   outline-offset: 2px !important;
 }
 
@@ -358,8 +357,8 @@ html.high-contrast button:focus-visible {
 .rafiqi-btn-primary,
 .rafiqi-btn-primary {
   min-height: 48px;
-  background-color: var(--color-rafiqi-primary, #1769AA);
-  color: #FFFFFF;
+  background-color: var(--color-rafiqi-primary, #C9A227);
+  color: #C9A227;
   border-radius: 0.875rem;
   padding: 0.625rem 1.25rem;
   font-weight: 700;
@@ -368,13 +367,13 @@ html.high-contrast button:focus-visible {
   justify-content: center;
   gap: 0.5rem;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 0 16px -2px rgba(23, 105, 170, 0.25);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 0 16px -2px rgba(201, 162, 39, 0.25);
   cursor: pointer;
 }
 .rafiqi-btn-primary:hover,
 .rafiqi-btn-primary:hover {
-  background-color: var(--color-rafiqi-primary-dark, #0D4778);
-  box-shadow: 0 4px 12px -2px rgba(23, 105, 170, 0.35);
+  background-color: var(--color-rafiqi-primary-dark, #B08F1F);
+  box-shadow: 0 4px 12px -2px rgba(201, 162, 39, 0.35);
   transform: translateY(-1px);
 }
 .rafiqi-btn-primary:active,
@@ -392,9 +391,9 @@ html.high-contrast button:focus-visible {
 .rafiqi-btn-secondary,
 .rafiqi-btn-secondary {
   min-height: 48px;
-  background-color: var(--color-rafiqi-primary-light, #EAF4FC);
-  color: var(--color-rafiqi-primary-dark, #0D4778);
-  border: 1px solid var(--color-rafiqi-border-light, #DCE7F3);
+  background-color: var(--color-rafiqi-primary-light, #F3ECDA);
+  color: var(--color-rafiqi-primary-dark, #B08F1F);
+  border: 1px solid var(--color-rafiqi-border-light, #E6E1D6);
   border-radius: 0.875rem;
   padding: 0.625rem 1.25rem;
   font-weight: 700;
@@ -408,19 +407,19 @@ html.high-contrast button:focus-visible {
 }
 .dark .rafiqi-btn-secondary,
 .dark .rafiqi-btn-secondary {
-  background-color: var(--color-rafiqi-surface-elevated, #17355C);
-  color: var(--color-rafiqi-primary-muted, #4B9FE1);
-  border-color: var(--color-rafiqi-border-dark, #24476F);
+  background-color: var(--color-rafiqi-surface-elevated, #1A1A1F);
+  color: var(--color-rafiqi-primary-muted, #E4C766);
+  border-color: var(--color-rafiqi-border-dark, #232327);
 }
 .rafiqi-btn-secondary:hover,
 .rafiqi-btn-secondary:hover {
-  background-color: #D8EAF9;
-  border-color: #1769AA;
+  background-color: #E4C766;
+  border-color: #C9A227;
 }
 .dark .rafiqi-btn-secondary:hover,
 .dark .rafiqi-btn-secondary:hover {
-  background-color: #24476F;
-  border-color: #4B9FE1;
+  background-color: #232327;
+  border-color: #E4C766;
 }
 .rafiqi-btn-secondary:active,
 .rafiqi-btn-secondary:active {
@@ -429,29 +428,29 @@ html.high-contrast button:focus-visible {
 
 .rafiqi-card,
 .rafiqi-card {
-  background-color: #FFFFFF;
-  border: 1px solid var(--color-rafiqi-border-light, #DCE7F3);
+  background-color: #C9A227;
+  border: 1px solid var(--color-rafiqi-border-light, #E6E1D6);
   border-radius: 1.25rem;
   padding: 1.25rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
 }
 .dark .rafiqi-card,
 .dark .rafiqi-card {
-  background-color: var(--color-rafiqi-surface-dark, #112C4F);
-  border-color: var(--color-rafiqi-border-dark, #24476F);
-  color: #F8FAFC;
+  background-color: var(--color-rafiqi-surface-dark, #1A1A1F);
+  border-color: var(--color-rafiqi-border-dark, #232327);
+  color: #F4F1EA;
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
 }
 
 /* Restrained Futuristic AI Glow Accents */
 .rafiqi-glow-primary {
-  box-shadow: 0 0 24px -4px rgba(23, 105, 170, 0.25);
+  box-shadow: 0 0 24px -4px rgba(201, 162, 39, 0.25);
 }
 .rafiqi-glow-subtle {
-  box-shadow: 0 0 16px -2px rgba(23, 105, 170, 0.15);
+  box-shadow: 0 0 16px -2px rgba(201, 162, 39, 0.15);
 }
 .rafiqi-glow-accent {
-  box-shadow: 0 0 20px -2px rgba(75, 159, 225, 0.25);
+  box-shadow: 0 0 20px -2px rgba(228, 199, 102, 0.25);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -464,14 +463,14 @@ html.high-contrast button:focus-visible {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #1769AA;
+  background: #C9A227;
   border-radius: 9999px;
-  border: 1px solid rgba(23, 105, 170, 0.25);
+  border: 1px solid rgba(201, 162, 39, 0.25);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #0D4778;
-  border-color: rgba(23, 105, 170, 0.5);
+  background: #B08F1F;
+  border-color: rgba(201, 162, 39, 0.5);
 }
 
 /* Visible hint that a horizontal strip scrolls: fade the overflowing edge */
@@ -486,7 +485,7 @@ html.high-contrast button:focus-visible {
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #1769AA transparent;
+  scrollbar-color: #C9A227 transparent;
 }
 
 /* Hide scrollbar completely while maintaining scroll functionality */
@@ -505,71 +504,71 @@ html.high-contrast button:focus-visible {
 
 /* --- Dark Theme Overrides (Cognify Redesign v2: near-black + violet) --- */
 .dark body {
-  background-color: #0B0F14 !important;
+  background-color: #0C0C0F !important;
 }
 
 /* Backgrounds */
-.dark .bg-slate-50,
+.dark .bg-[#F4F1EA],
 .dark .bg-bg-main {
-  background-color: #09090B !important;
-  color: #ECECEF !important;
+  background-color: #08080A !important;
+  color: #F4F1EA !important;
 }
 
 .dark .bg-white,
 .dark .bg-bg-card {
-  background-color: #111114 !important;
-  border-color: #232328 !important;
-  color: #ECECEF !important;
+  background-color: #0C0C0F !important;
+  border-color: #141419 !important;
+  color: #F4F1EA !important;
 }
 
-.dark .bg-slate-100,
-.dark .bg-\[\#f1f5f9\] {
-  background-color: #17171C !important;
-  border-color: #2A2A31 !important;
-  color: #ECECEF !important;
+.dark .bg-[#F4F1EA],
+.dark .bg-\[\#E4C766\] {
+  background-color: #0C0C0F !important;
+  border-color: #141419 !important;
+  color: #F4F1EA !important;
 }
 
-.dark .bg-slate-200 {
-  background-color: #1C1C22 !important;
+.dark .bg-[#E6E1D6] {
+  background-color: #0C0C0F !important;
 }
 
 /* Texts */
-.dark .text-slate-900,
+.dark .text-[#08080A],
 .dark .text-black,
 .dark .text-text-main {
-  color: #ECECEF !important;
+  color: #F4F1EA !important;
 }
 
-.dark .text-slate-800,
-.dark .text-slate-700 {
-  color: #D4D4DA !important;
+.dark .text-[#1A1A1F],
+.dark .text-[#3A3A40] {
+  color: #D6D3CB !important;
 }
 
-.dark .text-slate-600,
-.dark .text-slate-500,
+.dark .text-[#6E6E75],
+.dark .text-[#6E6E75],
 .dark .text-text-muted {
-  color: #9B9BA6 !important;
+  color: #A7A7AD !important;
 }
 
 /* Borders */
-.dark .border-slate-100,
-.dark .border-slate-200,
-.dark .border-slate-300,
+.dark .border-[#232327],
+.dark .border-[#232327],
+.dark .border-[#232327],
 .dark .border-border {
-  border-color: #232328 !important;
+  border-color: #141419 !important;
 }
 
 /* Design tokens — v2 dark values. */
-.dark .bg-surface-2 { background-color: #17171C !important; }
-.dark .bg-surface-3 { background-color: #1C1C22 !important; }
-.dark .text-faint { color: #9A9AA6 !important; }
-.dark .border-border-2 { border-color: #2E2E35 !important; }
-.dark .bg-primary { background-color: #0D9488 !important; }
-.dark .bg-primary-soft { background-color: #132E2B !important; }
-.dark .bg-accent-soft { background-color: #132E2B !important; }
+.dark .bg-surface-2 { background-color: #0C0C0F !important; }
+.dark .bg-surface-3 { background-color: #0C0C0F !important; }
+.dark .text-faint { color: #A7A7AD !important; }
+.dark .border-border-2 { border-color: #141419 !important; }
+.dark .bg-primary { background-color: #232327 !important; }
+.dark .bg-primary-soft { background-color: #141419 !important; }
+.dark .bg-accent-soft { background-color: #141419 !important; }
 .dark .bg-danger-soft { background-color: #2C1517 !important; }
-.dark .text-primary { color: #5EEAD4 !important; }
-.dark .text-accent { color: #5EEAD4 !important; }
+.dark .text-primary { color: #E4C766 !important; }
+.dark .text-accent { color: #E4C766 !important; }
 
 .dark .shadow-sm,
 .dark .shadow-md,
@@ -580,85 +579,85 @@ html.high-contrast button:focus-visible {
 }
 
 /* Dark CTA tiles → keep them dark; primary-on-dark buttons go violet. */
-.dark .bg-slate-900,
-.dark .bg-slate-950 {
-  background-color: #17171C !important;
+.dark .bg-[#0C0C0F],
+.dark .bg-[#0C0C0F] {
+  background-color: #0C0C0F !important;
 }
-.dark .bg-slate-900.text-white {
-  background-color: #0F766E !important;
+.dark .bg-[#0C0C0F].text-white {
+  background-color: #1A1A1F !important;
 }
 
 /* --- Global Light Mode Theme Overrides ---------------------------------
    When .dark is not present on :root, invert dark literal surfaces to clean light surfaces */
 :root:not(.dark) {
-  --color-bg-main: #F4F6F9;
-  --color-bg-card: #FFFFFF;
-  --color-text-main: #0F172A;
-  --color-text-muted: #475569;
+  --color-bg-main: #E4C766;
+  --color-bg-card: #C9A227;
+  --color-text-main: #0C0C0F;
+  --color-text-muted: #232327;
 }
 
 :root:not(.dark) body,
 :root:not(.dark) #root {
-  background-color: #F8FAFC !important;
-  color: #0F172A !important;
+  background-color: #F4F1EA !important;
+  color: #0C0C0F !important;
 }
 
-:root:not(.dark) .bg-\[\#0A0C14\],
-:root:not(.dark) .bg-\[\#0a0c14\],
-:root:not(.dark) .bg-\[\#0d101d\],
-:root:not(.dark) .bg-\[\#0D101D\],
-:root:not(.dark) .bg-\[\#0E111D\],
-:root:not(.dark) .bg-\[\#0e111d\],
-:root:not(.dark) .bg-\[\#0E111D\]\/95,
-:root:not(.dark) .bg-\[\#0e111d\]\/95,
-:root:not(.dark) .bg-\[\#181C2E\],
-:root:not(.dark) .bg-\[\#121524\],
-:root:not(.dark) .bg-\[\#121524\]\/95,
-:root:not(.dark) .bg-slate-950 {
-  background-color: #FFFFFF !important;
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\]\/95,
+:root:not(.dark) .bg-\[\#0C0C0F\]\/95,
+:root:not(.dark) .bg-\[\#141419\],
+:root:not(.dark) .bg-\[\#141419\],
+:root:not(.dark) .bg-\[\#141419\]\/95,
+:root:not(.dark) .bg-[#0C0C0F] {
+  background-color: #C9A227 !important;
 }
 
-:root:not(.dark) .bg-slate-900,
-:root:not(.dark) .bg-slate-900\/60,
-:root:not(.dark) .bg-slate-900\/80,
-:root:not(.dark) .bg-slate-900\/90,
-:root:not(.dark) .bg-slate-900\/95 {
-  background-color: #F1F5F9 !important;
+:root:not(.dark) .bg-[#0C0C0F],
+:root:not(.dark) .bg-[#0C0C0F]\/60,
+:root:not(.dark) .bg-[#0C0C0F]\/80,
+:root:not(.dark) .bg-[#0C0C0F]\/90,
+:root:not(.dark) .bg-[#0C0C0F]\/95 {
+  background-color: #E4C766 !important;
 }
 
-:root:not(.dark) .border-slate-800,
-:root:not(.dark) .border-slate-800\/80,
+:root:not(.dark) .border-[#232327],
+:root:not(.dark) .border-[#232327]\/80,
 /* Light Mode Comprehensive Global Theme Adapters */
 :root:not(.dark) {
   --color-bg-main: #FAF8F5;
-  --color-bg-card: #FFFFFF;
-  --color-text-main: #0F172A;
+  --color-bg-card: #C9A227;
+  --color-text-main: #0C0C0F;
   color-scheme: light;
 }
 
-:root:not(.dark) .border-slate-700,
-:root:not(.dark) .border-slate-700\/50,
-:root:not(.dark) .border-slate-700\/60,
-:root:not(.dark) .border-slate-700\/80 {
-  border-color: #E2E8F0 !important;
+:root:not(.dark) .border-[#232327],
+:root:not(.dark) .border-[#232327]\/50,
+:root:not(.dark) .border-[#232327]\/60,
+:root:not(.dark) .border-[#232327]\/80 {
+  border-color: #E4C766 !important;
 }
 
-:root:not(.dark) .text-slate-100,
-:root:not(.dark) .text-slate-200 {
-  color: #0F172A !important;
+:root:not(.dark) .text-[#F4F1EA],
+:root:not(.dark) .text-[#D6D3CB] {
+  color: #0C0C0F !important;
 }
 
-:root:not(.dark) .text-slate-300,
-:root:not(.dark) .text-slate-400,
-:root:not(.dark) .text-slate-500 {
-  color: #475569 !important;
+:root:not(.dark) .text-[#D6D3CB],
+:root:not(.dark) .text-[#A7A7AD],
+:root:not(.dark) .text-[#6E6E75] {
+  color: #232327 !important;
 }
 
 :root:not(.dark) h1.text-white,
 :root:not(.dark) h2.text-white,
 :root:not(.dark) h3.text-white,
 :root:not(.dark) h4.text-white {
-  color: #0F172A !important;
+  color: #0C0C0F !important;
 }
 
 :root:not(.dark) .obsidian-card,
@@ -673,87 +672,87 @@ html.high-contrast button:focus-visible {
    ═════════════════════════════════════════════════════════════════════════════ */
 
 /* ── DARK MODE OVERRIDES ─────────────────────────────────────────────────── */
-.dark .bg-\[\#080409\],
-.dark .bg-\[\#080409\]\/90,
-.dark .bg-\[\#080409\]\/95 {
-  background-color: #0A2342 !important;
+.dark .bg-\[\#08080A\],
+.dark .bg-\[\#08080A\]\/90,
+.dark .bg-\[\#08080A\]\/95 {
+  background-color: #0C0C0F !important;
 }
 
-.dark .bg-\[\#0E0610\],
-.dark .bg-\[\#0E0610\]\/95,
-.dark .bg-\[\#0E0610\]\/90,
-.dark .bg-\[\#0D0610\],
-.dark .bg-\[\#0D0610\]\/90,
-.dark .bg-\[\#111622\],
-.dark .bg-\[\#150917\],
-.dark .bg-\[\#150917\]\/90,
-.dark .bg-\[\#120614\],
-.dark .bg-\[\#120614\]\/90,
+.dark .bg-\[\#08080A\],
+.dark .bg-\[\#08080A\]\/95,
+.dark .bg-\[\#08080A\]\/90,
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#0C0C0F\]\/90,
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#08080A\],
+.dark .bg-\[\#08080A\]\/90,
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#0C0C0F\]\/90,
 .dark .bg-\[\#18050E\],
 .dark .bg-\[\#18050E\]\/80,
-.dark .bg-\[\#1A0713\],
+.dark .bg-\[\#0C0C0F\],
 .dark .bg-\[\#1C060F\],
-.dark .bg-\[\#1F0D22\] {
-  background-color: #112C4F !important;
+.dark .bg-\[\#0C0C0F\] {
+  background-color: #1A1A1F !important;
 }
 
-.dark [class*="border-\[\#4A1224\]"],
+.dark [class*="border-\[\#2A1216\]"],
 .dark [class*="border-\[\#831843\]"],
 .dark [class*="border-\[\#2D0B16\]"] {
-  border-color: #24476F !important;
+  border-color: #232327 !important;
 }
 
-.dark [class*="bg-\[\#4A1224\]"],
+.dark [class*="bg-\[\#2A1216\]"],
 .dark [class*="bg-\[\#831843\]"],
 .dark [class*="bg-\[\#2D0B16\]"] {
-  background-color: rgba(23, 105, 170, 0.25) !important;
+  background-color: rgba(201, 162, 39, 0.25) !important;
 }
 
-.dark [class*="text-\[\#4A1224\]"],
+.dark [class*="text-\[\#2A1216\]"],
 .dark [class*="text-\[\#831843\]"] {
-  color: #5BB0F0 !important;
+  color: #E4C766 !important;
 }
 
 /* ── LIGHT MODE OVERRIDES ────────────────────────────────────────────────── */
-:root:not(.dark) .bg-\[\#080409\],
-:root:not(.dark) .bg-\[\#080409\]\/90,
-:root:not(.dark) .bg-\[\#080409\]\/95 {
+:root:not(.dark) .bg-\[\#08080A\],
+:root:not(.dark) .bg-\[\#08080A\]\/90,
+:root:not(.dark) .bg-\[\#08080A\]\/95 {
   background-color: #FAF8F5 !important;
 }
 
-:root:not(.dark) .bg-\[\#0E0610\],
-:root:not(.dark) .bg-\[\#0E0610\]\/95,
-:root:not(.dark) .bg-\[\#0E0610\]\/90,
-:root:not(.dark) .bg-\[\#0D0610\],
-:root:not(.dark) .bg-\[\#0D0610\]\/90,
-:root:not(.dark) .bg-\[\#111622\],
-:root:not(.dark) .bg-\[\#150917\],
-:root:not(.dark) .bg-\[\#150917\]\/90,
-:root:not(.dark) .bg-\[\#120614\],
-:root:not(.dark) .bg-\[\#120614\]\/90,
+:root:not(.dark) .bg-\[\#08080A\],
+:root:not(.dark) .bg-\[\#08080A\]\/95,
+:root:not(.dark) .bg-\[\#08080A\]\/90,
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\]\/90,
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#08080A\],
+:root:not(.dark) .bg-\[\#08080A\]\/90,
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#0C0C0F\]\/90,
 :root:not(.dark) .bg-\[\#18050E\],
 :root:not(.dark) .bg-\[\#18050E\]\/80,
-:root:not(.dark) .bg-\[\#1A0713\],
+:root:not(.dark) .bg-\[\#0C0C0F\],
 :root:not(.dark) .bg-\[\#1C060F\],
-:root:not(.dark) .bg-\[\#1F0D22\] {
-  background-color: #FFFFFF !important;
+:root:not(.dark) .bg-\[\#0C0C0F\] {
+  background-color: #C9A227 !important;
 }
 
-:root:not(.dark) [class*="border-\[\#4A1224\]"],
+:root:not(.dark) [class*="border-\[\#2A1216\]"],
 :root:not(.dark) [class*="border-\[\#831843\]"],
 :root:not(.dark) [class*="border-\[\#2D0B16\]"] {
-  border-color: #E7E5E4 !important;
+  border-color: #F4F1EA !important;
 }
 
-:root:not(.dark) [class*="bg-\[\#4A1224\]"],
+:root:not(.dark) [class*="bg-\[\#2A1216\]"],
 :root:not(.dark) [class*="bg-\[\#831843\]"],
 :root:not(.dark) [class*="bg-\[\#2D0B16\]"] {
   background-color: rgba(15, 118, 110, 0.08) !important;
 }
 
-:root:not(.dark) [class*="text-\[\#4A1224\]"],
+:root:not(.dark) [class*="text-\[\#2A1216\]"],
 :root:not(.dark) [class*="text-\[\#831843\]"] {
-  color: #0F766E !important;
+  color: #1A1A1F !important;
 }
 
 
@@ -769,11 +768,11 @@ html.high-contrast button:focus-visible {
    with low vision on top of the motor impairment. The row highlight is calmer
    than the item one so the two scan stages are never confused. */
 @keyframes cognifyScanPulse {
-  0%, 100% { box-shadow: 0 0 0 4px #7DD3FC, 0 0 22px 6px rgba(251,191,36,.75); }
-  50%      { box-shadow: 0 0 0 6px #BAE6FD, 0 0 34px 10px rgba(251,191,36,.95); }
+  0%, 100% { box-shadow: 0 0 0 4px #D9BE5C, 0 0 22px 6px rgba(251,191,36,.75); }
+  50%      { box-shadow: 0 0 0 6px #E4C766, 0 0 34px 10px rgba(251,191,36,.95); }
 }
 .rafiqi-scan-hl {
-  outline: 4px solid #7DD3FC !important;
+  outline: 4px solid #D9BE5C !important;
   outline-offset: 2px;
   border-radius: 14px;
   animation: cognifyScanPulse 1s ease-in-out infinite;
@@ -781,13 +780,13 @@ html.high-contrast button:focus-visible {
   z-index: 40;
 }
 .rafiqi-scan-hl-row {
-  outline: 3px dashed #38bdf8 !important;
+  outline: 3px dashed #E4C766 !important;
   outline-offset: 2px;
   border-radius: 14px;
   background-color: rgba(56, 189, 248, .14) !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rafiqi-scan-hl { animation: none; box-shadow: 0 0 0 5px #7DD3FC; }
+  .rafiqi-scan-hl { animation: none; box-shadow: 0 0 0 5px #D9BE5C; }
 }
 /* Keep the scanned item clear of the fixed switch bar at the bottom. */
 .rafiqi-scan-hl, .rafiqi-scan-hl-row { scroll-margin-bottom: 130px; scroll-margin-top: 90px; }
@@ -798,7 +797,7 @@ html.high-contrast button:focus-visible {
   transition: box-shadow 0.15s ease-in-out;
 }
 .rafiqi-focus-ring:focus-visible {
-  outline: 2px solid #0284C7;
+  outline: 2px solid #232327;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
 }
@@ -819,15 +818,15 @@ html.high-contrast button:focus-visible {
 }
 
 .rafiqi-card {
-  border: 1px solid var(--color-rafiqi-border-light, #E2E8F0);
-  background-color: var(--color-rafiqi-surface-light, #FFFFFF);
+  border: 1px solid var(--color-rafiqi-border-light, #E4C766);
+  background-color: var(--color-rafiqi-surface-light, #C9A227);
   border-radius: 1rem;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
 }
 
 :is(.dark, .dark *) .rafiqi-card {
-  border-color: var(--color-rafiqi-border-dark, #243048);
-  background-color: var(--color-rafiqi-surface-dark, #171E2E);
+  border-color: var(--color-rafiqi-border-dark, #1A1A1F);
+  background-color: var(--color-rafiqi-surface-dark, #141419);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2);
 }
 
@@ -867,16 +866,16 @@ html.high-contrast button:focus-visible {
   background:
     radial-gradient(ellipse at 4% 0%, rgba(36, 59, 115, 0.07), transparent 38%),
     radial-gradient(ellipse at 96% 8%, rgba(8, 127, 140, 0.07), transparent 34%),
-    var(--color-bg-main, #F5F7FB);
-  color: #172033;
+    var(--color-bg-main, #E4C766);
+  color: #141419;
 }
 
 .dark .rafiqi-dashboard-redesign {
   background:
     radial-gradient(ellipse at 4% 0%, rgba(52, 82, 155, 0.18), transparent 38%),
     radial-gradient(ellipse at 96% 8%, rgba(8, 127, 140, 0.12), transparent 34%),
-    #111622;
-  color: #F8FAFC;
+    #0C0C0F;
+  color: #F4F1EA;
 }
 
 .rafiqi-dashboard-shell {
@@ -950,21 +949,21 @@ html.high-contrast button:focus-visible {
 .rafiqi-dashboard-redesign select {
   min-height: 48px;
   border-radius: 0.85rem;
-  border-color: #D8E0ED;
+  border-color: #E4C766;
   background: rgba(255, 255, 255, 0.95);
-  color: #172033;
+  color: #141419;
 }
 
 .dark .rafiqi-dashboard-redesign input[type="search"],
 .dark .rafiqi-dashboard-redesign select {
-  border-color: #334155;
-  background: #171E2E;
-  color: #F8FAFC;
+  border-color: #1A1A1F;
+  background: #141419;
+  color: #F4F1EA;
 }
 
 /* High-contrast WCAG 2.2 Focus Indicators */
 .rafiqi-dashboard-redesign :is(button, a, input, select):focus-visible {
-  outline: 3px solid #0284C7 !important;
+  outline: 3px solid #232327 !important;
   outline-offset: 3px !important;
 }
 
@@ -998,187 +997,188 @@ html.high-contrast button:focus-visible {
    light one. Text colors are chosen for WCAG AA contrast on white.
    ───────────────────────────────────────────────────────────── */
 .tool-light { color-scheme: light; }
-.tool-light .bg-\[\#0A2342\] { background-color: #F5F9FD !important; }
-.tool-light .bg-\[\#112C4F\],
-.tool-light .bg-\[\#112C4F\]\/95 {
-  background-color: #FFFFFF !important;
+.tool-light .bg-\[\#0C0C0F\] { background-color: #F4F1EA !important; }
+.tool-light .bg-\[\#1A1A1F\],
+.tool-light .bg-\[\#1A1A1F\]\/95 {
+  background-color: #C9A227 !important;
   /* Light-theme cards need visible elevation, not flat white on white. */
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 6px 16px rgba(12, 12, 15, 0.06) !important;
 }
-/* Card surfaces: white with real elevation (same treatment as #112C4F cards) */
-.tool-light .bg-\[\#17355C\],
-.tool-light .bg-\[\#17355C\]\/60,
-.tool-light .bg-\[\#17355C\]\/50,
-.tool-light .bg-\[\#0D2542\],
-.tool-light .bg-\[\#0D2542\]\/70,
-.tool-light .bg-\[\#0D2542\]\/40,
-.tool-light .bg-\[\#0B2A4A\] {
-  background-color: #FFFFFF !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 6px 16px rgba(15, 23, 42, 0.06) !important;
+/* Card surfaces: white with real elevation (same treatment as #1A1A1F cards) */
+.tool-light .bg-\[\#1A1A1F\],
+.tool-light .bg-\[\#1A1A1F\]\/60,
+.tool-light .bg-\[\#1A1A1F\]\/50,
+.tool-light .bg-\[\#141419\],
+.tool-light .bg-\[\#141419\]\/70,
+.tool-light .bg-\[\#141419\]\/40,
+.tool-light .bg-\[\#141419\] {
+  background-color: #C9A227 !important;
+  box-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 6px 16px rgba(12, 12, 15, 0.06) !important;
 }
-.tool-light .border-\[\#24476F\],
-.tool-light .border-\[\#24476F\]\/40,
-.tool-light .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
+.tool-light .border-\[\#232327\],
+.tool-light .border-\[\#232327\]\/40,
+.tool-light .border-\[\#232327\]\/50 { border-color: #D6D3CB !important; }
 /* Translucent blue borders vanish on white; give them a visible light-blue */
-.tool-light .border-\[\#1769AA\]\/20,
-.tool-light .border-\[\#1769AA\]\/30,
-.tool-light .border-\[\#1769AA\]\/40 { border-color: #BFDBFE !important; }
-.tool-light .border-\[\#1769AA\]\/60 { border-color: #93C5FD !important; }
-.tool-light .text-\[\#F8FAFC\],
-.tool-light .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
-.tool-light .text-\[\#CBD5E1\] { color: #334155 !important; }
-.tool-light .text-\[\#94A3B8\],
-.tool-light .text-\[\#64748B\] { color: #475569 !important; }
-.tool-light .text-\[\#4B9FE1\] { color: #1769AA !important; }
-.tool-light .text-\[\#24476F\] { color: #94A3B8 !important; }
-.tool-light .placeholder-\[\#64748B\]::placeholder { color: #64748B !important; }
-.tool-light .text-sky-100,
-.tool-light .text-sky-200 { color: #0C4A6E !important; }
-.tool-light .text-sky-300,
-.tool-light .text-sky-400 { color: #075985 !important; }
-.tool-light .text-emerald-300,
-.tool-light .text-emerald-400 { color: #047857 !important; }
-.tool-light .text-red-300,
-.tool-light .text-red-400 { color: #B91C1C !important; }
-.tool-light .text-slate-300,
-.tool-light .text-slate-400 { color: #475569 !important; }
-.tool-light .text-slate-100,
-.tool-light .text-slate-200 { color: #1E293B !important; }
+.tool-light .border-\[\#C9A227\]\/20,
+.tool-light .border-\[\#C9A227\]\/30,
+.tool-light .border-\[\#C9A227\]\/40 { border-color: #E4C766 !important; }
+.tool-light .border-\[\#C9A227\]\/60 { border-color: #E4C766 !important; }
+.tool-light .text-\[\#F4F1EA\],
+.tool-light .hover\:text-\[\#F4F1EA\]:hover { color: #0C0C0F !important; }
+.tool-light .text-\[\#D6D3CB\] { color: #1A1A1F !important; }
+.tool-light .text-\[\#A7A7AD\],
+.tool-light .text-\[\#6E6E75\] { color: #232327 !important; }
+.tool-light .text-\[\#E4C766\] { color: #C9A227 !important; }
+.tool-light .text-\[\#232327\] { color: #A7A7AD !important; }
+.tool-light .placeholder-\[\#6E6E75\]::placeholder { color: #6E6E75 !important; }
+.tool-light .text-[#E4C766],
+.tool-light .text-[#E4C766] { color: #1A1A1F !important; }
+.tool-light .text-[#E4C766],
+.tool-light .text-[#E4C766] { color: #1A1A1F !important; }
+.tool-light .text-[#E4C766],
+.tool-light .text-[#E4C766] { color: #1A1A1F !important; }
+.tool-light .text-[#E58F99],
+.tool-light .text-[#E58F99] { color: #B91C1C !important; }
+.tool-light .text-[#D6D3CB],
+.tool-light .text-[#A7A7AD] { color: #232327 !important; }
+.tool-light .text-[#F4F1EA],
+.tool-light .text-[#D6D3CB] { color: #1A1A1F !important; }
 /* Filled blue buttons and selected tabs keep white text */
-.tool-light .bg-\[\#1769AA\],
-.tool-light .bg-\[\#1769AA\] *,
-.tool-light .bg-\[\#0D4778\],
-.tool-light .bg-\[\#0D4778\] * { color: #FFFFFF !important; }
-.tool-light .bg-\[\#1769AA\]\/15 .text-white,
-.tool-light .bg-\[\#1769AA\]\/20 .text-white,
-.tool-light .bg-\[\#1769AA\]\/30 .text-white,
-.tool-light .bg-\[\#1769AA\]\/15.text-white,
-.tool-light .bg-\[\#1769AA\]\/20.text-white,
-.tool-light .bg-\[\#1769AA\]\/30.text-white { color: #0F172A !important; }
+.tool-light .bg-\[\#C9A227\],
+.tool-light .bg-\[\#C9A227\] *,
+.tool-light .bg-\[\#B08F1F\],
+.tool-light .bg-\[\#B08F1F\] * { color: #C9A227 !important; }
+.tool-light .bg-\[\#C9A227\]\/15 .text-white,
+.tool-light .bg-\[\#C9A227\]\/20 .text-white,
+.tool-light .bg-\[\#C9A227\]\/30 .text-white,
+.tool-light .bg-\[\#C9A227\]\/15.text-white,
+.tool-light .bg-\[\#C9A227\]\/20.text-white,
+.tool-light .bg-\[\#C9A227\]\/30.text-white { color: #0C0C0F !important; }
 
 /* Vision companion palette (light mode) */
-.tool-light .bg-\[\#082344\],
-.tool-light .bg-\[\#092747\] { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#0A2342\]\/85 { background-color: #F1F5F9 !important; }
-.tool-light .border-\[\#07558A\],
-.tool-light .border-\[\#07558A\]\/60,
-.tool-light .border-\[\#07558A\]\/80 { border-color: #BFD3E6 !important; }
-.tool-light .text-\[\#B9CDE3\] { color: #334155 !important; }
-.tool-light .text-\[\#F5F8FF\] { color: #0F172A !important; }
-.tool-light .bg-\[\#082344\]\/80,
-.tool-light .bg-\[\#092747\]\/90 { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#07558A\] { background-color: #1769AA !important; }
-.tool-light .bg-\[\#082344\]\/60 { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#0A2342\]\/80 { background-color: #F1F5F9 !important; }
-.tool-light .bg-\[\#0B131E\],
-.tool-light .bg-\[\#0B0F14\],
-.tool-light .bg-\[\#09101A\] { background-color: #F1F5F9 !important; }
+.tool-light .bg-\[\#0C0C0F\],
+.tool-light .bg-\[\#0C0C0F\] { background-color: #E4C766 !important; }
+.tool-light .bg-\[\#0C0C0F\]\/85 { background-color: #E4C766 !important; }
+.tool-light .border-\[\#B08F1F\],
+.tool-light .border-\[\#B08F1F\]\/60,
+.tool-light .border-\[\#B08F1F\]\/80 { border-color: #E4C766 !important; }
+.tool-light .text-\[\#B9B9BE\] { color: #1A1A1F !important; }
+.tool-light .text-\[\#F4F1EA\] { color: #0C0C0F !important; }
+.tool-light .bg-\[\#0C0C0F\]\/80,
+.tool-light .bg-\[\#0C0C0F\]\/90 { background-color: #E4C766 !important; }
+.tool-light .bg-\[\#B08F1F\] { background-color: #C9A227 !important; }
+.tool-light .bg-\[\#0C0C0F\]\/60 { background-color: #E4C766 !important; }
+.tool-light .bg-\[\#0C0C0F\]\/80 { background-color: #E4C766 !important; }
+.tool-light .bg-\[\#08080A\],
+.tool-light .bg-\[\#0C0C0F\],
+.tool-light .bg-\[\#0C0C0F\] { background-color: #E4C766 !important; }
 .tool-light .text-\[\#FFA4A4\] { color: #B91C1C !important; }
 /* Privacy/security + section toolbar dark surfaces in light mode */
-.tool-light .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
-.tool-light .border-\[\#33404E\] { border-color: #E2E8F0 !important; }
-.tool-light .text-\[\#93FFD8\] { color: #047857 !important; }
-.tool-light .bg-\[\#0D2542\]\/40,
-.tool-light .bg-\[\#0D2542\]\/70,
-.tool-light .bg-\[\#0D2542\]\/60,
-.tool-light .bg-\[\#0D2542\]\/50 { background-color: #EAF1FA !important; }
+.tool-light .bg-\[\#141419\] { background-color: #C9A227 !important; }
+.tool-light .border-\[\#3A3A40\] { border-color: #E4C766 !important; }
+.tool-light .text-\[\#E4C766\] { color: #1A1A1F !important; }
+.tool-light .bg-\[\#141419\]\/40,
+.tool-light .bg-\[\#141419\]\/70,
+.tool-light .bg-\[\#141419\]\/60,
+.tool-light .bg-\[\#141419\]\/50 { background-color: #E4C766 !important; }
 /* Live conversation / hearing palette (light mode) */
-.tool-light .bg-\[\#102D4D\],
-.tool-light .bg-\[\#15385E\] { background-color: #EAF1FA !important; }
-.tool-light .bg-\[\#071B33\],
-.tool-light .bg-\[\#071B33\]\/85 { background-color: #F5F9FD !important; }
-.tool-light .text-\[\#F4F7FB\] { color: #0F172A !important; }
-.tool-light .text-\[\#A9BDD3\] { color: #334155 !important; }
-.tool-light .text-\[\#12CFE0\] { color: #0E7490 !important; }
-.tool-light .border-\[\#12CFE0\],
-.tool-light .border-\[\#12CFE0\]\/15,
-.tool-light .border-\[\#12CFE0\]\/20,
-.tool-light .border-\[\#12CFE0\]\/25,
-.tool-light .border-\[\#12CFE0\]\/30,
-.tool-light .border-\[\#12CFE0\]\/50 { border-color: #BFD3E6 !important; }
-.tool-light .bg-\[\#102D4D\]\/70,
-.tool-light .bg-\[\#102D4D\]\/60,
-.tool-light .bg-\[\#102D4D\]\/50 { background-color: #EAF1FA !important; }
+.tool-light .bg-\[\#1A1A1F\],
+.tool-light .bg-\[\#1A1A1F\] { background-color: #E4C766 !important; }
+.tool-light .bg-\[\#0C0C0F\],
+.tool-light .bg-\[\#0C0C0F\]\/85 { background-color: #F4F1EA !important; }
+.tool-light .text-\[\#F4F1EA\] { color: #0C0C0F !important; }
+.tool-light .text-\[\#E4C766\] { color: #1A1A1F !important; }
+.tool-light .text-\[\#B08F1F\] { color: #232327 !important; }
+.tool-light .border-\[\#B08F1F\],
+.tool-light .border-\[\#B08F1F\]\/15,
+.tool-light .border-\[\#B08F1F\]\/20,
+.tool-light .border-\[\#B08F1F\]\/25,
+.tool-light .border-\[\#B08F1F\]\/30,
+.tool-light .border-\[\#B08F1F\]\/50 { border-color: #E4C766 !important; }
+.tool-light .bg-\[\#1A1A1F\]\/70,
+.tool-light .bg-\[\#1A1A1F\]\/60,
+.tool-light .bg-\[\#1A1A1F\]\/50 { background-color: #E4C766 !important; }
 
 /* App-blue scope: Toolkit and Book Studio used a teal/stone palette. */
-.tool-blue .bg-teal-600, .tool-blue .bg-teal-700 { background-color: #1769AA !important; }
-.tool-blue .bg-teal-800 { background-color: #0D4778 !important; }
-.tool-blue .hover\:bg-teal-700:hover, .tool-blue .hover\:bg-teal-800:hover { background-color: #0D4778 !important; }
-.tool-blue .bg-teal-500\/10, .tool-blue .bg-teal-500\/20 { background-color: rgb(23 105 170 / 0.15) !important; }
-.tool-blue .text-teal-400 { color: #4B9FE1 !important; }
-.tool-blue .text-teal-600, .tool-blue .text-teal-700 { color: #1769AA !important; }
-.tool-blue .border-teal-500, .tool-blue .border-teal-600, .tool-blue .border-teal-700,
-.tool-blue .border-teal-500\/20, .tool-blue .border-teal-500\/40, .tool-blue .border-teal-500\/60 { border-color: #1769AA !important; }
-.tool-blue .border-stone-800, .tool-blue .border-stone-700 { border-color: #24476F !important; }
-.tool-blue .bg-\[\#0E1416\] { background-color: #0A2342 !important; }
-.tool-blue .bg-\[\#121B1E\], .tool-blue .bg-\[\#162327\] { background-color: #112C4F !important; }
-.tool-blue .bg-stone-800 { background-color: #17355C !important; }
-.tool-blue .bg-\[\#FAF8F5\] { background-color: #F5F9FD !important; }
-.tool-blue .bg-teal-50, .tool-blue .bg-teal-50\/50, .tool-blue .bg-teal-100 { background-color: #EAF1FA !important; }
-.tool-blue .border-teal-200, .tool-blue .border-teal-400, .tool-blue .border-teal-500\/50, .tool-blue .border-teal-800\/40 { border-color: #9CC3E4 !important; }
-.tool-blue .bg-teal-500, .tool-blue .bg-teal-600\/20, .tool-blue .bg-teal-600\/15 { background-color: rgb(23 105 170 / 0.2) !important; }
-.tool-blue .from-teal-500 { --tw-gradient-from: #1769AA !important; }
-.tool-blue .to-emerald-600 { --tw-gradient-to: #0D4778 !important; }
-.tool-blue .bg-stone-900, .tool-blue .bg-stone-900\/40, .tool-blue .bg-stone-900\/60, .tool-blue .bg-stone-900\/70, .tool-blue .bg-stone-900\/80 { background-color: #0D2542 !important; }
-.tool-blue .bg-stone-800\/60, .tool-blue .bg-stone-800\/80 { background-color: #17355C !important; }
-.tool-blue .bg-rafiqi-bg-dark, .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0A2342 !important; }
-.tool-blue .bg-stone-50 { background-color: #F5F9FD !important; }
-.tool-blue .bg-stone-100 { background-color: #EAF1FA !important; }
+.tool-blue .bg-[#C9A227], .tool-blue .bg-[#C9A227] { background-color: #C9A227 !important; }
+.tool-blue .bg-[#141419] { background-color: #B08F1F !important; }
+.tool-blue .hover\:bg-[#C9A227]:hover, .tool-blue .hover\:bg-[#141419]:hover { background-color: #B08F1F !important; }
+.tool-blue .bg-[#C9A227]\/10, .tool-blue .bg-[#C9A227]\/20 { background-color: rgb(23 105 170 / 0.15) !important; }
+.tool-blue .text-[#E4C766] { color: #E4C766 !important; }
+.tool-blue .text-[#C9A227], .tool-blue .text-[#C9A227] { color: #C9A227 !important; }
+.tool-blue .border-[#C9A227]/40, .tool-blue .border-[#232327], .tool-blue .border-[#232327],
+.tool-blue .border-[#C9A227]/40\/20, .tool-blue .border-[#C9A227]/40\/40, .tool-blue .border-[#C9A227]/40\/60 { border-color: #C9A227 !important; }
+.tool-blue .border-[#232327], .tool-blue .border-[#232327] { border-color: #232327 !important; }
+.tool-blue .bg-\[\#0C0C0F\] { background-color: #0C0C0F !important; }
+.tool-blue .bg-\[\#0C0C0F\], .tool-blue .bg-\[\#141419\] { background-color: #1A1A1F !important; }
+.tool-blue .bg-[#141419] { background-color: #1A1A1F !important; }
+.tool-blue .bg-\[\#FAF8F5\] { background-color: #F4F1EA !important; }
+.tool-blue .bg-[#C9A227]/10, .tool-blue .bg-[#C9A227]/10\/50, .tool-blue .bg-[#C9A227]/10 { background-color: #E4C766 !important; }
+.tool-blue .border-[#C9A227]/40, .tool-blue .border-[#C9A227]/40, .tool-blue .border-[#C9A227]/40\/50, .tool-blue .border-[#232327]\/40 { border-color: #E4C766 !important; }
+.tool-blue .bg-[#C9A227], .tool-blue .bg-[#C9A227]\/20, .tool-blue .bg-[#C9A227]\/15 { background-color: rgb(23 105 170 / 0.2) !important; }
+.tool-blue .from-[#C9A227] { --tw-gradient-from: #C9A227 !important; }
+.tool-blue .to-[#C9A227] { --tw-gradient-to: #B08F1F !important; }
+.tool-blue .bg-[#0C0C0F], .tool-blue .bg-[#0C0C0F]\/40, .tool-blue .bg-[#0C0C0F]\/60, .tool-blue .bg-[#0C0C0F]\/70, .tool-blue .bg-[#0C0C0F]\/80 { background-color: #141419 !important; }
+.tool-blue .bg-[#141419]\/60, .tool-blue .bg-[#141419]\/80 { background-color: #1A1A1F !important; }
+.tool-blue .bg-rafiqi-bg-dark, .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0C0C0F !important; }
+.tool-blue .bg-[#F4F1EA] { background-color: #F4F1EA !important; }
+.tool-blue .bg-[#F4F1EA] { background-color: #E4C766 !important; }
 
 /* ── App-wide navy palette (signed-in app only; splash and sign-in keep their own look) ── */
 .dark body:has(.app-navy) {
-  background-color: #0B0F14 !important;
+  background-color: #0C0C0F !important;
 }
-.dark .app-navy .bg-slate-50,
+.dark .app-navy .bg-[#F4F1EA],
 .dark .app-navy .bg-bg-main {
-  background-color: #0B0F14 !important;
-  color: #F8FAFC !important;
+  background-color: #0C0C0F !important;
+  color: #F4F1EA !important;
 }
 .dark .app-navy .bg-white,
 .dark .app-navy .bg-bg-card {
-  background-color: #1A232E !important;
-  border-color: #33404E !important;
-  color: #F8FAFC !important;
+  background-color: #141419 !important;
+  border-color: #3A3A40 !important;
+  color: #F4F1EA !important;
 }
-.dark .app-navy .bg-slate-100,
-.dark .app-navy .bg-\[\#f1f5f9\] {
-  background-color: #1A232E !important;
-  border-color: #33404E !important;
-  color: #F8FAFC !important;
+.dark .app-navy .bg-[#F4F1EA],
+.dark .app-navy .bg-\[\#E4C766\] {
+  background-color: #141419 !important;
+  border-color: #3A3A40 !important;
+  color: #F4F1EA !important;
 }
-.dark .app-navy .bg-slate-200 {
-  background-color: #232F3C !important;
+.dark .app-navy .bg-[#E6E1D6] {
+  background-color: #1A1A1F !important;
 }
-.dark .app-navy .text-slate-900,
+.dark .app-navy .text-[#08080A],
 .dark .app-navy .text-black,
 .dark .app-navy .text-text-main {
-  color: #F8FAFC !important;
+  color: #F4F1EA !important;
 }
-.dark .app-navy .text-slate-800,
-.dark .app-navy .text-slate-700 {
-  color: #CBD5E1 !important;
+.dark .app-navy .text-[#1A1A1F],
+.dark .app-navy .text-[#3A3A40] {
+  color: #D6D3CB !important;
 }
-.dark .app-navy .text-slate-600,
-.dark .app-navy .text-slate-500,
+.dark .app-navy .text-[#6E6E75],
+.dark .app-navy .text-[#6E6E75],
+.dark .app-navy .text-[#A7A7AD],
 .dark .app-navy .text-text-muted {
-  color: #94A3B8 !important;
+  color: var(--rf-tg-muted) !important;
 }
-.dark .app-navy .border-slate-100,
-.dark .app-navy .border-slate-200,
-.dark .app-navy .border-slate-300,
+.dark .app-navy .border-[#232327],
+.dark .app-navy .border-[#232327],
+.dark .app-navy .border-[#232327],
 .dark .app-navy .border-border {
-  border-color: #33404E !important;
+  border-color: #3A3A40 !important;
 }
-.dark .app-navy .bg-surface-2 { background-color: #1A232E !important; }
-.dark .app-navy .bg-surface-3 { background-color: #232F3C !important; }
-.dark .app-navy .text-faint { color: #94A3B8 !important; }
-.dark .app-navy .border-border-2 { border-color: #33404E !important; }
-.dark .app-navy .bg-primary { background-color: #1769AA !important; }
-.dark .app-navy .bg-primary-soft { background-color: #1A232E !important; }
-.dark .app-navy .bg-accent-soft { background-color: #1A232E !important; }
+.dark .app-navy .bg-surface-2 { background-color: #141419 !important; }
+.dark .app-navy .bg-surface-3 { background-color: #1A1A1F !important; }
+.dark .app-navy .text-faint { color: var(--rf-tg-muted) !important; }
+.dark .app-navy .border-border-2 { border-color: #3A3A40 !important; }
+.dark .app-navy .bg-primary { background-color: #C9A227 !important; }
+.dark .app-navy .bg-primary-soft { background-color: #141419 !important; }
+.dark .app-navy .bg-accent-soft { background-color: #141419 !important; }
 .dark .app-navy .bg-danger-soft { background-color: #2C1517 !important; }
-.dark .app-navy .text-primary { color: #4B9FE1 !important; }
-.dark .app-navy .text-accent { color: #4B9FE1 !important; }
+.dark .app-navy .text-primary { color: #E4C766 !important; }
+.dark .app-navy .text-accent { color: #E4C766 !important; }
 .dark .app-navy .shadow-sm,
 .dark .app-navy .shadow-md,
 .dark .app-navy .shadow-lg,
@@ -1186,274 +1186,274 @@ html.high-contrast button:focus-visible {
 .dark .app-navy .shadow-2xl {
   box-shadow: 0 1px 2px rgba(0,0,0,0.5), 0 14px 34px -16px rgba(0,0,0,0.75) !important;
 }
-.dark .app-navy .bg-slate-900,
-.dark .app-navy .bg-slate-950 {
-  background-color: #1A232E !important;
+.dark .app-navy .bg-[#0C0C0F],
+.dark .app-navy .bg-[#0C0C0F] {
+  background-color: #141419 !important;
 }
-.dark .app-navy .bg-slate-900.text-white {
-  background-color: #0D4778 !important;
+.dark .app-navy .bg-[#0C0C0F].text-white {
+  background-color: #B08F1F !important;
 }
-:root:not(.dark) body:has(.app-navy) { background-color: #F5F9FD !important; }
+:root:not(.dark) body:has(.app-navy) { background-color: #F4F1EA !important; }
 
 /* Auto light scope: same mapping, follows the theme without a prop */
 :root:not(.dark) .tool-auto { color-scheme: light; }
-:root:not(.dark) .tool-auto .bg-\[\#0A2342\] { background-color: #F5F9FD !important; }
-:root:not(.dark) .tool-auto .bg-\[\#112C4F\],
-:root:not(.dark) .tool-auto .bg-\[\#112C4F\]\/95 { background-color: #FFFFFF !important; }
-:root:not(.dark) .tool-auto .bg-\[\#17355C\],
-:root:not(.dark) .tool-auto .bg-\[\#17355C\]\/60,
-:root:not(.dark) .tool-auto .bg-\[\#17355C\]\/50 { background-color: #F1F5F9 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\] { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0B2A4A\] { background-color: #E8F4FD !important; }
-:root:not(.dark) .tool-auto .border-\[\#24476F\],
-:root:not(.dark) .tool-auto .border-\[\#24476F\]\/40,
-:root:not(.dark) .tool-auto .border-\[\#24476F\]\/50 { border-color: #CBD5E1 !important; }
-:root:not(.dark) .tool-auto .text-\[\#F8FAFC\],
-:root:not(.dark) .tool-auto .hover\:text-\[\#F8FAFC\]:hover { color: #0F172A !important; }
-:root:not(.dark) .tool-auto .text-\[\#CBD5E1\] { color: #334155 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\] { background-color: #F4F1EA !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\],
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/95 { background-color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\],
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/60,
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/50 { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#141419\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#141419\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .border-\[\#232327\],
+:root:not(.dark) .tool-auto .border-\[\#232327\]\/40,
+:root:not(.dark) .tool-auto .border-\[\#232327\]\/50 { border-color: #D6D3CB !important; }
+:root:not(.dark) .tool-auto .text-\[\#F4F1EA\],
+:root:not(.dark) .tool-auto .hover\:text-\[\#F4F1EA\]:hover { color: #0C0C0F !important; }
+:root:not(.dark) .tool-auto .text-\[\#D6D3CB\] { color: #1A1A1F !important; }
 
 /* Privacy/security center in light mode (root surface + cards were staying dark with unreadable text) */
-:root:not(.dark) .tool-auto.bg-\[\#0B0F14\] { background-color: #F5F9FD !important; color: #0F172A !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0B0F14\] { background-color: #F1F5F9 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#1A232E\] { background-color: #FFFFFF !important; }
-:root:not(.dark) .tool-auto .border-\[\#33404E\] { border-color: #CBD5E1 !important; }
-:root:not(.dark) .tool-auto .text-\[\#93FFD8\] { color: #047857 !important; }
-:root:not(.dark) .tool-auto .text-\[\#94A3B8\],
-:root:not(.dark) .tool-auto .text-\[\#64748B\] { color: #475569 !important; }
-:root:not(.dark) .tool-auto .text-\[\#4B9FE1\] { color: #1769AA !important; }
-:root:not(.dark) .tool-auto .text-\[\#24476F\] { color: #94A3B8 !important; }
-:root:not(.dark) .tool-auto .placeholder-\[\#64748B\]::placeholder { color: #64748B !important; }
-:root:not(.dark) .tool-auto .text-sky-100,
-:root:not(.dark) .tool-auto .text-sky-200 { color: #0C4A6E !important; }
-:root:not(.dark) .tool-auto .text-sky-300,
-:root:not(.dark) .tool-auto .text-sky-400 { color: #075985 !important; }
-:root:not(.dark) .tool-auto .text-emerald-300,
-:root:not(.dark) .tool-auto .text-emerald-400 { color: #047857 !important; }
-:root:not(.dark) .tool-auto .text-red-300,
-:root:not(.dark) .tool-auto .text-red-400 { color: #B91C1C !important; }
-:root:not(.dark) .tool-auto .text-slate-300,
-:root:not(.dark) .tool-auto .text-slate-400 { color: #475569 !important; }
-:root:not(.dark) .tool-auto .text-slate-100,
-:root:not(.dark) .tool-auto .text-slate-200 { color: #1E293B !important; }
+:root:not(.dark) .tool-auto.bg-\[\#0C0C0F\] { background-color: #F4F1EA !important; color: #0C0C0F !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#141419\] { background-color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .border-\[\#3A3A40\] { border-color: #D6D3CB !important; }
+:root:not(.dark) .tool-auto .text-\[\#E4C766\] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-\[\#A7A7AD\],
+:root:not(.dark) .tool-auto .text-\[\#6E6E75\] { color: #232327 !important; }
+:root:not(.dark) .tool-auto .text-\[\#E4C766\] { color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .text-\[\#232327\] { color: #A7A7AD !important; }
+:root:not(.dark) .tool-auto .placeholder-\[\#6E6E75\]::placeholder { color: #6E6E75 !important; }
+:root:not(.dark) .tool-auto .text-[#E4C766],
+:root:not(.dark) .tool-auto .text-[#E4C766] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-[#E4C766],
+:root:not(.dark) .tool-auto .text-[#E4C766] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-[#E4C766],
+:root:not(.dark) .tool-auto .text-[#E4C766] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-[#E58F99],
+:root:not(.dark) .tool-auto .text-[#E58F99] { color: #B91C1C !important; }
+:root:not(.dark) .tool-auto .text-[#D6D3CB],
+:root:not(.dark) .tool-auto .text-[#A7A7AD] { color: #232327 !important; }
+:root:not(.dark) .tool-auto .text-[#F4F1EA],
+:root:not(.dark) .tool-auto .text-[#D6D3CB] { color: #1A1A1F !important; }
 /* Filled blue buttons and selected tabs keep white text */
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\],
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\] *,
-:root:not(.dark) .tool-auto .bg-\[\#0D4778\],
-:root:not(.dark) .tool-auto .bg-\[\#0D4778\] * { color: #FFFFFF !important; }
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/15 .text-white,
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/20 .text-white,
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/30 .text-white,
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/15.text-white,
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/20.text-white,
-:root:not(.dark) .tool-auto .bg-\[\#1769AA\]\/30.text-white { color: #0F172A !important; }
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\],
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\] *,
+:root:not(.dark) .tool-auto .bg-\[\#B08F1F\],
+:root:not(.dark) .tool-auto .bg-\[\#B08F1F\] * { color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/15 .text-white,
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/20 .text-white,
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/30 .text-white,
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/15.text-white,
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/20.text-white,
+:root:not(.dark) .tool-auto .bg-\[\#C9A227\]\/30.text-white { color: #0C0C0F !important; }
 
 /* Vision companion palette (light mode) */
-:root:not(.dark) .tool-auto .bg-\[\#082344\],
-:root:not(.dark) .tool-auto .bg-\[\#092747\] { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0A2342\]\/85 { background-color: #F1F5F9 !important; }
-:root:not(.dark) .tool-auto .border-\[\#07558A\],
-:root:not(.dark) .tool-auto .border-\[\#07558A\]\/60,
-:root:not(.dark) .tool-auto .border-\[\#07558A\]\/80 { border-color: #BFD3E6 !important; }
-:root:not(.dark) .tool-auto .text-\[\#B9CDE3\] { color: #334155 !important; }
-:root:not(.dark) .tool-auto .text-\[\#F5F8FF\] { color: #0F172A !important; }
-:root:not(.dark) .tool-auto .bg-\[\#082344\]\/80,
-:root:not(.dark) .tool-auto .bg-\[\#092747\]\/90 { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#07558A\] { background-color: #1769AA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#082344\]\/60 { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0A2342\]\/80 { background-color: #F1F5F9 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0B131E\],
-:root:not(.dark) .tool-auto .bg-\[\#09101A\] { background-color: #F1F5F9 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\],
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/85 { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\],
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/60,
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/80 { border-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .text-\[\#B9B9BE\] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-\[\#F4F1EA\] { color: #0C0C0F !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/80,
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/90 { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#B08F1F\] { background-color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/60 { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/80 { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#08080A\],
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\] { background-color: #E4C766 !important; }
 :root:not(.dark) .tool-auto .text-\[\#FFA4A4\] { color: #B91C1C !important; }
-:root:not(.dark) .tool-auto .text-\[\#93FFD8\] { color: #047857 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\]\/40,
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\]\/70,
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\]\/60,
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\]\/50 { background-color: #EAF1FA !important; }
+:root:not(.dark) .tool-auto .text-\[\#E4C766\] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .bg-\[\#141419\]\/40,
+:root:not(.dark) .tool-auto .bg-\[\#141419\]\/70,
+:root:not(.dark) .tool-auto .bg-\[\#141419\]\/60,
+:root:not(.dark) .tool-auto .bg-\[\#141419\]\/50 { background-color: #E4C766 !important; }
 /* Live conversation / hearing palette (light mode) */
-:root:not(.dark) .tool-auto .bg-\[\#102D4D\],
-:root:not(.dark) .tool-auto .bg-\[\#15385E\] { background-color: #EAF1FA !important; }
-:root:not(.dark) .tool-auto .bg-\[\#071B33\],
-:root:not(.dark) .tool-auto .bg-\[\#071B33\]\/85 { background-color: #F5F9FD !important; }
-:root:not(.dark) .tool-auto .text-\[\#F4F7FB\] { color: #0F172A !important; }
-:root:not(.dark) .tool-auto .text-\[\#A9BDD3\] { color: #334155 !important; }
-:root:not(.dark) .tool-auto .text-\[\#12CFE0\] { color: #0E7490 !important; }
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\],
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\]\/15,
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\]\/20,
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\]\/25,
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\]\/30,
-:root:not(.dark) .tool-auto .border-\[\#12CFE0\]\/50 { border-color: #BFD3E6 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#102D4D\]\/70,
-:root:not(.dark) .tool-auto .bg-\[\#102D4D\]\/60,
-:root:not(.dark) .tool-auto .bg-\[\#102D4D\]\/50 { background-color: #EAF1FA !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\],
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\],
+:root:not(.dark) .tool-auto .bg-\[\#0C0C0F\]\/85 { background-color: #F4F1EA !important; }
+:root:not(.dark) .tool-auto .text-\[\#F4F1EA\] { color: #0C0C0F !important; }
+:root:not(.dark) .tool-auto .text-\[\#E4C766\] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-\[\#B08F1F\] { color: #232327 !important; }
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\],
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/15,
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/20,
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/25,
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/30,
+:root:not(.dark) .tool-auto .border-\[\#B08F1F\]\/50 { border-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/70,
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/60,
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\]\/50 { background-color: #E4C766 !important; }
 
-:root:not(.dark) .tool-auto.bg-\[\#0A2342\] { background-color: #F5F9FD !important; color:#0F172A !important; }
+:root:not(.dark) .tool-auto.bg-\[\#0C0C0F\] { background-color: #F4F1EA !important; color:#0C0C0F !important; }
 
 /* Light mode: the dark-tuned slate-500/600 tokens are too pale on light pages */
-:root:not(.dark) .app-navy .text-slate-600 { color: #334155; }
-:root:not(.dark) .app-navy .text-slate-500 { color: #475569; }
-:root:not(.dark) .app-navy .border-slate-600 { border-color: #94A3B8; }
+:root:not(.dark) .app-navy .text-[#6E6E75] { color: #1A1A1F; }
+:root:not(.dark) .app-navy .text-[#6E6E75] { color: #232327; }
+:root:not(.dark) .app-navy .border-[#232327] { border-color: #A7A7AD; }
 
 /* Dark: cyan accents in Sign Studio and Hear & Express use the app blue */
-.dark .app-navy .text-\[\#12CFE0\], .dark .app-navy .hover\:text-\[\#12CFE0\]:hover { color: #4B9FE1 !important; }
-.dark .app-navy .border-\[\#12CFE0\] { border-color: #4B9FE1 !important; }
-.dark .app-navy .border-\[\#12CFE0\]\/15, .dark .app-navy .border-\[\#12CFE0\]\/20,
-.dark .app-navy .border-\[\#12CFE0\]\/25, .dark .app-navy .border-\[\#12CFE0\]\/30,
-.dark .app-navy .border-\[\#12CFE0\]\/40, .dark .app-navy .border-\[\#12CFE0\]\/50,
-.dark .app-navy .border-\[\#12CFE0\]\/60 { border-color: rgb(75 159 225 / 0.35) !important; }
-.dark .app-navy .accent-\[\#12CFE0\] { accent-color: #4B9FE1; }
-.dark .app-navy .text-cyan-400 { color: #4B9FE1 !important; }
-.dark .app-navy .bg-cyan-600 { background-color: #1769AA !important; }
+.dark .app-navy .text-\[\#B08F1F\], .dark .app-navy .hover\:text-\[\#B08F1F\]:hover { color: #E4C766 !important; }
+.dark .app-navy .border-\[\#B08F1F\] { border-color: #E4C766 !important; }
+.dark .app-navy .border-\[\#B08F1F\]\/15, .dark .app-navy .border-\[\#B08F1F\]\/20,
+.dark .app-navy .border-\[\#B08F1F\]\/25, .dark .app-navy .border-\[\#B08F1F\]\/30,
+.dark .app-navy .border-\[\#B08F1F\]\/40, .dark .app-navy .border-\[\#B08F1F\]\/50,
+.dark .app-navy .border-\[\#B08F1F\]\/60 { border-color: rgb(75 159 225 / 0.35) !important; }
+.dark .app-navy .accent-\[\#B08F1F\] { accent-color: #E4C766; }
+.dark .app-navy .text-[#E4C766] { color: #E4C766 !important; }
+.dark .app-navy .bg-[#C9A227] { background-color: #C9A227 !important; }
 
 /* Support page: hard-dark tokens follow the theme */
-:root:not(.dark) .tool-auto.bg-rafiqi-bg-dark { background-color: #F5F9FD; color: #0F172A; }
-:root:not(.dark) .tool-auto .bg-rafiqi-bg-dark\/95, :root:not(.dark) .tool-auto .bg-rafiqi-surface-dark { background-color: #FFFFFF !important; }
-:root:not(.dark) .tool-auto .border-rafiqi-border-dark\/60, :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/50 { border-color: #BFD3E6 !important; }
-:root:not(.dark) .tool-auto .text-slate-300 { color: #334155 !important; }
-.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0B0F14; }
-.dark .app-navy .bg-rafiqi-surface-dark { background-color: #1A232E; }
+:root:not(.dark) .tool-auto.bg-rafiqi-bg-dark { background-color: #F4F1EA; color: #0C0C0F; }
+:root:not(.dark) .tool-auto .bg-rafiqi-bg-dark\/95, :root:not(.dark) .tool-auto .bg-rafiqi-surface-dark { background-color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .border-rafiqi-border-dark\/60, :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/50 { border-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .text-[#D6D3CB] { color: #1A1A1F !important; }
+.dark .app-navy .bg-rafiqi-bg-dark { background-color: #0C0C0F; }
+.dark .app-navy .bg-rafiqi-surface-dark { background-color: #141419; }
 
 /* --- Light theme: the navy surfaces used across the accessible suites -------
    Those cards hard-code navy hexes, so in Light they stayed dark while their
    text flipped to dark: dark-on-dark. Map the surfaces, text and borders used
    by the home, section, settings and admin pages to light equivalents. */
-:root:not(.dark) .bg-\[\#112C4F\],
-:root:not(.dark) .bg-\[\#17355C\],
-:root:not(.dark) .bg-\[\#17355C\]\/60,
-:root:not(.dark) .bg-\[\#0D2542\],
-:root:not(.dark) .bg-\[\#082344\] {
-  background-color: #FFFFFF !important;
+:root:not(.dark) .bg-\[\#1A1A1F\],
+:root:not(.dark) .bg-\[\#1A1A1F\],
+:root:not(.dark) .bg-\[\#1A1A1F\]\/60,
+:root:not(.dark) .bg-\[\#141419\],
+:root:not(.dark) .bg-\[\#0C0C0F\] {
+  background-color: #C9A227 !important;
 }
 
-:root:not(.dark) .bg-\[\#0A2342\],
-:root:not(.dark) .bg-\[\#112C4F\]\/60 {
-  background-color: #F8FAFC !important;
+:root:not(.dark) .bg-\[\#0C0C0F\],
+:root:not(.dark) .bg-\[\#1A1A1F\]\/60 {
+  background-color: #F4F1EA !important;
 }
 
-:root:not(.dark) .border-\[\#24476F\],
-:root:not(.dark) .border-\[\#16395E\],
-:root:not(.dark) .border-\[\#24476F\]\/50,
-:root:not(.dark) .border-\[\#24476F\]\/40 {
-  border-color: #DCE7F3 !important;
+:root:not(.dark) .border-\[\#232327\],
+:root:not(.dark) .border-\[\#1A1A1F\],
+:root:not(.dark) .border-\[\#232327\]\/50,
+:root:not(.dark) .border-\[\#232327\]\/40 {
+  border-color: #E6E1D6 !important;
 }
 
-:root:not(.dark) .text-\[\#F8FAFC\],
-:root:not(.dark) .text-\[\#CBD5E1\],
-:root:not(.dark) .text-\[\#94A3B8\],
-:root:not(.dark) .text-\[\#A9C4DD\],
-:root:not(.dark) .text-\[\#64748B\] {
-  color: #0F172A !important;
+:root:not(.dark) .text-\[\#F4F1EA\],
+:root:not(.dark) .text-\[\#D6D3CB\],
+:root:not(.dark) .text-\[\#A7A7AD\],
+:root:not(.dark) .text-\[\#A7A7AD\],
+:root:not(.dark) .text-\[\#6E6E75\] {
+  color: #0C0C0F !important;
 }
 
-:root:not(.dark) .text-\[\#4B9FE1\] {
-  color: #1769AA !important;
+:root:not(.dark) .text-\[\#E4C766\] {
+  color: #C9A227 !important;
 }
 
 /* Light theme: white text on the pale reading-controls bar (page counter, arrows) was invisible. */
-.tool-light .bg-\[\#0D2542\] .text-white:not([class*="bg-"]),
-.tool-light button.bg-\[\#112C4F\].text-white,
-:root:not(.dark) .tool-auto .bg-\[\#0D2542\] .text-white:not([class*="bg-"]),
-:root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { color: #0F172A !important; }
-.tool-light button.bg-\[\#112C4F\].text-white,
-:root:not(.dark) .tool-auto button.bg-\[\#112C4F\].text-white { border: 1px solid #CBD5E1; }
+.tool-light .bg-\[\#141419\] .text-white:not([class*="bg-"]),
+.tool-light button.bg-\[\#1A1A1F\].text-white,
+:root:not(.dark) .tool-auto .bg-\[\#141419\] .text-white:not([class*="bg-"]),
+:root:not(.dark) .tool-auto button.bg-\[\#1A1A1F\].text-white { color: #0C0C0F !important; }
+.tool-light button.bg-\[\#1A1A1F\].text-white,
+:root:not(.dark) .tool-auto button.bg-\[\#1A1A1F\].text-white { border: 1px solid #D6D3CB; }
 
-/* Light theme: productivity-style fields (text-[#F8FAFC] on a navy fill) kept a pale border and looked like loose text. */
-:root:not(.dark) .tool-auto input.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-auto select.text-\[\#F8FAFC\],
-:root:not(.dark) .tool-light input.text-\[\#F8FAFC\], :root:not(.dark) .tool-light textarea.text-\[\#F8FAFC\], :root:not(.dark) .tool-light select.text-\[\#F8FAFC\] {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
+/* Light theme: productivity-style fields (text-[#F4F1EA] on a navy fill) kept a pale border and looked like loose text. */
+:root:not(.dark) .tool-auto input.text-\[\#F4F1EA\], :root:not(.dark) .tool-auto textarea.text-\[\#F4F1EA\], :root:not(.dark) .tool-auto select.text-\[\#F4F1EA\],
+:root:not(.dark) .tool-light input.text-\[\#F4F1EA\], :root:not(.dark) .tool-light textarea.text-\[\#F4F1EA\], :root:not(.dark) .tool-light select.text-\[\#F4F1EA\] {
+  color: #0C0C0F !important; background-color: #C9A227 !important; border: 1px solid #E4C766 !important;
 }
 /* Light theme: text boxes with white text and a dark border were flat and invisible. */
 .tool-light input.text-white, .tool-light textarea.text-white, .tool-light select.text-white,
 :root:not(.dark) .tool-auto input.text-white, :root:not(.dark) .tool-auto textarea.text-white, :root:not(.dark) .tool-auto select.text-white {
-  color: #0F172A !important; background-color: #FFFFFF !important; border: 1px solid #8294AD !important;
+  color: #0C0C0F !important; background-color: #C9A227 !important; border: 1px solid #E4C766 !important;
 }
 .tool-light input::placeholder, .tool-light textarea::placeholder,
-:root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #475569 !important; opacity: 1; }
+:root:not(.dark) .tool-auto input::placeholder, :root:not(.dark) .tool-auto textarea::placeholder { color: #232327 !important; opacity: 1; }
 
 /* ── Admin Hub light theme ───────────────────────────────────────────────
    The Admin Hub is written with a fixed navy palette. In light mode its root
    gets .admin-light and these rules map each navy token to the site's
    one-blue light palette (white and pale blue surfaces, dark readable text). */
-.admin-light { color-scheme: light; background-color: #F5F9FD !important; color: #0F172A; }
-.admin-light .bg-\[\#0A2342\],
-.admin-light .bg-\[\#0A2342\]\/80,
-.admin-light .bg-\[\#0A2342\]\/60 { background-color: #F5F9FD !important; }
-.admin-light .bg-\[\#082344\],
-.admin-light .bg-\[\#082344\]\/70,
-.admin-light .bg-\[\#082344\]\/90,
-.admin-light .bg-\[\#082344\]\/95,
-.admin-light .bg-\[\#080409\],
-.admin-light .bg-\[\#0E0610\],
-.admin-light .bg-\[\#0E0610\]\/95 { background-color: #FFFFFF !important; }
-.admin-light .bg-\[\#0D2542\],
-.admin-light .bg-\[\#0D2542\]\/70,
-.admin-light .bg-\[\#150917\]\/40,
-.admin-light .bg-\[\#16395E\]\/30,
-.admin-light .bg-\[\#16395E\]\/40,
-.admin-light .bg-\[\#16395E\]\/60 { background-color: #EAF4FC !important; }
-.admin-light .bg-\[\#4A1224\]\/30,
-.admin-light .bg-\[\#4A1224\]\/40 { background-color: #FDF1F2 !important; }
-.admin-light .bg-slate-700,
-.admin-light .bg-slate-800,
-.admin-light .bg-slate-800\/20,
-.admin-light .bg-slate-800\/30,
-.admin-light .bg-slate-800\/40,
-.admin-light .bg-slate-800\/50,
-.admin-light .bg-slate-800\/60,
-.admin-light .bg-slate-800\/80,
-.admin-light .bg-slate-800\/90,
-.admin-light .hover\:bg-slate-800:hover,
-.admin-light .hover\:bg-slate-800\/50:hover,
-.admin-light .hover\:bg-slate-800\/60:hover,
-.admin-light .hover\:bg-slate-800\/40:hover,
-.admin-light .hover\:bg-slate-800\/90:hover { background-color: #E1ECF7 !important; }
-.admin-light .border-\[\#16395E\],
-.admin-light .border-\[\#16395E\]\/50,
-.admin-light .border-\[\#16395E\]\/60,
-.admin-light .border-\[\#16395E\]\/50\/70,
-.admin-light .border-slate-600,
-.admin-light .border-slate-700,
-.admin-light .border-slate-800,
-.admin-light .border-slate-900 { border-color: #CBDCEC !important; }
-.admin-light .border-\[\#4A1224\]\/50,
-.admin-light .border-\[\#4A1224\]\/60 { border-color: #F3C6CC !important; }
-.admin-light .divide-slate-800\/60 > :not(:last-child) { border-color: #DCE7F3 !important; }
+.admin-light { color-scheme: light; background-color: #F4F1EA !important; color: #0C0C0F; }
+.admin-light .bg-\[\#0C0C0F\],
+.admin-light .bg-\[\#0C0C0F\]\/80,
+.admin-light .bg-\[\#0C0C0F\]\/60 { background-color: #F4F1EA !important; }
+.admin-light .bg-\[\#0C0C0F\],
+.admin-light .bg-\[\#0C0C0F\]\/70,
+.admin-light .bg-\[\#0C0C0F\]\/90,
+.admin-light .bg-\[\#0C0C0F\]\/95,
+.admin-light .bg-\[\#08080A\],
+.admin-light .bg-\[\#08080A\],
+.admin-light .bg-\[\#08080A\]\/95 { background-color: #C9A227 !important; }
+.admin-light .bg-\[\#141419\],
+.admin-light .bg-\[\#141419\]\/70,
+.admin-light .bg-\[\#08080A\]\/40,
+.admin-light .bg-\[\#1A1A1F\]\/30,
+.admin-light .bg-\[\#1A1A1F\]\/40,
+.admin-light .bg-\[\#1A1A1F\]\/60 { background-color: #F3ECDA !important; }
+.admin-light .bg-\[\#2A1216\]\/30,
+.admin-light .bg-\[\#2A1216\]\/40 { background-color: #FDF1F2 !important; }
+.admin-light .bg-[#1A1A1F],
+.admin-light .bg-[#141419],
+.admin-light .bg-[#141419]\/20,
+.admin-light .bg-[#141419]\/30,
+.admin-light .bg-[#141419]\/40,
+.admin-light .bg-[#141419]\/50,
+.admin-light .bg-[#141419]\/60,
+.admin-light .bg-[#141419]\/80,
+.admin-light .bg-[#141419]\/90,
+.admin-light .hover\:bg-[#141419]:hover,
+.admin-light .hover\:bg-[#141419]\/50:hover,
+.admin-light .hover\:bg-[#141419]\/60:hover,
+.admin-light .hover\:bg-[#141419]\/40:hover,
+.admin-light .hover\:bg-[#141419]\/90:hover { background-color: #E4C766 !important; }
+.admin-light .border-\[\#1A1A1F\],
+.admin-light .border-\[\#1A1A1F\]\/50,
+.admin-light .border-\[\#1A1A1F\]\/60,
+.admin-light .border-\[\#1A1A1F\]\/50\/70,
+.admin-light .border-[#232327],
+.admin-light .border-[#232327],
+.admin-light .border-[#232327],
+.admin-light .border-[#232327] { border-color: #E4C766 !important; }
+.admin-light .border-\[\#2A1216\]\/50,
+.admin-light .border-\[\#2A1216\]\/60 { border-color: #F3C6CC !important; }
+.admin-light .border-[#232327]\/60 > :not(:last-child) { border-color: #E6E1D6 !important; }
 .admin-light .text-white,
 .admin-light .hover\:text-white:hover,
-.admin-light .hover\:text-slate-100:hover { color: #0F172A !important; }
-.admin-light .text-slate-100,
-.admin-light .text-slate-200 { color: #1E293B !important; }
-.admin-light .text-slate-300,
-.admin-light .text-slate-400,
-.admin-light .text-slate-500 { color: #475569 !important; }
-.admin-light .text-\[\#38BDF8\],
-.admin-light .text-sky-300,
-.admin-light .text-sky-400 { color: #075985 !important; }
-.admin-light .text-\[\#00AEB8\],
-.admin-light .text-cyan-300,
-.admin-light .text-cyan-400 { color: #0E7490 !important; }
-.admin-light .text-\[\#4B9FE1\] { color: #1769AA !important; }
-.admin-light .text-emerald-300,
-.admin-light .text-emerald-400 { color: #047857 !important; }
-.admin-light .text-rose-300,
-.admin-light .text-rose-400 { color: #BE123C !important; }
-.admin-light .text-indigo-300,
-.admin-light .text-indigo-400 { color: #3730A3 !important; }
-.admin-light .text-amber-300,
-.admin-light .text-amber-400 { color: #92400E !important; }
+.admin-light .hover\:text-[#F4F1EA]:hover { color: #0C0C0F !important; }
+.admin-light .text-[#F4F1EA],
+.admin-light .text-[#D6D3CB] { color: #1A1A1F !important; }
+.admin-light .text-[#D6D3CB],
+.admin-light .text-[#A7A7AD],
+.admin-light .text-[#6E6E75] { color: #232327 !important; }
+.admin-light .text-\[\#E4C766\],
+.admin-light .text-[#E4C766],
+.admin-light .text-[#E4C766] { color: #1A1A1F !important; }
+.admin-light .text-\[\#232327\],
+.admin-light .text-[#E4C766],
+.admin-light .text-[#E4C766] { color: #232327 !important; }
+.admin-light .text-\[\#E4C766\] { color: #C9A227 !important; }
+.admin-light .text-[#E4C766],
+.admin-light .text-[#E4C766] { color: #1A1A1F !important; }
+.admin-light .text-[#E58F99],
+.admin-light .text-[#E58F99] { color: #BE123C !important; }
+.admin-light .text-[#E4C766],
+.admin-light .text-[#E4C766] { color: #B08F1F !important; }
+.admin-light .text-[#E4C766],
+.admin-light .text-[#E4C766] { color: #92400E !important; }
 .admin-light input,
 .admin-light textarea,
-.admin-light select { color: #0F172A; }
-.admin-light .placeholder\:text-slate-500::placeholder { color: #64748B !important; }
+.admin-light select { color: #0C0C0F; }
+.admin-light .placeholder\:text-[#6E6E75]::placeholder { color: #6E6E75 !important; }
 /* Solid colored buttons and tabs keep white text */
-.admin-light .bg-rose-500.text-white, .admin-light .bg-rose-600.text-white,
-.admin-light .bg-indigo-600.text-white, .admin-light .bg-emerald-600.text-white,
-.admin-light .bg-cyan-600.text-white, .admin-light .bg-\[\#1769AA\].text-white,
-.admin-light .bg-\[\#00AEB8\].text-white, .admin-light .bg-sky-600.text-white,
-.admin-light .bg-emerald-500.text-white, .admin-light .bg-red-600.text-white {
-  color: #FFFFFF !important;
+.admin-light .bg-[#C43D4D].text-white, .admin-light .bg-[#C43D4D].text-white,
+.admin-light .bg-[#C9A227].text-white, .admin-light .bg-[#C9A227].text-white,
+.admin-light .bg-[#C9A227].text-white, .admin-light .bg-\[\#C9A227\].text-white,
+.admin-light .bg-\[\#232327\].text-white, .admin-light .bg-[#C9A227].text-white,
+.admin-light .bg-[#C9A227].text-white, .admin-light .bg-[#C43D4D].text-white {
+  color: #C9A227 !important;
 }
-.admin-light .bg-rose-500\/40.text-white { color: #9F1239 !important; }
+.admin-light .bg-[#C43D4D]\/40.text-white { color: #9F1239 !important; }
 
 /* Admin Hub: never scroll sideways on phones. Tables stack as cards, code blocks wrap. */
 @media (max-width: 767px) {
@@ -1468,44 +1468,44 @@ html.high-contrast button:focus-visible {
 }
 
 /* Admin Hub light: gradients and near-black surfaces become the one-blue light palette */
-.admin-light .bg-gradient-to-r.from-sky-400,
-.admin-light .bg-gradient-to-r.via-\[\#1769AA\],
-.admin-light .bg-gradient-to-r.via-\[\#00AEB8\],
-.admin-light .bg-gradient-to-r.via-\[\#38BDF8\] { background-image: none !important; background-color: #1769AA !important; color: #FFFFFF !important; }
+.admin-light .bg-gradient-to-r.from-[#C9A227],
+.admin-light .bg-gradient-to-r.via-\[\#C9A227\],
+.admin-light .bg-gradient-to-r.via-\[\#232327\],
+.admin-light .bg-gradient-to-r.via-\[\#E4C766\] { background-image: none !important; background-color: #C9A227 !important; color: #C9A227 !important; }
 .admin-light [class*="from-slate-9"],
-.admin-light [class*="from-emerald-950"],
-.admin-light [class*="from-indigo-950"],
-.admin-light [class*="from-rose-950"] { background-image: none !important; background-color: #FFFFFF !important; }
-.admin-light .bg-slate-900, .admin-light .bg-slate-950,
-.admin-light .bg-slate-900\/60, .admin-light .bg-slate-900\/80, .admin-light .bg-slate-950\/50 { background-color: #F1F5F9 !important; }
-.admin-light [class*="bg-indigo-950"], .admin-light [class*="bg-emerald-950"], .admin-light [class*="bg-rose-950"], .admin-light [class*="bg-sky-950"] { background-color: #EAF4FC !important; }
-.admin-light .text-purple-300, .admin-light .text-purple-400, .admin-light .text-violet-300, .admin-light .text-violet-400, .admin-light .text-fuchsia-300, .admin-light .text-fuchsia-400 { color: #6B21A8 !important; }
-.admin-light .bg-indigo-500.text-slate-950 { color: #FFFFFF !important; }
+.admin-light [class*="from-[#C9A227]"],
+.admin-light [class*="from-[#C9A227]"],
+.admin-light [class*="from-[#C43D4D]"] { background-image: none !important; background-color: #C9A227 !important; }
+.admin-light .bg-[#0C0C0F], .admin-light .bg-[#0C0C0F],
+.admin-light .bg-[#0C0C0F]\/60, .admin-light .bg-[#0C0C0F]\/80, .admin-light .bg-[#0C0C0F]\/50 { background-color: #E4C766 !important; }
+.admin-light [class*="bg-[#141419]"], .admin-light [class*="bg-[#141419]"], .admin-light [class*="bg-[#C43D4D]"], .admin-light [class*="bg-[#141419]"] { background-color: #F3ECDA !important; }
+.admin-light .text-[#E4C766], .admin-light .text-[#E4C766], .admin-light .text-[#E4C766], .admin-light .text-[#E4C766], .admin-light .text-[#E4C766], .admin-light .text-[#E4C766] { color: #232327 !important; }
+.admin-light .bg-[#C9A227].text-[#08080A] { color: #C9A227 !important; }
 
 /* No sideways scrolling: long words, URLs and pre-wrapped text break instead of widening the page. */
 .whitespace-pre-wrap, .whitespace-pre-line { overflow-wrap: anywhere; }
 
 /* Admin Hub light: any remaining dark wine/near-black surface, at any opacity */
-.admin-light [class*="bg-[#080409"], .admin-light [class*="bg-[#0E0610"], .admin-light [class*="bg-[#150917"], .admin-light [class*="bg-[#0A2342"], .admin-light [class*="bg-[#082344"] { background-color: #FFFFFF !important; }
-.admin-light [class*="bg-[#4A1224"], .admin-light [class*="bg-[#16395E"], .admin-light [class*="bg-[#0D2542"] { background-color: #EAF4FC !important; }
-.admin-light [class*="border-[#4A1224"], .admin-light [class*="border-[#16395E"] { border-color: #CBDCEC !important; }
-.admin-light [class*="divide-[#4A1224"] > :not(:last-child) { border-color: #DCE7F3 !important; }
-.admin-light [class*="text-[#"][class*="38BDF8"] { color: #075985 !important; }
+.admin-light [class*="bg-[#08080A"], .admin-light [class*="bg-[#08080A"], .admin-light [class*="bg-[#08080A"], .admin-light [class*="bg-[#0C0C0F"], .admin-light [class*="bg-[#0C0C0F"] { background-color: #C9A227 !important; }
+.admin-light [class*="bg-[#2A1216"], .admin-light [class*="bg-[#1A1A1F"], .admin-light [class*="bg-[#141419"] { background-color: #F3ECDA !important; }
+.admin-light [class*="border-[#2A1216"], .admin-light [class*="border-[#1A1A1F"] { border-color: #E4C766 !important; }
+.admin-light [class*="divide-[#2A1216"] > :not(:last-child) { border-color: #E6E1D6 !important; }
+.admin-light [class*="text-[#"][class*="38BDF8"] { color: #1A1A1F !important; }
 
 /* Profile page: faint grey / teal text in the light theme. Colours only. */
-.tool-light .text-\[\#B8C7D9\] { color: #334155 !important; }
-.tool-light .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
-.tool-light .text-\[\#18C6C3\] { color: #0E7490 !important; }
-.tool-light .text-\[\#5BB0F0\] { color: #1769AA !important; }
-:root:not(.dark) .tool-auto .text-\[\#B8C7D9\] { color: #334155 !important; }
-:root:not(.dark) .tool-auto .text-\[\#B8C7D9\]\/70 { color: #475569 !important; }
-:root:not(.dark) .tool-auto .text-\[\#18C6C3\] { color: #0E7490 !important; }
-:root:not(.dark) .tool-auto .text-\[\#5BB0F0\] { color: #1769AA !important; }
+.tool-light .text-\[\#B9B9BE\] { color: #1A1A1F !important; }
+.tool-light .text-\[\#B9B9BE\]\/70 { color: #232327 !important; }
+.tool-light .text-\[\#B08F1F\] { color: #232327 !important; }
+.tool-light .text-\[\#E4C766\] { color: #C9A227 !important; }
+:root:not(.dark) .tool-auto .text-\[\#B9B9BE\] { color: #1A1A1F !important; }
+:root:not(.dark) .tool-auto .text-\[\#B9B9BE\]\/70 { color: #232327 !important; }
+:root:not(.dark) .tool-auto .text-\[\#B08F1F\] { color: #232327 !important; }
+:root:not(.dark) .tool-auto .text-\[\#E4C766\] { color: #C9A227 !important; }
 /* Progress tracks and dark chips on the profile page, light theme. Colours only. */
-.tool-light .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
-:root:not(.dark) .tool-auto .bg-\[\#102C4D\] { background-color: #DCE8F5 !important; }
-.tool-light .donut-track { stroke: #DCE8F5 !important; }
-:root:not(.dark) .tool-auto .donut-track { stroke: #DCE8F5 !important; }
+.tool-light .bg-\[\#1A1A1F\] { background-color: #E4C766 !important; }
+:root:not(.dark) .tool-auto .bg-\[\#1A1A1F\] { background-color: #E4C766 !important; }
+.tool-light .donut-track { stroke: #E4C766 !important; }
+:root:not(.dark) .tool-auto .donut-track { stroke: #E4C766 !important; }
 
 /* ==========================================================================
    DARK THEME "MINIMAL" REFRESH (Esraa's pick, Dec 2026)
@@ -1514,26 +1514,26 @@ html.high-contrast button:focus-visible {
    only - every rule is scoped under html.dark, light theme is untouched.
    ========================================================================== */
 html.dark body { background-image: none !important; }
-html.dark [class*="bg-[#071B33]"],
-html.dark [class*="bg-[#0B131E]"] { background-color: #0B0F14 !important; }
+html.dark [class*="bg-[#0C0C0F]"],
+html.dark [class*="bg-[#08080A]"] { background-color: #0C0C0F !important; }
 html.dark [class*="blur-[140px]"] { display: none !important; }
-html.dark [class*="bg-[#0A2342]"],
-html.dark [class*="bg-[#082344]"],
-html.dark [class*="bg-[#0E2745]"],
-html.dark [class*="bg-[#0D2542]"],
-html.dark [class*="bg-[#092747]"],
-html.dark [class*="bg-[#112C4F]"],
-html.dark [class*="bg-[#16395E]"],
-html.dark [class*="bg-[#17355C]"],
-html.dark [class*="bg-[#102C4D]"] { background-color: #1A232E !important; }
-html.dark [class*="border-[#07558A]"],
-html.dark [class*="border-[#24476F]"],
-html.dark [class*="border-[#16395E]"] { border-color: #33404E !important; }
-html.dark [class*="rounded-3xl"],
-html.dark [class*="rounded-2xl"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 12px 28px rgba(0,0,0,0.50) !important; }
-html.dark [class*="text-[#B9CDE3]"],
-html.dark [class*="text-[#A9C4DD]"],
-html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
+html.dark [class*="bg-[#0C0C0F]"],
+html.dark [class*="bg-[#0C0C0F]"],
+html.dark [class*="bg-[#141419]"],
+html.dark [class*="bg-[#141419]"],
+html.dark [class*="bg-[#0C0C0F]"],
+html.dark [class*="bg-[#1A1A1F]"],
+html.dark [class*="bg-[#1A1A1F]"],
+html.dark [class*="bg-[#1A1A1F]"],
+html.dark [class*="bg-[#1A1A1F]"] { background-color: #141419 !important; }
+html.dark [class*="border-[#B08F1F]"],
+html.dark [class*="border-[#232327]"],
+html.dark [class*="border-[#1A1A1F]"] { border-color: #3A3A40 !important; }
+html.dark [class*="rounded-[16px]"],
+html.dark [class*="rounded-[16px]"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 12px 28px rgba(0,0,0,0.50) !important; }
+html.dark [class*="text-[#B9B9BE]"],
+html.dark [class*="text-[#A7A7AD]"],
+html.dark [class*="text-[#A7A7AD]"] { color: var(--rf-tg-muted) !important; }
 
 /* Variable-based pages (Book Studio, ui kit, Support Center) join the minimal
    dark palette: the rafiqi-* dark tokens flip to the same flat charcoal so no
@@ -1541,19 +1541,19 @@ html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
 /* Book Studio (tool-blue scope) hard-mapped its teal/stone classes to the old
    navy in BOTH themes; in dark those mappings now join the minimal palette.
    Light keeps the original .tool-blue values above. */
-html.dark .tool-blue .bg-rafiqi-bg-dark, html.dark .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0B0F14 !important; }
-html.dark .tool-blue .bg-\[\#0E1416\] { background-color: #0B0F14 !important; }
-html.dark .tool-blue .bg-stone-900, html.dark .tool-blue .bg-stone-900\/40, html.dark .tool-blue .bg-stone-900\/60,
-html.dark .tool-blue .bg-stone-900\/70, html.dark .tool-blue .bg-stone-900\/80 { background-color: #0B0F14 !important; }
-html.dark .tool-blue .bg-stone-800, html.dark .tool-blue .bg-stone-800\/60, html.dark .tool-blue .bg-stone-800\/80,
-html.dark .tool-blue .bg-\[\#121B1E\], html.dark .tool-blue .bg-\[\#162327\] { background-color: #1A232E !important; }
-html.dark .tool-blue .border-stone-800, html.dark .tool-blue .border-stone-700 { border-color: #33404E !important; }
+html.dark .tool-blue .bg-rafiqi-bg-dark, html.dark .tool-blue .bg-rafiqi-bg-dark\/95 { background-color: #0C0C0F !important; }
+html.dark .tool-blue .bg-\[\#0C0C0F\] { background-color: #0C0C0F !important; }
+html.dark .tool-blue .bg-[#0C0C0F], html.dark .tool-blue .bg-[#0C0C0F]\/40, html.dark .tool-blue .bg-[#0C0C0F]\/60,
+html.dark .tool-blue .bg-[#0C0C0F]\/70, html.dark .tool-blue .bg-[#0C0C0F]\/80 { background-color: #0C0C0F !important; }
+html.dark .tool-blue .bg-[#141419], html.dark .tool-blue .bg-[#141419]\/60, html.dark .tool-blue .bg-[#141419]\/80,
+html.dark .tool-blue .bg-\[\#0C0C0F\], html.dark .tool-blue .bg-\[\#141419\] { background-color: #141419 !important; }
+html.dark .tool-blue .border-[#232327], html.dark .tool-blue .border-[#232327] { border-color: #3A3A40 !important; }
 
 html.dark {
-  --color-rafiqi-bg-dark: #0B0F14;
-  --color-rafiqi-surface-dark: #1A232E;
-  --color-rafiqi-surface-elevated: #1F2933;
-  --color-rafiqi-border-dark: #33404E;
+  --color-rafiqi-bg-dark: #0C0C0F;
+  --color-rafiqi-surface-dark: #141419;
+  --color-rafiqi-surface-elevated: #141419;
+  --color-rafiqi-border-dark: #3A3A40;
 }
 
 /* Uniform comfortable control size app-wide (48px minimum for buttons and inputs).
@@ -1575,25 +1575,25 @@ textarea:not(.vision-ref *) {
    Cards, rows and sample boxes: a clear but gentle outline instead of the
    near-white stone/slate/blue-200 borders that vanished on white. Dark theme
    keeps its own rules. The visual assistant page (.vision-ref) is untouched. */
-:root:not(.dark) .border.border-stone-200:not(.vision-ref *),
-:root:not(.dark) .border.border-slate-200:not(.vision-ref *),
-:root:not(.dark) .border.border-gray-200:not(.vision-ref *),
-:root:not(.dark) .border.border-blue-200:not(.vision-ref *),
-:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
-:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
-:root:not(.dark) .border[class*="border-[#1769AA]/"]:not(.vision-ref *),
-:root:not(.dark) .border[class*="border-[#24476F]"]:not(.vision-ref *),
-:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) {
-  border-color: #B4C3D6 !important;
+:root:not(.dark) .border.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border.border-[#C9A227]/40:not(.vision-ref *),
+:root:not(.dark) .border-2.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border-2.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#C9A227]/"]:not(.vision-ref *),
+:root:not(.dark) .border[class*="border-[#232327]"]:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#232327]"]:not(.vision-ref *) {
+  border-color: #E4C766 !important;
 }
-:root:not(.dark) .border-2.border-slate-300:not(.vision-ref *),
-:root:not(.dark) .border-2.border-slate-200:not(.vision-ref *),
-:root:not(.dark) .border-2[class*="border-[#24476F]"]:not(.vision-ref *) { border-width: 1px !important; }
+:root:not(.dark) .border-2.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border-2.border-[#232327]:not(.vision-ref *),
+:root:not(.dark) .border-2[class*="border-[#232327]"]:not(.vision-ref *) { border-width: 1px !important; }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
 select:not(.vision-ref *):focus-visible,
 textarea:not(.vision-ref *):focus-visible {
-  outline: 2px solid #1769AA !important;
+  outline: 2px solid #C9A227 !important;
   outline-offset: 1px !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
@@ -1607,10 +1607,1746 @@ textarea:not(.vision-ref *):focus {
 }
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.vision-ref *):focus-visible,
 .dark select:not(.vision-ref *):focus-visible,
-.dark textarea:not(.vision-ref *):focus-visible { outline-color: #4B9FE1 !important; }
+.dark textarea:not(.vision-ref *):focus-visible { outline-color: #E4C766 !important; }
 
 /* Chat composer: the card owns the border and focus state; the text field itself is borderless. */
 #chat-composer, #chat-composer:focus, #chat-composer:focus-visible {
   border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
 }
-:root:not(.dark) #chat-composer { color: #0F172A !important; }
+:root:not(.dark) #chat-composer { color: #0C0C0F !important; }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REFERENCE SURFACE LANGUAGE (Esraa, Dec 2026: «بص الابيض هنا حلو ازاي»)
+
+   One definition for the whole app, so screens cannot drift:
+   - pure white cards on the app's tinted page (#F4F1EA), never grey;
+   - separation from a soft drop shadow and a large radius, not from a drawn
+     border — the hairline below exists only to keep the edge crisp on cheap
+     phone screens;
+   - sky blue (#232327) as the accent on interactive things, never as body text.
+   Dark keeps the same hierarchy with the shadow removed and a real border.
+
+   .rf-card is the surface new code should use. The rule after it upgrades the
+   app's existing inline card recipe (white + border + large radius) so the
+   screens that were written before this language inherit it without a
+   screen-by-screen rewrite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --rf-surface-page: #F4F1EA;
+  --rf-surface-card: #C9A227;
+  /* The card floats on its shadow; the line only belongs to the surface
+     (Esraa, Dec 2026: «حاسه أنه بوكس والحواف لون مختلف»). #E4C766 read as a drawn
+     outline in a foreign colour, so the edge is back in the surface family and
+     the separation is carried by a contact + ambient shadow pair that is tight
+     enough to register at laptop size. If it ever reads flat again, the answer
+     is a stronger shadow, never a darker line. */
+  --rf-surface-hairline: #E4C766;
+  --rf-surface-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 10px 24px -12px rgba(12, 12, 15, 0.18);
+  --rf-radius-card: 24px;
+  --rf-accent: #232327;
+  --rf-accent-strong: #232327;
+}
+
+.rf-card {
+  background-color: var(--rf-surface-card);
+  /* No drawn edge (Esraa, Dec 2026: «لسه الحواف موجوده»). Transparent rather than
+     width 0 so the box does not shift by a pixel when a component also declares a
+     border. Separation is the surface and the shadow, nothing else. */
+  border: 1px solid transparent;
+  border-radius: var(--rf-radius-card);
+  box-shadow: var(--rf-surface-shadow);
+}
+
+.dark .rf-card {
+  background-color: #1A1A1F;
+  border-color: #232327;
+  border-radius: var(--rf-radius-card);
+  box-shadow: none;
+}
+
+/* The app's existing card recipe: a white surface that also declares a border
+   and a large radius. Inputs and buttons in this codebase use rounded-xl, so
+   they are deliberately not matched. Light theme only; dark keeps its borders. */
+:root:not(.dark) .bg-white.rounded-2xl.border,
+:root:not(.dark) .bg-white.rounded-3xl.border,
+:root:not(.dark) .bg-white\/95.rounded-2xl.border,
+:root:not(.dark) .bg-white\/95.rounded-3xl.border {
+  border-color: transparent !important;
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
+
+/* Second pass: the surfaces that were not white to begin with.
+   - Cards that build their surface from slate-50/slate-100 instead of white.
+   - Cards that hard-code a navy token; the light adapter already rewrites those
+     backgrounds to white, so here they only need the same radius and shadow to
+     read as the same system.
+   Radius and shadow only; backgrounds and text stay where they are. */
+:root:not(.dark) :is(.bg-[#F4F1EA], .bg-[#F4F1EA]).rounded-2xl.border,
+:root:not(.dark) :is(.bg-[#F4F1EA], .bg-[#F4F1EA]).rounded-3xl.border {
+  border-color: transparent !important;
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
+
+:root:not(.dark) :is(.bg-\[\#1A1A1F\], .bg-\[\#1A1A1F\], .bg-\[\#141419\], .bg-\[\#141419\]).rounded-2xl,
+:root:not(.dark) :is(.bg-\[\#1A1A1F\], .bg-\[\#1A1A1F\], .bg-\[\#141419\], .bg-\[\#141419\]).rounded-3xl {
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: var(--rf-surface-shadow) !important;
+}
+
+/* Dialogs: same language. */
+:root:not(.dark) [role="dialog"].rounded-2xl,
+:root:not(.dark) [role="dialog"].rounded-3xl {
+  border-radius: var(--rf-radius-card) !important;
+  box-shadow: 0 24px 60px -28px rgba(12, 12, 15, 0.45) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TELEGRAM DARK PALETTE (Esraa, Dec 2026: «خليه لون التليجرام»)
+
+   page #141419 · raised card #1A1A1F · inset #0C0C0F · selected #232327
+   accent #E4C766 · primary text #C9A227 · muted #B08F1F (lifted to #E4C766 —
+   Telegram's own grey is 4.26:1 on the page and 3.64:1 on a card, both under
+   the 4.5:1 body floor).
+
+   The components still write the old navy tokens, so this block maps them onto
+   the Telegram palette in one place, the same way the light adapter above does.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.dark {
+  --rf-tg-page: #141419;
+  --rf-tg-raised: #08080A;
+  --rf-tg-inset: #0C0C0F;
+  --rf-tg-selected: #232327;
+  --rf-tg-accent: #E4C766;
+  --rf-tg-muted: #E4C766; /* lifted: muted text now sits on the gradient too
+                             (5.24:1 at the darkest stop, 6.05:1 at the lightest) */
+  --rf-tg-border: #1A1A1F;
+}
+
+.dark body,
+.dark #root {
+  background-color: var(--rf-tg-page) !important;
+}
+
+/* page-level navy surfaces -> page */
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#0C0C0F\]\/95,
+.dark .bg-\[\#0C0C0F\]\/85,
+.dark .bg-\[\#0C0C0F\]\/80,
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#08080A\] {
+  background-color: var(--rf-tg-page) !important;
+}
+
+/* raised surfaces -> card */
+.dark .bg-\[\#1A1A1F\],
+.dark .bg-\[\#1A1A1F\]\/95,
+.dark .bg-\[\#1A1A1F\]\/60,
+.dark .bg-\[\#141419\],
+.dark .bg-\[\#141419\],
+.dark .bg-\[\#0C0C0F\] {
+  background-color: var(--rf-tg-raised) !important;
+}
+
+/* hover / selected */
+.dark .bg-\[\#1A1A1F\],
+.dark .bg-\[\#1A1A1F\]\/60 {
+  background-color: var(--rf-tg-selected) !important;
+}
+
+/* inset fields and the header bar */
+.dark .bg-\[\#141419\],
+.dark .bg-\[\#141419\]\/95 {
+  background-color: var(--rf-tg-inset) !important;
+}
+
+.dark .border-\[\#232327\],
+.dark .border-\[\#232327\]\/50,
+.dark .border-\[\#232327\]\/40,
+.dark .border-\[\#1A1A1F\],
+.dark .border-\[\#3A3A40\] {
+  border-color: var(--rf-tg-border) !important;
+}
+
+/* In dark a shadow does almost nothing, so the card is defined by its own value:
+   #08080A on the #141419 page, the way Telegram's own panels sit. The hairline is
+   a tint of the card surface, not a grey line, and exists only so the edge does
+   not go flat. */
+.dark .rf-card {
+  background-color: var(--rf-tg-raised) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* accent: links, active controls, chevrons */
+.dark .text-\[\#E4C766\],
+.dark .text-\[\#E4C766\],
+.dark .text-\[\#D9BE5C\],
+.dark .text-\[\#E4C766\] {
+  color: var(--rf-tg-accent) !important;
+}
+
+/* muted body text, lifted for contrast */
+.dark .text-\[\#A7A7AD\],
+.dark .text-\[\#A7A7AD\] {
+  color: var(--rf-tg-muted) !important;
+}
+
+/* Filled accent buttons keep the app's accent in dark. They used to be repainted
+   Telegram's selected blue (#232327), which is what made every primary button
+   look like a dull, off-palette teal - the camera button measured rgb(43,82,120)
+   on the rendered page. --rf-tg-selected stays for selected rows only. */
+.dark .bg-\[\#B08F1F\],
+.dark .bg-\[\#232327\] {
+  background-color: var(--rf-tg-selected) !important;
+}
+
+/* Removed: the per-page .rf-wash layer. The field is app chrome on <body>
+   now (see ONE PAGE FIELD at the end of this file), so no screen paints its own. */
+
+/* .rf-card-glass is the home page's card class. Its values are declared once,
+   together with .rf-card-surface (see THE ONE CARD SURFACE near the end of this
+   file), so the two names cannot drift into a close match. */
+.rf-card-glass {
+  border-radius: var(--rf-radius-card);
+}
+
+/* Icon tiles and the primary action: #B08F1F -> #E4C766 keeps white text at
+   4.98:1 (blue end) to 5.70:1 (violet end). The lighter #E4C766 -> #E4C766 ramp
+   is for glyphs only, where the floor is 3:1 (3.66:1 at the blue end). */
+.rf-accent-solid {
+  background-image: linear-gradient(135deg, #B08F1F 0%, #E4C766 100%);
+  color: #C9A227;
+}
+
+.rf-accent-glyph {
+  background-image: linear-gradient(135deg, #E4C766 0%, #E4C766 100%);
+  color: #C9A227;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE PAGE FIELD FOR THE WHOLE APP (Esraa, Dec 2026: «المفروض يتبطق عليها كلها»)
+
+   The gradient is app chrome now, not a home-page decoration: it lives on the
+   document with background-attachment: fixed, so every screen — section
+   landings, tool screens, settings, vision, audio/documents — sits on the same
+   continuous field, and it can never end in a band because it is the viewport,
+   not the content.
+
+   Page-colour surfaces are made transparent so nothing paints its own page
+   background on top of the field. Cards and controls keep their own surfaces.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Solid fallback on the document; the gradient itself is the fixed layer below. */
+:root:not(.dark) body,
+:root:not(.dark) body:has(.app-navy) {
+  background-color: #E4C766 !important;
+  background-image: none !important;
+}
+
+.dark body,
+.dark body:has(.app-navy) {
+  background-color: #141419 !important;
+  background-image: none !important;
+}
+
+/* The page field: a fixed decorative layer, not a background on the document.
+   `background-attachment: fixed` is treated as `scroll` by iOS Safari and
+   detaches inside scroll containers, which is exactly the seam that could not be
+   checked. A fixed div behaves the same everywhere, never scrolls, and cannot
+   band at the fold because it is not attached to the content. z-index:-1 keeps
+   it behind every screen; it takes no pointer events and is hidden from AT. */
+/* A real blue -> violet field (Esraa, Dec 2026: «اللون السائح ده»). At 9-10%
+   opacity it was invisible, which is why every attempt read as "not right".
+
+   The stops are the 600 shades rather than the 400/500 ones in the reference:
+   white text sits directly on this field, and white needs the background at
+   L <= 0.183 for 4.5:1. #E4C766 is L 0.236 (3.66:1) and #E4C766 is L 0.185
+   (4.47:1) — both fail. #B08F1F is L 0.153 (5.17:1), #E4C766 is 6.29:1 and
+   #E4C766 is 5.70:1, so the whole ramp clears the floor at its lightest point
+   without a scrim. The two radial blooms are the same colours at 95%, so they
+   cannot lift the luminance above the lightest linear stop. */
+/* Nocturne field (Dec 2026): one near-black field with a single warm bloom at
+   the top. Same layer, same mechanism as before; the blue->violet ramp is gone,
+   because the system has one accent and no gradients. */
+.rf-field,
+.dark .rf-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #08080A;
+  background-image:
+    radial-gradient(78% 30% at 50% 2%, rgba(236, 203, 152, 0.17), rgba(236, 203, 152, 0) 58%),
+    radial-gradient(54% 18% at 50% 10%, rgba(255, 216, 164, 0.08), rgba(8, 8, 10, 0) 70%);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE PAGE IS THE FIELD ON EVERY SCREEN
+   (Esraa, Dec 2026: «طبق نفس الكلام فكل الفاتح» and, for dark, «حلو طبقه كمان
+   عالغامق»)
+
+   Every screen root now carries .rf-field-page instead of a page colour, so the
+   one fixed gradient layer is the page everywhere. Text that lands on it is
+   white; anything that paints its own surface - a card, a panel, an input, a
+   button, a badge, any element carrying a bg- class at all - keeps its own
+   colours, because the text rule below only reaches text with no filled
+   ancestor. That is the whole mechanism: no per-element recolouring, so a card
+   can never end up white-on-white.
+
+   The class is repeated in the selector on purpose: these rules have to outrank
+   the light/tool adapters further up this file, which also use !important.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Field ink follows the field it lands on. The rule below forces ink on text with
+   no filled ancestor, and that ink used to be white in both themes, which painted
+   white on the light field (the Support Center heading was invisible). One token,
+   one place, both themes. */
+:root { --rf-field-ink: #08080A; --rf-field-line: rgba(15, 23, 42, 0.14); }
+:root.dark { --rf-field-ink: #C9A227; --rf-field-line: rgba(255, 255, 255, 0.25); }
+
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--rf-field-ink);
+}
+
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page
+  :where(h1, h2, h3, h4, h5, h6, p, span, label, li, dt, dd, small, strong, em, b, i, a, th, td, time, figcaption, blockquote, legend):not(
+    /* Token boundary, not substring: "selection:bg-[#C9A227]/25" sits on both app
+       roots and contains "bg-" while painting nothing. A substring test matched it
+       and excluded every descendant in the app. */
+    [class*=" bg-"], [class^="bg-"], [class*=" bg-"] *, [class^="bg-"] *,
+    /* surfaces built from this file's own classes rather than a bg- utility */
+    [class*="card"], [class*="card"] *,
+    [class*="btn-"], [class*="btn-"] *,
+    [class*="glass"], [class*="glass"] *,
+    [class*="surface"], [class*="surface"] *,
+    [class*="pill"], [class*="pill"] *,
+    [class*="hero"], [class*="hero"] *,
+    [class*="aurora"], [class*="aurora"] *,
+    [class*="obsidian"], [class*="obsidian"] *,
+    [class*="scan-hl"], [class*="scan-hl"] *
+  ) {
+  color: var(--rf-field-ink) !important;
+}
+
+/* Page-level rules and dividers, same test: only when nothing filled is behind them. */
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page
+  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*=" bg-"] *, [class^="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
+  border-color: var(--rf-field-line) !important;
+}
+
+/* Page-colour surfaces step aside so the field is what you see. */
+:root:not(.dark) #root,
+:root:not(.dark) .app-navy,
+:root:not(.dark) .bg-\[\#E4C766\] {
+  background-color: transparent !important;
+}
+
+.dark #root,
+.dark .app-navy,
+.dark .bg-\[\#141419\],
+.dark .bg-\[\#0C0C0F\] {
+  background-color: transparent !important;
+}
+
+/* The old near-black blocks behind regions (greeting, panels) were page colour
+   in disguise; in dark they read as a black slab. They are the page, so they go. */
+.dark .app-navy .bg-[#F4F1EA],
+.dark .app-navy .bg-bg-main,
+.dark .app-navy .bg-[#F4F1EA],
+.dark .app-navy .bg-\[\#E4C766\],
+.dark .bg-\[\#0C0C0F\],
+.dark .bg-\[\#08080A\] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   APP CHROME BELONGS TO THE PAGE
+   (Esraa: «خلي الشريط اللي فوق بردو نفس الالوان», then «وده» for the drawer)
+
+   The header bar, the sidebar rail and the mobile drawer stop painting their own
+   slab: the field runs through them, text and icons are white, and every control
+   keeps a visible boundary as a translucent surface with a white edge. Accent
+   controls (new chat, active theme button) keep their accent; the destructive
+   action keeps a rose edge instead of a red slab.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome {
+  /* ONE PLACE FOR CHROME INK AND WASHES.
+     These follow the surface the chrome actually paints, not the theme, because
+     the header floats over the field in both themes while the drawer paints its
+     own light surface. The defaults are the field case: white ink 7.7:1 on the
+     light ramp's lightest stop and 11.6:1 on the dark ramp's darkest, with a
+     white edge holding 3.5:1 against the wash it outlines. A chrome that paints
+     a surface re-points every value below at its own ink (see the drawer scope
+     further down); no component sets chrome ink by hand, which is how white ink
+     ended up on a white drawer. */
+  --rf-chrome-ink: #C9A227;
+  --rf-chrome-fill: rgba(12, 12, 15, 0.30);
+  --rf-chrome-line: rgba(255, 255, 255, 0.55);
+  --rf-chrome-active: rgba(12, 12, 15, 0.45);
+  --rf-chrome-active-line: rgba(255, 255, 255, 0.45);
+}
+
+.rf-chrome.rf-chrome.rf-chrome {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome :where(span, p, h1, h2, h3, h4, h5, h6, label, strong, small, time, li, dt, dd):not(
+  [role="menu"] *, [role="listbox"] *,
+  /* A label on a fill keeps that fill's own ink: an accent button, a gradient
+     tile, a red row. Everything else takes the chrome ink from above. */
+  [class*=" bg-[#C9A227]"] *, [class*=" bg-[#B08F1F]"] *, [class*=" bg-rafiqi-primary"] *,
+  [class*=" bg-indigo"] *, [class*=" bg-gradient"] *,
+  [class*=" bg-rose-5"] *, [class*=" bg-rose-6"] *, [class*=" bg-emerald-5"] *
+) {
+  color: var(--rf-chrome-ink) !important;
+}
+
+/* Neutral controls and rows: a boundary you can see, on the page's colours. */
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass)
+  :is(button, a, [role="button"], [role="tab"], select, input, textarea):not(
+    /* A control that is deliberately box-less is not given a box: the account
+       avatar and account row live on the chrome with nothing behind them. */
+    .rf-account-control, .rf-account-control *,
+    [class*="bg-[#C9A227]"], [class*="bg-[#B08F1F]"], [class*="bg-indigo"],
+    [class*="bg-rafiqi-primary"], [class*="bg-primary"], [class*="bg-accent"], [class*="bg-gradient"]
+  ) {
+  background-color: var(--rf-chrome-fill) !important;
+  border-color: var(--rf-chrome-line) !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+/* Slabs inside the chrome (account chip, nav rows, drawers' own cards). */
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass)
+  :is([class*=" bg-[#1A1A1F]"], [class*=" bg-[#141419]"], [class*=" bg-[#1A1A1F]"],
+      [class*=" bg-[#0C0C0F]"], [class*=" bg-white"], [class*=" bg-[#F4F1EA]"]) {
+  background-color: var(--rf-chrome-fill) !important;
+  border-color: var(--rf-chrome-line) !important;
+}
+
+/* The selected conversation row. */
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is([class*="bg-[#C9A227]/20"], [class*="bg-[#C9A227]/10"]) {
+  background-color: var(--rf-chrome-active) !important;
+  border-color: var(--rf-chrome-active-line) !important;
+}
+
+/* Destructive: white label (a red label cannot reach 4.5:1 on a saturated blue
+   field) carried by a rose edge and a rose wash, not a red slab. */
+/* The destructive treatment, decided once: no fill and no slab anywhere. The word
+   carries it, in one restrained red - #B91C1C on the light field and #FCA5A5 on
+   the dark one. */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is(button, a, span)[class*="text-rose"] {
+  /* On the light field a red label cannot reach 4.5:1 (a dark red lands at 1.25),
+     so the destructive control is the same white glass every other control is,
+     with the one restrained red on it: 6.2:1. No maroon slab, no fill of its own. */
+  color: #B91C1C !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is(button, a, span)[class*="text-rose"] {
+  color: #FCA5A5 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HEADER CONTROLS SPEAK THE BODY'S CONTROL LANGUAGE
+   (Esraa: «الزراير اللي فوق تيبيقي زي الباقي»)
+
+   The header itself stays transparent over the field. Only its controls change:
+   they take the same white glass, the same hairline edge, the same soft shadow
+   and the same radius as the cards and buttons in the page body, with the body's
+   ink on top. Accent stays for the active language and the active theme button;
+   the gradient brand tile is left alone.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome-glass {
+  --rf-ctl-glass: rgba(255, 255, 255, 0.94);
+  --rf-ctl-ink: #08080A;
+  --rf-ctl-edge: rgba(15, 23, 42, 0.10);
+  --rf-ctl-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18);
+}
+
+.dark .rf-chrome-glass {
+  --rf-ctl-glass: transparent;
+  --rf-ctl-ink: #F4F1EA;
+  --rf-ctl-edge: rgba(255, 255, 255, 0.12);
+  --rf-ctl-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35);
+}
+
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
+    [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#1A1A1F]"],
+    button[class*="border-[#232327]"], button[class*="border-[#232327]"],
+    button[class*="rounded-[12px]"][class*="border"], button[class*="rounded-full"][class*="border"]
+  ):not([class*="bg-[#C9A227]"], [class*="bg-gradient"],
+    /* The menu button and the account initial are bare on the chrome: she has asked
+       for the initial to be unboxed three times, and a `border-0` class still
+       contains "border", so the substring match was painting them a slab. */
+    .rf-account-control, .rf-account-control *,
+    .rf-chrome-bare, .rf-chrome-bare *) {
+  background-color: var(--rf-ctl-glass) !important;
+  border-color: var(--rf-ctl-edge) !important;
+  box-shadow: var(--rf-ctl-shadow) !important;
+  color: var(--rf-ctl-ink) !important;
+}
+
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
+    [class*=" bg-[#F4F1EA]"], [class*=" bg-white"], [class*=" bg-[#1A1A1F]"],
+    button[class*="border-[#232327]"], button[class*="border-[#232327]"],
+    button[class*="rounded-[12px]"][class*="border"], button[class*="rounded-full"][class*="border"]
+  ) :where(span, p, strong, small, kbd, svg, time, label):not([class*="bg-[#C9A227]"] *) {
+  color: var(--rf-ctl-ink) !important;
+}
+
+/* The destructive action keeps the body's glass and takes a rose ink and edge, so
+   it still reads as destructive on a white control. */
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(button, a)[class*="text-rose"] {
+  color: #BE123C !important;
+  border-color: rgba(190, 18, 60, 0.35) !important;
+}
+
+.dark .rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(button, a)[class*="text-rose"] {
+  color: #FECDD3 !important;
+  border-color: rgba(254, 205, 211, 0.40) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A FLOATING SURFACE IS NEVER TRANSPARENT
+   (Esraa: the account menu showed the page's own heading and search box through
+   it.) Dropdowns, menus, popovers and dialogs that live inside the chrome take a
+   solid surface - white in light, the card surface in dark - with the cards'
+   radius and shadow and their own ink. The page and the chrome bars carry the
+   field; nothing that floats above them does.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]),
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([class*="absolute"][class*="shadow"], [class*="absolute"][class*="shadow-"]) {
+  background-color: #C9A227 !important;
+  background-image: none !important;
+  color: #08080A !important;
+  border-color: rgba(12, 12, 15, 0.10) !important;
+  box-shadow: 0 12px 32px -14px rgba(12, 12, 15, 0.35) !important;
+  backdrop-filter: none !important;
+}
+
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]),
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([class*="absolute"][class*="shadow"], [class*="absolute"][class*="shadow-"]) {
+  background-color: #08080A !important;
+  background-image: none !important;
+  color: #F4F1EA !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Items inside a floating surface are rows, not chips: no glass, no shadow. */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]) :is(button, a):not([class*="bg-[#C9A227]"], [class*="bg-rafiqi-primary"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]) :where(span, p, strong, small, kbd, svg, time, label) {
+  color: inherit !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOOL SCREENS: CARDS TAKE THE FIELD, ONE CONTROL LANGUAGE
+   (Esraa, Dec 2026: the audio screen and Book Studio read as a different app -
+   opaque near-black cards on the gradient, a saturated green button, a bright
+   purple button, a muted purple button and a purple badge on one screen.)
+
+   1. In dark, the tool screens' card and panel tokens stop painting an opaque
+      slab and become a dark wash over the field: the card still separates, but
+      it is the page's colour, not another app's.
+   2. Stray hues in tool views resolve to the app's accent; a tinted variant
+      stays a tint instead of becoming a solid brand fill. States differ by
+      weight, not by hue.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.dark .rf-field-page :is(
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"], [class*="bg-[#08080A]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"], [class*="bg-[#141419]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#1A1A1F]"], [class*="bg-[#1A1A1F]"],
+    [class*="bg-[#1A1A1F]"], [class*="bg-[#1A1A1F]"], [class*="bg-[#0C0C0F]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"],
+    [class*="bg-rafiqi-bg-dark"], [class*="bg-rafiqi-surface-dark"]
+  ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *, [role="listbox"], [aria-modal="true"], [aria-modal="true"] *) {
+  /* the home page's card grey, so a box anywhere is the box she likes */
+  background-color: transparent !important;
+  color: #F4F1EA !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* A tinted accent variant stays a tint: the substring match that used to turn
+   bg-[#C9A227]/15 into a solid brand fill is undone here. */
+html.dark [class*="bg-[#C9A227]/15"],
+html.dark [class*="bg-[#C9A227]/10"],
+html.dark [class*="bg-[#C9A227]/20"],
+html.dark [class*="bg-[#C9A227]/25"],
+html.dark [class*="bg-[#C9A227]/30"] {
+  background-color: rgba(201, 162, 39, 0.18) !important;
+}
+
+/* Stray hues in tool views join the app accent. */
+.rf-field-page :is(
+    [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"],
+    [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"],
+    [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"],
+    [class*=" bg-[#C9A227]"], [class*=" bg-[#C9A227]"],
+    [class*=" bg-[#C9A227]"], [class*=" bg-[#141419]"], [class*=" bg-[#C9A227]"]
+  ) {
+  background-color: #C9A227 !important;
+}
+
+.rf-field-page :is(
+    [class*="bg-[#C9A227]/"], [class*="bg-[#C9A227]/"], [class*="bg-[#C9A227]/"],
+    [class*="bg-[#C9A227]/"], [class*="bg-[#C9A227]/"]
+  ) {
+  background-color: rgba(201, 162, 39, 0.18) !important;
+}
+
+/* Stray accent text (the teal link in a tool panel) joins the app accent. */
+html.dark .rf-field-page :is([class*="text-[#E4C766]"], [class*="text-[#C9A227]"], [class*="text-[#C9A227]"], [class*="text-[#1A1A1F]"]) {
+  color: #E4C766 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EVERY SCREEN SCROLLS ONCE (Esraa: the tool screens will not scroll to the
+   bottom, reported twice)
+
+   The shell is a fixed-height box with overflow hidden (App root h-[100dvh]
+   overflow-hidden, then a flex column wrapper, then <main> overflow-hidden), so
+   a screen only scrolls if it is its own scroll container. The screens that
+   worked already carried overflow-y-auto; the workspace views, Audio & Documents
+   and Book Studio did not, so their tail was clipped by <main>.
+
+   Screens whose root is overflow-hidden on purpose (the chat shell, the
+   disability shell with its own inner scroller) are left alone: making those a
+   scroller too would give two nested scrollers and a gesture that fights itself.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* The Voice control pill floats over the bottom of the viewport, so a screen that
+   now scrolls must end above it: 56px pill + 12px inset + safe area, plus room. */
+@media (max-width: 767px) {
+  .rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD IS ONE PLANE, HOWEVER DEEP THE COMPONENTS NEST
+   (Esraa: the Social Image Descriptor card stacks two more dark fills inside
+   itself.) A filled element sitting inside another element that carries the same
+   fill steps aside, so the outermost one owns the surface. Done per token, not
+   with one generic rule, so a deliberate inner accent panel is not flattened.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page [class*="bg-[#1A1A1F]"] [class*="bg-[#1A1A1F]"],
+.rf-field-page [class*="bg-[#141419]"] [class*="bg-[#141419]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#1A1A1F]"] [class*="bg-[#1A1A1F]"],
+.rf-field-page [class*="bg-[#1A1A1F]"] [class*="bg-[#1A1A1F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#1A1A1F]"] [class*="bg-[#1A1A1F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-[#0C0C0F]"] [class*="bg-[#0C0C0F]"],
+.rf-field-page [class*="bg-rafiqi-surface-dark"] [class*="bg-rafiqi-surface-dark"],
+.rf-field-page [class*="bg-rafiqi-bg-dark"] [class*="bg-rafiqi-bg-dark"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
+/* No drawn borders on cards and panels: a surface separates by its fill and its
+   shadow, not by an outline. Controls keep their own edges - they need them. */
+.rf-field-page :is([class*="rounded-[16px]"], [class*="rounded-[16px]"], [class*="rounded-[12px]"]):not(
+  button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"]
+) {
+  border-color: transparent !important;
+}
+
+/* Light theme, same system: the tool screens' panel tokens become the same white
+   glass the cards on the home page use, so light is the same treatment as dark
+   and not a second design. */
+:root:not(.dark) .rf-field-page :is(
+    [class*=" bg-[#1A1A1F]"], [class*=" bg-[#141419]"], [class*=" bg-[#0C0C0F]"],
+    [class*=" bg-[#1A1A1F]"], [class*=" bg-[#1A1A1F]"], [class*=" bg-[#0C0C0F]"],
+    [class*=" bg-[#0C0C0F]"], [class*=" bg-[#0C0C0F]"], [class*=" bg-[#0C0C0F]"]
+  ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *) {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #08080A !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 10px 24px -12px rgba(12, 12, 15, 0.18) !important;
+}
+
+/* Cross-token nesting: the named mismatches where an inner panel uses a
+   different fill from the card it sits in (Communication's privacy notice inside
+   the tool card). The card stays the one plane. */
+.rf-field-page [class*="bg-[#1A1A1F]"] [class*="bg-[#141419]"],
+.rf-field-page [class*="bg-[#141419]"] [class*="bg-[#1A1A1F]"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE ONE CARD SURFACE
+   (Esraa: «المفروض لو بوكس يبقي الرمادي الحلو اللي فالرئيسيه».) Every box takes
+   the home page's card surface: the same white glass in light, the same grey
+   glass in dark, same shadow, own ink. The install banner uses it too, so
+   nothing is a shape without a surface.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* The home page's card class and the alias the tool screens use, in one rule, so
+   their resolved value is the same by construction - fill, shadow and ink.
+   Repeated three times on purpose: the legacy dark adapters further up this file
+   paint panel tokens with !important at a higher specificity. */
+.rf-card-glass.rf-card-glass.rf-card-glass,
+.rf-card-surface.rf-card-surface.rf-card-surface {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  color: #08080A !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 10px 24px -12px rgba(12, 12, 15, 0.18) !important;
+  backdrop-filter: blur(10px);
+}
+
+.dark .rf-card-glass.rf-card-glass.rf-card-glass,
+.dark .rf-card-surface.rf-card-surface.rf-card-surface {
+  background-color: transparent !important;
+  color: #F4F1EA !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+.rf-card-glass :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]),
+.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]) {
+  color: inherit !important;
+}
+
+/* A card is one surface from top to bottom, footer strip included: a layout block
+   inside a card cannot paint a second fill. (Esraa: the section card carried a
+   grey body and a near-black footer.) Controls keep their own fills. */
+.rf-field-page :is([class*="rf-card-glass"], [class*="rf-card"], .rf-card-surface)
+  :is(ul, li, div, section, article, header, footer)[class*="bg-"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NO RULES ACROSS THE PAGE
+   (Esraa: «شوف حل الفواصل دي متبقاش مزعجه» - the hairlines under the header, the
+   screen title bar, the tab row and the card footers read as a stack of strips.)
+
+   Separation comes from spacing and surface, not from a line. A divider survives
+   only where it carries meaning: between two list rows that would otherwise
+   merge (li / tr), and around inputs, where the edge is the control.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(header, nav, section, article, footer, div, ul):is(
+  [class*=" border-t"], [class^="border-t"], [class*=" border-b"], [class^="border-b"]
+),
+.rf-chrome :is(header, nav, section, article, footer, div, ul):is(
+  [class*=" border-t"], [class^="border-t"], [class*=" border-b"], [class^="border-b"]
+) {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CHROME THAT PAINTS A SURFACE OWNS ITS INK
+   (Esraa, light mode: the drawer was white ink on white glass - the brand line,
+   «Home», the chat row and the account name were all unreadable. Dark looked
+   fine, which is why a dark-only review missed it.)
+
+   The header floats over the field, so its default ink stays white. The drawer
+   paints the same white glass the cards use in light, so it re-points the one
+   ink variable at the body's dark ink and its washes at neutral ones. Nothing
+   here names a component: any chrome that paints a surface takes this scope and
+   inherits the fix.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root:not(.dark) [role="dialog"] > .rf-chrome {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  --rf-chrome-ink: #08080A;
+  --rf-chrome-fill: rgba(12, 12, 15, 0.06);
+  --rf-chrome-line: rgba(12, 12, 15, 0.12);
+  --rf-chrome-active: rgba(12, 12, 15, 0.10);
+  --rf-chrome-active-line: rgba(12, 12, 15, 0.18);
+  color: #08080A !important;
+  border-color: rgba(12, 12, 15, 0.10) !important;
+  box-shadow: 0 1px 3px rgba(12, 12, 15, 0.10), 0 10px 24px -12px rgba(12, 12, 15, 0.18) !important;
+}
+
+/* Secondary labels keep a secondary ink on that surface instead of being forced
+   to full strength: #232327 holds 7.5:1 on the white glass. */
+:root:not(.dark) [role="dialog"] > .rf-chrome.rf-chrome.rf-chrome.rf-chrome
+  :where(span, p, small, label, dt, dd, li, time):is(
+    [class*="text-[#A7A7AD]"], [class*="text-[#6E6E75]"], [class*="text-[#6E6E75]"],
+    [class*="text-[#A7A7AD]"], [class*="text-[#6E6E75]"]
+  ) {
+  color: #232327 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SELECTION IS WEIGHT, NOT HUE
+   (Esraa: the selected tab «Reader» was an accent block while its three siblings
+   were dark - «ده متصلحش لي». The same complaint has arrived for the header
+   segments, the Book Studio steps, the template cards and now a tab row, each
+   time as a separate component.)
+
+   So it is one rule, keyed on the ARIA state rather than on a component, and it
+   covers tabs, segments, chips, radios and current-page rows at once: the
+   selected control keeps its siblings' surface, takes the ink of whatever it sits
+   on, and carries the state by weight. No fill, no accent slab, no drawn edge.
+   A new selector inherits this the moment it marks its state properly.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* A card that marks its state is still a card: the tool grid's open tile kept its
+   .rf-card-surface and lost its fill to this rule, so it sat as bare text on the
+   field in both themes. Weight only, surface untouched. */
+.rf-field-page :is(
+  [role="tab"][aria-selected="true"],
+  [role="option"][aria-selected="true"],
+  [role="radio"][aria-checked="true"],
+  [role="switch"][aria-checked="true"],
+  [aria-pressed="true"],
+  [aria-current="page"],
+  [aria-current="step"]
+):not(.rf-card-surface):not(.rf-card-glass) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-weight: 800 !important;
+}
+
+/* A TAB IS NOT A SURFACE
+   (Esraa circled the UNSELECTED tabs on Audio & Documents: «لي اللون ده زي ما
+   هو» - the dark boxes around Reader and Advanced were the same complaint as
+   the accent block on the selected one. A tab sits on the page, it is not a
+   card, and no state gives it a fill.)
+
+   So the whole group goes box-less in every state, and the state is carried by
+   ink alone: the open tab at full strength and weight 800 (rule above), the
+   others at 90% strength and weight 600. 90% is the floor that still clears
+   4.5:1 for white ink on the light field's lightest stop (4.55:1); anything
+   dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
+   its own segmented control keep their design.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface),
+.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+  [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
+):not(.rf-card-surface) {
+  font-weight: 600 !important;
+  opacity: 0.9;
+}
+
+/* The tab row itself is a strip of labels, not a bar: no divider under it either. */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE CARD SURFACE, WHATEVER TOKEN THE PANEL WAS BUILT WITH
+   (Esraa: the six tool cards on Work & Create were visibly darker than the home
+   page's cards. They were not on the card token at all: the panel token mapping
+   above only covered fifteen of the dark navy fills the screens were built with,
+   and the rest fell through to the legacy adapter or to their own opaque colour.)
+
+   So the remaining panel tokens resolve to the same value as .rf-card-surface -
+   the home page's grey at 94%, the same shadow, the home card's ink. Limited to
+   block elements (a div, section, article, form, list) so an accent-filled
+   button or badge keeps its own colour, and to the field so the restored
+   sign-in screen is untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
+    [class*="bg-[#141419]"], [class*="bg-[#141419]"], [class*="bg-[#141419]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#1A1A1F]"], [class*="bg-[#141419]"],
+    [class*="bg-[#141419]"], [class*="bg-[#1A1A1F]"], [class*="bg-[#1A1A1F]"],
+    [class*="bg-[#141419]"], [class*="bg-[#141419]"], [class*="bg-[#141419]"],
+    [class*="bg-[#0C0C0F]"], [class*="bg-[#0C0C0F]"], [class*="bg-[#141419]"],
+    [class*="bg-[#141419]"], [class*="bg-[#1A1A1F]"], [class*="bg-[#0C0C0F]"]
+  ):not(
+    [role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *,
+    [role="listbox"], [aria-modal="true"], [aria-modal="true"] *,
+    [class*="bg-[#C9A227]"], [class*="bg-gradient"]
+  ) {
+  background-color: transparent !important;
+  color: #F4F1EA !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE HEADER, ONE CARD, ONE CONTROL
+   (Esraa pointed at her 9 December build and said «عايزاه حلو زي ده، بس على
+   اللون الجديد». The composition is the one she likes; the colour moves to the
+   card grey, and the boxes she has rejected three times - around the back arrow,
+   the overflow and the account initial - are gone.)
+
+   Nineteen screens each hand-build their own <header>. Normalising every header
+   inside the signed-in shell is what makes them one, without rewriting them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* (Esraa, 15 December: the work screen's title sat in a lighter rounded-[10px] slab -
+   card grey, inset from both edges, with a shadow - while the tutor and the
+   privacy screens sat straight on the field with one hairline under the row.
+   A header is the page, not a card: no fill, no radius, no inset, no shadow, one
+   hairline under it. The shell chrome keeps the transparent treatment above.) */
+.rf-field-page header {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-bottom-color: rgba(15, 23, 42, 0.14) !important;
+  border-radius: 0 !important;
+  margin-inline: 0 !important;
+  margin-block-start: 0 !important;
+  color: #08080A !important;
+  --rf-chrome-ink: #08080A;
+  box-shadow: none !important;
+}
+
+html.dark .rf-field-page header {
+  border-bottom-color: rgba(245, 241, 234, 0.12) !important;
+  color: #F4F1EA !important;
+  --rf-chrome-ink: #F4F1EA;
+}
+
+/* A header's own words take the header's ink. A label that sits on its own fill
+   (an accent action, a gradient tile) keeps that fill's ink. */
+.rf-field-page header :where(h1, h2, h3, h4, h5, p, span, strong, small, label, time, li, dt, dd):not(
+  [class*="bg-[#C9A227]"] *, [class*="bg-[#B08F1F]"] *, [class*="bg-gradient"] *,
+  [class*="bg-rose-5"] *, [class*="bg-rose-6"] *, [class*="bg-emerald-5"] *
+) {
+  color: inherit !important;
+}
+
+/* No control in a header is a box. Ink and weight carry its state. */
+.rf-field-page header :is(button, [role="button"], a, select, input):not(
+  /* Token boundary, not substring: the back button carries "hover:bg-[#C9A227]/20"
+     in its class list, and the substring test read that hover as an accent fill and
+     left the box she has rejected around the back arrow. */
+  .rf-account-control *,
+  [class*=" bg-[#C9A227]"]:not([class*=" bg-transparent"]),
+  [class^="bg-[#C9A227]"]:not([class^="bg-transparent"]),
+  [class*="bg-gradient"]
+),
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a).rf-account-control,
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="bg-white"]:not([class*="bg-[#C9A227]"]),
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="rounded-full"][class*="border"],
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="rounded-[12px]"][class*="border"] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+/* One selection rule: a control that marks its state with ARIA carries it by
+   weight, not by a slab of accent. */
+.rf-field-page :is(
+  [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"],
+  [aria-current="page"], [aria-current="step"]
+):not(.rf-card-surface):not(.rf-card-glass) {
+  font-weight: 800 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD HOLDS CONTENT, NOT ANOTHER FRAMED CARD
+   (Two screens drew a second border and a second radius about 27px inside the
+   first, so the frame read as doubled.)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(.rf-card-surface, .rf-card-glass)
+  :is(div, section, article):is(
+    [class*="rounded-[16px]"][class*="border"],
+    [class*="rounded-[12px]"][class*="border"],
+    [class*="rounded-[16px]"][class*="border"]
+  ):not([class*="bg-"]):not(button):not(a):not([role="group"]):not([role="tablist"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* A bare control's icons take the control's ink. Without this the theme and
+   search glyphs stayed white on the header's white surface in light. */
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a) :is(svg, span, i),
+.rf-field-page header :is(button, [role="button"], a) :is(svg, span, i) {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CARD HOLDS CONTENT, NOT ANOTHER FRAMED CARD
+   (Esraa, twice in one review: the explanation inside the Communication card and
+   the Font Size Scale inside the Accessibility Settings card each drew a second
+   border and a second radius about 27px inside the first, so the frame read as
+   doubled.)
+
+   A framed panel that sits inside a card loses its frame and keeps its padding.
+   Anything that carries its own fill stays: a badge, an accent chip, an inset
+   panel that is a surface in its own right.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(.rf-card-surface, .rf-card-glass)
+  :is(div, section, article):is(
+    [class*="rounded-[16px]"][class*="border"],
+    [class*="rounded-[12px]"][class*="border"],
+    [class*="rounded-[16px]"][class*="border"]
+  ):not([class*="bg-"]):not(button):not(a):not([role="group"]):not([role="tablist"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The glyph itself follows the control's ink. The button's colour was already
+   right; a glyph that carried its own text-white stayed white on the white bar. */
+.rf-chrome.rf-chrome.rf-chrome :is(svg, i),
+.rf-field-page header :is(svg, i) {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+/* The menu and the account initial are bare too - the last two boxes in the
+   icon row, and the initial is the one she has asked about three times. */
+.rf-chrome.rf-chrome.rf-chrome :is(button[aria-label*="navigation menu"], button[aria-label*="menu"], .rf-account-control),
+.rf-chrome.rf-chrome.rf-chrome .rf-account-control * {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Every control in the chrome is bare, without exception, except the ones that
+   deliberately carry the accent (the selected language pill, the search action).
+   The theme glyphs were the last white-on-white survivors because they set their
+   own colour on the button, not on a wrapper the earlier rule could reach. */
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a):not(
+  [class*="bg-[#C9A227]"]:not([class*="bg-transparent"]), [class*="bg-gradient"]
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--rf-chrome-ink) !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a) :is(svg, i, span) {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+/* ==========================================================================
+   NOCTURNE — the app's single visual system (Dec 2026)
+   Near-black field, one champagne accent, one serif idea per screen,
+   no cards, no boxes, no gradients, hairlines only.
+   Everything below is unlayered on purpose: it must beat Tailwind utilities.
+   ========================================================================== */
+
+@theme {
+  /* Nocturne palette — the only colours the product uses. */
+  --color-noc-bg: #08080A;
+  --color-noc-surface: #08080A;
+  --color-noc-surface-2: #0C0C0F;
+  --color-noc-surface-3: #141419;
+  --color-noc-ink: #F8F5EF;
+  --color-noc-ink-2: #A7A7AD;   /* ~9:1 on #08080A */
+  --color-noc-ink-3: #A7A7AD;   /* ~7:1 — secondary floor for low vision */
+  --color-noc-ink-4: #6E6E75;   /* ~5.3:1 — labels only, never body */
+  --color-noc-accent: #E3C08A;
+  --color-noc-accent-press: #CBA76F;
+  --color-noc-accent-soft: rgba(227,192,138,.12);
+  --color-noc-hairline: rgba(245,241,234,.12);
+  --color-noc-hairline-accent: rgba(227,192,138,.42);
+  --color-noc-success: #7FD3A0;
+  --color-noc-danger: #E58F99;
+
+  /* Type */
+  --font-serif: "Instrument Serif", "Amiri", Georgia, serif;
+  --font-serif-ar: "Amiri", "Instrument Serif", Georgia, serif;
+
+  /* Radii — the product has no rounded-[10px] boxes. Only pills and circles. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  /* Elevation — flat. Separation is a hairline, never a shadow. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+}
+
+html { color-scheme: dark; }
+
+body,
+:root:root:root #root {
+  background-color: #08080A !important;
+  color: #F8F5EF !important;
+}
+
+::selection { background: rgba(227,192,138,.26); color: #F8F5EF; }
+
+/* ── The one warm light in the app ─────────────────────────────────────── */
+.noc-bloom { position: relative; isolation: isolate; }
+:root:root:root .noc-bloom::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(78% 30% at 50% 4%, rgba(236,203,152,.17), rgba(236,203,152,0) 58%),
+    radial-gradient(54% 18% at 50% 12%, rgba(255,216,164,.08), rgba(8,8,10,0) 70%);
+}
+
+/* ── Surfaces: the old light/slate palette folds into one dark ladder ──── */
+.bg-white, .bg-white\/95, .bg-white\/80,
+.bg-[#F4F1EA], .bg-[#F4F1EA],
+.bg-bg-card, .bg-bg-main,
+:root:root:root .bg-\[\#E4C766\], .bg-\[\#F4F1EA\], .bg-\[\#C9A227\], .bg-\[\#C9A227\] {
+  background-color: #08080A !important;
+}
+.bg-[#E6E1D6], .bg-\[\#E6E1D6\] { background-color: #0C0C0F !important; }
+.bg-[#E6E1D6] { background-color: #141419 !important; }
+.bg-[#6E6E75], .bg-[#1A1A1F] { background-color: #0C0C0F !important; }
+.bg-[#141419], .bg-[#141419]\/60, .bg-[#141419]\/80, .bg-[#0C0C0F] { background-color: #0C0C0F !important; }
+.bg-[#0C0C0F], .bg-[#0C0C0F], .bg-black { background-color: #08080A !important; }
+
+/* Brand-blue literals fold to surface or accent depending on role */
+.bg-\[\#1A1A1F\], .bg-\[\#1A1A1F\], .bg-\[\#0C0C0F\], .bg-\[\#232327\],
+.bg-\[\#08080A\], .bg-\[\#0C0C0F\], .bg-\[\#0C0C0F\], .bg-\[\#0C0C0F\], .bg-\[\#0C0C0F\],
+.bg-\[\#141419\], .bg-\[\#141419\] { background-color: #0C0C0F !important; }
+
+/* ── Text: two bright tiers, one secondary floor at ~7:1 ──────────────── */
+.text-[#08080A], .text-black, .text-text-main, .text-\[\#141419\], .text-\[\#0C0C0F\] { color: #F8F5EF !important; }
+.text-white { color: #F8F5EF !important; }
+.text-[#1A1A1F], .text-[#3A3A40] { color: #EDE9E1 !important; }
+.text-[#6E6E75], .text-text-muted, .text-\[\#232327\] { color: #A7A7AD !important; }
+.text-[#6E6E75], .text-[#A7A7AD], .text-faint { color: #A7A7AD !important; }
+.text-[#D6D3CB], .text-[#D6D3CB] { color: #D6D0C7 !important; }
+
+/* ── Hairlines, never boxes ───────────────────────────────────────────── */
+.border-[#232327], .border-[#232327], .border-[#232327], .border-[#232327],
+.border-border, .border-border-2, .border-\[\#E6E1D6\], .border-\[\#E4C766\],
+:root:root:root .border-\[\#232327\], .border-white\/10, .border-white\/20 {
+  border-color: rgba(245,241,234,.12) !important;
+}
+.border-[#232327], .border-[#232327], .border-[#232327], .border-[#232327] { border-color: rgba(245,241,234,.16) !important; }
+
+/* ── One accent: every cool hue in the old palette becomes champagne ──── */
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766], .text-[#C9A227],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766],
+.text-primary, .text-accent, .text-rafiqi-primary, .text-rafiqi-indigo, .text-rafiqi-teal,
+:root:root:root .text-\[\#C9A227\], .text-\[\#B08F1F\], .text-\[\#E4C766\], .text-\[\#232327\], .text-\[\#E4C766\] {
+  color: #E3C08A !important;
+}
+
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-[#C9A227], .bg-[#C9A227], .bg-[#C9A227],
+.bg-primary, .bg-accent, .bg-rafiqi-primary, .bg-rafiqi-indigo, .bg-rafiqi-teal,
+.bg-rafiqi-primary-dark, .bg-rafiqi-primary-light, .bg-rafiqi-primary-muted,
+.bg-rafiqi-surface-dark, .bg-rafiqi-surface-elevated, .bg-rafiqi-bg-dark,
+:root:root:root .bg-\[\#C9A227\], .bg-\[\#B08F1F\], .bg-\[\#E4C766\], .bg-\[\#232327\], .bg-\[\#E4C766\] {
+  background-color: #0C0C0F !important;
+  color: #F8F5EF !important;
+}
+
+/* Filled accent buttons: champagne plate, near-black ink on it. */
+.bg-primary.text-white, .bg-accent.text-white, .bg-rafiqi-primary.text-white,
+:root:root:root .bg-\[\#C9A227\].text-white, .bg-[#0C0C0F].text-white {
+  background-color: #E3C08A !important;
+  color: #08080A !important;
+}
+:root:root:root .bg-rafiqi-primary-light, .bg-primary-soft, .bg-accent-soft, .bg-rafiqi-info-light {
+  background-color: rgba(227,192,138,.10) !important;
+  color: #E3C08A !important;
+}
+
+.border-[#C9A227]/40, .border-[#C9A227]/40, .border-[#C9A227]/40, .border-[#C9A227]/40, .border-[#C9A227]/40,
+.border-[#C9A227]/40, .border-[#C9A227]/40, .border-[#C9A227]/40, .border-[#C9A227]/40,
+.border-primary, .border-accent, .border-rafiqi-primary,
+:root:root:root .border-\[\#C9A227\], .border-\[\#B08F1F\] {
+  border-color: rgba(227,192,138,.38) !important;
+}
+
+/* Semantic states stay — an accessibility product cannot hide a failure. */
+.text-[#E4C766], .text-[#E4C766], .text-[#E4C766], .text-rafiqi-success { color: #7FD3A0 !important; }
+.text-[#E58F99], .text-[#E58F99], .text-[#E58F99], .text-[#E58F99], .text-rafiqi-error { color: #E58F99 !important; }
+.bg-[#C9A227], .bg-[#C9A227] { background-color: #7FD3A0 !important; color: #08080A !important; }
+.bg-[#C43D4D], .bg-[#C43D4D], .bg-rafiqi-error { background-color: #E58F99 !important; color: #08080A !important; }
+
+/* ── No gradients anywhere ────────────────────────────────────────────── */
+.bg-gradient-to-r, .bg-gradient-to-l, .bg-gradient-to-t, .bg-gradient-to-b,
+.bg-gradient-to-tr, .bg-gradient-to-tl, .bg-gradient-to-br, .bg-gradient-to-bl,
+.bg-linear-to-r, .bg-linear-to-l, .bg-linear-to-t, .bg-linear-to-b,
+.bg-linear-to-tr, .bg-linear-to-tl, .bg-linear-to-br, .bg-linear-to-bl,
+:root:root:root .bg-radial, .bg-conic {
+  background-image: none !important;
+}
+:root:root:root .rafiqi-aurora-bg {
+  background: #08080A !important;
+  background-image:
+    radial-gradient(78% 30% at 50% 2%, rgba(236,203,152,.16), rgba(236,203,152,0) 58%) !important;
+}
+:root:root:root .rafiqi-burgundy-hero {
+  background: #08080A !important;
+  background-image: radial-gradient(60% 40% at 50% 0%, rgba(236,203,152,.14), rgba(8,8,10,0) 70%) !important;
+}
+
+/* ── Shared surfaces become hairlines, not cards ──────────────────────── */
+.rafiqi-card, .rafiqi-card:hover, .dark .rafiqi-card, .dark .rafiqi-card:hover,
+:root:root:root .obsidian-card, .obsidian-card-interactive, .rf-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:root:root .glass-pill {
+  background: rgba(245,241,234,.04) !important;
+  border: 1px solid rgba(245,241,234,.12) !important;
+  border-radius: 999px !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.rafiqi-glow-primary, .rafiqi-glow-subtle, .rafiqi-glow-accent, .aurora-card-glow { box-shadow: none !important; filter: none !important; }
+
+/* ── Buttons: one hairline pill, one flat row — nothing else ──────────── */
+:root:root:root .rafiqi-btn-primary {
+  background: linear-gradient(180deg, rgba(227,192,138,.10), rgba(227,192,138,.045)) !important;
+  border: 1px solid rgba(227,192,138,.42) !important;
+  border-radius: 999px !important;
+  color: #F3E7D4 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+.rafiqi-btn-primary:hover { background: rgba(227,192,138,.16) !important; border-color: rgba(227,192,138,.62) !important; }
+:root:root:root .rafiqi-btn-secondary {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #A7A7AD !important;
+  box-shadow: none !important;
+}
+.rafiqi-btn-secondary:hover { color: #F8F5EF !important; background: rgba(245,241,234,.04) !important; }
+
+/* ── Nocturne primitives ──────────────────────────────────────────────── */
+:root:root:root .noc-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -.012em;
+  line-height: 1.04;
+  color: #F8F5EF;
+}
+html[dir="rtl"] .noc-display {
+  font-family: var(--font-serif-ar);
+  letter-spacing: normal;
+  line-height: 1.42;
+}
+.noc-display-xl { font-size: 46px; line-height: 1.0; }
+.noc-display-l  { font-size: 36px; line-height: 1.14; }
+.noc-display-m  { font-size: 31px; line-height: 1.2; }
+html[dir="rtl"] .noc-display-xl { font-size: 44px; line-height: 1.42; }
+html[dir="rtl"] .noc-display-l  { font-size: 34px; line-height: 1.45; }
+
+:root:root:root .noc-eyebrow {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .27em;
+  text-transform: uppercase; color: rgba(227,192,138,.9);
+}
+html[dir="rtl"] .noc-eyebrow { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+.noc-sub { font-size: 16.5px; line-height: 1.55; color: #A7A7AD; }
+html[dir="rtl"] .noc-sub { line-height: 1.8; }
+
+.noc-meta { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #A7A7AD; }
+html[dir="rtl"] .noc-meta { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+/* Rows: one hairline between, never a box around. */
+:root:root:root .noc-row {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 64px; width: 100%;
+  padding-block: 12px;
+  background: transparent; border: 0; border-radius: 0;
+  border-block-end: 1px solid rgba(245,241,234,.10);
+  text-align: start;
+}
+.noc-row:last-child { border-block-end: 0; }
+.noc-row:hover, .noc-row:focus-visible { background: rgba(245,241,234,.035); }
+.noc-row-title { font-size: 18px; font-weight: 500; color: #F8F5EF; line-height: 1.3; }
+html[dir="rtl"] .noc-row-title { font-size: 18px; }
+.noc-row-sub { font-size: 12.5px; font-weight: 400; color: #A7A7AD; line-height: 1.5; margin-block-start: 3px; }
+
+/* The single primary action: a hairline pill. */
+:root:root:root .noc-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+  min-height: 58px; width: 100%; padding-inline: 22px;
+  border: 1px solid rgba(227,192,138,.42); border-radius: 999px;
+  background: linear-gradient(180deg, rgba(227,192,138,.10), rgba(227,192,138,.045));
+  color: #F3E7D4; font-size: 16.5px; font-weight: 500;
+  box-shadow: none;
+}
+.noc-cta:hover { background: rgba(227,192,138,.16); border-color: rgba(227,192,138,.62); }
+
+/* Nav: champagne dot under the active item, nothing else moves. */
+:root:root:root .noc-nav-dot {
+  position: absolute; inset-inline-start: 50%; transform: translateX(-50%);
+  inset-block-end: -7px; width: 4px; height: 4px; border-radius: 50%;
+  background: #E3C08A;
+}
+
+/* Focus stays loud — this is an accessibility product. */
+:focus-visible {
+  outline: 2px solid #E3C08A !important;
+  outline-offset: 2px !important;
+}
+
+/* Nocturne: the semantic token names the app already uses now resolve to the
+   Nocturne palette, so any screen built on tokens follows without an edit. */
+@theme {
+  --color-bg-main: #08080A;
+  --color-bg-card: #08080A;
+  --color-surface-2: #0C0C0F;
+  --color-surface-3: #141419;
+  --color-text-main: #F8F5EF;
+  --color-text-muted: #A7A7AD;
+  --color-faint: #A7A7AD;
+  --color-border: rgba(245,241,234,.12);
+  --color-border-2: rgba(245,241,234,.2);
+  --color-primary: #E3C08A;
+  --color-primary-press: #CBA76F;
+  --color-primary-soft: rgba(227,192,138,.12);
+  --color-secondary: #A7A7AD;
+  --color-accent: #E3C08A;
+  --color-accent-soft: rgba(227,192,138,.12);
+  --color-success: #7FD3A0;
+  --color-warning: #E3C08A;
+  --color-danger: #E58F99;
+  --color-danger-soft: rgba(229,143,153,.12);
+
+  --color-rafiqi-primary: #E3C08A;
+  --color-rafiqi-primary-dark: #CBA76F;
+  --color-rafiqi-primary-light: rgba(227,192,138,.12);
+  --color-rafiqi-primary-muted: rgba(227,192,138,.6);
+  --color-rafiqi-bg: #08080A;
+  --color-rafiqi-bg-dark: #08080A;
+  --color-rafiqi-surface-dark: #08080A;
+  --color-rafiqi-surface-elevated: #0C0C0F;
+  --color-rafiqi-border-dark: rgba(245,241,234,.12);
+  --color-rafiqi-success: #7FD3A0;
+  --color-rafiqi-warning: #E3C08A;
+  --color-rafiqi-error: #E58F99;
+  --color-rafiqi-indigo: #E3C08A;
+  --color-rafiqi-indigo-dark: #CBA76F;
+  --color-rafiqi-indigo-light: rgba(227,192,138,.6);
+  --color-rafiqi-teal: #E3C08A;
+  --color-rafiqi-teal-dark: #CBA76F;
+  --color-rafiqi-teal-light: rgba(227,192,138,.6);
+  --color-rafiqi-bg-light: #08080A;
+  --color-rafiqi-surface-light: #08080A;
+  --color-rafiqi-text-primary: #F8F5EF;
+  --color-rafiqi-text-secondary: #A7A7AD;
+  --color-rafiqi-border-light: rgba(245,241,234,.12);
+  --color-rafiqi-text-dark-primary: #F8F5EF;
+  --color-rafiqi-text-dark-secondary: #A7A7AD;
+  --color-rafiqi-focus: #E3C08A;
+  --color-rafiqi-success-light: rgba(127,211,160,.12);
+  --color-rafiqi-success-text-light: #7FD3A0;
+  --color-rafiqi-success-dark: rgba(127,211,160,.12);
+  --color-rafiqi-success-text-dark: #7FD3A0;
+  --color-rafiqi-warning-light: rgba(227,192,138,.12);
+  --color-rafiqi-warning-text-light: #E3C08A;
+  --color-rafiqi-warning-dark: rgba(227,192,138,.12);
+  --color-rafiqi-warning-text-dark: #E3C08A;
+  --color-rafiqi-error-light: rgba(229,143,153,.12);
+  --color-rafiqi-error-text-light: #E58F99;
+  --color-rafiqi-error-dark: rgba(229,143,153,.12);
+  --color-rafiqi-error-text-dark: #E58F99;
+  --color-rafiqi-info-light: rgba(227,192,138,.12);
+  --color-rafiqi-info-text-light: #E3C08A;
+  --color-rafiqi-info-dark: rgba(227,192,138,.12);
+  --color-rafiqi-info-text-dark: #E3C08A;
+
+  --color-brand-warm: #08080A;
+  --color-brand-surface: #08080A;
+  --color-brand-accent: #E3C08A;
+  --color-brand-accent-glow: rgba(227,192,138,.6);
+  --color-brand-calm: #7FD3A0;
+  --color-brand-burgundy: #CBA76F;
+  --color-brand-wine: #E3C08A;
+  --color-brand-ruby: #CBA76F;
+  --color-brand-gold: #E3C08A;
+  --color-brand-gold-glow: rgba(227,192,138,.6);
+}
+
+/* ── Nocturne bottom nav ────────────────────────────────────────────────── */
+:root:root:root .noc-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: calc(54px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline: 12px;
+  background-color: #08080A;
+  border-block-start: 1px solid rgba(245, 241, 234, .12);
+  /* No backdrop filter: on a near-black field it only lifts the whole page to
+     grey and it made the bar's own box read as a slab. The field is flat. */
+  backdrop-filter: none;
+}
+:root:root:root .noc-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #6E6E75;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+:root:root:root .noc-nav-item.is-active { color: #E3C08A; }
+:root:root:root .noc-nav-label { font-size: 10.5px; letter-spacing: .16em; }
+html[dir="rtl"] .noc-nav-item,
+html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-weight: 600; }
+
+/* The active dot sits just above the word, as the reference has it. */
+:root:root:root .noc-nav-label-wrap { position: relative; display: inline-block; }
+:root:root:root .noc-nav-dot {
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  z-index: 1;
+  border-radius: 50%;
+  background: #E3C08A;
+}
+
+/* The active dot sits in the flow, above the word: no positioning to collide
+   with the icon, so it is always visible. */
+:root:root:root .noc-nav-label-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+:root:root:root .noc-nav-dot {
+  position: static;
+  inset: auto;
+  transform: none;
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #E3C08A;
+}
+
+/* A section on the field: a hairline above it, never a box around it. */
+:root:root:root .noc-section {
+  border-block-start: 1px solid rgba(245, 241, 234, .12);
+  padding-block-start: 24px;
+  margin-block-start: 28px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* One hairline where a row group ends and a section begins, never two. */
+:root:root:root .noc-rows > .noc-row:last-child { border-block-end: 0; }
+
+/* Nocturne — home section list: the six sections are hairline rows, not cards. */
+.home-rows { display: block !important; }
+.home-rows > article {
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 18px 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+.home-rows > article:first-child { border-top: 0 !important; }
+.home-rows > article [class*="rounded-[16px]"] { border-radius: 0 !important; }
+
+/* Nocturne — the phone has no top bar: the bottom nav owns navigation. */
+@media (max-width: 767px) {
+  header.rf-chrome { display: none !important; }
+}
+
+/* Nocturne — inside a home row there are no boxes: no tiles, no chips, no fills. */
+.home-rows article * { border-radius: 0 !important; }
+.home-rows article [class*="border"] { border-width: 0 !important; }
+.home-rows article [class*="rf-accent"] { background: transparent !important; box-shadow: none !important; }
+.home-rows article [class*="bg-gradient"] { background-image: none !important; }
+
+.home-rows article [class*="rf-card"] { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.home-rows article [class*="bg-white/"] { background: transparent !important; }
+
+/* Nocturne — nothing inside a home row paints a surface: tools are plain text on the field. */
+.home-rows article > div,
+.home-rows article ul,
+.home-rows article li,
+.home-rows article li > button,
+.home-rows article li > button > span { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+.home-rows article div, .home-rows article span, .home-rows article li, .home-rows article ul { background-image: none !important; }
+.home-rows article div { background-color: transparent !important; }
+/* Nocturne — no pseudo-element paints a panel inside a home row either. */
+.home-rows article::before, .home-rows article::after,
+.home-rows article *::before, .home-rows article *::after { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; }
+.home-rows article { backdrop-filter: none !important; }
+
+/* Nocturne — the home rows are the field. Nothing behind them paints #08080A or any
+   other panel, whatever the old card-grey pass wrote with !important. Boosted to win. */
+:root:root:root .home-rows > article,
+:root:root:root .home-rows > article * {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:root:root .home-rows > article { border-top: 1px solid rgba(255, 255, 255, 0.10) !important; }
+
+/* Nocturne — the warm champagne glow that the login page already had, on every
+   other screen, at the same strength. It is the page's own background, so it never
+   sits above content and never needs a stacking context. */
+body {
+  background-color: #08080A;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0.05) 42%, transparent 72%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.rf-field-page {
+  background-color: #08080A !important;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0.05) 42%, transparent 72%) !important;
+  background-repeat: no-repeat !important;
+}
+:root:root:root .rf-field-page {
+  background-color: #08080A !important;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.18) 0%, rgba(201, 162, 39, 0.06) 44%, transparent 74%) !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Chosen by Esraa: one thin rounded-[10px] frame around each section, hairlines inside. */
+.home-rows > article {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+}
+/* Interactive elements carry one rounded-[10px] frame everywhere. The nav and the
+   hairline rows keep their own shape. */
+/* Interactive elements carry one rounded-[10px] frame, added only where a control has
+   none of its own. No !important: a component's border and colour always win, and
+   danger controls (red) are excluded outright. */
+main button:not(nav button):not(header button):not([class*="border"]):not([class*="red"]),
+main [role="button"]:not(nav [role="button"]):not(header [role="button"]):not([class*="border"]):not([class*="red"]) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+/* Nocturne — the bottom nav is a phone control, not a desktop one. The old rule
+   below set display:flex with a boost, which beat Tailwind's md:hidden. */
+@media (min-width: 768px) {
+  :root:root:root .noc-bottom-nav { display: none !important; }
+}
+
+/* Nocturne — scrollbars are hairline and champagne, never the browser's blue. */
+.custom-scrollbar::-webkit-scrollbar { height: 2px; width: 2px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(201, 162, 39, 0.35); border: 0; border-radius: 9999px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(201, 162, 39, 0.6); }
+
+/* Nocturne — green is not in the system. Status greens read as champagne. */
+:root:root:root .text-[#E4C766],
+:root:root:root .text-[#E4C766],
+:root:root:root .text-[#C9A227],
+:root:root:root .text-[#E4C766] { color: #C9A227 !important; }
+:root:root:root .bg-[#C9A227] { background-color: #C9A227 !important; }
+
+/* Nocturne — the voice dock never sits on a control: above the nav on a phone,
+   off the corner on a desktop. */
+[data-voice-dock] { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+@media (min-width: 768px) { [data-voice-dock] { bottom: 28px !important; } }
+
+/* Nocturne — one accent per group. A second filled primary in the same container
+   becomes an outline, so two champagne slabs never compete. */
+:root:root:root button[class*="bg-[#C9A227]"] ~ button[class*="bg-[#C9A227]"] {
+  background: transparent !important;
+  background-image: none !important;
+  color: #C9A227 !important;
+  border: 1px solid rgba(201, 162, 39, 0.45) !important;
+}
+
+/* Nocturne — outline controls read as ink or champagne, never as faded slate.
+   Champagne on the field is about 7:1, well over the 4.5:1 floor. */
+:root:root:root button[class*="bg-transparent"][class*="border"] { color: #C9A227 !important; }
+:root:root:root button[class*="bg-transparent"][class*="border"] svg { color: currentColor !important; }
+
+/* Nocturne — a disabled champagne control is never a muddy olive fill.
+   It drops its fill and keeps a hairline edge plus muted ink. */
+:root:root:root button:disabled,
+:root:root:root button[aria-disabled="true"] {
+  background: transparent !important;
+  background-image: none !important;
+  color: #6E6E75 !important;
+  border: 1px solid #141419 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* Nocturne — above the phone breakpoint the bottom bar becomes an in-page dock:
+   framed, rounded, clear of the screen edge, navigation still reachable. */
+@media (min-width: 768px) {
+  :root:root:root .noc-bottom-nav {
+    display: flex !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 24px !important;
+    transform: translateX(-50%) !important;
+    width: auto !important;
+    max-width: 560px !important;
+    padding: 6px 14px !important;
+    border: 1px solid #232327 !important;
+    border-radius: 999px !important;
+    background: rgba(12, 12, 15, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55) !important;
+  }
+  :root:root:root .noc-bottom-nav > * { padding-inline: 14px !important; }
+  :root:root:root .noc-bottom-nav span { letter-spacing: 0 !important; }
+}
+
+/* Nocturne — an empty list is a real empty state, not a reserved block of black.
+   The list collapses to its own content and carries one short line. */
+:root:root:root .rf-field-page ul:empty,
+:root:root:root .rf-field-page ol:empty {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+:root:root:root .rf-field-page ul:empty::after,
+:root:root:root .rf-field-page ol:empty::after {
+  content: "Nothing saved yet.";
+  display: block;
+  padding: 10px 0;
+  font-size: 13px;
+  color: #6E6E75;
+  border-top: 1px solid #1A1A1F;
+}
+html[dir="rtl"] :root:root:root .rf-field-page ul:empty::after,
+html[dir="rtl"] :root:root:root .rf-field-page ol:empty::after { content: "مفيش عناصر محفوظة بعد."; }
+
+/* Nocturne — every scroll container gets the same thin, faint rail.
+   No browser-default blue anywhere in the app. */
+:root:root:root * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 162, 39, 0.3) transparent;
+}
+:root:root:root *::-webkit-scrollbar { width: 8px; height: 8px; }
+:root:root:root *::-webkit-scrollbar-track { background: transparent; }
+:root:root:root *::-webkit-scrollbar-thumb {
+  background: rgba(201, 162, 39, 0.28);
+  border-radius: 999px;
+}
+:root:root:root *::-webkit-scrollbar-thumb:hover { background: rgba(201, 162, 39, 0.45); }
+:root:root:root *::-webkit-scrollbar-corner { background: transparent; }
+
+/* Nocturne — chip rows wrap inside their card instead of spilling past the edge. */
+:root:root:root .rf-field-page div:has(> span[class*="rounded-full"]),
+:root:root:root .rf-field-page div:has(> div[class*="rounded-full"]) {
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+}
+:root:root:root .rf-field-page span[class*="rounded-full"],
+:root:root:root .rf-field-page div[class*="rounded-full"] {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  max-width: 100% !important;
+}
+
+/* Nocturne — cards in a grid share one height and one icon size. */
+:root:root:root .rf-field-page [class*="grid"] > button,
+:root:root:root .rf-field-page [class*="grid"] > [role="button"] {
+  height: 100% !important;
+  align-items: center !important;
+}
+:root:root:root .rf-field-page [class*="grid"] > button svg,
+:root:root:root .rf-field-page [class*="grid"] > [role="button"] svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Nocturne — no stray ring or giant pill outline on a non-interactive card. */
+:root:root:root .rf-field-page [class*="ring-"]:not(button):not(a):not(input):not(select):not(textarea) {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  box-shadow: none !important;
+}
+
+/* Nocturne — one vertical rhythm on desktop. A short page distributes its
+   sections down the viewport instead of stacking them at the top and leaving
+   half a screen of dead black underneath. */
+@media (min-width: 768px) {
+  :root:root:root .rf-field-page main,
+  :root:root:root .rf-field-page [class*="overflow-y-auto"] {
+    min-height: 100% !important;
+    scroll-padding-top: 96px !important;
+  }
+  :root:root:root .rf-field-page main {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: clamp(16px, 2vh, 32px) !important;
+    padding-bottom: 40px !important;
+  }
+  :root:root:root .rf-field-page main > * { flex: 0 0 auto !important; }
+}

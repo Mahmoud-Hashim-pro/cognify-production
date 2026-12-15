@@ -78,7 +78,7 @@ export const Tabs: React.FC<TabsProps> = ({
       aria-label={ariaLabel}
       className={cn(
         'flex items-center flex-wrap gap-1.5 font-sans select-none',
-        variant === 'contained' && 'p-1.5 rounded-2xl bg-rafiqi-primary-light/40 dark:bg-rafiqi-surface-dark border border-rafiqi-primary/20 dark:border-rafiqi-border-dark',
+        variant === 'contained' && 'p-1.5 rounded-[16px] bg-rafiqi-primary-light/40 dark:bg-rafiqi-surface-dark border border-rafiqi-primary/20 dark:border-rafiqi-border-dark',
         variant === 'underline' && 'border-b border-rafiqi-border-light dark:border-rafiqi-border-dark gap-4',
         className
       )}
@@ -102,7 +102,7 @@ export const Tabs: React.FC<TabsProps> = ({
             onClick={() => handleSelect(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              'min-h-[48px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] whitespace-nowrap',
+              'min-h-[48px] px-4 py-2.5 rounded-[12px] text-xs sm:text-sm font-semibold transition-all duration-150 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] whitespace-nowrap',
               'focus-visible:ring-2 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2',
               tab.disabled && 'opacity-40 cursor-not-allowed pointer-events-none',
               variant === 'pills' && [
@@ -116,10 +116,10 @@ export const Tabs: React.FC<TabsProps> = ({
                   : 'text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-white/60 dark:hover:bg-rafiqi-surface-elevated',
               ],
               variant === 'underline' && [
-                'rounded-none border-b-2 -mb-[1px]',
+                'rounded-[10px] border-b-2 -mb-[1px]',
                 isSelected
                   ? 'border-rafiqi-primary text-rafiqi-primary dark:text-rafiqi-primary-muted font-bold'
-                  : 'border-transparent text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:border-slate-300 dark:hover:border-slate-700 hover:text-rafiqi-text-primary dark:hover:text-white',
+                  : 'border-transparent text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:border-[#232327] dark:hover:border-[#232327] hover:text-rafiqi-text-primary dark:hover:text-white',
               ]
             )}
           >
@@ -153,7 +153,7 @@ export const TabPanel: React.FC<TabPanelProps> = ({
       id={`tabpanel-${tabId}`}
       aria-labelledby={`tab-${tabId}`}
       tabIndex={0}
-      className={cn('outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus rounded-xl', className)}
+      className={cn('outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus rounded-[12px]', className)}
       {...props}
     >
       {children}

@@ -15,9 +15,9 @@ function daysSinceActive(u?: UserProfile | null): number {
 }
 
 const SECTION_META: Record<AccountPath, { label: string; Icon: typeof Brain; cls: string }> = {
-  'Normal': { label: 'Normal', Icon: Brain, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
-  'Special Needs': { label: 'Special Needs', Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
-  'Graduation Project': { label: 'Graduation', Icon: GraduationCap, cls: 'bg-sky-500/15 text-sky-400 border border-sky-400/70' },
+  'Normal': { label: 'Normal', Icon: Brain, cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+  'Special Needs': { label: 'Special Needs', Icon: Heart, cls: 'bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D]' },
+  'Graduation Project': { label: 'Graduation', Icon: GraduationCap, cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
 };
 
 export interface AdminAnalyticsTabProps {
@@ -46,18 +46,18 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
     <div className="space-y-6 animate-in fade-in duration-200">
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: t('Total Registered Users', 'إجمالي المستخدمين المسجلين'), value: users.length, Icon: Users, cls: 'bg-[#16395E]/40 text-[#4B9FE1] border border-[#4B9FE1]/30' },
-          { label: t('Active in Last 24h', 'نشط خلال 24 ساعة'), value: users.filter(u => daysSinceActive(u) <= 1).length, Icon: Sparkles, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-          { label: t('Active in Last 7 Days', 'نشط خلال 7 أيام'), value: users.filter(u => daysSinceActive(u) <= 7).length, Icon: Activity, cls: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30' },
-          { label: t('Accessibility Users', 'مستخدمو إمكانية الوصول'), value: a11yCount, Icon: Heart, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
+          { label: t('Total Registered Users', 'إجمالي المستخدمين المسجلين'), value: users.length, Icon: Users, cls: 'bg-[#1A1A1F]/40 text-[#E4C766] border border-[#E4C766]/30' },
+          { label: t('Active in Last 24h', 'نشط خلال 24 ساعة'), value: users.filter(u => daysSinceActive(u) <= 1).length, Icon: Sparkles, cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+          { label: t('Active in Last 7 Days', 'نشط خلال 7 أيام'), value: users.filter(u => daysSinceActive(u) <= 7).length, Icon: Activity, cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+          { label: t('Accessibility Users', 'مستخدمو إمكانية الوصول'), value: a11yCount, Icon: Heart, cls: 'bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D]' },
         ].map(({ label, value, Icon, cls }) => (
-          <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4 min-w-0">
-            <div className={`p-3 rounded-2xl ${cls}`}>
+          <div key={label} className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-5 flex items-center gap-4 min-w-0">
+            <div className={`p-3 rounded-[16px] ${cls}`}>
               <Icon className="w-6 h-6" />
             </div>
             <div className="min-w-0">
               <div className="text-3xl font-black text-white leading-none">{value}</div>
-              <div className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wide mt-1.5 [overflow-wrap:normal] [word-break:normal]">{label}</div>
+              <div className="text-[11px] sm:text-xs font-bold text-[#A7A7AD] uppercase tracking-wide mt-1.5 [overflow-wrap:normal] [word-break:normal]">{label}</div>
             </div>
           </div>
         ))}
@@ -65,9 +65,9 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Cognitive Stage Breakdown */}
-        <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
+        <div className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4 flex items-center gap-2">
-            <Brain className="w-4 h-4 text-[#4B9FE1]" /> {t('Cognitive Stages', 'المستويات الدراسية')}
+            <Brain className="w-4 h-4 text-[#E4C766]" /> {t('Cognitive Stages', 'المستويات الدراسية')}
           </h3>
           <div className="space-y-3.5">
             {(['Basic', 'Intermediate', 'Advanced', 'Not set'] as (CognitiveLevel | 'Not set')[]).map(lvl => {
@@ -77,11 +77,11 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
               return (
                 <div key={lvl} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-200">{isArabic ? (LEVEL_AR[lvl] || lvl) : t(lvl, lvl)}</span>
-                    <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
+                    <span className="text-[#D6D3CB]">{isArabic ? (LEVEL_AR[lvl] || lvl) : t(lvl, lvl)}</span>
+                    <span className="text-[#A7A7AD] font-mono">{count} ({pct}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#1769AA] rounded-full transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-2 bg-[#141419] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#C9A227] rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -90,9 +90,9 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
         </div>
 
         {/* Language Preferences */}
-        <div className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
+        <div className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-emerald-400" /> {t('Language Preferences', 'تفضيلات اللغة')}
+            <BookOpen className="w-4 h-4 text-[#E4C766]" /> {t('Language Preferences', 'تفضيلات اللغة')}
           </h3>
           <div className="space-y-3.5">
             {['Egyptian Ammiya', 'Arabic', 'English', 'French', 'Spanish', 'Not set'].map(lang => {
@@ -101,11 +101,11 @@ export default function AdminAnalyticsTab({ users, isArabic = false }: AdminAnal
               return (
                 <div key={lang} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-slate-200">{isArabic ? (LANG_AR[lang] || lang) : lang}</span>
-                    <span className="text-slate-400 font-mono">{count} ({pct}%)</span>
+                    <span className="text-[#D6D3CB]">{isArabic ? (LANG_AR[lang] || lang) : lang}</span>
+                    <span className="text-[#A7A7AD] font-mono">{count} ({pct}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-2 bg-[#141419] rounded-full overflow-hidden">
+                    <div className="h-full bg-[#C9A227] rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );

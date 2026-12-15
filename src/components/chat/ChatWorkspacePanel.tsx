@@ -96,7 +96,7 @@ export default function ChatWorkspacePanel({
       name: newSubjectName.trim(),
       icon: 'sparkles',
       progress: 0,
-      color: 'from-[#1769AA] to-[#4B9FE1]',
+      color: 'from-[#C9A227] to-[#E4C766]',
     };
     const updated = [...subjects, newSub];
     setSubjects(updated);
@@ -113,12 +113,12 @@ export default function ChatWorkspacePanel({
 
   const getSubjectIcon = (icon: StudySubject['icon']) => {
     switch (icon) {
-      case 'brain': return <Brain className="w-4 h-4 text-[#0A96A5]" />;
-      case 'math': return <Sigma className="w-4 h-4 text-blue-400" />;
-      case 'cpu': return <Cpu className="w-4 h-4 text-indigo-400" />;
-      case 'book': return <BookOpen className="w-4 h-4 text-emerald-400" />;
-      case 'sparkles': return <Sparkles className="w-4 h-4 text-sky-400" />;
-      default: return <Brain className="w-4 h-4 text-[#0A96A5]" />;
+      case 'brain': return <Brain className="w-4 h-4 text-[#C9A227]" />;
+      case 'math': return <Sigma className="w-4 h-4 text-[#E4C766]" />;
+      case 'cpu': return <Cpu className="w-4 h-4 text-[#E4C766]" />;
+      case 'book': return <BookOpen className="w-4 h-4 text-[#E4C766]" />;
+      case 'sparkles': return <Sparkles className="w-4 h-4 text-[#E4C766]" />;
+      default: return <Brain className="w-4 h-4 text-[#C9A227]" />;
     }
   };
 
@@ -141,7 +141,7 @@ export default function ChatWorkspacePanel({
   return (
     <aside 
       aria-label={localize(profile.language, 'Workspace & Study Intelligence', 'مساحة العمل وذكاء الدراسة')}
-      className="w-72 lg:w-80 shrink-0 h-full bg-[#0D2542] border-r border-[rgba(72,139,190,0.22)] backdrop-blur-2xl flex flex-col justify-between p-4 z-20 transition-all select-none overflow-y-auto custom-scrollbar relative"
+      className="w-72 lg:w-80 shrink-0 h-full bg-[#141419] border-r border-[rgba(72,139,190,0.22)] backdrop-blur-2xl flex flex-col justify-between p-4 z-20 transition-all select-none overflow-y-auto custom-scrollbar relative"
     >
       {/* Collapsible Edge Arrow Button Pinned to Border */}
       {onClose && (
@@ -150,7 +150,7 @@ export default function ChatWorkspacePanel({
           onClick={onClose}
           aria-label={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
           title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
-          className="hidden xl:flex absolute -end-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[#0A203A] border border-[#16395E]/70 hover:border-[#0A96A5]/50 rounded-e-xl items-center justify-center text-slate-400 hover:text-[#0A96A5] shadow-xl transition-all active:scale-95 group cursor-pointer"
+          className="hidden xl:flex absolute -end-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[#0C0C0F] border border-[#1A1A1F]/70 hover:border-[#C9A227]/50 rounded-e-[12px] items-center justify-center text-[#A7A7AD] hover:text-[#C9A227] shadow-xl transition-all active:scale-95 group cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform" />
         </button>
@@ -158,17 +158,17 @@ export default function ChatWorkspacePanel({
 
       <div className="space-y-4">
         {/* Workspace Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-[#16395E]/50">
+        <div className="flex items-center justify-between pb-2 border-b border-[#1A1A1F]/50">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-xl bg-[#16395E]/40 border border-[#0A96A5]/40 text-[#0A96A5] shadow-sm">
+            <div className="p-1.5 rounded-[12px] bg-[#1A1A1F]/40 border border-[#C9A227]/40 text-[#C9A227] shadow-sm">
               <FolderGit2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#F4F1EA] flex items-center gap-1.5">
                 {localize(profile.language, 'Workspace', 'مساحة العمل')}
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0A96A5] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] animate-pulse" />
               </h3>
-              <p className="text-xs text-[#0A96A5]/80 font-semibold truncate max-w-[120px]">
+              <p className="text-xs text-[#C9A227]/80 font-semibold truncate max-w-[120px]">
                 {profile.faculty || profile.field || 'Curriculum'}
               </p>
             </div>
@@ -177,7 +177,7 @@ export default function ChatWorkspacePanel({
             <button
               onClick={() => setIsAdding(!isAdding)}
               title={localize(profile.language, 'Add study subject', 'إضافة مادة دراسية')}
-              className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
+              className="p-1.5 text-[#A7A7AD] hover:text-[#C9A227] hover:bg-[#1A1A1F]/30 rounded-[12px] transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -186,7 +186,7 @@ export default function ChatWorkspacePanel({
                 onClick={onClose}
                 aria-label={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
                 title={localize(profile.language, 'Collapse Workspace', 'طي مساحة العمل')}
-                className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
+                className="p-1.5 text-[#A7A7AD] hover:text-[#C9A227] hover:bg-[#1A1A1F]/30 rounded-[12px] transition-all"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
@@ -196,28 +196,28 @@ export default function ChatWorkspacePanel({
 
         {/* New Subject Input Form */}
         {isAdding && (
-          <form onSubmit={handleAddSubject} className="p-2.5 bg-[#0A203A] border border-[#16395E]/70 rounded-2xl space-y-2 ring-1 ring-[#0A96A5]/20 animate-in fade-in duration-150">
+          <form onSubmit={handleAddSubject} className="p-2.5 bg-[#0C0C0F] border border-[#1A1A1F]/70 rounded-[16px] space-y-2 ring-1 ring-[#C9A227]/20 animate-in fade-in duration-150">
             <input
               type="text"
               aria-label={localize(profile.language, 'Subject name', 'اسم المادة أو المقرر')}
               value={newSubjectName}
               onChange={(e) => setNewSubjectName(e.target.value)}
               placeholder={localize(profile.language, 'Subject name (e.g. Algorithms)', 'اسم المادة (مثل الخوارزميات)')}
-              className="min-h-[48px] w-full bg-[#0D2542] border border-[#16395E]/50 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#0A96A5]"
+              className="min-h-[48px] w-full bg-[#141419] border border-[#1A1A1F]/50 rounded-[12px] px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#C9A227]"
               autoFocus
             />
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsAdding(false)}
-                className="px-2.5 py-1 text-xs text-slate-400 hover:text-white"
+                className="px-2.5 py-1 text-xs text-[#A7A7AD] hover:text-white"
               >
                 {localize(profile.language, 'Cancel', 'إلغاء')}
               </button>
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-[#1769AA] text-white font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[#16395E]/20"
+                className="px-3 py-1 bg-[#C9A227] text-white font-bold rounded-[12px] text-xs disabled:opacity-40 transition-all shadow-md shadow-[#1A1A1F]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>
@@ -227,13 +227,13 @@ export default function ChatWorkspacePanel({
 
         {/* Active Focus Modules Section */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-slate-400 px-1">
+          <div className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#A7A7AD] px-1">
             <span>{localize(profile.language, 'Active Focus Modules', 'الوحدات الدراسية')}</span>
-            <span className="font-mono text-[#0A96A5]">{subjects.length}</span>
+            <span className="font-mono text-[#C9A227]">{subjects.length}</span>
           </div>
 
           {subjects.length === 0 && (
-            <p className="px-1 py-3 text-xs text-slate-400 text-center">
+            <p className="px-1 py-3 text-xs text-[#A7A7AD] text-center">
               {localize(profile.language, 'No subjects yet. Add one to track your progress.', 'لسه مفيش مواد. ضيف مادة عشان تتابع تقدمك.')}
             </p>
           )}
@@ -244,23 +244,23 @@ export default function ChatWorkspacePanel({
               <div
                 key={sub.id}
                 onClick={() => onSelectSubject(sub)}
-                className={`w-full text-start p-3 rounded-xl border transition-all cursor-pointer group relative ${
+                className={`w-full text-start p-3 rounded-[12px] border transition-all cursor-pointer group relative ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#16395E]/50 via-[#0A203A] to-[#0A203A] border-[#0A96A5]/60 shadow-lg shadow-[#16395E]/20'
-                    : 'bg-[#0A203A]/80 border-[#16395E]/50 hover:border-[#0A96A5]/40 hover:bg-[#1A232E]'
+                    ? 'bg-gradient-to-r from-[#1A1A1F]/50 via-[#0C0C0F] to-[#0C0C0F] border-[#C9A227]/60 shadow-lg shadow-[#1A1A1F]/20'
+                    : 'bg-[#0C0C0F]/80 border-[#1A1A1F]/50 hover:border-[#C9A227]/40 hover:bg-[#141419]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="p-1.5 rounded-xl bg-[#0D2542] border border-[#16395E]/50 shrink-0">
+                    <div className="p-1.5 rounded-[12px] bg-[#141419] border border-[#1A1A1F]/50 shrink-0">
                       {getSubjectIcon(sub.icon)}
                     </div>
-                    <span className="text-xs font-bold text-slate-200 group-hover:text-white truncate">
+                    <span className="text-xs font-bold text-[#D6D3CB] group-hover:text-white truncate">
                       {sub.name}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-xs font-mono font-bold text-[#0A96A5]">
+                    <span className="text-xs font-mono font-bold text-[#C9A227]">
                       {progress}%
                     </span>
                     {subjects.length > 0 && (
@@ -268,7 +268,7 @@ export default function ChatWorkspacePanel({
                         type="button"
                         onClick={(e) => handleDeleteSubject(sub.id, e)}
                         title={localize(profile.language, 'Remove subject', 'حذف المادة')}
-                        className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 transition-opacity"
+                        className="opacity-0 group-hover:opacity-100 p-1 text-[#6E6E75] hover:text-[#E58F99] transition-opacity"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -277,9 +277,9 @@ export default function ChatWorkspacePanel({
                 </div>
 
                 {/* Progress Bar */}
-                <div className="w-full bg-[#0D2542] rounded-full h-1.5 overflow-hidden border border-[#16395E]/50">
+                <div className="w-full bg-[#141419] rounded-full h-1.5 overflow-hidden border border-[#1A1A1F]/50">
                   <div 
-                    className="h-full bg-gradient-to-r from-[#16395E] via-[#1769AA] to-[#0A96A5] rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-[#1A1A1F] via-[#C9A227] to-[#C9A227] rounded-full transition-all duration-500"
                     style={{ width: `${Math.max(progress, 2)}%` }}
                   />
                 </div>
@@ -290,42 +290,42 @@ export default function ChatWorkspacePanel({
       </div>
 
       {/* Bottom Study Session Intelligence Card */}
-      <div className="mt-4 pt-4 border-t border-[#16395E]/50">
-        <div className="bg-[#0A203A]/90 border border-[#16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
+      <div className="mt-4 pt-4 border-t border-[#1A1A1F]/50">
+        <div className="bg-[#0C0C0F]/90 border border-[#1A1A1F]/60 rounded-[16px] p-3.5 shadow-xl backdrop-blur-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#0A96A5]" />
+            <span className="text-xs font-black uppercase tracking-wider text-[#D6D3CB] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#C9A227]" />
               {localize(profile.language, 'Current Study Session', 'جلسة المذاكرة الحالية')}
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-mono font-black bg-[#16395E]/50 text-[#0A96A5] border border-[#1769AA]/60">
+            <span className="px-2 py-0.5 rounded-full text-xs font-mono font-black bg-[#1A1A1F]/50 text-[#C9A227] border border-[#C9A227]/60">
               {studyMinutes}m
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
-              <div className="text-xs font-bold text-slate-400 uppercase">
+            <div className="bg-[#141419] border border-[#1A1A1F]/50 rounded-[12px] p-2">
+              <div className="text-xs font-bold text-[#A7A7AD] uppercase">
                 {localize(profile.language, 'Focus', 'التركيز')}
               </div>
-              <div className="text-xs font-black text-emerald-400 font-mono mt-0.5">
+              <div className="text-xs font-black text-[#E4C766] font-mono mt-0.5">
                 {realFocus}%
               </div>
             </div>
 
-            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
-              <div className="text-xs font-bold text-slate-400 uppercase">
+            <div className="bg-[#141419] border border-[#1A1A1F]/50 rounded-[12px] p-2">
+              <div className="text-xs font-bold text-[#A7A7AD] uppercase">
                 {localize(profile.language, 'Pace', 'السرعة')}
               </div>
-              <div className="text-xs font-black text-[#0A96A5] font-mono mt-0.5">
+              <div className="text-xs font-black text-[#C9A227] font-mono mt-0.5">
                 {realPace}
               </div>
             </div>
 
-            <div className="bg-[#0D2542] border border-[#16395E]/50 rounded-xl p-2">
-              <div className="text-xs font-bold text-slate-400 uppercase">
+            <div className="bg-[#141419] border border-[#1A1A1F]/50 rounded-[12px] p-2">
+              <div className="text-xs font-bold text-[#A7A7AD] uppercase">
                 {localize(profile.language, 'Mastery', 'الإتقان')}
               </div>
-              <div className="text-xs font-black text-sky-300 font-mono mt-0.5">
+              <div className="text-xs font-black text-[#E4C766] font-mono mt-0.5">
                 {realMastery}%
               </div>
             </div>

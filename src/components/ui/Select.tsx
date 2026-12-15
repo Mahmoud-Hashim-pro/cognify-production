@@ -72,7 +72,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={isInvalid}
             aria-describedby={isInvalid ? errorId : helperText ? helperId : undefined}
             className={cn(
-              'w-full min-h-[48px] appearance-none rounded-2xl text-sm transition-all duration-150 cursor-pointer',
+              'w-full min-h-[48px] appearance-none rounded-[16px] text-sm transition-all duration-150 cursor-pointer',
               'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark',
               'text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary',
               'border',
@@ -81,8 +81,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               isInvalid
                 ? 'border-rafiqi-error-text-light dark:border-rafiqi-error-text-dark focus:ring-rafiqi-error-text-light dark:focus:ring-rafiqi-error-text-dark'
                 : 'border-rafiqi-border-light dark:border-rafiqi-border-dark hover:border-rafiqi-primary/50 dark:hover:border-rafiqi-primary/50 focus:border-rafiqi-primary dark:focus:border-rafiqi-primary',
-              'outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-rafiqi-focus focus:ring-offset-2 focus:ring-offset-rafiqi-surface-light dark:focus:ring-offset-rafiqi-bg-dark',
-              'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-900',
+              'outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:ring-2 focus:ring-rafiqi-focus focus:ring-offset-2 focus:ring-offset-rafiqi-surface-light dark:focus:ring-offset-rafiqi-bg-dark',
+              'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[#F4F1EA] dark:disabled:bg-[#0C0C0F]',
               className
             )}
             {...props}

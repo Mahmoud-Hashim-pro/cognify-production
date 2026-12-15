@@ -98,6 +98,8 @@ export interface ProductSectionDefinition {
   themeColor: string;
   accentBg: string;
   features: SectionFeatureItem[];
+  /** Real tools in the section. Falls back to features.length when omitted. */
+  toolCount?: number;
 }
 
 export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
@@ -111,8 +113,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Transforms the camera into a trustworthy, fresh visual companion for blind and visually impaired users without stale hallucinations.',
     detailedPurposeAr: 'يحول كاميرا الهاتف إلى رفيق بصري ذكي وموثوق يقدم أوصافاً فورية دقيقة بدون هلوسة أو تأخير.',
     iconName: 'Eye',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_visual_assistant',
@@ -239,8 +241,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Transforms textbooks and lecture recordings into an accessible non-visual learning environment with honest grounded Q&A.',
     detailedPurposeAr: 'يحول الكتب والمحاضرات إلى بيئة تعليمية غير بصرية متكاملة مع أسئلة مدعومة بالمصادر وبدون تزييف.',
     iconName: 'BookOpen',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_audio_doc_intelligence',
@@ -327,8 +329,9 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Equips students and professionals with accessible executive tools to manage schedules, assignments, and learning velocity.',
     detailedPurposeAr: 'يمكّن الطلاب والمهنيين من إدارة مهامهم وجداولهم ومعدلاتهم التعليمية باستقلالية تامة.',
     iconName: 'Briefcase',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
+    toolCount: 6,
     features: [
       {
         id: 'feat_productivity_workspace',
@@ -420,6 +423,21 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         targetView: 'productivity',
         targetTab: 'chart_describer',
       },
+      {
+        id: 'feat_attendance_tracker',
+        titleEn: 'Attendance & Absence Tracker',
+        titleAr: 'متتبع الحضور والغياب',
+        descEn: 'Log attendance and absence per subject and see the attendance percentage and how many absences remain before the minimum is missed.',
+        descAr: 'تسجيل الحضور والغياب لكل مادة، مع نسبة الحضور وعدد الغيابات المتبقية قبل النزول عن النسبة المطلوبة.',
+        iconName: 'Calendar',
+        status: 'ready',
+        statusLabelEn: 'Ready',
+        statusLabelAr: 'جاهز للاستخدام',
+        tagsEn: ['Attendance', 'Absence', 'Minimum percentage', 'Per subject'],
+        tagsAr: ['حضور', 'غياب', 'نسبة الحضور', 'الحرمان', 'مواد'],
+        targetView: 'productivity',
+        targetTab: 'attendance',
+      },
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no planner view). Re-add only with a real page.
       // Removed (Esraa, Dec 2026): card claimed Ready but has no screen (no goals view). Re-add only with a real page.
       // Removed (Esraa, Dec 2026): الصالة المعرفية deleted - its exercises are visual puzzles unsuited to blind-first users. Re-add only as an audio-first experience.
@@ -431,29 +449,18 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     numericOrder: 4,
     titleEn: 'Move & Explore',
     titleAr: 'الحركة والاستكشاف',
-    shortExplanationEn: 'Spatial memory for room items, environmental hazard detection, and ambient sound radar.',
-    shortExplanationAr: 'الذاكرة المكانية للمقتنيات داخل الغرف، كشف العوائق بنبضات الاهتزاز، ورادار الأصوات المحيطة.',
+    shortExplanationEn: 'Place and landmark description, sign reading, door and entrance guidance, transit reading, verified accessible places, maps navigation, and an on-device light and noise check.',
+    shortExplanationAr: 'وصف المكان والمعالم، قراءة اللافتات، مرشد الأبواب والمداخل، قراءة المواصلات، دليل الأماكن الميسرة، الملاحة بتطبيقات الخرائط، وفحص إضاءة المكان وضوضاءه على جهازك.',
     detailedPurposeEn: 'Supports physical orientation and independent room mobility with qualitative directional hints and zero metric distance hallucination.',
     detailedPurposeAr: 'يدعم التوجه المكاني والاستقلالية في الحركة داخل الغرف والمباني مع توجيهات نوعية صادقة.',
     iconName: 'Compass',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
-      {
-        id: 'feat_mobility_workspace',
-        titleEn: 'Mobility, Places & Public Transport Assistant',
-        titleAr: 'مساعد الحركة واستكشاف الأماكن والنقل الميسر',
-        descEn: 'Comprehensive orientation suite: place descriptions, sign reader, door assistance, bus transit identifier, accessible places directory, and navigation integration.',
-        descAr: 'منظومة الحركة والتوجه الشاملة: وصف الأماكن، قراءة اللافتات، مرشد الأبواب، تمييز الحافلات، دليل الأماكن الميسرة، وتكامل خرائط الملاحة المعتمدة.',
-        iconName: 'Compass',
-        status: 'ready',
-        statusLabelEn: 'Ready',
-        statusLabelAr: 'جاهز للاستخدام',
-        tagsEn: ['Orientation', 'Signs', 'Transit', 'Doors', 'Places Directory', 'Navigation'],
-        tagsAr: ['التوجه المكاني', 'اللافتات', 'المواصلات', 'الأبواب', 'دليل الأماكن', 'الملاحة'],
-        targetView: 'mobility',
-        isPrimaryAction: true,
-      },
+      // Removed (Esraa, Dec 2026): the umbrella door card opened the same workspace as
+      // the six tools below it, and it was counted in the section badge. The badge said
+      // «سبع أدوات» on a card that opens six, which is the padding she objected to. The
+      // section's primary action is now the first real tool, so the number is what ships.
       {
         id: 'feat_place_description',
         titleEn: 'Place & Landmark Description',
@@ -468,6 +475,7 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
         tagsAr: ['ساعة الاتجاهات', 'معالم المكان', 'تنبيه حجب الرؤية'],
         targetView: 'mobility',
         targetTab: 'place_desc',
+        isPrimaryAction: true,
       },
       {
         id: 'feat_sign_direction_reader',
@@ -559,8 +567,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Equips blind and visually impaired users with audio, tactile, and visual communication autonomy.',
     detailedPurposeAr: 'يمكّن المكفوفين وضعاف البصر من التواصل باستقلالية تامة عبر وسائل صوتية ولمسية متكاملة.',
     iconName: 'MessageSquare',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_accessible_communication_workspace',
@@ -607,8 +615,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'A central privacy-first control hub where users customize speech, text size, contrast, language, and security settings.',
     detailedPurposeAr: 'مركز تحكم موحد يضمن الخصوصية ويتيح تخصيص الصوت والخطوط والتباين واللغات ومشاركة التقدم بأمان.',
     iconName: 'Settings',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_accessibility_passport',

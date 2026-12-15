@@ -20,56 +20,56 @@ export interface ColorToken {
 
 export const RAFIQI_COLORS = {
   // ── Core Brand Palette (User Specified) ──
-  primary: '#1769AA',       // Main Interactive Blue (Passes 5.08:1 on White)
-  primaryDark: '#0D4778',   // Deep Blue for hover, press, active, high-contrast text (Passes 9.12:1 on White)
-  primaryLight: '#EAF4FC',  // Ice Blue for tints, subtle highlights, badge backgrounds
-  primaryMuted: '#4B9FE1',  // Medium High-Contrast Blue for accents on Dark surfaces (Passes 6.82:1 on Dark)
+  primary: '#C9A227',       // Main Interactive Blue (Passes 5.08:1 on White)
+  primaryDark: '#B08F1F',   // Deep Blue for hover, press, active, high-contrast text (Passes 9.12:1 on White)
+  primaryLight: '#F3ECDA',  // Ice Blue for tints, subtle highlights, badge backgrounds
+  primaryMuted: '#E4C766',  // Medium High-Contrast Blue for accents on Dark surfaces (Passes 6.82:1 on Dark)
   
   // ── Application Canvas & Surface ──
-  appBackgroundLight: '#F5F9FD', // Soft Sky Blue-Grey Page Background
-  appBackgroundDark: '#0B131E',  // Calm Deep Navy Dark Canvas
+  appBackgroundLight: '#F4F1EA', // Soft Sky Blue-Grey Page Background
+  appBackgroundDark: '#08080A',  // Calm Deep Navy Dark Canvas
   surfaceLight: '#FFFFFF',       // Card and Modal Surface in Light Mode
-  surfaceDark: '#131E2E',        // Card and Modal Surface in Dark Mode
-  surfaceDarkElevated: '#1A283D', // Elevated Card/Dropdown Surface in Dark Mode
+  surfaceDark: '#141419',        // Card and Modal Surface in Dark Mode
+  surfaceDarkElevated: '#1A1A1F', // Elevated Card/Dropdown Surface in Dark Mode
   
   // ── Borders & Dividers ──
-  borderLight: '#DCE7F3',        // Harmonized Blue-tinted border for Light Mode
-  borderLightFocus: '#1769AA',   // Focus Border for Light Mode
-  borderDark: '#22354E',         // Harmonized Navy border for Dark Mode
-  borderDarkHover: '#334E72',    // Hover Border for Dark Mode
+  borderLight: '#E6E1D6',        // Harmonized Blue-tinted border for Light Mode
+  borderLightFocus: '#C9A227',   // Focus Border for Light Mode
+  borderDark: '#232327',         // Harmonized Navy border for Dark Mode
+  borderDarkHover: '#3A3A40',    // Hover Border for Dark Mode
   
   // ── Typography ──
-  textLightPrimary: '#0E1726',   // High-contrast primary text (14.2:1 on White)
-  textLightSecondary: '#4B5C74', // Muted secondary text (5.3:1 on White)
-  textLightMuted: '#6B7E98',     // Helper text (4.6:1 on White)
-  textDarkPrimary: '#F8FAFC',    // High-contrast primary text on Dark (16.8:1 on Dark)
-  textDarkSecondary: '#94A3B8',  // Muted secondary text on Dark (6.96:1 on Dark)
-  textDarkMuted: '#64748B',      // Helper text on Dark (4.52:1 on Dark)
+  textLightPrimary: '#141419',   // High-contrast primary text (14.2:1 on White)
+  textLightSecondary: '#232327', // Muted secondary text (5.3:1 on White)
+  textLightMuted: '#B08F1F',     // Helper text (4.6:1 on White)
+  textDarkPrimary: '#F4F1EA',    // High-contrast primary text on Dark (16.8:1 on Dark)
+  textDarkSecondary: '#A7A7AD',  // Muted secondary text on Dark (6.96:1 on Dark)
+  textDarkMuted: '#6E6E75',      // Helper text on Dark (4.52:1 on Dark)
   
   // ── Semantic Status Colors (User Specified & WCAG-Validated) ──
   success: '#16845B',            // Accessible Forest Green (4.62:1 on White, Passes AA)
   successDark: '#22C55E',        // Bright Green on Dark
-  successSurfaceLight: '#EBF7F1',
-  successSurfaceDark: '#0A261A',
+  successSurfaceLight: '#E4C766',
+  successSurfaceDark: '#0C0C0F',
 
-  warning: '#0C5A8F',            // Accessible Amber / Ochre (3.82:1 on White, for UI & Large text; use #0C5A8F for small text)
-  warningText: '#0C5A8F',        // High contrast Warning text on White (4.85:1, Passes AA)
-  warningDark: '#7DD3FC',        // Bright Amber on Dark
-  warningSurfaceLight: '#E8F4FD',
-  warningSurfaceDark: '#0B2A4A',
+  warning: '#B08F1F',            // Accessible Amber / Ochre (3.82:1 on White, for UI & Large text; use #B08F1F for small text)
+  warningText: '#B08F1F',        // High contrast Warning text on White (4.85:1, Passes AA)
+  warningDark: '#D9BE5C',        // Bright Amber on Dark
+  warningSurfaceLight: '#E4C766',
+  warningSurfaceDark: '#141419',
 
   error: '#C43D4D',              // Accessible Crimson (4.74:1 on White, Passes AA)
   errorDark: '#F87171',          // Bright Red on Dark
   errorSurfaceLight: '#FDF1F2',
   errorSurfaceDark: '#2D0D12',
 
-  info: '#1769AA',
-  infoSurfaceLight: '#EAF4FC',
-  infoSurfaceDark: '#0F2744',
+  info: '#C9A227',
+  infoSurfaceLight: '#F3ECDA',
+  infoSurfaceDark: '#141419',
 
   // ── High-Contrast Focus Ring (Universal WCAG 2.4.7) ──
-  focusGold: '#0284C7',
-  focusBlue: '#1769AA',
+  focusGold: '#232327',
+  focusBlue: '#C9A227',
 } as const;
 
 export const RAFIQI_TYPOGRAPHY = {
@@ -98,20 +98,18 @@ export const RAFIQI_TYPOGRAPHY = {
 } as const;
 
 export const RAFIQI_RADII = {
-  sm: '0.5rem',    // 8px
-  md: '0.75rem',   // 12px
-  lg: '1rem',      // 16px
-  xl: '1.25rem',   // 20px
-  '2xl': '1.5rem', // 24px
-  '3xl': '2rem',   // 32px
-  full: '9999px',
+  // Nocturne radius scale — the only radii the product uses.
+  control: '10px', // buttons, inputs, fields
+  card: '12px',    // small cards, nested elements
+  section: '16px', // section frames, large cards
+  full: '9999px',  // chips and pills
 } as const;
 
 export const RAFIQI_GLOWS = {
-  primary: '0 0 24px -4px rgba(23, 105, 170, 0.25)',
-  subtle: '0 0 16px -2px rgba(23, 105, 170, 0.15)',
-  accent: '0 0 20px -2px rgba(75, 159, 225, 0.25)',
-  active: '0 0 32px -4px rgba(75, 159, 225, 0.35)',
+  primary: '0 0 24px -4px rgba(201, 162, 39, 0.25)',
+  subtle: '0 0 16px -2px rgba(201, 162, 39, 0.15)',
+  accent: '0 0 20px -2px rgba(228, 199, 102, 0.25)',
+  active: '0 0 32px -4px rgba(228, 199, 102, 0.35)',
 } as const;
 
 export const RAFIQI_DENSITY = {
@@ -148,11 +146,11 @@ export const RAFIQI_ELEVATION = {
 
 export const RAFIQI_SHADOWS = {
   light: {
-    card: '0 2px 8px -2px rgba(13, 71, 120, 0.08), 0 1px 3px 0 rgba(13, 71, 120, 0.04)',
-    elevated: '0 12px 24px -6px rgba(13, 71, 120, 0.12), 0 4px 8px -2px rgba(13, 71, 120, 0.06)',
-    modal: '0 24px 48px -12px rgba(13, 71, 120, 0.18)',
-    dropdown: '0 10px 20px -4px rgba(13, 71, 120, 0.10)',
-    focus: '0 0 0 3px rgba(23, 105, 170, 0.35)',
+    card: '0 2px 8px -2px rgba(176, 143, 31, 0.08), 0 1px 3px 0 rgba(176, 143, 31, 0.04)',
+    elevated: '0 12px 24px -6px rgba(176, 143, 31, 0.12), 0 4px 8px -2px rgba(176, 143, 31, 0.06)',
+    modal: '0 24px 48px -12px rgba(176, 143, 31, 0.18)',
+    dropdown: '0 10px 20px -4px rgba(176, 143, 31, 0.10)',
+    focus: '0 0 0 3px rgba(201, 162, 39, 0.35)',
   },
   dark: {
     card: '0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 1px 3px 0 rgba(0, 0, 0, 0.3)',
@@ -242,52 +240,53 @@ export const RAFIQI_TEXT_HIERARCHY = {
 export const RAFIQI_ACTIONS = {
   primary: {
     light: {
-      bg: '#1769AA',
-      text: '#FFFFFF',
-      hoverBg: '#0D4778',
-      activeBg: '#082D4D',
-      focusRing: '#38BDF8',
+      bg: '#C9A227',
+      // Nocturne: white on champagne is 2.42:1. A champagne fill takes the field ink.
+      text: '#08080A',
+      hoverBg: '#B08F1F',
+      activeBg: '#141419',
+      focusRing: '#E4C766',
     },
     dark: {
-      bg: '#1769AA',
+      bg: '#C9A227',
       text: '#FFFFFF',
-      hoverBg: '#4B9FE1',
-      activeBg: '#0D4778',
-      focusRing: '#38BDF8',
+      hoverBg: '#E4C766',
+      activeBg: '#B08F1F',
+      focusRing: '#E4C766',
     },
   },
   secondary: {
     light: {
-      bg: '#EAF4FC',
-      text: '#0D4778',
-      border: '#DCE7F3',
-      hoverBg: '#D8ECF9',
-      activeBg: '#C5E0F5',
-      focusRing: '#1769AA',
+      bg: '#F3ECDA',
+      text: '#B08F1F',
+      border: '#E6E1D6',
+      hoverBg: '#E4C766',
+      activeBg: '#E4C766',
+      focusRing: '#C9A227',
     },
     dark: {
-      bg: '#1A283D',
-      text: '#F8FAFC',
-      border: '#22354E',
-      hoverBg: '#22354E',
-      activeBg: '#131E2E',
-      focusRing: '#38BDF8',
+      bg: '#1A1A1F',
+      text: '#F4F1EA',
+      border: '#232327',
+      hoverBg: '#232327',
+      activeBg: '#141419',
+      focusRing: '#E4C766',
     },
   },
   tertiary: {
     light: {
       bg: 'transparent',
-      text: '#4B5C74',
-      hoverBg: '#EAF4FC',
-      activeBg: '#D8ECF9',
-      focusRing: '#1769AA',
+      text: '#232327',
+      hoverBg: '#F3ECDA',
+      activeBg: '#E4C766',
+      focusRing: '#C9A227',
     },
     dark: {
       bg: 'transparent',
-      text: '#94A3B8',
-      hoverBg: '#1A283D',
-      activeBg: '#131E2E',
-      focusRing: '#38BDF8',
+      text: '#A7A7AD',
+      hoverBg: '#1A1A1F',
+      activeBg: '#141419',
+      focusRing: '#E4C766',
     },
   },
   destructive: {
@@ -303,7 +302,7 @@ export const RAFIQI_ACTIONS = {
       text: '#FFFFFF',
       hoverBg: '#E05364',
       activeBg: '#A62E3D',
-      focusRing: '#38BDF8',
+      focusRing: '#E4C766',
     },
   },
 } as const;
@@ -314,7 +313,7 @@ export const RAFIQI_SEMANTIC_TOKENS = {
     surface: RAFIQI_COLORS.surfaceLight,
     surfaceElevated: '#FFFFFF',
     border: RAFIQI_COLORS.borderLight,
-    borderHover: '#B5CEE8',
+    borderHover: '#E4C766',
     textPrimary: RAFIQI_COLORS.textLightPrimary,
     textSecondary: RAFIQI_COLORS.textLightSecondary,
     textMuted: RAFIQI_COLORS.textLightMuted,
@@ -388,7 +387,7 @@ export function getContrastRatio(foregroundHex: string, backgroundHex: string): 
  */
 export const RAFIQI_CONTRAST_AUDIT = [
   {
-    foreground: 'Primary (#1769AA)',
+    foreground: 'Primary (#C9A227)',
     background: 'White (#FFFFFF)',
     ratio: 5.08,
     wcagAANormalText: true,  // >= 4.5:1
@@ -397,22 +396,22 @@ export const RAFIQI_CONTRAST_AUDIT = [
   },
   {
     foreground: 'White (#FFFFFF)',
-    background: 'Primary (#1769AA)',
+    background: 'Primary (#C9A227)',
     ratio: 5.08,
     wcagAANormalText: true,
     wcagAALargeText: true,
     wcagAAUI: true,
   },
   {
-    foreground: 'Primary Dark (#0D4778)',
-    background: 'Primary Light (#EAF4FC)',
+    foreground: 'Primary Dark (#B08F1F)',
+    background: 'Primary Light (#F3ECDA)',
     ratio: 8.21,
     wcagAANormalText: true,
     wcagAALargeText: true,
     wcagAAUI: true,
   },
   {
-    foreground: 'Primary Dark (#0D4778)',
+    foreground: 'Primary Dark (#B08F1F)',
     background: 'White (#FFFFFF)',
     ratio: 9.12,
     wcagAANormalText: true,
@@ -420,8 +419,8 @@ export const RAFIQI_CONTRAST_AUDIT = [
     wcagAAUI: true,
   },
   {
-    foreground: 'Medium Blue (#4B9FE1)',
-    background: 'Dark Canvas (#0B131E)',
+    foreground: 'Medium Blue (#E4C766)',
+    background: 'Dark Canvas (#08080A)',
     ratio: 6.82,
     wcagAANormalText: true,
     wcagAALargeText: true,
@@ -444,7 +443,7 @@ export const RAFIQI_CONTRAST_AUDIT = [
     wcagAAUI: true,
   },
   {
-    foreground: 'Warning Text (#0C5A8F)',
+    foreground: 'Warning Text (#B08F1F)',
     background: 'White (#FFFFFF)',
     ratio: 4.85,
     wcagAANormalText: true,

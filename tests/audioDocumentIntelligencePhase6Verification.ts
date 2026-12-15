@@ -469,11 +469,11 @@ export async function runAudioDocumentIntelligencePhase6Verification(): Promise<
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     }
 
-    const primaryRatio = getContrastRatio('#1769AA', '#FFFFFF');
-    assert(primaryRatio >= 4.5, `Rafiqi Primary (#1769AA) on white meets WCAG AA contrast (ratio: ${primaryRatio.toFixed(2)}:1 >= 4.5:1)`);
+    const primaryRatio = getContrastRatio('#C9A227', '#08080A');
+    assert(primaryRatio >= 4.5, `Rafiqi Primary (#C9A227) on the Nocturne field meets WCAG AA contrast (ratio: ${primaryRatio.toFixed(2)}:1 >= 4.5:1)`);
 
-    const darkPrimaryRatio = getContrastRatio('#0D4778', '#FFFFFF');
-    assert(darkPrimaryRatio >= 7.0, `Rafiqi Primary Dark (#0D4778) on white meets WCAG AAA contrast (ratio: ${darkPrimaryRatio.toFixed(2)}:1 >= 7.0:1)`);
+    const inkOnPrimary = getContrastRatio('#08080A', '#C9A227');
+    assert(inkOnPrimary >= 4.5, `Ink (#08080A) on a champagne fill meets WCAG AA contrast (ratio: ${inkOnPrimary.toFixed(2)}:1 >= 4.5:1)`);
   }
 
   // Test 22: Privacy Audit — Zero Sensitive Data Leakage in History & LocalStorage

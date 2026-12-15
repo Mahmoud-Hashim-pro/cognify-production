@@ -254,28 +254,28 @@ export default function ProfilePage({
         nameAr: 'أسس علوم الحاسب والبرمجة',
         percentage: getAvgAccuracy(['variables_types', 'control_flow', 'functions']),
         hasData: hasRecords(['variables_types', 'control_flow', 'functions']),
-        gradient: 'from-[#1769AA] to-[#4B9FE1]',
+        gradient: 'from-[#C9A227] to-[#E4C766]',
       },
       {
         nameEn: 'Data Structures & Algorithms',
         nameAr: 'هياكل البيانات والخوارزميات',
         percentage: getAvgAccuracy(['memory_addresses', 'data_structures', 'binary_trees', 'algorithmic_complexity']),
         hasData: hasRecords(['memory_addresses', 'data_structures', 'binary_trees', 'algorithmic_complexity']),
-        gradient: 'from-[#1769B0] to-[#1769AA]',
+        gradient: 'from-[#232327] to-[#C9A227]',
       },
       {
         nameEn: 'Web Development',
         nameAr: 'تطوير تطبيقات الويب والواجهات',
         percentage: getAvgAccuracy(['web_development', 'http_protocols', 'dom_manipulation']),
         hasData: hasRecords(['web_development', 'http_protocols', 'dom_manipulation']),
-        gradient: 'from-[#1769AA] to-[#4B9FE1]',
+        gradient: 'from-[#C9A227] to-[#E4C766]',
       },
       {
         nameEn: 'Database Systems',
         nameAr: 'أنظمة قواعد البيانات وإدارتها',
         percentage: getAvgAccuracy(['database_systems', 'sql_queries', 'normalization']),
         hasData: hasRecords(['database_systems', 'sql_queries', 'normalization']),
-        gradient: 'from-[#1769AA] to-[#4B9FE1]',
+        gradient: 'from-[#C9A227] to-[#E4C766]',
       },
     ];
   }, [masteryRecords]);
@@ -427,12 +427,12 @@ export default function ProfilePage({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'} 
-      className="flex-1 w-full min-h-full bg-[#071B33] text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="rf-field-page flex-1 w-full min-h-full text-white p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       {/* Ambient Deep Navy Glowing Backdrops */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div className="absolute -top-32 -left-32 w-[520px] h-[520px] bg-[#1769AA]/10 rounded-full blur-[140px]" />
-        <div className="absolute top-1/2 -right-32 w-[520px] h-[520px] bg-[#1769B0]/10 rounded-full blur-[140px]" />
+        <div className="absolute -top-32 -left-32 w-[520px] h-[520px] bg-[#C9A227]/10 rounded-full blur-[140px]" />
+        <div className="absolute top-1/2 -right-32 w-[520px] h-[520px] bg-[#232327]/10 rounded-full blur-[140px]" />
       </div>
 
       <div className="max-w-7xl mx-auto space-y-6 pb-20">
@@ -446,9 +446,9 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={onNavigateBack}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-xs font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
+                className="inline-flex items-center gap-2 px-2 py-1.5 text-xs font-semibold transition-all cursor-pointer rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]"
               >
-                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180 text-[#4B9FE1]" />
+                <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180 text-[#E4C766]" />
                 <span>{localize(profile.language, 'Back to Hub', 'العودة للمركز الرئيسي')}</span>
               </button>
             )}
@@ -456,16 +456,9 @@ export default function ProfilePage({
 
           {/* Action Buttons: Theme Toggle & Edit Profile */}
           <div className="flex items-center gap-2.5">
-            {toggleTheme && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
-                title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
-              >
-                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
+            {/* Nocturne (Dec 2026): one theme, so there is no light/dark control here.
+                Removed in its own commit so the light theme can be restored by a
+                single revert rather than by unpicking the design series. */}
 
             {!isEditing ? (
               <button 
@@ -479,7 +472,7 @@ export default function ProfilePage({
                   });
                   setIsEditing(true);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-2 px-2 py-1.5 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]"
               >
                 <Edit3 className="w-3.5 h-3.5" /> 
                 <span>{localize(profile.language, 'Edit Profile', 'تعديل الملف')}</span>
@@ -489,7 +482,7 @@ export default function ProfilePage({
                 <button 
                   type="button"
                   onClick={() => { setIsEditing(false); setEditedProfile(profile); }}
-                  className="px-4 py-2 rounded-xl bg-[#082344] border border-[#16395E] text-[#B8C7D9] hover:text-white font-bold text-xs transition-all active:scale-95 cursor-pointer"
+                  className="px-2 py-1.5 font-bold text-xs transition-all cursor-pointer rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]"
                 >
                   <X className="w-3.5 h-3.5 inline mr-1" />
                   <span>{localize(profile.language, 'Cancel', 'إلغاء')}</span>
@@ -498,7 +491,7 @@ export default function ProfilePage({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-2 py-1.5 font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} 
                   <span>{saving ? localize(profile.language, 'Saving...', 'جاري الحفظ...') : localize(profile.language, 'Save Changes', 'حفظ التعديلات')}</span>
@@ -509,13 +502,13 @@ export default function ProfilePage({
         </div>
 
         {/* ── HEADER TITLE & BADGE ── */}
-        <div className="space-y-1">
+        <div className="space-y-1 mt-2">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-black text-[#F4F7FB] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#F4F1EA] tracking-tight">
               {localize(profile.language, 'Academic Profile', 'الملف الأكاديمي')}
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#B8C7D9] font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#B9B9BE] font-medium leading-relaxed">
             {localize(
               profile.language, 
               'Manage your academic identity, accommodation passport, and cognitive milestones.',
@@ -528,33 +521,33 @@ export default function ProfilePage({
         <div className="grid grid-cols-2 gap-3">
           
           {/* Card 1: Academic Level */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
-            <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
+          <div className="bg-[#141419] border border-[#1A1A1F] rounded-[16px] p-4 sm:p-5 shadow-sm hover:border-[#E4C766]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+            <div className="w-12 h-12 rounded-[12px] bg-[#C9A227]/20 border border-[#C9A227]/40 flex items-center justify-center text-[#E4C766] shrink-0">
               <GraduationCap className="w-6 h-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-[#B8C7D9] font-medium">
+              <p className="text-xs text-[#B9B9BE] font-medium">
                 {localize(profile.language, 'Academic Level', 'المستوى الأكاديمي')}
               </p>
-              <h3 className="text-base sm:text-xl font-black text-[#F4F7FB] tracking-tight break-words sm:truncate mt-0.5">
+              <h3 className="text-base sm:text-xl font-black text-[#F4F1EA] tracking-tight break-words sm:truncate mt-0.5">
                 {displayLevel}
               </h3>
             </div>
           </div>
 
           {/* Card 4: Study Sessions */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
-            <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
+          <div className="bg-[#141419] border border-[#1A1A1F] rounded-[16px] p-4 sm:p-5 shadow-sm hover:border-[#E4C766]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+            <div className="w-12 h-12 rounded-[12px] bg-[#C9A227]/20 border border-[#C9A227]/40 flex items-center justify-center text-[#E4C766] shrink-0">
               <Clock className="w-6 h-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-[#B8C7D9] font-medium">
+              <p className="text-xs text-[#B9B9BE] font-medium">
                 {localize(profile.language, 'Study Sessions', 'الجلسات التعليمية')}
               </p>
-              <h3 className="text-base sm:text-xl font-black text-[#F4F7FB] tracking-tight break-words sm:truncate mt-0.5">
+              <h3 className="text-base sm:text-xl font-black text-[#F4F1EA] tracking-tight break-words sm:truncate mt-0.5">
                 {sessionCount}
               </h3>
-              <p className="text-xs text-[#B8C7D9] mt-0.5 truncate">
+              <p className="text-xs text-[#B9B9BE] mt-0.5 truncate">
                 {localize(profile.language, 'Total sessions', 'إجمالي الجلسات')}
               </p>
             </div>
@@ -563,16 +556,16 @@ export default function ProfilePage({
 
         {/* ── EDIT FORM MODAL / DRAWER (WHEN IS_EDITING IS TRUE) ── */}
         {isEditing && (
-          <div className="bg-[#0D2542] border border-[#4B9FE1]/40 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl animate-in fade-in duration-200">
-            <div className="flex items-center justify-between border-b border-[#16395E] pb-4">
-              <h3 className="text-base font-bold text-[#F4F7FB] flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-[#4B9FE1]" />
+          <div className="bg-[#141419] border border-[#E4C766]/40 rounded-[16px] p-6 sm:p-8 space-y-6 shadow-xl animate-in fade-in duration-200">
+            <div className="flex items-center justify-between border-b border-[#1A1A1F] pb-4">
+              <h3 className="text-base font-bold text-[#F4F1EA] flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-[#E4C766]" />
                 <span>{localize(profile.language, 'Edit Academic Information', 'تعديل البيانات الأكاديمية')}</span>
               </h3>
               <button 
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="text-[#B8C7D9] hover:text-white p-1"
+                className="text-[#B9B9BE] hover:text-white p-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -580,7 +573,7 @@ export default function ProfilePage({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-start">
               <div>
-                <label htmlFor="profile-full-name" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-full-name" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'Full Name', 'الاسم الكامل')}
                 </label>
                 <input 
@@ -590,19 +583,19 @@ export default function ProfilePage({
                   value={editedProfile.name || ''}
                   onChange={(e) => handleChange('name', e.target.value)}
                   placeholder={studentDisplayName}
-                  className="min-h-[48px] w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1]"
+                  className="min-h-[48px] w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-sm text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766]"
                 />
               </div>
 
               <div>
-                <label htmlFor="profile-education-level" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-education-level" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'Education Level', 'المرحلة الدراسية')}
                 </label>
                 <select 
                   id="profile-education-level"
                   value={editedProfile.educationLevel || ''}
                   onChange={(e) => handleChange('educationLevel', e.target.value as EducationLevel)}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] cursor-pointer"
+                  className="w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766] cursor-pointer"
                 >
                   <option value="">{localize(profile.language, 'Not set', 'غير محدد')}</option>
                   <option value="University">University Level (مرحلة جامعية)</option>
@@ -613,14 +606,14 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label htmlFor="profile-university" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-university" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'University', 'الجامعة')}
                 </label>
                 <select 
                   id="profile-university"
                   value={editedProfile.university || displayUniversity}
                   onChange={(e) => handleChange('university', e.target.value)}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] cursor-pointer"
+                  className="w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766] cursor-pointer"
                 >
                   {EGYPTIAN_UNIVERSITIES.map(u => (
                     <option key={u} value={u}>{u}</option>
@@ -629,14 +622,14 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label htmlFor="profile-faculty" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-faculty" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'Faculty / Major', 'الكلية أو التخصص')}
                 </label>
                 <select 
                   id="profile-faculty"
                   value={editedProfile.faculty || displayFaculty}
                   onChange={(e) => handleChange('faculty', e.target.value)}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] cursor-pointer"
+                  className="w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766] cursor-pointer"
                 >
                   {POPULAR_FACULTIES.map(f => (
                     <option key={f} value={f}>{f}</option>
@@ -645,14 +638,14 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label htmlFor="profile-language" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-language" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'Platform Language', 'لغة المنصة')}
                 </label>
                 <select 
                   id="profile-language"
                   value={editedProfile.language || 'Arabic'}
                   onChange={(e) => handleChange('language', e.target.value as LanguagePreference)}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] cursor-pointer"
+                  className="w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766] cursor-pointer"
                 >
                   {LANGUAGE_OPTIONS.map(opt => (
                     <option key={opt.id} value={opt.id}>{opt.flag} {isAr ? opt.nameAr : L(opt.nameEn)}</option>
@@ -661,14 +654,14 @@ export default function ProfilePage({
               </div>
 
               <div>
-                <label htmlFor="profile-access-mode" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
+                <label htmlFor="profile-access-mode" className="text-xs font-bold text-[#E4C766] block mb-1.5">
                   {localize(profile.language, 'Accessibility Accommodations', 'نمط الإتاحة')}
                 </label>
                 <select 
                   id="profile-access-mode"
                   value={editedProfile.accessibilityMode || 'None'}
                   onChange={(e) => handleChange('accessibilityMode', e.target.value as AccessibilityMode)}
-                  className="w-full bg-[#082344] border border-[#16395E] rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#4B9FE1] cursor-pointer"
+                  className="w-full bg-[#0C0C0F] border border-[#1A1A1F] rounded-[12px] px-4 py-2.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus:border-[#E4C766] cursor-pointer"
                 >
                   <option value="None">{localize(profile.language, 'Standard (Standard AI)', 'قياسي (عام)')}</option>
                   <option value="Visual">{localize(profile.language, 'Visual Companion (Audio & Camera)', 'بصري (كاميرا وصوت)')}</option>
@@ -687,10 +680,10 @@ export default function ProfilePage({
              ═════════════════════════════════════════════════════════════════ */}
           <div className="xl:col-span-4 space-y-6">
             
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 flex flex-col items-center text-center shadow-lg relative">
+            <div className="bg-[#141419] border border-[#1A1A1F] rounded-[10px]-[28px] p-6 sm:p-8 flex flex-col items-center text-center shadow-lg relative">
               
               {/* Circular Avatar with Monogram & Verified Badge */}
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#C9A227] to-[#E4C766] flex items-center justify-center relative shadow-lg shadow-[#C9A227]/25 border-2 border-[#1A1A1F] group overflow-hidden">
                 {profile.photoURL ? (
                   <img 
                     src={profile.photoURL} 
@@ -707,7 +700,7 @@ export default function ProfilePage({
                 {/* Edit Photo Overlay in Edit Mode */}
                 {isEditing && (
                   <label className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity text-white">
-                    <Camera className="w-5 h-5 text-[#4B9FE1] mb-1" />
+                    <Camera className="w-5 h-5 text-[#E4C766] mb-1" />
                     <span className="text-xs font-bold">{localize(profile.language, 'Change', 'تغيير')}</span>
                     <input id="profile-photo-upload" type="file" accept="image/*" className="hidden" aria-label={localize(profile.language, 'Upload profile photo', 'رفع صورة الملف الشخصي')} onChange={handlePhotoUpload} />
                   </label>
@@ -722,28 +715,28 @@ export default function ProfilePage({
               )}
 
               {/* Student Name */}
-              <h2 className="text-xl sm:text-2xl font-black text-[#F4F7FB] mt-4 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-[#F4F1EA] mt-4 tracking-tight">
                 {studentDisplayName}
               </h2>
 
               {/* Level subtitle: only the level she set, nothing invented about her role */}
-              <p className="text-xs text-[#B8C7D9] mt-1 font-medium">
+              <p className="text-xs text-[#B9B9BE] mt-1 font-medium">
                 {displayLevel}
               </p>
 
               {/* Institutional Details List */}
-              <div className="w-full space-y-4 pt-6 border-t border-[#16395E] mt-6 text-start">
+              <div className="w-full space-y-4 pt-6 border-t border-[#1A1A1F] mt-6 text-start">
                 
                 {/* University Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-[12px] bg-[#0C0C0F] text-[#B9B9BE] shrink-0 mt-0.5">
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#B8C7D9]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#B9B9BE]">
                       {localize(profile.language, 'University', 'الجامعة')}
                     </p>
-                    <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate" title={displayUniversity}>
+                    <p className="text-xs font-bold text-[#F4F1EA] mt-0.5 truncate" title={displayUniversity}>
                       {displayUniversity || localize(profile.language, 'Not set', 'غير محدد')}
                     </p>
                   </div>
@@ -751,14 +744,14 @@ export default function ProfilePage({
 
                 {/* Faculty / Major Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-[12px] bg-[#0C0C0F] text-[#B9B9BE] shrink-0 mt-0.5">
                     <BookOpen className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#B8C7D9]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#B9B9BE]">
                       {localize(profile.language, 'Faculty / Major', 'الكلية / التخصص')}
                     </p>
-                    <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate" title={displayFaculty}>
+                    <p className="text-xs font-bold text-[#F4F1EA] mt-0.5 truncate" title={displayFaculty}>
                       {displayFaculty || localize(profile.language, 'Not set', 'غير محدد')}
                     </p>
                   </div>
@@ -766,14 +759,14 @@ export default function ProfilePage({
 
                 {/* Member Since Row */}
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-xl bg-[#082344] text-[#B8C7D9] shrink-0 mt-0.5">
+                  <div className="p-2 rounded-[12px] bg-[#0C0C0F] text-[#B9B9BE] shrink-0 mt-0.5">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#B8C7D9]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#B9B9BE]">
                       {localize(profile.language, 'Member Since', 'تاريخ الانضمام')}
                     </p>
-                    <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate">
+                    <p className="text-xs font-bold text-[#F4F1EA] mt-0.5 truncate">
                       {memberSince ? formatActivityDate(memberSince, isAr) : localize(profile.language, 'Not available', 'غير متاح')}
                     </p>
                   </div>
@@ -781,13 +774,13 @@ export default function ProfilePage({
               </div>
 
               {/* Accommodation Passport Quick Launch */}
-              <div className="w-full pt-6 border-t border-[#16395E] mt-6">
+              <div className="w-full pt-6 border-t border-[#1A1A1F] mt-6">
                 <button
                   type="button"
                   onClick={() => setShowPassportModal(true)}
-                  className="w-full py-3 px-4 rounded-xl bg-[#082344] hover:bg-[#102C4D] border border-[#16395E] hover:border-[#4B9FE1]/40 text-[#4B9FE1] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-95"
+                  className="w-full py-3 px-4 rounded-[12px] bg-[#0C0C0F] hover:bg-[#1A1A1F] border border-[#1A1A1F] hover:border-[#E4C766]/40 text-[#E4C766] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-95"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#4B9FE1]" />
+                  <ShieldCheck className="w-4 h-4 text-[#E4C766]" />
                   <span>{localize(profile.language, 'Universal Accommodation Passport', 'جواز السفر الميسر الشامل')}</span>
                 </button>
               </div>
@@ -800,15 +793,15 @@ export default function ProfilePage({
           <div className="xl:col-span-8 space-y-6">
 
             {/* ── CARD 1: ACADEMIC PROGRESS ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="bg-[#141419] border border-[#1A1A1F] rounded-[10px]-[28px] p-6 sm:p-8 shadow-lg">
               
               {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#1A1A1F]">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 text-[#4B9FE1]">
+                  <div className="p-2 rounded-[12px] bg-[#C9A227]/20 border border-[#C9A227]/40 text-[#E4C766]">
                     <BarChart2 className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#F4F7FB]">
+                  <h3 className="text-lg font-bold text-[#F4F1EA]">
                     {localize(profile.language, 'Academic Progress', 'التقدم الأكاديمي')}
                   </h3>
                 </div>
@@ -822,21 +815,21 @@ export default function ProfilePage({
                 {/* Right: Subject Progress Bars */}
                 <div className="md:col-span-12 space-y-4">
                   {subjectProgress.every(sub => !sub.hasData) && (
-                    <p className="text-xs text-[#B8C7D9] text-start">
+                    <p className="text-xs text-[#B9B9BE] text-start">
                       {localize(profile.language, 'No data yet. Subject progress appears after you answer questions.', 'لا توجد بيانات بعد. يظهر تقدمك في كل مادة بعد الإجابة عن أسئلة.')}
                     </p>
                   )}
                   {subjectProgress.filter(sub => sub.hasData).map((sub, idx) => (
                     <div key={idx} className="space-y-1.5 text-start">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#F4F7FB] truncate">
+                        <span className="font-semibold text-[#F4F1EA] truncate">
                           {isAr ? sub.nameAr : L(sub.nameEn)}
                         </span>
-                        <span className="font-bold text-[#F4F7FB] ms-2">
+                        <span className="font-bold text-[#F4F1EA] ms-2">
                           {sub.percentage}%
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-[#102C4D] rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-[#1A1A1F] rounded-full overflow-hidden">
                         <div 
                           className={`h-full bg-gradient-to-r ${sub.gradient} rounded-full transition-all duration-1000 ease-out`}
                           style={{ width: `${sub.percentage}%` }}
@@ -849,22 +842,22 @@ export default function ProfilePage({
             </div>
 
             {/* ── CARD 2: RECENT ACTIVITY ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="bg-[#141419] border border-[#1A1A1F] rounded-[10px]-[28px] p-6 sm:p-8 shadow-lg">
               
               {/* Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#1A1A1F]">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 text-[#4B9FE1]">
+                  <div className="p-2 rounded-[12px] bg-[#C9A227]/20 border border-[#C9A227]/40 text-[#E4C766]">
                     <Clock className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-[#F4F7FB]">
+                  <h3 className="text-lg font-bold text-[#F4F1EA]">
                     {localize(profile.language, 'Recent Activity', 'النشاط الأخير')}
                   </h3>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {!activityLoading && activities.length > 0 && (
-                    <span className="text-xs text-[#B8C7D9]">
+                    <span className="text-xs text-[#B9B9BE]">
                       {localize(
                         profile.language,
                         `${activities.length} recorded`,
@@ -876,7 +869,7 @@ export default function ProfilePage({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(true)}
-                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[36px] px-2.5 rounded-[12px] border border-[#1A1A1F] text-[#B9B9BE] hover:text-[#F4F1EA] hover:border-[#C43D4D] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{localize(profile.language, 'Clear history', 'مسح السجل')}</span>
@@ -890,12 +883,12 @@ export default function ProfilePage({
                 <div
                   role="alertdialog"
                   aria-labelledby="clear-activity-heading"
-                  className="mt-4 p-4 rounded-2xl bg-[#082344] border border-rose-400/40 space-y-3 text-start"
+                  className="mt-4 p-4 rounded-[16px] bg-[#0C0C0F] border border-[#C43D4D] space-y-3 text-start"
                 >
-                  <h4 id="clear-activity-heading" className="text-sm font-bold text-[#F4F7FB]">
+                  <h4 id="clear-activity-heading" className="text-sm font-bold text-[#F4F1EA]">
                     {localize(profile.language, 'Clear your activity history?', 'تمسح سجل النشاط؟')}
                   </h4>
-                  <p className="text-xs leading-relaxed text-[#B8C7D9]">
+                  <p className="text-xs leading-relaxed text-[#B9B9BE]">
                     {localize(
                       profile.language,
                       'This removes the learning activity recorded on your account: comprehension checks, lessons, assessments. Nothing else in your account is touched, and it cannot be undone.',
@@ -907,7 +900,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={handleClearActivity}
                       disabled={clearingActivity}
-                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-[12px] bg-[#C43D4D] hover:bg-[#C43D4D] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
                     >
                       {clearingActivity ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -924,7 +917,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={() => setShowClearConfirm(false)}
                       disabled={clearingActivity}
-                      className="min-h-[48px] px-4 rounded-xl border border-[#16395E] text-[#F4F7FB] hover:border-[#4B9FE1]/60 text-xs font-bold cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-[12px] border border-[#1A1A1F] text-[#F4F1EA] hover:border-[#E4C766]/60 text-xs font-bold cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
                     >
                       {localize(profile.language, 'Cancel', 'إلغاء')}
                     </button>
@@ -935,22 +928,22 @@ export default function ProfilePage({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-start text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#16395E]/80 text-[#B8C7D9] text-xs font-bold uppercase tracking-wider">
+                    <tr className="border-b border-[#1A1A1F]/80 text-[#B9B9BE] text-xs font-bold uppercase tracking-wider">
                       <th className="py-3 px-3 text-start">{localize(profile.language, 'Date', 'التاريخ')}</th>
                       <th className="py-3 px-3 text-start">{localize(profile.language, 'Activity', 'النشاط')}</th>
                       <th className="py-3 px-3 text-end">{localize(profile.language, 'Result', 'النتيجة')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#16395E]/50">
+                  <tbody className="divide-y divide-[#1A1A1F]/50">
                     {activityLoading ? (
                       <tr>
-                        <td colSpan={3} className="py-8 text-center text-xs text-[#B8C7D9]/70">
+                        <td colSpan={3} className="py-8 text-center text-xs text-[#B9B9BE]/70">
                           {localize(profile.language, 'Loading your recorded activity...', 'جارٍ تحميل نشاطك المسجّل...')}
                         </td>
                       </tr>
                     ) : activities.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-8 text-center text-xs text-[#B8C7D9]/70">
+                        <td colSpan={3} className="py-8 text-center text-xs text-[#B9B9BE]/70">
                           {localize(
                             profile.language,
                             'Nothing recorded yet. An entry appears here when you answer a quick comprehension check, finish a lesson, or complete an assessment.',
@@ -960,20 +953,20 @@ export default function ProfilePage({
                       </tr>
                     ) : (
                       activities.map((act, index) => (
-                        <tr key={index} className="hover:bg-[#082344]/50 transition-colors">
-                          <td className="py-3.5 px-3 text-[#B8C7D9] font-medium whitespace-nowrap">
+                        <tr key={index} className="hover:bg-[#0C0C0F]/50 transition-colors">
+                          <td className="py-3.5 px-3 text-[#B9B9BE] font-medium whitespace-nowrap">
                             {act.date}
                           </td>
-                          <td className="py-3.5 px-3 text-[#F4F7FB] font-semibold">
+                          <td className="py-3.5 px-3 text-[#F4F1EA] font-semibold">
                             {act.activity}
                           </td>
                           <td className="py-3.5 px-3 text-end whitespace-nowrap">
                             {act.resultType === 'completed' ? (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1769AA]/25 text-[#4B9FE1] border border-[#1769AA]/40">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C9A227]/25 text-[#E4C766] border border-[#C9A227]/40">
                                 {act.result}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/30">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C9A227]/20 text-[#E4C766] border border-[#C9A227]/30">
                                 {act.result}
                               </span>
                             )}

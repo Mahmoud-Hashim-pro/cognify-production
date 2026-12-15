@@ -4,8 +4,10 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { setVoicePreferences } from './lib/tts';
+import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
+import { loadPersonalizePreferences } from './lib/personalizeEngine';
 import Sidebar from "./components/Sidebar";
+import BottomNav from "./components/BottomNav";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
@@ -37,6 +39,7 @@ import {
   resetInAppNavigationCount,
 } from "./lib/navigation";
 import { RouteAnnouncer } from "./components/ui/RouteAnnouncer";
+import { LiveAnnouncer } from "./components/ui/LiveAnnouncer";
 import { isAdminUser } from "./lib/roles";
 import { subscribeToStudentMemory, clearStudentMemory, getCachedStudentMemory, DEFAULT_STUDENT_MEMORY } from "./lib/memory";
 import { StudentMemory, LanguagePreference } from "./types";
@@ -347,15 +350,8 @@ export default function App() {
   }, [direction, profile?.language, currentView, disabilityTab, currentSection, user]);
 
   // Theme management: Default to system, but respect manual override if present
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved === 'dark';
-      return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : true;
-    } catch {
-      return true;
-    }
-  });
+  // Nocturne (Dec 2026): one theme only. The field is near-black, always.
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   // Sync theme with machine/system changes
   useEffect(() => {
@@ -363,25 +359,10 @@ export default function App() {
     
     // Function to apply theme based on system or manual selection
     const applyTheme = (e?: MediaQueryListEvent | MediaQueryList) => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem('theme');
-      } catch {}
-
-      // If user has a manual preference, prioritize it
-      if (saved) {
-        const shouldBeDark = saved === 'dark';
-        setIsDarkMode(shouldBeDark);
-        if (shouldBeDark) document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
-        return;
-      }
-
-      // Otherwise follow the system
-      const systemIsDark = e ? (e as MediaQueryList).matches : (mediaQuery ? mediaQuery.matches : true);
-      setIsDarkMode(systemIsDark);
-      if (systemIsDark) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
+      // Nocturne (Dec 2026): one theme. Never follow the OS or a stale saved value.
+      void e; void mediaQuery;
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
     };
 
     // Initial check
@@ -433,24 +414,30 @@ export default function App() {
       root.classList.remove('font-scale-normal', 'font-scale-medium', 'font-scale-large', 'font-scale-extra-large');
       root.classList.add(`font-scale-${fontScale}`);
 
-      // High contrast mode
-      const isHighContrast = Boolean(savedPassport?.highContrast || localStorage.getItem('rafiqi_high_contrast') === 'true');
+      // High contrast mode. The stored flag wins over the passport when it exists:
+      // the settings screen writes it the moment the user flips the control, while
+      // the passport arrives later, and a stale `true` in the passport used to make
+      // the switch impossible to turn off (found in the Dec 15 pass).
+      const storedHighContrast = localStorage.getItem('rafiqi_high_contrast');
+      const isHighContrast = storedHighContrast !== null ? storedHighContrast === 'true' : Boolean(savedPassport?.highContrast);
       root.classList.toggle('high-contrast', isHighContrast);
 
-      // Reduce motion
-      const isReduceMotion = Boolean(savedPassport?.reduceMotion || localStorage.getItem('rafiqi_reduce_motion') === 'true');
+      // Reduce motion, same rule and the same reason.
+      const storedReduceMotion = localStorage.getItem('rafiqi_reduce_motion');
+      const isReduceMotion = storedReduceMotion !== null ? storedReduceMotion === 'true' : Boolean(savedPassport?.reduceMotion);
       root.classList.toggle('reduce-motion', isReduceMotion);
     } catch (e) {
       console.warn('Failed to apply global accessibility attributes:', e);
     }
   }, [profile?.accessibilityPassport]);
 
-  // Handle manual theme toggle
+  // Nocturne (Dec 2026): the light/dark control is retired. Kept as a no-op so the
+  // prop signature across the views stays unchanged; it only re-asserts the field.
   const toggleTheme = () => {
-    const newMode = !isDarkMode;
-    setIsDarkMode(newMode);
+    document.documentElement.classList.add('dark');
+    setIsDarkMode(true);
     try {
-      localStorage.setItem('theme', newMode ? 'dark' : 'light');
+      localStorage.setItem('theme', 'dark');
     } catch {}
   };
 
@@ -536,6 +523,79 @@ export default function App() {
     setCurrentSection(targetSection);
     setIsMobileMenuOpen(false);
   };
+
+  // The shortcut table in التخصيص والإعدادات is not decoration: one global
+  // listener runs the key combinations it lists, reading the same stored list the
+  // screen shows, so editing or restoring them there changes what the keys do.
+  useEffect(() => {
+    const describeCombo = (event: KeyboardEvent): string => {
+      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      const parts: string[] = [];
+      if (event.ctrlKey) parts.push('Ctrl');
+      if (event.altKey) parts.push('Alt');
+      if (event.shiftKey) parts.push('Shift');
+      if (event.metaKey) parts.push('Meta');
+      parts.push(key);
+      return parts.join('+');
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.defaultPrevented) return;
+
+      const shortcuts = loadPersonalizePreferences().shortcuts || [];
+      const combo = describeCombo(event).toLowerCase();
+      const match = shortcuts.find((sc) => (sc.keyCombo || '').toLowerCase() === combo);
+      if (!match) return;
+
+      switch (match.action) {
+        case 'open_vision_companion':
+          event.preventDefault();
+          navigateTo('disability', 'vision');
+          break;
+        case 'open_read_learn':
+          event.preventDefault();
+          navigateTo('read_learn');
+          break;
+        case 'open_work_create':
+          event.preventDefault();
+          navigateTo('work_create');
+          break;
+        case 'open_move_explore':
+          event.preventDefault();
+          navigateTo('move_explore');
+          break;
+        case 'open_communicate':
+          event.preventDefault();
+          navigateTo('communicate');
+          break;
+        case 'open_personalize':
+          event.preventDefault();
+          navigateTo('settings');
+          break;
+        case 'toggle_speech_playback':
+          event.preventDefault();
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          } else if (!replayLastSpeech()) {
+            cancelSpeech();
+          }
+          break;
+        case 'emergency_kill_switch':
+          // Escape stays available to dialogs; it only silences speech here.
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          }
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigateTo]);
 
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering
@@ -672,14 +732,41 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView, disabilityTab]);
 
-  // When the off-canvas menu opens, move focus into it and allow Escape to close.
-  // When it closes, restore focus to the trigger element that opened it.
+  // When the off-canvas menu opens, move focus into it, keep Tab inside it while it
+  // says aria-modal, and allow Escape to close. When it closes, focus goes back to
+  // the trigger element that opened it.
+  // Without the trap the eighth Tab landed on a header button behind the overlay:
+  // the drawer claimed to be modal but focus walked straight out of it.
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    sidebarRef.current?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
-    const onKey = (e: KeyboardEvent) => { 
+    const drawer = sidebarRef.current;
+    drawer?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
+    const focusables = (): HTMLElement[] => {
+      if (!drawer) return [];
+      return Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    };
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCloseMobileMenu();
+        return;
+      }
+      if (e.key !== 'Tab' || !drawer) return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && drawer.contains(active);
+      if (!e.shiftKey && (!inside || active === last)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (!inside || active === first)) {
+        e.preventDefault();
+        last.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1157,10 +1244,10 @@ export default function App() {
   // the language fix, in the wrong language) while the profile is still loading.
   if (loading || profileLoading || (user && !profileAppliedRef.current && !profileSyncFailed) || (user && !profile?.onboardingComplete && !profileSyncFailed && !onboardingGraceElapsed)) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center" role="status" aria-live="polite">
+      <div className="min-h-screen bg-[#0C0C0F] flex items-center justify-center" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 text-primary animate-spin" aria-hidden="true" />
-            <p className="text-slate-400 font-mono text-xs uppercase tracking-[0.3em] animate-pulse">
+            <p className="text-[#A7A7AD] font-mono text-xs uppercase tracking-[0.3em] animate-pulse">
               {loading ? "Authenticating..." : "Syncing Profile..."}
             </p>
           </div>
@@ -1190,20 +1277,20 @@ export default function App() {
   if (profileSyncFailed && !profile) {
     // The profile never loaded, so we don't know the user's language — show both.
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#0C0C0F] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <AlertCircle className="w-10 h-10 text-sky-400" />
-          <p className="text-slate-300 text-sm leading-relaxed">
+          <AlertCircle className="w-10 h-10 text-[#E4C766]" />
+          <p className="text-[#D6D3CB] text-sm leading-relaxed">
             {L("Couldn't reach your profile. Check your connection and try again — your data is safe.")}
-            <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
+            <span className="block mt-2 text-[#6E6E75]" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 px-5 py-3 bg-white text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest active:scale-95"
+            className="flex items-center gap-2 px-5 py-3 bg-white text-[#08080A] rounded-[16px] text-xs font-black uppercase tracking-widest active:scale-95"
           >
             <RefreshCw className="w-4 h-4" /> Retry · إعادة المحاولة
           </button>
-          <button onClick={() => logout()} className="text-xs text-slate-500 underline">
+          <button onClick={() => logout()} className="text-xs text-[#6E6E75] underline">
             Sign out · تسجيل الخروج
           </button>
         </div>
@@ -1241,6 +1328,7 @@ export default function App() {
             profile={activeProfile}
             isArabic={isArabicLocale(activeProfile.language)}
             onNavigate={navigateTo}
+            onStartListening={() => window.dispatchEvent(new Event('rafiqi-start-listening'))}
           />
         );
       case 'voice_navigation':
@@ -1434,28 +1522,23 @@ export default function App() {
           />
         );
       case 'privacy_security':
-      case 'privacy':
+        // The screen carries the same header as every other screen - a bare back
+        // arrow and its own title - and sits on the page field like the rest.
         return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
-            <header className="flex items-center gap-3 mb-6">
+          <div className="flex-1 flex flex-col rf-field-page overflow-y-auto custom-scrollbar p-4 md:p-8">
+            <header className="flex items-center gap-2 mb-6">
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
+                className="min-h-[44px] min-w-[44px] p-2.5 rounded-[12px] bg-transparent text-[#08080A] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]"
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
               </button>
-              <button 
-                type="button"
-                onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-                aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
+              <h1 className="text-base sm:text-lg font-black tracking-tight truncate">
+                {localize(activeProfile.language, 'Privacy & Security', 'الخصوصية والأمان')}
+              </h1>
             </header>
             <PrivacySecurityCenter
               currentStudent={activeProfile.studentState}
@@ -1544,29 +1627,39 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
+        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'text-[#F4F1EA]' : 'text-[#08080A]'} font-sans overflow-hidden selection:bg-[#C9A227]/25 transition-all duration-300 ${
           profile?.accessibilityMode === 'Visual' ? 'text-lg contrast-125' : ''
         }`}
         dir={direction}
       >
+        {/* Decorative page field for every screen: fixed, no pointer events, below
+            all content, hidden from assistive tech. See .rf-field in index.css. */}
+        <div className="rf-field" aria-hidden="true" />
+
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />
+        {/* In-page changes (tabs, panels, form swaps) write into this same kind of region. */}
+        <LiveAnnouncer />
 
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#E4C766] focus:text-[#08080A] focus:font-black focus:rounded-[16px] focus:shadow-2xl focus:ring-4 focus:ring-[#E4C766]/30 transition-all text-xs"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
 
-        <PwaInstallPrompt language={profile?.language} />
+        {/* The install prompt is a card in the page flow, not a layer over it:
+            as a fixed overlay it painted on top of the tool cards on every screen. */}
         <ReadAloudSelection language={profile?.language} />
 
         {/* Mobile menu backdrop */}
         {isMobileMenuOpen && (
           <div
-            className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm lg:hidden"
+            /* The scrim follows the theme: a neutral grey veil over the light page, a
+               black wash over the dark one. A fixed black wash read as a navy haze
+               over the light field. */
+            className="fixed inset-0 bg-[#6E6E75] dark:bg-black/50 z-40 backdrop-blur-sm lg:hidden"
             onClick={handleCloseMobileMenu}
           />
         )}
@@ -1673,10 +1766,16 @@ export default function App() {
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
               live only as chips on the home hub section cards (HomeDashboard). */}
 
-          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
+            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] pb-[calc(86px+env(safe-area-inset-bottom,0px))] md:pb-0"
+          >
+            <PwaInstallPrompt language={profile?.language} show={currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)} />
             <Suspense
               fallback={
-                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">
+                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#141419] text-teal-400">
                   <Loader2 className="w-8 h-8 text-teal-400 animate-spin" aria-hidden="true" />
                   <span className="sr-only">{L('Loading view...')}</span>
                 </div>
@@ -1685,6 +1784,9 @@ export default function App() {
               {renderView()}
             </Suspense>
           </main>
+          {/* Nocturne: the four places live at the bottom on phones. */}
+          <BottomNav currentView={currentView} isArabic={isArabicLocale(profile?.language)} onNavigate={(v) => navigateTo(v)} />
+          <div className="md:hidden" style={{ height: 'calc(54px + env(safe-area-inset-bottom, 0px))' }} aria-hidden="true" />
 
           {/* Global blind-first controls: floating hold-to-talk voice button,
             available on EVERY screen for blind and low-vision users. */}

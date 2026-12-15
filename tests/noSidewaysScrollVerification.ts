@@ -27,7 +27,9 @@ check('Admin Hub header and tab pill wrap', admin.includes('flex-wrap md:flex-no
 check('Admin Hub has no Graduation section', !/Graduation/.test(admin));
 
 const css = read('src/index.css');
-check('index.css has Admin Hub light scope', css.includes('.admin-light .bg-\\[\\#082344\\]'));
+// The admin light scope is the same rule; the navy it scopes became the Nocturne
+// surface #0C0C0F in the sweep.
+check('index.css has Admin Hub light scope', css.includes('.admin-light .bg-\\[\\#0C0C0F\\]'));
 check('index.css stacks admin tables on phones', css.includes('.admin-stack table'));
 check('index.css lets pre-wrapped text break', css.includes('.whitespace-pre-wrap, .whitespace-pre-line { overflow-wrap: anywhere; }'));
 

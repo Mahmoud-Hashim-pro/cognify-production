@@ -10,18 +10,18 @@ import { sectionOf, isAccessibilityUser } from "../../lib/access";
 
 // Visual identity for disability types (Accessibility Center)
 const DISABILITY_META: Record<string, { label: string; Icon: typeof Eye; bar: string }> = {
-  'Visual Impairment': { label: 'Visual', Icon: Eye, bar: 'bg-indigo-500' },
-  'Cognitive/Learning Disability': { label: 'Cognitive', Icon: Brain, bar: 'bg-purple-500' },
-  'Other': { label: 'Other', Icon: UserIcon, bar: 'bg-slate-400' },
+  'Visual Impairment': { label: 'Visual', Icon: Eye, bar: 'bg-[#C9A227]' },
+  'Cognitive/Learning Disability': { label: 'Cognitive', Icon: Brain, bar: 'bg-[#C9A227]' },
+  'Other': { label: 'Other', Icon: UserIcon, bar: 'bg-[#A7A7AD]' },
 };
 
 // Visual identity for active accessibility mode
 const MODE_META: Record<AccessibilityMode, { label: string; cls: string }> = {
-  'Visual': { label: 'Visual', cls: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' },
-  'Speech': { label: 'Speech', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' },
-  'Vocal-Deaf': { label: 'Vocal-Deaf', cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/30' },
-  'Sign-Only': { label: 'Sign-Only', cls: 'bg-purple-500/20 text-purple-300 border border-purple-500/30' },
-  'None': { label: 'Standard', cls: 'bg-slate-800 text-slate-400 border border-[#16395E]/50' },
+  'Visual': { label: 'Visual', cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+  'Speech': { label: 'Speech', cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+  'Vocal-Deaf': { label: 'Vocal-Deaf', cls: 'bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D]' },
+  'Sign-Only': { label: 'Sign-Only', cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+  'None': { label: 'Standard', cls: 'bg-[#141419] text-[#A7A7AD] border border-[#1A1A1F]/50' },
 };
 
 function daysSinceActive(u?: UserProfile | null): number {
@@ -169,16 +169,16 @@ export default function AdminAccessibilityTab({
       return `<tr><td>${esc(u.name || 'Unnamed')}</td><td>${esc(u.disabilityType || 'Other')}</td><td>${esc(u.accessibilityMode || 'None')}</td><td class="c">${d <= 7 ? 'نشط' : d === Infinity ? 'لم يبدأ' : Math.floor(d) + ' يوم خمول'}</td></tr>`;
     }).join('');
     win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير رفيقي الشهري — قسم ذوي الهمم</title><style>
-      body{font-family:'Segoe UI',Tahoma,sans-serif;color:#141E38;margin:32px;line-height:1.6}
-      h1{font-size:24px;margin:0 0 2px} .sub{color:#54617C;font-size:13px;margin:0 0 24px}
-      h2{font-size:15px;margin:26px 0 8px;border-bottom:2px solid #2E42C9;padding-bottom:4px;color:#2E42C9}
-      .kpis{display:flex;gap:12px} .kpi{flex:1;border:1px solid #E3E8F0;border-radius:10px;padding:12px;text-align:center}
-      .kpi .v{font-size:26px;font-weight:800} .kpi .l{font-size:11px;color:#54617C;font-weight:700}
-      table{width:100%;border-collapse:collapse;font-size:12.5px} td,th{border:1px solid #E3E8F0;padding:6px 10px;text-align:right}
-      th{background:#F5F7FA;font-size:11px} .c{text-align:center}
-      .chart td{border:0;vertical-align:bottom} .bar{width:26px;background:#2E42C9;border-radius:4px 4px 0 0;margin:0 auto}
-      .wl{font-size:10px;color:#54617C;margin-top:4px}.wc{font-size:11px;font-weight:800}
-      .foot{margin-top:28px;color:#8B96AB;font-size:11px;border-top:1px solid #E3E8F0;padding-top:10px}
+      body{font-family:'Segoe UI',Tahoma,sans-serif;color:#141419;margin:32px;line-height:1.6}
+      h1{font-size:24px;margin:0 0 2px} .sub{color:#B08F1F;font-size:13px;margin:0 0 24px}
+      h2{font-size:15px;margin:26px 0 8px;border-bottom:2px solid #B08F1F;padding-bottom:4px;color:#B08F1F}
+      .kpis{display:flex;gap:12px} .kpi{flex:1;border:1px solid #E4C766;border-radius:10px;padding:12px;text-align:center}
+      .kpi .v{font-size:26px;font-weight:800} .kpi .l{font-size:11px;color:#B08F1F;font-weight:700}
+      table{width:100%;border-collapse:collapse;font-size:12.5px} td,th{border:1px solid #E4C766;padding:6px 10px;text-align:right}
+      th{background:#E4C766;font-size:11px} .c{text-align:center}
+      .chart td{border:0;vertical-align:bottom} .bar{width:26px;background:#B08F1F;border-radius:4px 4px 0 0;margin:0 auto}
+      .wl{font-size:10px;color:#B08F1F;margin-top:4px}.wc{font-size:11px;font-weight:800}
+      .foot{margin-top:28px;color:#E4C766;font-size:11px;border-top:1px solid #E4C766;padding-top:10px}
       @media print{ .noprint{display:none} }
     </style></head><body>
       <button class="noprint" onclick="window.print()" style="padding:8px 18px;font-weight:700;margin-bottom:16px">🖨️ طباعة / حفظ PDF</button>
@@ -204,31 +204,31 @@ export default function AdminAccessibilityTab({
     <div className="space-y-6 animate-in fade-in duration-200">
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
-          { label: t('Accessibility Users', 'مستخدمو إمكانية الوصول'), value: a11yAll.length, Icon: Accessibility, cls: 'bg-rose-500/15 text-rose-400 border border-rose-500/30' },
-          { label: t('Active in Last 7 Days', 'نشط خلال 7 أيام'), value: a11yActive7, Icon: Activity, cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-          { label: t('Active in Last 30 Days', 'نشط خلال 30 يوم'), value: a11yNew30, Icon: CheckCircle2, cls: 'bg-[#16395E]/40 text-[#4B9FE1] border border-[#4B9FE1]/30' },
+          { label: t('Accessibility Users', 'مستخدمو إمكانية الوصول'), value: a11yAll.length, Icon: Accessibility, cls: 'bg-[#C43D4D] text-[#E58F99] border border-[#C43D4D]' },
+          { label: t('Active in Last 7 Days', 'نشط خلال 7 أيام'), value: a11yActive7, Icon: Activity, cls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40' },
+          { label: t('Active in Last 30 Days', 'نشط خلال 30 يوم'), value: a11yNew30, Icon: CheckCircle2, cls: 'bg-[#1A1A1F]/40 text-[#E4C766] border border-[#E4C766]/30' },
         ].map(({ label, value, Icon, cls }) => (
-          <div key={label} className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-5 flex items-center gap-4">
-            <div className={`p-3 rounded-2xl ${cls}`}>
+          <div key={label} className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-5 flex items-center gap-4">
+            <div className={`p-3 rounded-[16px] ${cls}`}>
               <Icon className="w-6 h-6" />
             </div>
             <div>
               <div className="text-3xl font-black text-white leading-none">{value}</div>
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5">{label}</div>
+              <div className="text-xs font-bold text-[#A7A7AD] uppercase tracking-widest mt-1.5">{label}</div>
             </div>
           </div>
         ))}
       </section>
 
       {idleUsers.length > 0 && (
-        <section className="bg-sky-500/10 border border-sky-400/70 rounded-3xl p-6 backdrop-blur-xl">
+        <section className="bg-[#C9A227] border border-[#C9A227]/40 rounded-[16px] p-6 backdrop-blur-xl">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2.5 bg-sky-500/20 text-sky-400 border border-sky-400/70 rounded-2xl">
+            <div className="p-2.5 bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 rounded-[16px]">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-tight">{t('Requires Follow-up', 'يحتاجون متابعة')}</h3>
-              <p className="text-xs font-medium text-slate-400">
+              <p className="text-xs font-medium text-[#A7A7AD]">
                 {isArabic ? `${idleUsers.length} مستخدم غير نشط منذ أكثر من 14 يوم. تواصلي معهم للاطمئنان على وسائل الوصول.` : isFrenchActive()
                   ? `${idleUsers.length} utilisateur${idleUsers.length === 1 ? '' : 's'} inactif${idleUsers.length === 1 ? '' : 's'} depuis plus de 14 jours. Contactez-les pour vérifier les aménagements d'accessibilité.`
                   : `${idleUsers.length} user${idleUsers.length === 1 ? '' : 's'} inactive for 14+ days. Reach out to verify accessibility accommodations.`}
@@ -240,15 +240,15 @@ export default function AdminAccessibilityTab({
               <a
                 key={u.uid}
                 href={`mailto:${u.email}?subject=Rafiqi Accessibility Check-in`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-xs font-bold text-slate-200 hover:border-sky-400 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0C0C0F]/95 border border-[#C9A227]/40 rounded-[12px] text-xs font-bold text-[#D6D3CB] hover:border-[#C9A227]/40 transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-sky-400" />
+                <Mail className="w-3.5 h-3.5 text-[#E4C766]" />
                 {u.name || u.email?.split('@')[0]}
-                <span className="text-xs font-black text-sky-400 font-mono">{Math.floor(daysSinceActive(u))}d</span>
+                <span className="text-xs font-black text-[#E4C766] font-mono">{Math.floor(daysSinceActive(u))}d</span>
               </a>
             ))}
             {idleUsers.length > 8 && (
-              <span className="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-400">
+              <span className="inline-flex items-center px-3 py-1.5 text-xs font-bold text-[#A7A7AD]">
                 +{idleUsers.length - 8} {t('more…', 'آخرين…')}
               </span>
             )}
@@ -258,16 +258,16 @@ export default function AdminAccessibilityTab({
 
       {/* Weekly Activity & Breakdowns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
+        <section className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">{t('By Registered Disability', 'حسب نوع الإعاقة المسجل')}</h3>
           <div className="space-y-3.5">
             {disabilityCounts.map(({ key, count }) => {
               const meta = DISABILITY_META[key];
               return (
                 <div key={key} className="flex items-center gap-3">
-                  <meta.Icon className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span className="w-28 text-xs font-bold text-slate-200 shrink-0">{isArabic ? 'بصري' : t(meta.label, 'بصري')}</span>
-                  <div className="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                  <meta.Icon className="w-4 h-4 text-[#A7A7AD] shrink-0" />
+                  <span className="w-28 text-xs font-bold text-[#D6D3CB] shrink-0">{isArabic ? 'بصري' : t(meta.label, 'بصري')}</span>
+                  <div className="flex-1 h-2.5 bg-[#141419] rounded-full overflow-hidden">
                     <div className={`h-full ${meta.bar} rounded-full transition-all`} style={{ width: `${(count / maxDisability) * 100}%` }} />
                   </div>
                   <span className="w-8 text-right text-xs font-black text-white font-mono">{count}</span>
@@ -277,17 +277,17 @@ export default function AdminAccessibilityTab({
           </div>
         </section>
 
-        <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
+        <section className="backdrop-blur-xl bg-[#0C0C0F]/70 border border-[#1A1A1F]/60 shadow-2xl rounded-[16px] p-6">
           <h3 className="text-sm font-black text-white uppercase tracking-tight mb-4">{t('By Active Operational Mode', 'حسب وضع التشغيل المفعّل')}</h3>
           <div className="flex flex-wrap gap-2.5">
             {modeCounts.map(({ mode, label, cls, count }) => (
-              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black ${cls}`}>
+              <span key={mode} className={`inline-flex items-center gap-2 px-3 py-2 rounded-[12px] text-xs font-black ${cls}`}>
                 {isArabic ? 'بصري' : t(label, 'بصري')}
-                <span className="bg-[#0A2342]/60 px-2 py-0.5 rounded-xl font-mono text-white">{count}</span>
+                <span className="bg-[#0C0C0F]/60 px-2 py-0.5 rounded-[12px] font-mono text-white">{count}</span>
               </span>
             ))}
           </div>
-          <p className="text-xs text-slate-400 font-medium mt-5 leading-relaxed">
+          <p className="text-xs text-[#A7A7AD] font-medium mt-5 leading-relaxed">
             {t('The active operational mode represents how the learner interacts with Rafiqi in real-time (for example screen-reader and voice-first mode).', 'وضع التشغيل المفعّل يوضح إزاي المتعلم بيتفاعل مع رفيقى فعلياً (مثل قارئ الشاشة والوضع الصوتي الأول).')}
           </p>
         </section>
@@ -296,30 +296,30 @@ export default function AdminAccessibilityTab({
       {/* Outreach Controls & Table */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E6E75]" />
           <input
             type="text"
             placeholder={t('Search accessibility users...', 'ابحثي في مستخدمي إمكانية الوصول...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
+            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#0C0C0F]/90 border border-[#1A1A1F]/60 rounded-[16px] text-sm font-medium text-white placeholder:text-[#6E6E75] focus:ring-2 focus:border-[#C43D4D] outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] px-4 py-2.5"
           />
         </div>
         <button
           onClick={copyA11yEmails}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#141419] hover:bg-[#141419] text-white text-xs font-black uppercase tracking-widest rounded-[16px] border border-[#1A1A1F]/50 transition-colors shrink-0"
         >
           <Copy className="w-4 h-4" /> {t('Copy All Emails', 'نسخ كل الإيميلات')}
         </button>
         <button
           onClick={exportA11yCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#C9A227] hover:bg-[#C9A227] text-white text-xs font-black uppercase tracking-widest rounded-[16px] transition-colors shrink-0"
         >
           <Download className="w-4 h-4" /> {t('Export CSV', 'تصدير CSV')}
         </button>
         <button
           onClick={openMonthlyReport}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#C43D4D] hover:bg-[#C43D4D] text-white text-xs font-black uppercase tracking-widest rounded-[16px] transition-colors shrink-0"
         >
           <Printer className="w-4 h-4" /> {t('Print Monthly Report', 'طباعة التقرير الشهري')}
         </button>

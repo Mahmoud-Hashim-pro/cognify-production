@@ -144,24 +144,24 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
       <AnimatePresence>
         {toasts.map(item => {
           let Icon = Info;
-          let borderAccent = "border-s-4 border-s-[#38BDF8] border-[#4A1224]/60 shadow-[#4A1224]/40";
-          let iconColor = "text-[#38BDF8]";
+          let borderAccent = "border-s-4 border-s-[#E4C766] border-[#2A1216]/60 shadow-[#2A1216]/40";
+          let iconColor = "text-[#E4C766]";
 
           switch (item.type) {
             case "success":
               Icon = CheckCircle2;
-              borderAccent = "border-s-4 border-s-emerald-400 border-white/10 shadow-emerald-950/40";
-              iconColor = "text-emerald-400";
+              borderAccent = "border-s-4 border-s-emerald-400 border-white/10 shadow-[#C9A227]";
+              iconColor = "text-[#E4C766]";
               break;
             case "error":
               Icon = AlertCircle;
-              borderAccent = "border-s-4 border-s-rose-500 border-white/10 shadow-rose-950/40";
-              iconColor = "text-rose-400";
+              borderAccent = "border-s-4 border-s-rose-500 border-white/10 shadow-[#C43D4D]";
+              iconColor = "text-[#E58F99]";
               break;
             case "warning":
               Icon = AlertTriangle;
-              borderAccent = "border-s-4 border-s-sky-400 border-white/10 shadow-sky-950/40";
-              iconColor = "text-sky-400";
+              borderAccent = "border-s-4 border-s-sky-400 border-white/10 shadow-[#C9A227]";
+              iconColor = "text-[#E4C766]";
               break;
           }
 
@@ -175,7 +175,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, y: -10 }}
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#38BDF8]/10 ring-1 ring-[#38BDF8]/10 ${borderAccent}`}
+              className={`pointer-events-auto flex w-full rounded-[16px] shadow-2xl p-4 bg-[#08080A]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#E4C766]/10 ring-1 ring-[#E4C766]/10 ${borderAccent}`}
             >
               <div className="flex gap-3 w-full">
                 <div className="flex-shrink-0 mt-0.5">
@@ -183,7 +183,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-semibold text-text-main dark:text-slate-100 flex items-center gap-1.5">
+                  <h3 className="text-sm font-semibold text-text-main dark:text-[#F4F1EA] flex items-center gap-1.5">
                     {item.title ||
                       (rtl ? DEFAULT_TOAST_TITLES[item.type].ar : L(DEFAULT_TOAST_TITLES[item.type].en))}
                   </h3>
@@ -197,7 +197,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                         item.action?.onClick();
                         removeToast(item.id);
                       }}
-                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-xl border border-border transition"
+                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-[#D6D3CB] rounded-[12px] border border-border transition"
                     >
                       <RefreshCw className="h-3 w-3 animate-pulse" />
                       {item.action.label}
@@ -211,7 +211,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                     onClick={() => removeToast(item.id)}
                     aria-label={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
                     title={rtl ? "إغلاق الإشعار" : L("Dismiss notification")}
-                    className="min-h-[36px] min-w-[36px] p-2 rounded-xl text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                    className="min-h-[36px] min-w-[36px] p-2 rounded-[12px] text-text-muted hover:text-text-main hover:bg-surface-3 transition flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>

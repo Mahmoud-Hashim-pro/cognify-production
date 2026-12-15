@@ -119,14 +119,14 @@ export default function BarcodeReader({ lang }: { lang: UiLang }) {
 
   return (
     <div className="space-y-3 text-start">
-      <h2 className="text-base font-bold text-[#F8FAFC]">{loc('Barcode reader', 'قارئ الباركود')}</h2>
-      <p className="text-xs text-[#A9C4DD]">
+      <h2 className="text-base font-bold text-[#F4F1EA]">{loc('Barcode reader', 'قارئ الباركود')}</h2>
+      <p className="text-xs text-[#A7A7AD]">
         {loc(
           'The photo stays on your phone when the browser can read barcodes itself. Otherwise it is sent to an AI service to read the digits. The barcode number is then sent to Open Food Facts. Nothing is saved by Rafiqi.',
           'الصورة بتفضل على تليفونك لو المتصفح بيقرأ الباركود بنفسه. غير كده بتتبعت لخدمة ذكاء اصطناعي عشان تقرأ الأرقام. وبعدين رقم الباركود بيتبعت لـ Open Food Facts. رفيقي مابيحفظش حاجة.'
         )}
       </p>
-      <p className="text-xs text-sky-300">
+      <p className="text-xs text-[#E4C766]">
         {loc(
           'Honest note: this database has few Egyptian products, so many scans will say "not found". That does not mean the product is wrong or unsafe.',
           'ملحوظة صريحة: قاعدة البيانات دي فيها منتجات مصرية قليلة، فكتير من المسح هيطلع "مش موجود". ده مايعنيش إن المنتج غلط أو مش آمن.'
@@ -142,41 +142,41 @@ export default function BarcodeReader({ lang }: { lang: UiLang }) {
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') onManual(); }}
-          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
+          className="min-h-[48px] flex-1 min-w-0 p-2.5 rounded-[12px] bg-[#1A1A1F] border border-[#232327] text-sm text-[#F4F1EA] outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] px-4 py-2.5"
         />
-        <button type="button" onClick={onManual} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer">
+        <button type="button" onClick={onManual} className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold cursor-pointer">
           {loc('Look up', 'دوّر')}
         </button>
       </div>
-      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-2xl border-2 border-[#1769AA]/40 shadow-md bg-white dark:bg-[#112C4F] p-1" />}
+      {preview && <img src={preview} alt={loc('The photo you picked', 'الصورة اللي اخترتها')} className="max-h-48 rounded-[16px] border-2 border-[#C9A227]/40 shadow-md bg-white dark:bg-[#1A1A1F] p-1" />}
       {status === 'working' && (
-        <p aria-live="polite" className="text-xs text-[#A9C4DD] flex items-center gap-2">
+        <p aria-live="polite" className="text-xs text-[#A7A7AD] flex items-center gap-2">
           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
           <span>{loc('Reading the barcode...', 'جاري قراءة الباركود...')}</span>
         </p>
       )}
-      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
-      {status === 'idle' && !code && <p className="text-xs text-[#94A3B8]">{loc('Nothing scanned yet.', 'لسه ماعملناش مسح.')}</p>}
+      {error && <p role="alert" className="text-xs text-[#E58F99]">{error}</p>}
+      {status === 'idle' && !code && <p className="text-xs text-[#A7A7AD]">{loc('Nothing scanned yet.', 'لسه ماعملناش مسح.')}</p>}
       {code && (
-        <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-2" aria-live="polite">
-          <p className="text-xs text-[#A9C4DD]">{loc('Barcode number', 'رقم الباركود')}: <span className="font-mono text-[#F8FAFC]">{code}</span></p>
+        <div className="p-4 rounded-[12px] bg-[#1A1A1F] border border-[#232327] space-y-2" aria-live="polite">
+          <p className="text-xs text-[#A7A7AD]">{loc('Barcode number', 'رقم الباركود')}: <span className="font-mono text-[#F4F1EA]">{code}</span></p>
           {product && !product.found && (
-            <p className="text-sm text-[#F8FAFC]">{loc('Not found in Open Food Facts. This is common for Egyptian products.', 'مش موجود في Open Food Facts. ده عادي مع المنتجات المصرية.')}</p>
+            <p className="text-sm text-[#F4F1EA]">{loc('Not found in Open Food Facts. This is common for Egyptian products.', 'مش موجود في Open Food Facts. ده عادي مع المنتجات المصرية.')}</p>
           )}
           {product?.found && (
-            <div className="space-y-1 text-sm text-[#F8FAFC]">
+            <div className="space-y-1 text-sm text-[#F4F1EA]">
               {product.name && <p className="font-bold">{product.name}</p>}
               {product.brand && <p>{loc('Brand', 'العلامة')}: {product.brand}</p>}
               {product.quantity && <p>{loc('Size', 'الحجم')}: {product.quantity}</p>}
               {product.ingredients && <p>{loc('Ingredients', 'المكونات')}: {product.ingredients}</p>}
               {product.allergens && product.allergens.length > 0 && <p>{loc('Allergens listed', 'مسببات حساسية مسجلة')}: {product.allergens.join(', ')}</p>}
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-[#A7A7AD]">
                 {loc('Source: Open Food Facts, entered by volunteers. It can be out of date. Check the package, and ask a pharmacist or doctor for anything medical.', 'المصدر: Open Food Facts، بيدخلها متطوعين وممكن تكون قديمة. راجع العبوة، واسأل الصيدلي أو الدكتور في أي حاجة طبية.')}
               </p>
             </div>
           )}
           {spoken && (
-            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, speechLocaleOf(lang)); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع', 'Écouter')} />
+            <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(spoken, speechLocaleOf(lang)); }} className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={loc('Listen', 'استمع', 'Écouter')} />
           )}
         </div>
       )}

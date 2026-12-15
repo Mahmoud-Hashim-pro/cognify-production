@@ -42,8 +42,8 @@ export const BRAND_CONFIG: BrandConfig = Object.freeze({
   teamNameEn: 'The Rafiqi Team / Graduation Project Team',
   teamNameAr: 'فريق تطوير منصة رفيقي',
   canonicalUrl: 'https://rafiqi-ai.vercel.app',
-  themeColor: '#0F172A',
-  backgroundColor: '#071426',
+  themeColor: '#0C0C0F',
+  backgroundColor: '#0C0C0F',
 });
 
 /**

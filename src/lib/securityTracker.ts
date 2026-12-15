@@ -308,11 +308,11 @@ export function initSecurityTracker(
   try {
     console.log(
       '%c🛑 STOP! 🛡️ Rafiqi Anti-Tamper & Security Shield Active',
-      'color: #ef4444; font-size: 18px; font-weight: 900; background: #0b0f19; padding: 6px 10px; border-radius: 6px; border: 1px solid #ef4444;'
+      'color: #ef4444; font-size: 18px; font-weight: 900; background: #0C0C0F; padding: 6px 10px; border-radius: 6px; border: 1px solid #ef4444;'
     );
     console.log(
       '%cAll unauthorized inspection, code reverse-engineering, script tampering, and credential extraction attempts are cryptographically tracked, geo-located, and permanently logged to the central security audit registry.',
-      'color: #38bdf8; font-size: 11px; font-weight: 600;'
+      'color: #E4C766; font-size: 11px; font-weight: 600;'
     );
   } catch {}
 

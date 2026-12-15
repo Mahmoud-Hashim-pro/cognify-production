@@ -72,11 +72,15 @@ export async function runPhase10MobilityTests() {
   assert(moveSection?.titleAr === 'الحركة والاستكشاف', 'Section 4 Arabic title is "الحركة والاستكشاف"');
   assert(moveSection?.titleEn === 'Move & Explore', 'Section 4 English title is "Move & Explore"');
 
-  // Check Flagship feature
-  const flagshipFeat = moveSection?.features.find((f) => f.id === 'feat_mobility_workspace');
-  assert(!!flagshipFeat, 'Flagship feature feat_mobility_workspace is registered in Section 4');
-  assert(flagshipFeat?.targetView === 'mobility', 'feat_mobility_workspace routes to targetView="mobility"');
-  assert(flagshipFeat?.isPrimaryAction === true, 'feat_mobility_workspace is marked as primary flagship action');
+  // Esraa, Dec 2026: the umbrella door card was removed. It opened the same workspace
+  // as the six tools and was counted in the section badge, so the number described a
+  // card that opens six. The badge now counts the tools that ship.
+  const umbrella = moveSection?.features.find((f) => f.id === 'feat_mobility_workspace');
+  assert(!umbrella, 'the umbrella door card is gone from Section 4');
+  assert(moveSection?.features.length === 6, 'Section 4 lists exactly the six tools that ship');
+  const primaryFeat = moveSection?.features.find((f) => f.isPrimaryAction);
+  assert(primaryFeat?.id === 'feat_place_description', 'the primary action is a real tool: place description');
+  assert(primaryFeat?.targetTab === 'place_desc', 'the primary action opens the place description tab');
 
   // Check 6 Sub-features
   const subFeatureIds = [
@@ -367,10 +371,10 @@ export async function runPhase10MobilityTests() {
 
   const viewContent = readFileSync(resolve('src/components/AccessibleMobilityWorkspaceView.tsx'), 'utf8');
   assert(!viewContent.includes('#00AEB8'), 'src/components/AccessibleMobilityWorkspaceView.tsx contains ZERO legacy cyan #00AEB8');
-  assert(viewContent.includes('#1769AA'), 'AccessibleMobilityWorkspaceView uses Unified Blue #1769AA primary brand');
-  assert(viewContent.includes('#0D4778'), 'AccessibleMobilityWorkspaceView uses Unified Blue #0D4778 navy dark');
-  assert(viewContent.includes('#112C4F'), 'AccessibleMobilityWorkspaceView uses Unified Blue #112C4F surface');
-  assert(viewContent.includes('#0A2342'), 'AccessibleMobilityWorkspaceView uses Unified Blue #0A2342 deep background');
+  assert(viewContent.includes('#C9A227'), 'AccessibleMobilityWorkspaceView uses Unified Blue #C9A227 primary brand');
+  assert(viewContent.includes('#B08F1F'), 'AccessibleMobilityWorkspaceView uses Unified Blue #B08F1F navy dark');
+  assert(viewContent.includes('#1A1A1F'), 'AccessibleMobilityWorkspaceView uses Unified Blue #1A1A1F surface');
+  assert(viewContent.includes('#0C0C0F'), 'AccessibleMobilityWorkspaceView uses Unified Blue #0C0C0F deep background');
   assert(viewContent.includes('role="region"'), 'AccessibleMobilityWorkspaceView provides semantic ARIA regions');
   assert(viewContent.includes('aria-live'), 'AccessibleMobilityWorkspaceView provides aria-live announcements');
 

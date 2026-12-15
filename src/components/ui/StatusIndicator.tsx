@@ -21,10 +21,10 @@ const statusConfig: Record<
   }
 > = {
   active: {
-    icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />,
-    dotClass: 'bg-emerald-500 ring-2 ring-emerald-500/20',
-    textClass: 'text-emerald-800 dark:text-emerald-300 font-semibold',
-    containerClass: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60',
+    icon: <CheckCircle2 className="w-3.5 h-3.5 text-[#C9A227] dark:text-[#E4C766]" aria-hidden="true" />,
+    dotClass: 'bg-[#C9A227] ring-2 ring-[#C9A227]/40',
+    textClass: 'text-[#C9A227] dark:text-[#E4C766] font-semibold',
+    containerClass: 'bg-[#C9A227]/10 dark:bg-[#141419] border-[#C9A227]/40 dark:border-[#232327]',
   },
   processing: {
     icon: <Clock className="w-3.5 h-3.5 text-rafiqi-primary dark:text-rafiqi-primary-muted animate-spin motion-reduce:animate-none" aria-hidden="true" />,
@@ -33,22 +33,22 @@ const statusConfig: Record<
     containerClass: 'bg-rafiqi-primary-light dark:bg-rafiqi-surface-elevated border-rafiqi-primary/30 dark:border-rafiqi-border-dark',
   },
   warning: {
-    icon: <AlertTriangle className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />,
-    dotClass: 'bg-sky-500 ring-2 ring-sky-500/20',
-    textClass: 'text-sky-800 dark:text-sky-300 font-semibold',
-    containerClass: 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/60',
+    icon: <AlertTriangle className="w-3.5 h-3.5 text-[#C9A227] dark:text-[#E4C766]" aria-hidden="true" />,
+    dotClass: 'bg-[#C9A227] ring-2 ring-[#C9A227]/40',
+    textClass: 'text-[#C9A227] dark:text-[#E4C766] font-semibold',
+    containerClass: 'bg-[#C9A227]/10 dark:bg-[#141419] border-[#C9A227]/40 dark:border-[#232327]',
   },
   error: {
-    icon: <AlertCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" aria-hidden="true" />,
-    dotClass: 'bg-red-500 ring-2 ring-red-500/20',
-    textClass: 'text-red-800 dark:text-red-300 font-semibold',
-    containerClass: 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60',
+    icon: <AlertCircle className="w-3.5 h-3.5 text-[#E58F99] dark:text-[#E58F99]" aria-hidden="true" />,
+    dotClass: 'bg-[#C43D4D] ring-2 border-[#C43D4D]',
+    textClass: 'text-[#E58F99] dark:text-[#E58F99] font-semibold',
+    containerClass: 'bg-[#C43D4D] dark:bg-[#C43D4D] border-[#C43D4D] dark:border-[#C43D4D]',
   },
   idle: {
-    icon: <Disc className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" aria-hidden="true" />,
-    dotClass: 'bg-stone-400 ring-2 ring-stone-400/20',
-    textClass: 'text-stone-700 dark:text-stone-300 font-medium',
-    containerClass: 'bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700',
+    icon: <Disc className="w-3.5 h-3.5 text-[#6E6E75] dark:text-[#A7A7AD]" aria-hidden="true" />,
+    dotClass: 'bg-[#A7A7AD] ring-2 ring-[#C9A227]/40',
+    textClass: 'text-[#3A3A40] dark:text-[#D6D3CB] font-medium',
+    containerClass: 'bg-[#F4F1EA] dark:bg-[#141419] border-[#232327] dark:border-[#232327]',
   },
 };
 

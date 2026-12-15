@@ -206,22 +206,22 @@ export default function AccessibilityPassportModal({
         initial={{ scale: 0.92, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.92, opacity: 0 }}
-        className="w-full max-w-2xl bg-[#150917] border-2 border-indigo-500/50 rounded-3xl p-5 sm:p-6 shadow-2xl text-white space-y-5 max-h-[90vh] flex flex-col"
+        className="w-full max-w-2xl bg-[#08080A] border-2 border-[#C9A227]/40 rounded-[16px] p-5 sm:p-6 shadow-2xl text-white space-y-5 max-h-[90vh] flex flex-col"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-[#4A1224]/60 pb-3">
+        <div className="flex items-center justify-between border-b border-[#2A1216]/60 pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-400 shadow-lg">
+            <div className="w-10 h-10 rounded-[16px] bg-[#C9A227] border border-[#C9A227]/40 flex items-center justify-center text-[#E4C766] shadow-lg">
               <Shield className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2 id="passport-modal-title" className="font-black text-base sm:text-lg flex items-center gap-2">
                 <span>{t('Universal Accessibility Passport', 'جواز السفر الميسر الشامل', 'Passeport Universel d\'Accessibilité')}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-950 border border-indigo-500/40 text-indigo-300 font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-[#141419] border border-[#C9A227]/40 text-[#E4C766] font-bold">
                   v2.0
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#A7A7AD]">
                 {t('Your cross-platform profile adapting all features automatically to your needs', 'ملفك الشخصي الموحد لضبط وتكييف كل خصائص المنظومة تلقائياً')}
               </p>
             </div>
@@ -230,7 +230,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={onClose}
             aria-label={t('Close', 'إغلاق', 'Fermer')}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#38BDF8] focus:outline-none cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-[12px] hover:bg-[#141419] text-[#A7A7AD] hover:text-white transition-all focus-visible:ring-3 focus-visible:ring-[#E4C766] focus:outline-none cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -240,7 +240,7 @@ export default function AccessibilityPassportModal({
         <div className="flex-1 overflow-y-auto space-y-5 pr-1 text-sm">
           {/* 1. Primary Category */}
           <div className="space-y-2">
-            <span id="passport-focus-label" className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
+            <span id="passport-focus-label" className="text-xs font-bold text-[#D6D3CB] uppercase tracking-wider block">
               {t('1. Primary Accessibility Focus:', '1. النمط الأساسي للاحتياج والوصول:', '1. Profil Principal :')}
             </span>
             <div role="radiogroup" aria-labelledby="passport-focus-label" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -254,13 +254,13 @@ export default function AccessibilityPassportModal({
                   role="radio"
                   aria-checked={passport.primaryCategory === item.id}
                   onClick={() => setPassport({ ...passport, primaryCategory: item.id as AccessibilityMode })}
-                  className={`p-3 rounded-2xl border transition-all text-start flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-teal-400 focus:outline-none ${
+                  className={`p-3 rounded-[16px] border transition-all text-start flex items-center gap-2.5 focus-visible:ring-2 focus-visible:ring-[#C9A227]/40 focus:outline-none ${
                     passport.primaryCategory === item.id
-                      ? 'bg-teal-700 border-teal-500 text-white font-bold shadow-sm'
-                      : 'bg-stone-900 border-stone-800 text-stone-300 hover:border-teal-700/60'
+                      ? 'bg-[#C9A227] border-[#C9A227]/40 text-white font-bold shadow-sm'
+                      : 'bg-[#0C0C0F] border-[#232327] text-[#D6D3CB] hover:border-[#232327]'
                   }`}
                 >
-                  <item.Icon className="w-5 h-5 text-teal-400 shrink-0" aria-hidden="true" />
+                  <item.Icon className="w-5 h-5 text-[#E4C766] shrink-0" aria-hidden="true" />
                   <span className="text-xs leading-tight font-medium">{item.label}</span>
                 </button>
               ))}
@@ -268,16 +268,16 @@ export default function AccessibilityPassportModal({
           </div>
 
           {/* Universal System-Wide Accommodations (Font Scaling, High Contrast, Motion Reduction) */}
-          <div className="p-4 rounded-3xl bg-[#080409] border border-[#4A1224]/60 space-y-4">
-            <div className="flex items-center gap-2 font-bold text-xs text-sky-400">
+          <div className="p-4 rounded-[16px] bg-[#08080A] border border-[#2A1216]/60 space-y-4">
+            <div className="flex items-center gap-2 font-bold text-xs text-[#E4C766]">
               <Sliders className="w-4 h-4" aria-hidden="true" />
               <span>{t('Universal Display & Sensory Settings', 'إعدادات العرض والحواس الشاملة للمنظومة')}</span>
             </div>
 
             {/* Font Size Scaling */}
             <div className="space-y-1.5">
-              <span id="font-scale-group-label" className="text-xs text-slate-300 font-bold flex items-center gap-1.5">
-                <Type className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
+              <span id="font-scale-group-label" className="text-xs text-[#D6D3CB] font-bold flex items-center gap-1.5">
+                <Type className="w-3.5 h-3.5 text-[#E4C766]" aria-hidden="true" />
                 <span>{t('System-Wide Font Size Scale:', 'حجم الخط العام لجميع الشاشات:')}</span>
               </span>
               <div role="radiogroup" aria-labelledby="font-scale-group-label" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -302,10 +302,10 @@ export default function AccessibilityPassportModal({
                         root.classList.add(`font-scale-${newScale}`);
                         try { localStorage.setItem('rafiqi_font_scale', newScale); } catch {}
                       }}
-                      className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-sky-400 focus:outline-none ${
+                      className={`py-2 px-2.5 rounded-[12px] border text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#C9A227]/40 focus:outline-none ${
                         isCurrent
-                          ? 'bg-sky-500 border-sky-400 text-slate-950 shadow-md font-black'
-                          : 'bg-[#150917] border-[#4A1224]/60 text-slate-300 hover:border-[#4A1224]/50'
+                          ? 'bg-[#C9A227] border-[#C9A227]/40 text-[#08080A] shadow-md font-black'
+                          : 'bg-[#08080A] border-[#2A1216]/60 text-[#D6D3CB] hover:border-[#2A1216]/50'
                       }`}
                     >
                       {s.label}
@@ -318,11 +318,11 @@ export default function AccessibilityPassportModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#4A1224]/60">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#2A1216]/60">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-all focus-visible:ring-2 focus-visible:ring-slate-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-[12px] bg-[#141419] hover:bg-[#1A1A1F] text-[#D6D3CB] font-bold text-sm transition-all focus-visible:ring-2 focus-visible:ring-[#C9A227]/40 focus:outline-none"
           >
             {t('Cancel', 'إلغاء', 'Annuler')}
           </button>
@@ -330,7 +330,7 @@ export default function AccessibilityPassportModal({
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+            className="min-h-[48px] px-4 py-2.5 rounded-[12px] bg-[#C9A227] hover:bg-[#C9A227] text-white font-black text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#C9A227]/40 focus:outline-none"
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             <span>{isSaving ? t('Saving...', 'جاري الحفظ...') : t('Save & Activate Passport', 'حفظ وتفعيل الجواز')}</span>

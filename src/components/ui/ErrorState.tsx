@@ -31,12 +31,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
     <div
       role="alert"
       className={cn(
-        'p-8 max-w-lg mx-auto my-8 rounded-3xl text-center space-y-5 font-sans',
+        'p-8 max-w-lg mx-auto my-8 rounded-[16px] text-center space-y-5 font-sans',
         'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border border-rafiqi-error-text-light/20 dark:border-rafiqi-error-text-dark/30 shadow-lg',
         className
       )}
     >
-      <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rafiqi-error flex items-center justify-center border border-rose-500/30">
+      <div className="w-14 h-14 mx-auto rounded-[16px] bg-[#C43D4D] dark:bg-[#C43D4D] text-rafiqi-error flex items-center justify-center border border-[#C43D4D]">
         <AlertCircle className="w-7 h-7" aria-hidden="true" />
       </div>
 
@@ -61,7 +61,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
           </button>
 
           {showDetails && (
-            <pre className="mt-2 p-3 rounded-xl text-xs font-mono bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-800 overflow-x-auto max-h-48 whitespace-pre-wrap break-all custom-scrollbar">
+            <pre className="mt-2 p-3 rounded-[12px] text-xs font-mono bg-[#F4F1EA] dark:bg-[#0C0C0F] text-[#1A1A1F] dark:text-[#D6D3CB] border border-[#232327] dark:border-[#232327] overflow-x-auto max-h-48 whitespace-pre-wrap break-all custom-scrollbar">
               {detailsText}
             </pre>
           )}
