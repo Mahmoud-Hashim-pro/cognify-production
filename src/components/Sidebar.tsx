@@ -542,7 +542,7 @@ export default function Sidebar({
             aria-label={t('View Profile and Accommodation Passport', 'الملف الشخصي وجواز الإتاحة')}
           >
             <div className="relative shrink-0">
-              <div className="w-[32px] h-[32px] rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden bg-transparent group-hover:scale-105 transition-transform">
+              <div className="w-[32px] h-[32px] rounded-xl flex items-center justify-center text-[#0B1220] dark:text-white font-black text-xs shrink-0 overflow-hidden bg-transparent group-hover:scale-105 transition-transform">
                 {profile.photoURL ? <img src={profile.photoURL} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : userInitial}
               </div>
               <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ${isDarkMode ? 'ring-[#0E2745]' : 'ring-white'}`} aria-hidden="true" />
