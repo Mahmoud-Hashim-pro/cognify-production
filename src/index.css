@@ -1635,10 +1635,11 @@ textarea:not(.vision-ref *):focus {
 :root {
   --rf-surface-page: #F5F9FD;
   --rf-surface-card: #FFFFFF;
-  /* Visible on BOTH the white card and the #F1F5F9 page: #E9EFF6 was 1.1:1
-     against the page and disappeared. Two-part shadow — a tight contact layer so
-     the edge registers at laptop size, plus a soft ambient layer for depth. */
-  --rf-surface-hairline: #D6E1EC;
+  /* Visible on BOTH the white card and the #F1F5F9 page. #E9EFF6 (1.1:1) and
+     then #D6E1EC (1.28:1) both read as "no border" on her screen; this is the
+     dark end of the indigo-cast range and it is the edge she is reading, not the
+     shadow. Two-part shadow kept for depth only. */
+  --rf-surface-hairline: #B4C1DC;
   --rf-surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 24px -14px rgba(15, 23, 42, 0.22);
   --rf-radius-card: 24px;
   --rf-accent: #0284C7;
@@ -1827,7 +1828,7 @@ textarea:not(.vision-ref *):focus {
 
 .rf-card-glass {
   background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid #E3E6F5;
+  border: 1px solid #B4C1DC;
   border-radius: var(--rf-radius-card);
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.06),
