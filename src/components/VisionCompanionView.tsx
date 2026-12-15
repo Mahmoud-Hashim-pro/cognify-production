@@ -3272,8 +3272,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                     data-testid="answer-confidence"
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
                       answerConfidence === 'guessed'
-                        ? 'bg-amber-400/15 border-amber-300/60 text-amber-200'
-                        : 'bg-emerald-400/15 border-emerald-300/60 text-emerald-200'
+                        ? 'bg-amber-400/15 border-amber-300/60 text-amber-800 dark:text-amber-200'
+                        : 'bg-emerald-400/15 border-emerald-300/60 text-emerald-800 dark:text-emerald-200'
                     }`}
                   >
                     {answerConfidence === 'guessed'
