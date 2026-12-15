@@ -1036,7 +1036,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
 
               {voiceDoc.blocks.length === 0 ? (
-                <div className="text-center py-12 text-[#94A3B8] space-y-2">
+                <div className="text-center py-6 text-[#94A3B8] space-y-2">
                   <FileText className="w-10 h-10 mx-auto text-[#24476F]" />
                   <p className="font-semibold text-sm">
                     {localize(profile.language, 'Document is empty. Dictate or type above.', 'المستند فارغ حالياً. أملِ أو اكتب أعلاه لبدء العمل.')}

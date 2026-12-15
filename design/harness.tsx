@@ -74,7 +74,7 @@ function Screen() {
       );
     case 'hub':
       return (<EB>
-        <div className="px-6 pt-8" dir="rtl">
+        <div className="rf-field-page px-6 pt-8" dir="rtl">
           <HomeDashboard profile={profile} onSelectSection={noop} onSelectTab={noop} isDarkMode />
         </div></EB>);
     default:

@@ -34,6 +34,7 @@ export interface HomeDashboardProps {
    * same conversation is never offered twice on one screen.
    */
   onOpenThread?: (threadId: string) => void;
+  onSignOut?: () => void;
   isDarkMode: boolean;
 }
 
@@ -63,11 +64,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectTab,
   onNavigate,
   onOpenThread,
+  onSignOut,
   isDarkMode,
 }) => {
   const isAr = isArabicLocale(profile.language);
   const t = (en: string, ar: string) => (isAr ? ar : L(en));
 
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const firstResultRef = useRef<HTMLButtonElement>(null);
@@ -261,9 +265,43 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
         <p className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] font-medium text-white/60">
-          <svg width="13" height="18" viewBox="0 0 13 18" fill="none" aria-hidden="true" className="shrink-0">
-            <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="square" />
-          </svg>
+          <div className="relative shrink-0" ref={accountRef}>
+            <button
+              type="button"
+              onClick={() => setAccountOpen((v) => !v)}
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              aria-label={t('Account menu', 'قائمة الحساب')}
+              className="grid place-items-center w-11 h-11 -ms-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] rounded-full"
+            >
+              <svg width="13" height="18" viewBox="0 0 13 18" fill="none" aria-hidden="true">
+                <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="square" />
+              </svg>
+            </button>
+            {accountOpen && (
+              <div
+                role="menu"
+                className="absolute start-0 top-full mt-1 z-50 w-44 rounded-2xl border border-white/10 bg-[#0A0A0D] p-1 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setAccountOpen(false); onNavigate?.('profile'); }}
+                  className="w-full text-start px-3 py-3 rounded-xl text-sm text-white hover:bg-white/5 cursor-pointer"
+                >
+                  {t('Profile', 'الملف الشخصي')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setAccountOpen(false); onSignOut?.(); }}
+                  className="w-full text-start px-3 py-3 rounded-xl text-sm text-white/80 hover:bg-white/5 cursor-pointer"
+                >
+                  {t('Sign out', 'تسجيل الخروج')}
+                </button>
+              </div>
+            )}
+          </div>
           <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] shrink-0" aria-hidden="true" />
           <span>{todayLabel}</span>
         </p>

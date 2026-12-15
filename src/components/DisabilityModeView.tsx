@@ -1367,6 +1367,10 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                       onSelectSection={handleSelectSection}
                       onSelectTab={handleSelectTab}
                       onNavigate={onNavigate}
+                      onSignOut={() => {
+                        if (onLogout) onLogout();
+                        else void logout();
+                      }}
                       onOpenThread={(threadId) => {
                         // Home carries one row only; it opens that saved conversation.
                         if (setProfile) setProfile({ ...profile, activeThreadId: threadId });

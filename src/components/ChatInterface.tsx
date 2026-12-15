@@ -2573,7 +2573,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         )}
                       </AnimatePresence>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full border-t border-white/12 bg-transparent focus-within:border-[#C9A227]/60 transition-all pt-3 flex flex-col justify-between ${isListening ? 'border-t-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
                       <div className="flex items-end gap-1.5 sm:gap-2">

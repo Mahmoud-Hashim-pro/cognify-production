@@ -2380,17 +2380,15 @@ Examine what is visible in front of the camera right now with utmost precision:
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSwitchTool(tool.id)}
-                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                  className={`shrink-0 w-[92px] min-h-[56px] p-2 rounded-full border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] ${
                     isSelected
-                      ? 'bg-[#1769AA]/15 border-[#1769AA] text-[#F5F8FF] shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
-                      : 'bg-[#082344] border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#092747]'
+                      ? 'border-[#C9A227] text-white'
+                      : 'border-white/15 text-white/60 hover:text-white hover:border-white/30'
                   }`}
                 >
                   <div className="flex items-center justify-center w-full">
                     <div
-                      className={`w-7 h-7 rounded-xl flex items-center justify-center ${
-                        isSelected ? 'bg-[#1769AA] text-white' : 'bg-[#092747] text-[#1769AA]'
-                      }`}
+                      className={`w-7 h-7 flex items-center justify-center ${isSelected ? 'text-[#C9A227]' : 'text-white/70'}`}
                     >
                       <ToolIcon className="w-4 h-4" />
                     </div>
@@ -2408,7 +2406,6 @@ Examine what is visible in front of the camera right now with utmost precision:
             {([
               { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة') },
               { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء') },
-              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)') },
               { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج') },
             ] as const).map(({ key, Icon, label }) => {
               const open = openQuickReader === key;
@@ -2419,13 +2416,11 @@ Examine what is visible in front of the camera right now with utmost precision:
                   aria-pressed={open}
                   aria-label={label}
                   onClick={() => setOpenQuickReader((v) => (v === key ? null : key))}
-                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    open
-                      ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
-                      : 'bg-[#082344] border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#092747]'
+                  className={`shrink-0 w-[92px] min-h-[56px] p-2 rounded-full border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] ${
+                    open ? 'border-[#C9A227] text-white' : 'border-white/15 text-white/60 hover:text-white hover:border-white/30'
                   }`}
                 >
-                  <span className={`w-7 h-7 rounded-xl flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#092747] text-[#1769AA]'}`}>
+                  <span className={`w-7 h-7 flex items-center justify-center ${open ? 'text-[#C9A227]' : 'text-white/70'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="text-[10px] sm:text-xs font-bold leading-tight line-clamp-2 break-words">{label}</span>

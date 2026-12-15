@@ -3631,3 +3631,23 @@ html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-w
   backdrop-filter: none !important;
 }
 :root:root:root .home-rows > article { border-top: 1px solid rgba(255, 255, 255, 0.10) !important; }
+
+/* Nocturne — the warm champagne glow that the login page already had, on every
+   other screen, at the same strength. It is the page's own background, so it never
+   sits above content and never needs a stacking context. */
+body {
+  background-color: #08080A;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0.05) 42%, transparent 72%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+.rf-field-page {
+  background-color: #08080A !important;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0.05) 42%, transparent 72%) !important;
+  background-repeat: no-repeat !important;
+}
+:root:root:root .rf-field-page {
+  background-color: #08080A !important;
+  background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.18) 0%, rgba(201, 162, 39, 0.06) 44%, transparent 74%) !important;
+  background-repeat: no-repeat !important;
+}
