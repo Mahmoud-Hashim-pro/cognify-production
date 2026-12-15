@@ -2406,6 +2406,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             {([
               { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة') },
               { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء') },
+              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)') },
               { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج') },
             ] as const).map(({ key, Icon, label }) => {
               const open = openQuickReader === key;
