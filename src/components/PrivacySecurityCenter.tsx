@@ -285,7 +285,6 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   <Icon />
                 </span>
                 <span className="noc-row-title">{tab.label}</span>
-                {isActive && <span className="ms-auto w-1.5 h-1.5 rounded-full bg-[#E3C08A] shrink-0" aria-hidden="true" />}
               </button>
             );
           })}
