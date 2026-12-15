@@ -527,7 +527,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         <div
           role="group"
           aria-label={t('Language Selector', 'اختيار اللغة')}
-          className="hidden sm:flex items-center gap-0.5 p-0.5 bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-full"
+          className="hidden sm:flex items-center gap-0.5 p-0.5 bg-transparent rounded-full"
         >
           <button
             type="button"
@@ -582,13 +582,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className={`flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:bg-slate-800' 
-                : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
-            } cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
+            className="flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70 hover:bg-white/10 transition-all" 
           >
-            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-7 h-7 rounded-xl bg-transparent text-white text-xs font-bold flex items-center justify-center shrink-0">
               {profile.photoURL ? (
                 <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-xl" />
               ) : (
