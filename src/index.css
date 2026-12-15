@@ -2443,7 +2443,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
    its own segmented control keep their design.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface):not(.rf-card-glass),
 .rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface):not(.rf-card-glass) {
   background-color: transparent !important;
   background-image: none !important;
@@ -2452,7 +2452,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   color: inherit !important;
 }
 
-.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row) :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
   [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
 ):not(.rf-card-surface):not(.rf-card-glass) {
   font-weight: 600 !important;
@@ -2515,4 +2515,49 @@ html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
     [class*="text-slate-300"], [class*="text-slate-400"]
   ):not([class*=" bg-"] *, [class^="bg-"] *) {
   color: inherit !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A TAB ROW IS ONE GROUPED SURFACE
+   (Esraa: «ازاي يبقوا سايحين كده المفروض لون مختلف زي اللي تحت والفواصل مزعجه» -
+   with the individual fills gone the four tabs floated on the field, and what
+   she wanted was the box around the ROW, in the same grey as the card below it.
+   The black boxes per tab were the complaint, never the row's own surface.)
+
+   So: the row is one card-grey surface, the tabs inside carry no fill at all,
+   selection is ink and weight, and there is no line anywhere near it - not under
+   the row, not between the row and the card, not at its edges. A row of two
+   reads as one grouped control by the same rule. Rows that already sit inside a
+   card keep no second surface, and neither does a row whose items ARE cards (the
+   workspace tool grids): the card is the surface there.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
+/* Any row that holds two or more selectors and was stripped to bare text by the
+   aria rule gets the same grouped surface: the state rule removed the boxes
+   everywhere, so the surface is owed everywhere it applied. */
+.rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  color: #0B1220 !important;
+  border: 0 !important;
+  border-radius: var(--rf-radius-card, 1.5rem);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+  backdrop-filter: blur(10px);
+  padding: 0.5rem !important;
+  gap: 0.375rem !important;
+}
+
+html.dark .rf-field-page :is([role="tablist"], [role="radiogroup"], .rf-tab-row):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)),
+html.dark .rf-field-page :is(nav, div, section, ul):has(> :is([aria-pressed], [role="tab"], [role="radio"]):nth-child(2)):not(
+  :is(.rf-card-glass, .rf-card-surface, .rf-chrome) *
+):not(:has(.rf-card-glass)):not(:has(.rf-card-surface)) {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
