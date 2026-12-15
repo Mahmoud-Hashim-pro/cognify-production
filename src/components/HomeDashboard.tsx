@@ -376,30 +376,31 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:auto-rows-fr">
           {PRODUCT_SECTIONS.map((sec, index) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
             const title = isAr ? sec.titleAr : L(sec.titleEn);
             const description = isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn);
             const rows = sectionToolButtons(sec.id);
             const isFeatured = index === 0;
-            const isWide = sec.id === 'personalize';
-            const featuredCta = isFeatured && rows.length === 1 ? rows[0] : null;
 
-            // Desktop composition (Esraa, Dec 2026: «المقاسات زي الزفت»). The featured card
-            // is a full-width band whose text and action sit side by side, so it is never a
-            // tall block with a hole in the middle; every other card stretches to its row
-            // and pins its tool rows to the bottom, so the baselines line up across the
-            // grid. The phone keeps the stacked card it already had.
+            // Uniform blocks (Esraa, Dec 2026: «مش حلو خليهم قد بعض»). Every section card
+            // is the same width and the same height: sm:auto-rows-fr makes all grid rows
+            // equal to the tallest one, and each card stretches to its row, so the six
+            // read as a regular 3x2 grid at lg and 2x3 at sm. Rows are pinned to the
+            // bottom (mt-auto) so the tool rows line up across the grid. The phone keeps
+            // one column with each card at its natural height — nothing there changed.
             //
-            // One decision for surface and text: .home-featured-surface is what keeps this
+            // The featured section is one of the six, not a separate band above them: it
+            // keeps the navy surface from «فهرس هادئ» but the same size as its neighbours,
+            // so it can neither dominate the page nor be read as a second index.
+            //
+            // One decision for surface and text: .home-featured-surface is what keeps that
             // card navy. The app's light-theme adapter rewrites bg-[#0A2342] to #F8FAFC with
-            // !important, which once turned this card white underneath its white text.
+            // !important, which once turned it white underneath its white text.
             const cardClass = isFeatured
-              ? 'sm:col-span-2 lg:col-span-3 rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
-              : `rounded-[20px] border overflow-hidden flex flex-col ${cardSurface} ${
-                  isWide ? 'sm:col-span-2 lg:col-span-2' : ''
-                }`;
+              ? 'rounded-[20px] border overflow-hidden flex flex-col home-featured-surface'
+              : `rounded-[20px] border overflow-hidden flex flex-col ${cardSurface}`;
 
             const cardTitleColor = isFeatured ? 'text-white' : titleColor;
             const cardBodyColor = isFeatured ? 'text-[#C7DBEE]' : bodyColor;
@@ -409,83 +410,45 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               return short ? (isAr ? short[1] : L(short[0])) : isAr ? f.titleAr : L(f.titleEn);
             };
 
-            const CtaIcon = featuredCta ? getSectionIconComponent(featuredCta.iconName) : null;
-
             return (
               <article key={sec.id} id={`section-card-${sec.id}`} className={cardClass}>
-                <div
-                  className={`p-4 sm:p-5 flex-1 flex flex-col ${
-                    isFeatured ? 'lg:flex-row lg:items-center lg:gap-6' : ''
-                  }`}
-                >
-                  <div className="min-w-0 lg:flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-base sm:text-lg font-black leading-tight">
-                          <button
-                            type="button"
-                            onClick={() => onSelectSection(sec.id)}
-                            className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${cardTitleColor} hover:underline`}
-                          >
-                            {title}
-                          </button>
-                        </h3>
-                        <p className={`text-xs font-semibold ${isFeatured ? 'text-[#A8CDF0]' : bodyColor}`}>
-                          {toolsWord(sec.features.length)}
-                        </p>
-                      </div>
-                      <span
-                        className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
-                          isFeatured
-                            ? 'bg-white/10 text-white'
-                            : isDarkMode
-                              ? 'bg-[#1769AA]/25 text-[#8CC6F2]'
-                              : 'bg-[#EAF4FC] text-[#1769AA]'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <SecIcon className="w-5 h-5" />
-                      </span>
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base sm:text-lg font-black leading-tight">
+                        <button
+                          type="button"
+                          onClick={() => onSelectSection(sec.id)}
+                          className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${cardTitleColor} hover:underline`}
+                        >
+                          {title}
+                        </button>
+                      </h3>
+                      <p className={`text-xs font-semibold ${isFeatured ? 'text-[#A8CDF0]' : bodyColor}`}>
+                        {toolsWord(sec.features.length)}
+                      </p>
                     </div>
-                    <p
-                      className={`mt-2.5 text-sm leading-relaxed lg:line-clamp-2 lg:min-h-[3.25em] ${cardBodyColor}`}
+                    <span
+                      className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                        isFeatured
+                          ? 'bg-white/10 text-white'
+                          : isDarkMode
+                            ? 'bg-[#1769AA]/25 text-[#8CC6F2]'
+                            : 'bg-[#EAF4FC] text-[#1769AA]'
+                      }`}
+                      aria-hidden="true"
                     >
-                      {description}
-                    </p>
+                      <SecIcon className="w-5 h-5" />
+                    </span>
                   </div>
-
-                  {/* The featured section's one tool is the band's action: full width on the
-                      phone, a fixed pill beside the text from lg up. One button, one link —
-                      never a second copy for the wide layout. */}
-                  {featuredCta && (
-                    <div className="mt-4 lg:mt-0 lg:shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onNavigate?.(
-                            featuredCta.targetView === 'communicate'
-                              ? 'communication'
-                              : featuredCta.targetView,
-                            featuredCta.targetTab
-                          )
-                        }
-                        className={`w-full lg:w-auto lg:min-w-[280px] min-h-[56px] px-5 rounded-xl flex items-center justify-between gap-3 text-start cursor-pointer transition-colors bg-white text-[#0A2342] hover:bg-[#EAF4FC] ${focusRing}`}
-                      >
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          {/* The icon's props type has no aria-hidden, so the hidden
-                              wrapper carries it instead (tsc TS2769 on createElement). */}
-                          <span aria-hidden="true" className="shrink-0">
-                            {CtaIcon && <CtaIcon className="w-4 h-4 text-[#1769AA]" />}
-                          </span>
-                          <span className="text-sm font-black truncate">{toolLabel(featuredCta)}</span>
-                        </span>
-                        <Chevron className="w-4 h-4 shrink-0 text-[#0D4778]" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
+                  <p
+                    className={`mt-2.5 text-sm leading-relaxed sm:line-clamp-2 sm:min-h-[3.25em] ${cardBodyColor}`}
+                  >
+                    {description}
+                  </p>
                 </div>
 
-                {rows.length > 0 && !featuredCta && (
+                {rows.length > 0 && (
                   <ul
                     className={`mt-auto border-t ${isFeatured ? 'border-white/15' : rowDivider} ${
                       rows.length >= 4 ? 'sm:grid sm:grid-cols-2' : ''
