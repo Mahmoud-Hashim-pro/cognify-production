@@ -427,9 +427,7 @@ export default function Sidebar({
       {/* ── Footer: Profile Chip, Captions + Logout ── */}
       <div className={`border-t ${isDarkMode ? 'border-[#1E2E44]' : 'border-slate-200'} mt-1 pt-3 flex flex-col gap-2.5 shrink-0`}>
         {/* Profile Card & Settings Quick Trigger */}
-        <div className={`flex items-center ${isCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2.5'} w-full min-h-[48px] py-1 rounded-2xl border ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-slate-50 border-slate-200'
-        } backdrop-blur-md transition-all ${
+        <div className={`flex items-center ${isCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2.5'} w-full min-h-[48px] py-1 rounded-2xl border-0 bg-transparent transition-all ${
           currentView === 'profile' || currentView === 'settings' 
             ? 'border-[#1769AA] shadow-xs'
             : isDarkMode ? 'hover:border-slate-700' : 'hover:border-[#1769AA]/40'
@@ -446,7 +444,7 @@ export default function Sidebar({
             aria-label={t('View Profile and Accommodation Passport', 'الملف الشخصي وجواز الإتاحة')}
           >
             <div className="relative shrink-0">
-              <div className="w-[32px] h-[32px] rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden shadow-xs bg-gradient-to-br from-[#0D4778] to-[#1769AA] group-hover:scale-105 transition-transform ring-1 ring-[#1769AA]/30">
+              <div className="w-[32px] h-[32px] rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden bg-transparent group-hover:scale-105 transition-transform">
                 {profile.photoURL ? <img src={profile.photoURL} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : userInitial}
               </div>
               <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ${isDarkMode ? 'ring-[#0E2745]' : 'ring-white'}`} aria-hidden="true" />
@@ -487,11 +485,7 @@ export default function Sidebar({
                 await logout();
               }
             }} 
-            className={`flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-xl border ${
-              isDarkMode 
-                ? 'border-rose-900/40 bg-rose-950/20 text-rose-400 hover:bg-rose-950/40' 
-                : 'border-rose-200 bg-rose-50/50 text-rose-600 hover:bg-rose-100'
-            } text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-400 focus:outline-none`} 
+            className="flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 rounded-xl border-0 bg-transparent text-rose-300 hover:text-rose-200 text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-rose-300 focus:outline-none" 
             title={getTranslation(profile.language, 'logout')} 
             aria-label={getTranslation(profile.language, 'logout')}
           >

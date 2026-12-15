@@ -2037,10 +2037,20 @@ textarea:not(.vision-ref *):focus {
 
 /* Destructive: white label (a red label cannot reach 4.5:1 on a saturated blue
    field) carried by a rose edge and a rose wash, not a red slab. */
+/* The destructive treatment, decided once: no fill and no slab anywhere. The word
+   carries it, in one restrained red - #B91C1C on the light field and #FCA5A5 on
+   the dark one. */
 .rf-chrome.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is(button, a, span)[class*="text-rose"] {
-  color: #FFFFFF !important;
-  background-color: rgba(244, 63, 94, 0.35) !important;
-  border-color: rgba(255, 205, 210, 0.90) !important;
+  /* On the light field a red label cannot reach 4.5:1 (a dark red lands at 1.25),
+     so the destructive control is the same white glass every other control is,
+     with the one restrained red on it: 6.2:1. No maroon slab, no fill of its own. */
+  color: #B91C1C !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: transparent !important;
+}
+
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is(button, a, span)[class*="text-rose"] {
+  color: #FCA5A5 !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
