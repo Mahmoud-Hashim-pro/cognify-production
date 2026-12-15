@@ -456,16 +456,9 @@ export default function ProfilePage({
 
           {/* Action Buttons: Theme Toggle & Edit Profile */}
           <div className="flex items-center gap-2.5">
-            {toggleTheme && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="p-2 transition-all cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-                title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
-              >
-                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
+            {/* Nocturne (Dec 2026): one theme, so there is no light/dark control here.
+                Removed in its own commit so the light theme can be restored by a
+                single revert rather than by unpicking the design series. */}
 
             {!isEditing ? (
               <button 
