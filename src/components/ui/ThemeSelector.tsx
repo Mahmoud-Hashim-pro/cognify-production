@@ -100,9 +100,12 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
               className={cn(
                 'min-h-[44px] min-w-[44px] max-sm:min-w-[36px] rounded-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] select-none',
                 'focus-visible:ring-2 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2',
+                /* No box for the active state in either theme: the glyph carries
+                   it - accent and full weight when selected, dimmer when not, no
+                   fill and no outline around any segment. */
                 isSelected
-                  ? 'bg-rafiqi-primary text-white shadow-xs font-bold'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
+                  ? 'text-white dark:text-[#64B5EF] font-bold'
+                  : 'text-white/55 dark:text-white/45 hover:text-white font-normal'
               )}
             >
               {opt.icon}
