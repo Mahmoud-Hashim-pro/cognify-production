@@ -2425,6 +2425,9 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    on, and carries the state by weight. No fill, no accent slab, no drawn edge.
    A new selector inherits this the moment it marks its state properly.
    ═══════════════════════════════════════════════════════════════════════════ */
+/* A card that marks its state is still a card: the tool grid's open tile kept its
+   .rf-card-surface and lost its fill to this rule, so it sat as bare text on the
+   field in both themes. Weight only, surface untouched. */
 .rf-field-page :is(
   [role="tab"][aria-selected="true"],
   [role="option"][aria-selected="true"],
@@ -2433,7 +2436,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   [aria-pressed="true"],
   [aria-current="page"],
   [aria-current="step"]
-) {
+):not(.rf-card-surface):not(.rf-card-glass) {
   background-color: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
