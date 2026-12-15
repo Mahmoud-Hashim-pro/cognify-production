@@ -7,6 +7,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
 import { loadPersonalizePreferences } from './lib/personalizeEngine';
 import Sidebar from "./components/Sidebar";
+import BottomNav from "./components/BottomNav";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
@@ -1782,6 +1783,9 @@ export default function App() {
               {renderView()}
             </Suspense>
           </main>
+          {/* Nocturne: the four places live at the bottom on phones. */}
+          <BottomNav currentView={currentView} isArabic={isArabicLocale(profile?.language)} onNavigate={(v) => navigateTo(v)} />
+          <div className="md:hidden" style={{ height: 'calc(54px + env(safe-area-inset-bottom, 0px))' }} aria-hidden="true" />
 
           {/* Global blind-first controls: floating hold-to-talk voice button,
             available on EVERY screen for blind and low-vision users. */}
