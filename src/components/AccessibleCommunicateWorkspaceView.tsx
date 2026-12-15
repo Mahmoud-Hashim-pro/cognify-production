@@ -454,12 +454,14 @@ ${incomingMessageText}`;
       <section
         role="region"
         aria-label={localize(profile.language, 'Privacy and Assistance Boundary Notice', 'تنبيه الخصوصية وحدود المساعدة')}
-        className="px-4 sm:px-6 py-2 bg-[#0D2542] border-b border-[#24476F] flex flex-row items-center justify-between gap-2 sm:gap-3 text-xs"
+        className="px-4 sm:px-6 py-2 bg-[#0D2542] flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs"
       >
-        <div className="flex items-center gap-2.5 text-[#94A3B8]">
-          <ShieldCheck className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-          <ClampedNotice isAr={isAr}>
-          <p className="leading-relaxed">
+        <div className="flex items-start gap-2.5 text-[#94A3B8]">
+          <ShieldCheck className="w-4 h-4 text-[#4B9FE1] shrink-0 mt-0.5" aria-hidden="true" />
+          {/* The notice is shown whole. It used to be clamped to one line with a
+              "Read more" toggle beside a second link to the same rules, so the
+              label read "Strict Privacy…" and there were two doors to one place. */}
+          <p className="leading-relaxed min-w-0">
             <strong className="text-[#F8FAFC]">
               {localize(profile.language, 'Strict Privacy Invariant:', 'مبدأ الخصوصية الصارم:')}
             </strong>{' '}
@@ -469,7 +471,6 @@ ${incomingMessageText}`;
               'لن يتم مشاركة أي فيديو حي أو صوت أو بيانات شخصية دون موافقتك الصريحة. يُمنع إرسال الرسائل تلقائياً.'
             )}
           </p>
-          </ClampedNotice>
         </div>
         <button
           type="button"

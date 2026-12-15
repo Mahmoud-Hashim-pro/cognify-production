@@ -976,7 +976,7 @@ export default function StudentSettingsView({
           <div 
             role="tablist"
             aria-label={localize(profile.language, 'Personalization Sections', 'أقسام التخصيص والإعدادات')}
-            className="grid grid-cols-2 gap-2 pb-4 pt-2 border-b border-slate-200 dark:border-[#33404E]"
+            className="rf-card-surface grid grid-cols-2 gap-1 p-1 mb-4"
           >
             {tabsConfig.map((t, tabIndex) => {
               const TabIcon = t.icon;
@@ -1020,13 +1020,11 @@ export default function StudentSettingsView({
                     const el = document.getElementById(`tab-${target.id}`);
                     el?.focus();
                   }}
-                  className={`${tabsConfig.length % 2 === 1 && tabIndex === tabsConfig.length - 1 ? 'col-span-2' : ''} min-w-0 min-h-[48px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-start gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    isSelected 
-                      ? 'bg-[#1769AA] text-white shadow-md' 
-                      : 'bg-white dark:bg-[#1A232E] text-slate-800 dark:text-[#A9C4DD] hover:text-slate-900 hover:dark:text-[#F4F7FB] hover:bg-slate-50 hover:dark:bg-[#1A232E] border border-slate-300 shadow-sm dark:border-[#33404E]'
+                  className={`${tabsConfig.length % 2 === 1 && tabIndex === tabsConfig.length - 1 ? 'col-span-2' : ''} min-w-0 min-h-[48px] px-3 py-2 rounded-xl text-xs flex items-center justify-start gap-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    isSelected ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
                   }`}
                 >
-                  <TabIcon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#1769AA] dark:text-[#4B9FE1]'}`} />
+                  <TabIcon className="w-4 h-4" aria-hidden="true" />
                   <span className="min-w-0 leading-snug">{isAr ? t.labelAr : L(t.labelEn)}</span>
                 </button>
               );
@@ -1071,17 +1069,15 @@ export default function StudentSettingsView({
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Font Size Scale', 'حجم الخط في الواجهة')}
                       </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="rf-card-surface grid grid-cols-2 sm:grid-cols-4 gap-1 p-1">
                         {(['normal', 'medium', 'large', 'extra-large'] as const).map((scale) => (
                           <button
                             key={scale}
                             type="button"
                             aria-pressed={fontSizeScale === scale}
                             onClick={() => setFontSizeScale(scale)}
-                            className={`min-h-[48px] py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
-                              fontSizeScale === scale
-                                ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-sm ring-2 ring-[#4B9FE1]/50'
-                                : 'bg-white dark:bg-[#1A232E] border-slate-300 dark:border-[#33404E] text-slate-800 dark:text-[#A9C4DD] shadow-sm hover:border-[#1769AA]'
+                            className={`min-h-[48px] py-2 px-3 rounded-xl text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                              fontSizeScale === scale ? 'font-extrabold opacity-100' : 'font-semibold opacity-80'
                             }`}
                           >
                             {scale === 'normal' && (isAr ? 'عادي (100%)' : L('Normal'))}
