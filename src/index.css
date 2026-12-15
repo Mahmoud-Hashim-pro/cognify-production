@@ -2002,12 +2002,14 @@ textarea:not(.vision-ref *):focus {
   color: #FFFFFF !important;
 }
 
-.rf-chrome.rf-chrome.rf-chrome :where(span, p, h1, h2, h3, h4, h5, h6, label, strong, small, time, li, dt, dd) {
+.rf-chrome.rf-chrome.rf-chrome :where(span, p, h1, h2, h3, h4, h5, h6, label, strong, small, time, li, dt, dd):not(
+  [role="menu"] *, [role="listbox"] *, [role="dialog"] *
+) {
   color: #FFFFFF !important;
 }
 
 /* Neutral controls and rows: a boundary you can see, on the page's colours. */
-.rf-chrome.rf-chrome.rf-chrome
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass)
   :is(button, a, [role="button"], [role="tab"], select, input, textarea):not(
     [class*="bg-[#1769AA]"], [class*="bg-[#0D4778]"], [class*="bg-indigo"],
     [class*="bg-rafiqi-primary"], [class*="bg-primary"], [class*="bg-accent"], [class*="bg-gradient"]
@@ -2018,7 +2020,7 @@ textarea:not(.vision-ref *):focus {
 }
 
 /* Slabs inside the chrome (account chip, nav rows, drawers' own cards). */
-.rf-chrome.rf-chrome.rf-chrome
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass)
   :is([class*=" bg-[#112C4F]"], [class*=" bg-[#0E2745]"], [class*=" bg-[#17355C]"],
       [class*=" bg-[#0E1621]"], [class*=" bg-white"], [class*=" bg-slate-50"]) {
   background-color: var(--rf-chrome-fill) !important;
@@ -2026,15 +2028,110 @@ textarea:not(.vision-ref *):focus {
 }
 
 /* The selected conversation row. */
-.rf-chrome.rf-chrome.rf-chrome :is([class*="bg-[#1769AA]/20"], [class*="bg-[#1769AA]/10"]) {
+.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is([class*="bg-[#1769AA]/20"], [class*="bg-[#1769AA]/10"]) {
   background-color: var(--rf-chrome-active) !important;
   border-color: rgba(255, 255, 255, 0.45) !important;
 }
 
 /* Destructive: white label (a red label cannot reach 4.5:1 on a saturated blue
    field) carried by a rose edge and a rose wash, not a red slab. */
-.rf-chrome.rf-chrome.rf-chrome.rf-chrome :is(button, a, span)[class*="text-rose"] {
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is(button, a, span)[class*="text-rose"] {
   color: #FFFFFF !important;
   background-color: rgba(244, 63, 94, 0.35) !important;
   border-color: rgba(255, 205, 210, 0.90) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HEADER CONTROLS SPEAK THE BODY'S CONTROL LANGUAGE
+   (Esraa: «الزراير اللي فوق تيبيقي زي الباقي»)
+
+   The header itself stays transparent over the field. Only its controls change:
+   they take the same white glass, the same hairline edge, the same soft shadow
+   and the same radius as the cards and buttons in the page body, with the body's
+   ink on top. Accent stays for the active language and the active theme button;
+   the gradient brand tile is left alone.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome-glass {
+  --rf-ctl-glass: rgba(255, 255, 255, 0.94);
+  --rf-ctl-ink: #0B1220;
+  --rf-ctl-edge: rgba(15, 23, 42, 0.10);
+  --rf-ctl-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18);
+}
+
+.dark .rf-chrome-glass {
+  --rf-ctl-glass: rgba(38, 50, 63, 0.94);
+  --rf-ctl-ink: #F8FAFC;
+  --rf-ctl-edge: rgba(255, 255, 255, 0.12);
+  --rf-ctl-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35);
+}
+
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
+    [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#112C4F]"],
+    button[class*="border-slate-200"], button[class*="border-[#24476F]"],
+    button[class*="rounded-xl"][class*="border"], button[class*="rounded-full"][class*="border"]
+  ):not([class*="bg-[#1769AA]"], [class*="bg-gradient"]) {
+  background-color: var(--rf-ctl-glass) !important;
+  border-color: var(--rf-ctl-edge) !important;
+  box-shadow: var(--rf-ctl-shadow) !important;
+  color: var(--rf-ctl-ink) !important;
+}
+
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(
+    [class*=" bg-slate-100"], [class*=" bg-white"], [class*=" bg-[#112C4F]"],
+    button[class*="border-slate-200"], button[class*="border-[#24476F]"],
+    button[class*="rounded-xl"][class*="border"], button[class*="rounded-full"][class*="border"]
+  ) :where(span, p, strong, small, kbd, svg, time, label):not([class*="bg-[#1769AA]"] *) {
+  color: var(--rf-ctl-ink) !important;
+}
+
+/* The destructive action keeps the body's glass and takes a rose ink and edge, so
+   it still reads as destructive on a white control. */
+.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(button, a)[class*="text-rose"] {
+  color: #BE123C !important;
+  border-color: rgba(190, 18, 60, 0.35) !important;
+}
+
+.dark .rf-chrome-glass.rf-chrome-glass.rf-chrome-glass.rf-chrome-glass :is(button, a)[class*="text-rose"] {
+  color: #FECDD3 !important;
+  border-color: rgba(254, 205, 211, 0.40) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A FLOATING SURFACE IS NEVER TRANSPARENT
+   (Esraa: the account menu showed the page's own heading and search box through
+   it.) Dropdowns, menus, popovers and dialogs that live inside the chrome take a
+   solid surface - white in light, the card surface in dark - with the cards'
+   radius and shadow and their own ink. The page and the chrome bars carry the
+   field; nothing that floats above them does.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]),
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([class*="absolute"][class*="shadow"], [class*="absolute"][class*="shadow-"]) {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #0B1220 !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.35) !important;
+  backdrop-filter: none !important;
+}
+
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]),
+.dark .rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([class*="absolute"][class*="shadow"], [class*="absolute"][class*="shadow-"]) {
+  background-color: #26323F !important;
+  background-image: none !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Items inside a floating surface are rows, not chips: no glass, no shadow. */
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]) :is(button, a):not([class*="bg-[#1769AA]"], [class*="bg-rafiqi-primary"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.rf-chrome.rf-chrome.rf-chrome.rf-chrome-glass.rf-chrome-glass :is([role="menu"], [role="listbox"], [role="dialog"]) :where(span, p, strong, small, kbd, svg, time, label) {
+  color: inherit !important;
 }
