@@ -2433,3 +2433,38 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   color: inherit !important;
   font-weight: 800 !important;
 }
+
+/* A TAB IS NOT A SURFACE
+   (Esraa circled the UNSELECTED tabs on Audio & Documents: «لي اللون ده زي ما
+   هو» - the dark boxes around Reader and Advanced were the same complaint as
+   the accent block on the selected one. A tab sits on the page, it is not a
+   card, and no state gives it a fill.)
+
+   So the whole group goes box-less in every state, and the state is carried by
+   ink alone: the open tab at full strength and weight 800 (rule above), the
+   others at 90% strength and weight 600. 90% is the floor that still clears
+   4.5:1 for white ink on the light field's lightest stop (4.55:1); anything
+   dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
+   its own segmented control keep their design.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]),
+.rf-field-page :is([role="tab"], [role="radio"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+  [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
+) {
+  font-weight: 600 !important;
+  opacity: 0.9;
+}
+
+/* The tab row itself is a strip of labels, not a bar: no divider under it either. */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
