@@ -1650,7 +1650,10 @@ textarea:not(.vision-ref *):focus {
 
 .rf-card {
   background-color: var(--rf-surface-card);
-  border: 1px solid var(--rf-surface-hairline);
+  /* No drawn edge (Esraa, Dec 2026: «لسه الحواف موجوده»). Transparent rather than
+     width 0 so the box does not shift by a pixel when a component also declares a
+     border. Separation is the surface and the shadow, nothing else. */
+  border: 1px solid transparent;
   border-radius: var(--rf-radius-card);
   box-shadow: var(--rf-surface-shadow);
 }
@@ -1669,7 +1672,7 @@ textarea:not(.vision-ref *):focus {
 :root:not(.dark) .bg-white.rounded-3xl.border,
 :root:not(.dark) .bg-white\/95.rounded-2xl.border,
 :root:not(.dark) .bg-white\/95.rounded-3xl.border {
-  border-color: var(--rf-surface-hairline) !important;
+  border-color: transparent !important;
   border-radius: var(--rf-radius-card) !important;
   box-shadow: var(--rf-surface-shadow) !important;
 }
@@ -1682,7 +1685,7 @@ textarea:not(.vision-ref *):focus {
    Radius and shadow only; backgrounds and text stay where they are. */
 :root:not(.dark) :is(.bg-slate-50, .bg-slate-100).rounded-2xl.border,
 :root:not(.dark) :is(.bg-slate-50, .bg-slate-100).rounded-3xl.border {
-  border-color: var(--rf-surface-hairline) !important;
+  border-color: transparent !important;
   border-radius: var(--rf-radius-card) !important;
   box-shadow: var(--rf-surface-shadow) !important;
 }
@@ -1772,7 +1775,7 @@ textarea:not(.vision-ref *):focus {
    not go flat. */
 .dark .rf-card {
   background-color: var(--rf-tg-raised) !important;
-  border-color: var(--rf-tg-border) !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 
@@ -1834,7 +1837,7 @@ textarea:not(.vision-ref *):focus {
 
 .rf-card-glass {
   background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid #E6EBF4;
+  border: 1px solid transparent;
   border-radius: var(--rf-radius-card);
   box-shadow:
     0 1px 3px rgba(15, 23, 42, 0.10),
@@ -1844,7 +1847,7 @@ textarea:not(.vision-ref *):focus {
 
 .dark .rf-card-glass {
   background-color: rgba(38, 50, 63, 0.94);
-  border-color: #2B3746;
+  border-color: transparent;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.45),
     0 18px 40px -26px rgba(99, 102, 241, 0.35);
