@@ -1244,10 +1244,10 @@ export default function App() {
   // the language fix, in the wrong language) while the profile is still loading.
   if (loading || profileLoading || (user && !profileAppliedRef.current && !profileSyncFailed) || (user && !profile?.onboardingComplete && !profileSyncFailed && !onboardingGraceElapsed)) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center" role="status" aria-live="polite">
+      <div className="min-h-screen bg-[#0C0C0F] flex items-center justify-center" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-10 h-10 text-primary animate-spin" aria-hidden="true" />
-            <p className="text-slate-400 font-mono text-xs uppercase tracking-[0.3em] animate-pulse">
+            <p className="text-[#A7A7AD] font-mono text-xs uppercase tracking-[0.3em] animate-pulse">
               {loading ? "Authenticating..." : "Syncing Profile..."}
             </p>
           </div>
@@ -1277,20 +1277,20 @@ export default function App() {
   if (profileSyncFailed && !profile) {
     // The profile never loaded, so we don't know the user's language — show both.
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#0C0C0F] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
-          <AlertCircle className="w-10 h-10 text-sky-400" />
-          <p className="text-slate-300 text-sm leading-relaxed">
+          <AlertCircle className="w-10 h-10 text-[#E4C766]" />
+          <p className="text-[#D6D3CB] text-sm leading-relaxed">
             {L("Couldn't reach your profile. Check your connection and try again — your data is safe.")}
-            <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
+            <span className="block mt-2 text-[#6E6E75]" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 px-5 py-3 bg-white text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest active:scale-95"
+            className="flex items-center gap-2 px-5 py-3 bg-white text-[#08080A] rounded-[16px] text-xs font-black uppercase tracking-widest active:scale-95"
           >
             <RefreshCw className="w-4 h-4" /> Retry · إعادة المحاولة
           </button>
-          <button onClick={() => logout()} className="text-xs text-slate-500 underline">
+          <button onClick={() => logout()} className="text-xs text-[#6E6E75] underline">
             Sign out · تسجيل الخروج
           </button>
         </div>
@@ -1532,7 +1532,7 @@ export default function App() {
                 onClick={handleBack}
                 aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
                 title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-transparent text-[#0B1220] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                className="min-h-[44px] min-w-[44px] p-2.5 rounded-[12px] bg-transparent text-[#08080A] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]"
               >
                 <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
               </button>
@@ -1627,7 +1627,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'text-stone-100' : 'text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
+        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'text-[#F4F1EA]' : 'text-[#08080A]'} font-sans overflow-hidden selection:bg-[#C9A227]/25 transition-all duration-300 ${
           profile?.accessibilityMode === 'Visual' ? 'text-lg contrast-125' : ''
         }`}
         dir={direction}
@@ -1644,7 +1644,7 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#E4C766] focus:text-[#08080A] focus:font-black focus:rounded-[16px] focus:shadow-2xl focus:ring-4 focus:ring-[#E4C766]/30 transition-all text-xs"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
@@ -1659,7 +1659,7 @@ export default function App() {
             /* The scrim follows the theme: a neutral grey veil over the light page, a
                black wash over the dark one. A fixed black wash read as a navy haze
                over the light field. */
-            className="fixed inset-0 bg-slate-500/25 dark:bg-black/50 z-40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 bg-[#6E6E75] dark:bg-black/50 z-40 backdrop-blur-sm lg:hidden"
             onClick={handleCloseMobileMenu}
           />
         )}
@@ -1770,12 +1770,12 @@ export default function App() {
             id="main-content"
             tabIndex={-1}
             aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
-            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] pb-[calc(86px+env(safe-area-inset-bottom,0px))] md:pb-0"
+            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] pb-[calc(86px+env(safe-area-inset-bottom,0px))] md:pb-0"
           >
             <PwaInstallPrompt language={profile?.language} show={currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)} />
             <Suspense
               fallback={
-                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#17212B] text-teal-400">
+                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#141419] text-teal-400">
                   <Loader2 className="w-8 h-8 text-teal-400 animate-spin" aria-hidden="true" />
                   <span className="sr-only">{L('Loading view...')}</span>
                 </div>

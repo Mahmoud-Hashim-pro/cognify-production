@@ -181,8 +181,8 @@ export function runPhase8Verification(): { passed: number; failed: number } {
   console.log('\n[7. Design System & Token Compliance]');
   assert(!disabilityCode.includes('#00AEB8'), 'DisabilityModeView contains ZERO legacy cyan (#00AEB8)');
   assert(!sidebarCode.includes('#00AEB8'), 'Sidebar.tsx contains ZERO legacy cyan (#00AEB8)');
-  assert(disabilityCode.includes('#1769AA'), 'DisabilityModeView uses Unified Blue primary token #1769AA');
-  assert(disabilityCode.includes('#0D4778'), 'DisabilityModeView uses Unified Blue deep navy token #0D4778');
+  assert(disabilityCode.includes('#C9A227'), 'DisabilityModeView uses Unified Blue primary token #C9A227');
+  assert(disabilityCode.includes('#B08F1F'), 'DisabilityModeView uses Unified Blue deep navy token #B08F1F');
 
   console.log('\n===============================================================');
   console.log(`  Phase 8 Verification Results: ${passCount} Passed, ${failCount} Failed`);

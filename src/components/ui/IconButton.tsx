@@ -24,9 +24,9 @@ const variantStyles: Record<IconButtonVariant, string> = {
 };
 
 const sizeStyles: Record<IconButtonSize, string> = {
-  sm: 'w-[44px] h-[44px] rounded-xl text-sm',
-  md: 'w-[48px] h-[48px] rounded-2xl text-base',
-  lg: 'w-[56px] h-[56px] rounded-2xl text-lg',
+  sm: 'w-[44px] h-[44px] rounded-[12px] text-sm',
+  md: 'w-[48px] h-[48px] rounded-[16px] text-base',
+  lg: 'w-[56px] h-[56px] rounded-[16px] text-lg',
 };
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(

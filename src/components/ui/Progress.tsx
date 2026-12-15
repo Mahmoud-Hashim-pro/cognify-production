@@ -51,7 +51,7 @@ export const Progress: React.FC<ProgressProps> = ({
         aria-valuemax={max}
         aria-label={label || 'Progress'}
         className={cn(
-          'w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800',
+          'w-full rounded-full overflow-hidden bg-[#E6E1D6] dark:bg-[#141419]',
           heightStyles[size]
         )}
       >

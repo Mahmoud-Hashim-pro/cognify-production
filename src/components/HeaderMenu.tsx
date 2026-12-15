@@ -56,10 +56,10 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
         aria-label={ariaLabel}
         title={ariaLabel}
         onClick={() => setOpen((o) => !o)}
-        className={`min-h-[44px] ${label ? 'px-3.5' : 'min-w-[44px]'} rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+        className={`min-h-[44px] ${label ? 'px-3.5' : 'min-w-[44px]'} rounded-[12px] border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] transition-colors ${
           dark
-            ? 'bg-[#17355C] border-[#24476F] text-slate-100 hover:border-[#1769AA]'
-            : 'bg-white border-slate-200 text-slate-700 hover:border-[#1769AA]'
+            ? 'bg-[#1A1A1F] border-[#232327] text-[#F4F1EA] hover:border-[#C9A227]'
+            : 'bg-white border-[#232327] text-[#3A3A40] hover:border-[#C9A227]'
         }`}
       >
         {label ? (
@@ -75,9 +75,9 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
       {open && (
         <div
           role="menu"
-          className={`absolute top-full mt-2 z-[60] min-w-[13rem] max-w-[80vw] rounded-xl border p-1.5 shadow-2xl ${
+          className={`absolute top-full mt-2 z-[60] min-w-[13rem] max-w-[80vw] rounded-[12px] border p-1.5 shadow-2xl ${
             align === 'end' ? 'end-0' : 'start-0'
-          } ${dark ? 'bg-[#0E2745] border-[#24476F]' : 'bg-white border-slate-200'}`}
+          } ${dark ? 'bg-[#141419] border-[#232327]' : 'bg-white border-[#232327]'}`}
         >
           {items.map((it) => (
             <button
@@ -90,16 +90,16 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
                 setOpen(false);
                 it.onSelect();
               }}
-              className={`w-full min-h-[48px] px-3 rounded-xl text-xs font-bold flex items-center gap-2.5 text-start cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`w-full min-h-[48px] px-3 rounded-[12px] text-xs font-bold flex items-center gap-2.5 text-start cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] ${
                 it.active
-                  ? 'bg-[#1769AA] text-white'
+                  ? 'bg-[#C9A227] text-white'
                   : it.danger
                     ? dark
                       ? 'text-[#FFA4A4] hover:bg-[#C43D4D]/20'
-                      : 'text-red-700 hover:bg-red-50'
+                      : 'text-[#E58F99] hover:bg-[#C43D4D]'
                     : dark
-                      ? 'text-slate-100 hover:bg-[#17355C]'
-                      : 'text-slate-800 hover:bg-slate-100'
+                      ? 'text-[#F4F1EA] hover:bg-[#1A1A1F]'
+                      : 'text-[#1A1A1F] hover:bg-[#F4F1EA]'
               }`}
             >
               {it.icon}

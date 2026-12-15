@@ -28,7 +28,7 @@ export interface ButtonProps extends ReactAriaButtonProps {
 const variantStyles: Record<ButtonVariant, string> = {
   primary: 'bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white shadow-sm active:scale-[0.98]',
   teal: 'bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white shadow-sm active:scale-[0.98]',
-  secondary: 'bg-rafiqi-primary-light hover:bg-[#DCE7F3] text-rafiqi-primary-dark dark:bg-rafiqi-surface-elevated dark:hover:bg-rafiqi-surface-dark dark:text-rafiqi-primary-muted border border-rafiqi-primary/20 dark:border-rafiqi-border-dark shadow-sm',
+  secondary: 'bg-rafiqi-primary-light hover:bg-[#E6E1D6] text-rafiqi-primary-dark dark:bg-rafiqi-surface-elevated dark:hover:bg-rafiqi-surface-dark dark:text-rafiqi-primary-muted border border-rafiqi-primary/20 dark:border-rafiqi-border-dark shadow-sm',
   outline: 'border border-rafiqi-primary/40 dark:border-rafiqi-border-dark bg-transparent hover:bg-rafiqi-primary-light dark:hover:bg-rafiqi-surface-elevated text-rafiqi-primary-dark dark:text-rafiqi-primary-muted',
   ghost: 'bg-transparent hover:bg-rafiqi-primary-light dark:hover:bg-rafiqi-surface-elevated text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary',
   danger: 'bg-rafiqi-error hover:brightness-90 text-white shadow-sm active:scale-[0.98]',
@@ -36,9 +36,9 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl gap-2',
-  md: 'min-h-[48px] px-5 py-2.5 text-sm font-bold rounded-2xl gap-2.5',
-  lg: 'min-h-[52px] px-6 py-3.5 text-base font-black rounded-2xl gap-3',
+  sm: 'min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-[12px] gap-2',
+  md: 'min-h-[48px] px-5 py-2.5 text-sm font-bold rounded-[16px] gap-2.5',
+  lg: 'min-h-[52px] px-6 py-3.5 text-base font-black rounded-[16px] gap-3',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

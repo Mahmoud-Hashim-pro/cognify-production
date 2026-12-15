@@ -123,7 +123,7 @@ export const Dialog: React.FC<DialogProps> = ({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         className={cn(
-          'relative w-full rounded-3xl bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border border-rafiqi-border-light dark:border-rafiqi-border-dark text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary shadow-2xl z-10 overflow-hidden flex flex-col max-h-[90vh]',
+          'relative w-full rounded-[16px] bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border border-rafiqi-border-light dark:border-rafiqi-border-dark text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary shadow-2xl z-10 overflow-hidden flex flex-col max-h-[90vh]',
           sizeClasses[size]
         )}
       >
@@ -151,7 +151,7 @@ export const Dialog: React.FC<DialogProps> = ({
             type="button"
             onClick={onClose}
             aria-label={effectiveDismissLabel}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-rafiqi-text-secondary hover:text-rafiqi-text-primary dark:text-rafiqi-text-dark-secondary dark:hover:text-rafiqi-text-dark-primary hover:bg-rafiqi-bg-light dark:hover:bg-rafiqi-surface-elevated transition-colors cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-rafiqi-surface-light dark:focus-visible:ring-offset-rafiqi-bg-dark"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-[12px] text-rafiqi-text-secondary hover:text-rafiqi-text-primary dark:text-rafiqi-text-dark-secondary dark:hover:text-rafiqi-text-dark-primary hover:bg-rafiqi-bg-light dark:hover:bg-rafiqi-surface-elevated transition-colors cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-rafiqi-surface-light dark:focus-visible:ring-offset-rafiqi-bg-dark"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>

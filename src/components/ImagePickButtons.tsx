@@ -23,7 +23,7 @@ export default function ImagePickButtons({
     <div className="flex flex-col gap-2 w-full">
       <label
         htmlFor={`${id}-camera`}
-        className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-[#33404E] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#1769AA]"
+        className="w-full min-h-[48px] px-4 py-2.5 rounded-[12px] border border-[#232327] dark:border-[#3A3A40] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#C9A227]"
       >
         <Camera className="w-4 h-4" />
         <span>{loc('Take a photo with the camera', 'تصوير بالكاميرا')}</span>
@@ -31,7 +31,7 @@ export default function ImagePickButtons({
       </label>
       <label
         htmlFor={id}
-        className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-[#33404E] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#1769AA]"
+        className="w-full min-h-[48px] px-4 py-2.5 rounded-[12px] border border-[#232327] dark:border-[#3A3A40] bg-transparent text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#C9A227]"
       >
         <ImageUp className="w-4 h-4" />
         <span>{loc('Choose a photo from your device', 'اختيار صورة من الجهاز')}</span>

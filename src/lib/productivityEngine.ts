@@ -945,13 +945,13 @@ export function exportPresentationToHtmlDeck(presentation: PresentationModel): s
   <meta charset="utf-8">
   <title>${escapeXml(presentation.title)}</title>
   <style>
-    body { font-family: Segoe UI, system-ui, sans-serif; background: #061A33; color: #F8FAFC; padding: 2rem; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-    .slide-card { background: #131E2E; border: 2px solid #1769AA; border-radius: 1rem; padding: 2rem; margin-bottom: 2rem; }
-    h1 { color: #4B9FE1; margin-top: 0; }
-    h2 { color: #F8FAFC; border-bottom: 1px solid #22354E; padding-bottom: 0.5rem; }
+    body { font-family: Segoe UI, system-ui, sans-serif; background: #141419; color: #F4F1EA; padding: 2rem; max-width: 800px; margin: 0 auto; line-height: 1.6; }
+    .slide-card { background: #141419; border: 2px solid #C9A227; border-radius: 1rem; padding: 2rem; margin-bottom: 2rem; }
+    h1 { color: #E4C766; margin-top: 0; }
+    h2 { color: #F4F1EA; border-bottom: 1px solid #232327; padding-bottom: 0.5rem; }
     ul { padding-inline-start: 1.5rem; }
     li { margin-bottom: 0.75rem; font-size: 1.1rem; }
-    .speaker-notes { background: #1A283D; border-inline-start: 4px solid #38BDF8; padding: 1rem; border-radius: 0.5rem; margin-top: 1.5rem; font-size: 0.95rem; color: #CBD5E1; }
+    .speaker-notes { background: #1A1A1F; border-inline-start: 4px solid #E4C766; padding: 1rem; border-radius: 0.5rem; margin-top: 1.5rem; font-size: 0.95rem; color: #D6D3CB; }
   </style>
 </head>
 <body>
@@ -965,7 +965,7 @@ export function exportPresentationToHtmlDeck(presentation: PresentationModel): s
       <ul>
         ${s.bulletPoints.map((b) => `<li>${escapeXml(b)}</li>`).join('')}
       </ul>
-      ${s.speakerNotes ? `<div class="speaker-notes" role="note" aria-label="ملاحظات المتحدث"><strong style="color: #F8FAFC;">ملاحظات المتحدث:</strong> ${escapeXml(s.speakerNotes)}</div>` : ''}
+      ${s.speakerNotes ? `<div class="speaker-notes" role="note" aria-label="ملاحظات المتحدث"><strong style="color: #F4F1EA;">ملاحظات المتحدث:</strong> ${escapeXml(s.speakerNotes)}</div>` : ''}
     </article>`;
   });
 

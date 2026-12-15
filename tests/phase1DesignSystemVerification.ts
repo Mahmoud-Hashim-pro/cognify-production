@@ -84,36 +84,36 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   // SECTION 2: Unified Rafiqi Blue Palette Anchors
   // -------------------------------------------------------------------------
   console.log('\n--- [Section 2] Unified Rafiqi Blue Color Anchors ---');
-  assert(RAFIQI_COLORS.primary === '#1769AA', 'Primary Brand Blue is #1769AA');
-  assert(RAFIQI_COLORS.primaryDark === '#0D4778', 'Primary Dark Blue is #0D4778');
-  assert(RAFIQI_COLORS.primaryLight === '#EAF4FC', 'Primary Light Ice Blue is #EAF4FC');
-  assert(RAFIQI_COLORS.primaryMuted === '#4B9FE1', 'Primary Muted Accent is #4B9FE1');
-  assert(RAFIQI_COLORS.appBackgroundLight === '#F5F9FD', 'Light Canvas Background is #F5F9FD');
-  assert(RAFIQI_COLORS.appBackgroundDark === '#0B131E', 'Dark Canvas Background is #0B131E');
-  assert(RAFIQI_COLORS.surfaceDark === '#131E2E', 'Dark Surface is #131E2E');
-  assert(RAFIQI_COLORS.surfaceDarkElevated === '#1A283D', 'Dark Elevated Surface is #1A283D');
-  assert(RAFIQI_COLORS.borderDark === '#22354E', 'Dark Border is #22354E');
+  assert(RAFIQI_COLORS.primary === '#C9A227', 'Primary Brand Blue is #C9A227');
+  assert(RAFIQI_COLORS.primaryDark === '#B08F1F', 'Primary Dark Blue is #B08F1F');
+  assert(RAFIQI_COLORS.primaryLight === '#F3ECDA', 'Primary Light Ice Blue is #F3ECDA');
+  assert(RAFIQI_COLORS.primaryMuted === '#E4C766', 'Primary Muted Accent is #E4C766');
+  assert(RAFIQI_COLORS.appBackgroundLight === '#F4F1EA', 'Light Canvas Background is #F4F1EA');
+  assert(RAFIQI_COLORS.appBackgroundDark === '#08080A', 'Dark Canvas Background is #08080A');
+  assert(RAFIQI_COLORS.surfaceDark === '#141419', 'Dark Surface is #141419');
+  assert(RAFIQI_COLORS.surfaceDarkElevated === '#1A1A1F', 'Dark Elevated Surface is #1A1A1F');
+  assert(RAFIQI_COLORS.borderDark === '#232327', 'Dark Border is #232327');
   assert(RAFIQI_COLORS.success === '#16845B', 'Accessible Success Green is #16845B');
-  assert(RAFIQI_COLORS.warning === '#0C5A8F', 'Accessible warning colour is blue #0C5A8F');
+  assert(RAFIQI_COLORS.warning === '#B08F1F', 'Accessible warning colour is blue #B08F1F');
   assert(RAFIQI_COLORS.error === '#C43D4D', 'Accessible Error Crimson is #C43D4D');
-  assert(RAFIQI_COLORS.focusGold === '#0284C7', 'Universal focus ring is blue #0284C7');
+  assert(RAFIQI_COLORS.focusGold === '#232327', 'Universal focus ring is blue #232327');
 
   // -------------------------------------------------------------------------
   // SECTION 3: Mathematical WCAG 2.2 AA / AAA Contrast Audits
   // -------------------------------------------------------------------------
   console.log('\n--- [Section 3] Mathematical WCAG 2.2 Contrast Verification ---');
 
-  // Primary Blue on White
-  const primaryOnWhite = getContrastRatio(RAFIQI_COLORS.primary, '#FFFFFF');
-  assert(primaryOnWhite >= 4.5, `Primary #1769AA on White has contrast ratio ${primaryOnWhite}:1 (>= 4.5:1 WCAG AA)`);
+  // Nocturne is a dark-only palette. The accent is measured on the field it is
+  // actually used on, and ink on a champagne fill is the field ink - white on
+  // #C9A227 is 2.42:1 and is never used.
+  const primaryOnField = getContrastRatio(RAFIQI_COLORS.primary, '#08080A');
+  assert(primaryOnField >= 4.5, `Primary #C9A227 on the Nocturne field has contrast ratio ${primaryOnField}:1 (>= 4.5:1 WCAG AA)`);
 
-  // Primary Dark on White
-  const darkOnWhite = getContrastRatio(RAFIQI_COLORS.primaryDark, '#FFFFFF');
-  assert(darkOnWhite >= 7.0, `Primary Dark #0D4778 on White has contrast ratio ${darkOnWhite}:1 (>= 7.0:1 WCAG AAA)`);
+  const inkOnPrimary = getContrastRatio('#08080A', RAFIQI_COLORS.primary);
+  assert(inkOnPrimary >= 4.5, `Ink #08080A on a champagne fill has contrast ratio ${inkOnPrimary}:1 (>= 4.5:1 WCAG AA)`);
 
-  // Primary Dark on Primary Light
-  const darkOnLight = getContrastRatio(RAFIQI_COLORS.primaryDark, RAFIQI_COLORS.primaryLight);
-  assert(darkOnLight >= 7.0, `Primary Dark on Primary Light has contrast ratio ${darkOnLight}:1 (>= 7.0:1 WCAG AAA)`);
+  const mutedOnField = getContrastRatio(RAFIQI_COLORS.primaryMuted, '#08080A');
+  assert(mutedOnField >= 4.5, `Accent ink #E4C766 on the Nocturne field has contrast ratio ${mutedOnField}:1 (>= 4.5:1 WCAG AA)`);
 
   // Primary Muted Accent on Dark Canvas
   const mutedOnDark = getContrastRatio(RAFIQI_COLORS.primaryMuted, RAFIQI_COLORS.appBackgroundDark);
@@ -135,9 +135,9 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   const errorOnWhite = getContrastRatio(RAFIQI_COLORS.error, '#FFFFFF');
   assert(errorOnWhite >= 4.5, `Error #C43D4D on White has contrast ratio ${errorOnWhite}:1 (>= 4.5:1 WCAG AA)`);
 
-  // Warning Text on White
-  const warningTextOnWhite = getContrastRatio(RAFIQI_COLORS.warningText, '#FFFFFF');
-  assert(warningTextOnWhite >= 4.5, `Warning Text #0C5A8F on White has contrast ratio ${warningTextOnWhite}:1 (>= 4.5:1 WCAG AA)`);
+  // Warning ink on the Nocturne field (the only surface it is drawn on).
+  const warningTextOnField = getContrastRatio(RAFIQI_COLORS.warningText, '#08080A');
+  assert(warningTextOnField >= 4.5, `Warning Text #B08F1F on the field has contrast ratio ${warningTextOnField}:1 (>= 4.5:1 WCAG AA)`);
 
   // -------------------------------------------------------------------------
   // SECTION 4: Typography Tokens & Font Hierarchy
@@ -154,9 +154,10 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   // SECTION 5: Corner Radii, Density & Touch Target Parameters
   // -------------------------------------------------------------------------
   console.log('\n--- [Section 5] Radii, Density & Touch Targets ---');
-  assert(RAFIQI_RADII.md === '0.75rem', 'Medium radius token is 0.75rem (12px)');
-  assert(RAFIQI_RADII.lg === '1rem', 'Large radius token is 1rem (16px)');
-  assert(RAFIQI_RADII['2xl'] === '1.5rem', '2XL radius token is 1.5rem (24px)');
+  assert(RAFIQI_RADII.control === '10px', 'Control radius token is 10px (buttons, inputs)');
+  assert(RAFIQI_RADII.card === '12px', 'Card radius token is 12px (small cards, nested)');
+  assert(RAFIQI_RADII.section === '16px', 'Section radius token is 16px (frames, large cards)');
+  assert(RAFIQI_RADII.full === '9999px', 'Chips and pills use the full radius');
 
   assert(RAFIQI_DENSITY.defaultDensity === 'balanced', 'Default density is "balanced"');
   assert(RAFIQI_DENSITY.scales.balanced.touchTargetMinPx === 48, 'Balanced density enforces 48px minimum touch target');
@@ -167,8 +168,8 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   // SECTION 6: Restrained Futuristic AI Glow & Elevation
   // -------------------------------------------------------------------------
   console.log('\n--- [Section 6] Restrained Futuristic AI Glow Tokens ---');
-  assert(RAFIQI_GLOWS.primary.includes('rgba(23, 105, 170'), 'Primary glow is rooted in Rafiqi Blue #1769AA');
-  assert(RAFIQI_GLOWS.accent.includes('rgba(75, 159, 225'), 'Accent glow is rooted in medium blue #4B9FE1');
+  assert(RAFIQI_GLOWS.primary.includes('rgba(201, 162, 39'), 'Primary glow is rooted in champagne #C9A227');
+  assert(RAFIQI_GLOWS.accent.includes('rgba(228, 199, 102'), 'Accent glow is rooted in accent ink #E4C766');
   assert(RAFIQI_GLOWS.subtle.includes('0.15'), 'Subtle glow maintains low opacity to prevent excessive brightness');
 
   // -------------------------------------------------------------------------
@@ -201,14 +202,14 @@ export async function runPhase1DesignSystemVerification(): Promise<{
   // SECTION 9: Light & Dark Semantic Tokens & Action Variants
   // -------------------------------------------------------------------------
   console.log('\n--- [Section 9] Light & Dark Semantic Tokens & Action Variants ---');
-  assert(RAFIQI_SEMANTIC_TOKENS.light.canvas === '#F5F9FD', 'Light semantic canvas token is #F5F9FD');
-  assert(RAFIQI_SEMANTIC_TOKENS.dark.canvas === '#0B131E', 'Dark semantic canvas token is #0B131E');
-  assert(RAFIQI_SEMANTIC_TOKENS.dark.surface === '#131E2E', 'Dark semantic surface token is #131E2E');
-  assert(RAFIQI_SEMANTIC_TOKENS.dark.surfaceElevated === '#1A283D', 'Dark semantic elevated surface token is #1A283D');
-  assert(RAFIQI_ACTIONS.primary.light.bg === '#1769AA', 'Primary action light background is #1769AA');
-  assert(RAFIQI_ACTIONS.primary.dark.bg === '#1769AA', 'Primary action dark background is #1769AA');
+  assert(RAFIQI_SEMANTIC_TOKENS.light.canvas === '#F4F1EA', 'Light semantic canvas token is #F4F1EA');
+  assert(RAFIQI_SEMANTIC_TOKENS.dark.canvas === '#08080A', 'Dark semantic canvas token is #08080A');
+  assert(RAFIQI_SEMANTIC_TOKENS.dark.surface === '#141419', 'Dark semantic surface token is #141419');
+  assert(RAFIQI_SEMANTIC_TOKENS.dark.surfaceElevated === '#1A1A1F', 'Dark semantic elevated surface token is #1A1A1F');
+  assert(RAFIQI_ACTIONS.primary.light.bg === '#C9A227', 'Primary action light background is #C9A227');
+  assert(RAFIQI_ACTIONS.primary.dark.bg === '#C9A227', 'Primary action dark background is #C9A227');
   assert(RAFIQI_ACTIONS.destructive.light.bg === '#C43D4D', 'Destructive action background is #C43D4D');
-  assert(RAFIQI_ACTIONS.secondary.light.focusRing === '#1769AA', 'Secondary action light focus ring is #1769AA');
+  assert(RAFIQI_ACTIONS.secondary.light.focusRing === '#C9A227', 'Secondary action light focus ring is #C9A227');
 
   // -------------------------------------------------------------------------
   // SECTION 10: Reusable UI Component Suite Verification

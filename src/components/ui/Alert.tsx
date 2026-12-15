@@ -67,7 +67,7 @@ export const Alert: React.FC<AlertProps> = ({
     <div
       role={config.role}
       className={cn(
-        'w-full p-4 rounded-2xl border font-sans text-start flex items-start gap-3.5 transition-all duration-200',
+        'w-full p-4 rounded-[16px] border font-sans text-start flex items-start gap-3.5 transition-all duration-200',
         config.containerClass,
         className
       )}
@@ -91,7 +91,7 @@ export const Alert: React.FC<AlertProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-lg text-rafiqi-text-secondary hover:text-rafiqi-text-primary dark:text-rafiqi-text-dark-secondary dark:hover:text-rafiqi-text-dark-primary hover:bg-rafiqi-bg-light dark:hover:bg-rafiqi-surface-elevated transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus"
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-[12px] text-rafiqi-text-secondary hover:text-rafiqi-text-primary dark:text-rafiqi-text-dark-secondary dark:hover:text-rafiqi-text-dark-primary hover:bg-rafiqi-bg-light dark:hover:bg-rafiqi-surface-elevated transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

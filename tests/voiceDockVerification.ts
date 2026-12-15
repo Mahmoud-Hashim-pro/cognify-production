@@ -7,7 +7,7 @@ const checks: Array<[string, boolean]> = [
   ['keyboard / screen reader click toggles', /e\.detail !== 0/.test(src) && /onClick=\{handleClick\}/.test(src)],
   ['aria-pressed present', /aria-pressed=/.test(src)],
   ['aria-label mentions tap mode', /tap once to start/.test(src)],
-  ['mic is a small floating corner button with no full-width bar', /data-voice-dock/.test(src) && /fixed end-3/.test(src) && /safe-area-inset-bottom/.test(src) && !/border-t border-\[#24476F\]/.test(src)],
+  ['mic is a small floating corner button with no full-width bar', /data-voice-dock/.test(src) && /fixed end-3/.test(src) && /safe-area-inset-bottom/.test(src) && !/border-t border-\[#232327\]/.test(src)],
   // The dock must stay mounted after <main> inside the layout column. The old
   // assertion pinned the comment to the very next line; Nocturne now mounts the
   // phone bottom nav between them, so the invariant is "after main, still in the

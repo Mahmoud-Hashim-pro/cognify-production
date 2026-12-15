@@ -247,7 +247,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="noc-bloom tool-auto w-full min-h-screen text-slate-100 font-sans relative" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className="noc-bloom tool-auto w-full min-h-screen text-[#F4F1EA] font-sans relative" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="max-w-[430px] mx-auto px-[26px] pt-8 pb-16">
 
         <p className="noc-eyebrow">{isArabic ? 'الخصوصية والأمان' : L('Privacy and safety')}</p>
@@ -279,7 +279,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 className="noc-row min-h-[68px]"
               >
                 <span
-                  className={`shrink-0 [&>svg]:w-5 [&>svg]:h-5 ${isActive ? 'text-[#E3C08A]' : 'text-[#8A857E]'}`}
+                  className={`shrink-0 [&>svg]:w-5 [&>svg]:h-5 ${isActive ? 'text-[#E3C08A]' : 'text-[#6E6E75]'}`}
                   aria-hidden="true"
                 >
                   <Icon />
@@ -296,10 +296,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <Download className="w-5 h-5 text-[#4B9FE1]" />
+                  <Download className="w-5 h-5 text-[#E4C766]" />
                   {isArabic ? 'تصدير البيانات الشخصية (GDPR - المادة 20)' : L('Self-Service Data Portability')}
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-[#A7A7AD] mt-1">
                   {isArabic
                     ? 'صدّر سجلّك الأكاديمي كامل: الحالة، المرحلة المعرفية، إتقان المفاهيم، المراجعة المتباعدة، والذاكرة المكانية في ملف JSON موقّع.'
                     : L('Export complete student history: state, cognitive stage, concept mastery, spaced retention, and spatial memories in signed JSON.')}
@@ -308,7 +308,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
               <button
                 onClick={handleGenerateExport}
-                className="py-2.5 px-5 bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold rounded-2xl hover:bg-[#0D4778] transition shadow-lg shadow-[#1769AA]/20 flex items-center gap-2 text-sm"
+                className="py-2.5 px-5 bg-gradient-to-r from-[#C9A227] to-[#C9A227] text-white font-bold rounded-[16px] hover:bg-[#B08F1F] transition shadow-lg shadow-[#C9A227]/20 flex items-center gap-2 text-sm"
               >
                 <Download className="w-4 h-4" />
                 {isArabic ? 'إنشاء حزمة التصدير الآن' : L('Generate Export Package')}
@@ -317,17 +317,17 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
             {exportChecksum && (
               <div className="p-4 flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#E4C766] shrink-0" />
                 <div className="overflow-hidden">
-                  <span className="text-xs text-slate-400 block font-semibold">{isArabic ? 'بصمة التحقق SHA-256 للحزمة' : L('Package SHA-256 Integrity Checksum')}</span>
-                  <span className="text-xs font-mono text-emerald-400 break-all">{exportChecksum}</span>
+                  <span className="text-xs text-[#A7A7AD] block font-semibold">{isArabic ? 'بصمة التحقق SHA-256 للحزمة' : L('Package SHA-256 Integrity Checksum')}</span>
+                  <span className="text-xs font-mono text-[#E4C766] break-all">{exportChecksum}</span>
                 </div>
               </div>
             )}
 
             {exportJson && (
               <div className="space-y-2">
-                <div className="flex justify-between items-center text-xs text-slate-400">
+                <div className="flex justify-between items-center text-xs text-[#A7A7AD]">
                   <span>{isArabic ? 'معاينة حزمة التصدير' : L('Export Package Preview')}</span>
                   <button
                     onClick={() => {
@@ -339,12 +339,12 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                       a.click();
                       URL.revokeObjectURL(url);
                     }}
-                    className="text-[#4B9FE1] hover:underline font-semibold"
+                    className="text-[#E4C766] hover:underline font-semibold"
                   >
                     Download .json file
                   </button>
                 </div>
-                <pre className="p-4 text-xs font-mono text-slate-300 max-h-72 overflow-y-auto">
+                <pre className="p-4 text-xs font-mono text-[#D6D3CB] max-h-72 overflow-y-auto">
                   {exportJson}
                 </pre>
               </div>
@@ -356,11 +356,11 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
         {activeTab === 'erasure' && (
           <div className="noc-section space-y-6">
             <div>
-              <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-[#E58F99] flex items-center gap-2">
                 <Trash2 className="w-5 h-5" />
                 {isArabic ? 'الحق في المحو الكامل (GDPR - المادة 17)' : L('Right to be Forgotten (Cascade Erasure)')}
               </h3>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#A7A7AD] mt-1">
                 {isArabic
                   ? 'يمسح حالة الطالب نهائياً، ويعمّم الحذف على سجلات الأحداث، ويمسح ذاكرة العناصر المكانية، ويصدر إيصالاً مشفراً بالعملية.'
                   : L('Irreversibly deletes student state, cascades redactions across event logs, wipes spatial 2.0 object memories, and issues a cryptographic receipt.')}
@@ -368,8 +368,8 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             </div>
 
             <div className="p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-rose-200 leading-relaxed">
+              <AlertTriangle className="w-5 h-5 text-[#E58F99] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#E58F99] leading-relaxed">
                 {isArabic
                   ? <><strong>تحذير نهائي:</strong> تنفيذ هذا الإجراء يبدأ محواً شاملاً في كل قواعد بيانات التعلم. سجلات المحادثات والمرحلة المعرفية وملفات الإتقان والذاكرة المكانية هتمسح نهائياً وميرجعوش.</>
                   : <><strong>{L('Permanent Cascade Warning:')}</strong> {L('Initiating this action triggers cascade erasure across all learning databases. Chat logs, cognitive stage vectors, mastery profiles, and personal spatial memory files will be permanently purged.')}</>}
@@ -378,13 +378,13 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
             {!erasureManifest ? (
               <div className="space-y-4">
-                <label className="flex items-center gap-3 cursor-pointer text-xs text-slate-300">
+                <label className="flex items-center gap-3 cursor-pointer text-xs text-[#D6D3CB]">
                   <input
                     type="checkbox"
                     aria-label={isArabic ? 'تأكيد الرغبة في محو جميع بيانات الطالب بشكل نهائي لا رجعة فيه' : L('Confirm irrevocable erasure of all student data')}
                     checked={erasureConfirmed}
                     onChange={e => setErasureConfirmed(e.target.checked)}
-                    className="w-4 h-4 rounded bg-slate-800 border-[#33404E] text-rose-500 focus:ring-0"
+                    className="w-4 h-4 rounded-[10px] bg-[#141419] border-[#3A3A40] text-[#E58F99] focus:ring-0"
                   />
                   <span>
                     {isArabic
@@ -396,10 +396,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 <button
                   disabled={!erasureConfirmed}
                   onClick={handleExecuteErasure}
-                  className={`py-3 px-6 rounded-2xl font-bold text-sm transition flex items-center gap-2 ${
+                  className={`py-3 px-6 rounded-[16px] font-bold text-sm transition flex items-center gap-2 ${
                     erasureConfirmed
-                      ? 'bg-rose-500 text-white hover:bg-rose-600 shadow-lg shadow-rose-500/25 cursor-pointer'
-                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                      ? 'bg-[#C43D4D] text-white hover:bg-[#C43D4D] shadow-lg shadow-[#C43D4D] cursor-pointer'
+                      : 'bg-[#141419] text-[#6E6E75] cursor-not-allowed'
                   }`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -408,37 +408,37 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
               </div>
             ) : (
               <div className="p-6 space-y-4">
-                <div className="flex items-center gap-3 text-emerald-400">
+                <div className="flex items-center gap-3 text-[#E4C766]">
                   <CheckCircle2 className="w-6 h-6" />
                   <h4 className="text-base font-bold">{isArabic ? 'تم المحو الشامل بنجاح' : L('Cascade Erasure Successfully Completed')}</h4>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                  <div className="p-3 border border-[#33404E]">
-                    <span className="text-xs text-slate-400 block font-bold">{isArabic ? 'الملف الشخصي' : L('Profile Wiped')}</span>
-                    <span className="text-sm font-bold text-emerald-400">
+                  <div className="p-3 border border-[#3A3A40]">
+                    <span className="text-xs text-[#A7A7AD] block font-bold">{isArabic ? 'الملف الشخصي' : L('Profile Wiped')}</span>
+                    <span className="text-sm font-bold text-[#E4C766]">
                       {erasureManifest.recordsWiped.profileState ? (isArabic ? 'نعم' : 'Yes') : (isArabic ? 'لا' : 'No')}
                     </span>
                   </div>
-                  <div className="p-3 border border-[#33404E]">
-                    <span className="text-xs text-slate-400 block font-bold">{isArabic ? 'الأحداث المحجوبة' : L('Events Redacted')}</span>
-                    <span className="text-sm font-bold text-emerald-400">{erasureManifest.recordsWiped.learningEventsRedacted}</span>
+                  <div className="p-3 border border-[#3A3A40]">
+                    <span className="text-xs text-[#A7A7AD] block font-bold">{isArabic ? 'الأحداث المحجوبة' : L('Events Redacted')}</span>
+                    <span className="text-sm font-bold text-[#E4C766]">{erasureManifest.recordsWiped.learningEventsRedacted}</span>
                   </div>
-                  <div className="p-3 border border-[#33404E]">
-                    <span className="text-xs text-slate-400 block font-bold">{isArabic ? 'الذاكرة المكانية' : L('Spatial Memories')}</span>
-                    <span className="text-sm font-bold text-emerald-400">{erasureManifest.recordsWiped.spatialMemoriesWiped}</span>
+                  <div className="p-3 border border-[#3A3A40]">
+                    <span className="text-xs text-[#A7A7AD] block font-bold">{isArabic ? 'الذاكرة المكانية' : L('Spatial Memories')}</span>
+                    <span className="text-sm font-bold text-[#E4C766]">{erasureManifest.recordsWiped.spatialMemoriesWiped}</span>
                   </div>
-                  <div className="p-3 border border-[#33404E]">
-                    <span className="text-xs text-slate-400 block font-bold">{isArabic ? 'بيانات الحضور' : L('Presence Cleaned')}</span>
-                    <span className="text-sm font-bold text-emerald-400">
+                  <div className="p-3 border border-[#3A3A40]">
+                    <span className="text-xs text-[#A7A7AD] block font-bold">{isArabic ? 'بيانات الحضور' : L('Presence Cleaned')}</span>
+                    <span className="text-sm font-bold text-[#E4C766]">
                       {erasureManifest.recordsWiped.presenceCleaned ? 'Yes' : 'No'}
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#33404E]">
-                  <span className="text-xs text-slate-400 block font-semibold">{isArabic ? 'بصمة إيصال المحو المشفر' : L('Cryptographic Erasure Receipt Hash')}</span>
-                  <span className="text-xs font-mono text-[#4B9FE1] break-all">{erasureManifest.receiptHash}</span>
+                <div className="pt-2 border-t border-[#3A3A40]">
+                  <span className="text-xs text-[#A7A7AD] block font-semibold">{isArabic ? 'بصمة إيصال المحو المشفر' : L('Cryptographic Erasure Receipt Hash')}</span>
+                  <span className="text-xs font-mono text-[#E4C766] break-all">{erasureManifest.receiptHash}</span>
                 </div>
               </div>
             )}
@@ -451,10 +451,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-[#4B9FE1]" />
+                  <FileCheck className="w-5 h-5 text-[#E4C766]" />
                   {isArabic ? 'سجل التدقيق المشفر بالسلاسل' : L('Tamper-Resistant Chained Audit Trail')}
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-[#A7A7AD] mt-1">
                   {L('Every security action is cryptographically chained to previous entries via SHA-256 block hashing.')}
                 </p>
               </div>
@@ -463,10 +463,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
             {/* Live Chain Verification Status Badge */}
             <div
-              className={`p-4 rounded-2xl border flex items-center gap-3 ${
+              className={`p-4 rounded-[16px] border flex items-center gap-3 ${
                 auditVerification.isValid
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+                  ? 'bg-[#C9A227] border-[#C9A227]/40 text-[#E4C766]'
+                  : 'bg-[#C43D4D] border-[#C43D4D] text-[#E58F99]'
               }`}
             >
               {auditVerification.isValid ? (
@@ -487,7 +487,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             {/* Audit Chain Cards */}
             <div className="space-y-3">
               {auditChain.length === 0 && (
-                <p className="text-xs text-slate-400">{isArabic ? 'لا توجد سجلات بعد. الإجراءات اللي تعملها في الصفحة دي هتتسجل هنا.' : L('No audit entries yet. Actions you take on this page will be recorded here.')}</p>
+                <p className="text-xs text-[#A7A7AD]">{isArabic ? 'لا توجد سجلات بعد. الإجراءات اللي تعملها في الصفحة دي هتتسجل هنا.' : L('No audit entries yet. Actions you take on this page will be recorded here.')}</p>
               )}
               {auditChain.map((entry, index) => (
                 <div
@@ -496,27 +496,27 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-xl bg-slate-800 text-[#4B9FE1] font-mono font-bold">
+                      <span className="px-2 py-0.5 rounded-[12px] bg-[#141419] text-[#E4C766] font-mono font-bold">
                         Block #{index}
                       </span>
-                      <span className="px-2 py-0.5 rounded-xl bg-[#1769AA]/15 text-[#4B9FE1] font-semibold">
+                      <span className="px-2 py-0.5 rounded-[12px] bg-[#C9A227]/15 text-[#E4C766] font-semibold">
                         {entry.action}
                       </span>
-                      <span className="text-slate-400 font-mono">actor: {entry.actorUid}</span>
+                      <span className="text-[#A7A7AD] font-mono">actor: {entry.actorUid}</span>
                     </div>
-                    <span className="text-slate-500 font-mono text-xs">
+                    <span className="text-[#6E6E75] font-mono text-xs">
                       {new Date(entry.timestamp).toLocaleTimeString()}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                     <div className="truncate">
-                      <span className="text-slate-500">prevHash: </span>
-                      <span className="text-slate-400">{entry.prevHash.slice(0, 24)}...</span>
+                      <span className="text-[#6E6E75]">prevHash: </span>
+                      <span className="text-[#A7A7AD]">{entry.prevHash.slice(0, 24)}...</span>
                     </div>
                     <div className="truncate">
-                      <span className="text-slate-500">entryHash: </span>
-                      <span className="text-[#4B9FE1]">{entry.entryHash.slice(0, 24)}...</span>
+                      <span className="text-[#6E6E75]">entryHash: </span>
+                      <span className="text-[#E4C766]">{entry.entryHash.slice(0, 24)}...</span>
                     </div>
                   </div>
                 </div>

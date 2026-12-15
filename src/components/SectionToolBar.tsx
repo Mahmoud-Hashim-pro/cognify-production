@@ -47,7 +47,7 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
     <nav
       aria-label={isAr ? section.titleAr : L(section.titleEn)}
       data-testid="section-tool-bar"
-      className={`shrink-0 w-full border-b px-3 py-2 ${isDarkMode ? 'bg-transparent border-[#33404E]' : 'bg-[#F5F9FD] border-slate-200'}`}
+      className={`shrink-0 w-full border-b px-3 py-2 ${isDarkMode ? 'bg-transparent border-[#3A3A40]' : 'bg-[#F4F1EA] border-[#232327]'}`}
     >
       {/* A row of links to the section's other pages, not tabs: there is no panel
           for a tablist to control, and claiming one made every button a lie. */}
@@ -64,12 +64,12 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
               aria-current={active ? 'page' : undefined}
               aria-label={isAr ? f.titleAr : L(f.titleEn)}
               onClick={() => onSelect(f)}
-              className={`min-w-0 max-w-full min-h-[48px] px-3.5 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+              className={`min-w-0 max-w-full min-h-[48px] px-3.5 rounded-[12px] border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] transition-colors ${
                 active
-                  ? 'bg-[#1769AA] border-[#1769AA] text-white'
+                  ? 'bg-[#C9A227] border-[#C9A227] text-white'
                   : isDarkMode
-                    ? 'bg-[#1A232E] border-[#33404E] text-slate-200 hover:border-[#1769AA]'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-[#1769AA]'
+                    ? 'bg-[#141419] border-[#3A3A40] text-[#D6D3CB] hover:border-[#C9A227]'
+                    : 'bg-white border-[#232327] text-[#3A3A40] hover:border-[#C9A227]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />

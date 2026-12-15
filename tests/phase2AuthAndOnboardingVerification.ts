@@ -128,7 +128,7 @@ export async function runPhase2AuthAndOnboardingVerification(): Promise<{
 
   // Adaptive background and text tokens for Light and Dark
   assert(
-    loginCode.includes('bg-slate-50 dark:bg-[#0A2342]') && loginCode.includes('text-slate-900 dark:text-[#F8FAFC]'),
+    loginCode.includes('bg-[#F4F1EA] dark:bg-[#0C0C0F]') && loginCode.includes('text-[#08080A] dark:text-[#F4F1EA]'),
     'Login.tsx must use adaptive background and text tokens supporting both Light and Dark themes'
   );
 

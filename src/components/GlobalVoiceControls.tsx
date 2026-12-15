@@ -282,12 +282,12 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         onContextMenu={(e) => e.preventDefault()}
         className={`pointer-events-auto inline-flex items-center gap-1.5 h-14 px-4 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white shadow-xl border-2 transition-all select-none touch-none ${
           voice.status === 'listening'
-            ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
+            ? 'bg-[#C43D4D] border-[#C43D4D] scale-110 animate-pulse'
             : voice.status === 'starting'
-            ? 'bg-[#1769AA] border-white opacity-80'
+            ? 'bg-[#C9A227] border-white opacity-80'
             : voice.status === 'processing'
-            ? 'bg-sky-500 border-sky-200'
-            : 'bg-[#1769AA] border-white hover:bg-[#0D4778]'
+            ? 'bg-[#C9A227] border-[#C9A227]/40'
+            : 'bg-[#C9A227] border-white hover:bg-[#B08F1F]'
         } text-white`}
         style={{ minWidth: 56, minHeight: 56 }}
       >

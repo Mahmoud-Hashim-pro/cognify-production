@@ -91,21 +91,21 @@ export default function MicroCheckWidget({
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="my-5 p-5 rounded-3xl bg-[#0A203A]/95 border border-[#0D2542]/70 ring-1 ring-[#0A96A5]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-slate-100"
+      className="my-5 p-5 rounded-[16px] bg-[#0C0C0F]/95 border border-[#141419]/70 ring-1 ring-[#C9A227]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-[#F4F1EA]"
     >
       {/* Decorative ambient gradient */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-[#0D2542]/30 rounded-full blur-2xl pointer-events-none -z-0" />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-[#141419]/30 rounded-full blur-2xl pointer-events-none -z-0" />
 
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-3 border-b border-[#0D2542]/50 pb-3 relative z-10">
-        <div className="flex items-center gap-2 text-[#0A96A5]">
-          <Brain className="w-4 h-4 text-[#0A96A5] animate-pulse" />
+      <div className="flex items-center justify-between gap-3 mb-3 border-b border-[#141419]/50 pb-3 relative z-10">
+        <div className="flex items-center gap-2 text-[#C9A227]">
+          <Brain className="w-4 h-4 text-[#C9A227] animate-pulse" />
           <span className="text-xs font-black uppercase tracking-wider">
             {isAr ? 'فحص سريع للفهم (1-Click Check)' : isFr ? 'Vérification Rapide (1-Clic)' : 'Quick Comprehension Check (1-Click)'}
           </span>
         </div>
         {badgeText && (
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-[#0D2542]/40 border border-[#0A96A5]/30 text-[#0A96A5]">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-[12px] bg-[#141419]/40 border border-[#C9A227]/30 text-[#C9A227]">
             {badgeText}
           </span>
         )}
@@ -122,14 +122,14 @@ export default function MicroCheckWidget({
           const isThisSelected = selectedIndex === idx;
           const isThisCorrect = idx === data.correctIndex;
 
-          let btnStyles = 'bg-[#150917] border-[#0D2542]/60 text-slate-200 hover:border-[#0A96A5]/50 hover:bg-[#1A0C1D]';
+          let btnStyles = 'bg-[#08080A] border-[#141419]/60 text-[#D6D3CB] hover:border-[#C9A227]/50 hover:bg-[#0C0C0F]';
           if (submitted) {
             if (isThisCorrect) {
-              btnStyles = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300 font-bold shadow-lg shadow-emerald-500/10';
+              btnStyles = 'bg-[#C9A227] border-[#C9A227]/40 text-[#E4C766] font-bold shadow-lg shadow-[#C9A227]';
             } else if (isThisSelected) {
-              btnStyles = 'bg-rose-500/20 border-rose-500/60 text-rose-300 font-bold';
+              btnStyles = 'bg-[#C43D4D] border-[#C43D4D] text-[#E58F99] font-bold';
             } else {
-              btnStyles = 'bg-[#150917]/40 border-[#0D2542]/40 text-slate-500 opacity-60';
+              btnStyles = 'bg-[#08080A]/40 border-[#141419]/40 text-[#6E6E75] opacity-60';
             }
           }
 
@@ -138,14 +138,14 @@ export default function MicroCheckWidget({
               key={idx}
               disabled={submitted}
               onClick={() => handleSelect(idx)}
-              className={`w-full p-3.5 rounded-2xl border text-xs sm:text-sm font-medium transition-all text-start flex items-center justify-between gap-3 ${btnStyles}`}
+              className={`w-full p-3.5 rounded-[16px] border text-xs sm:text-sm font-medium transition-all text-start flex items-center justify-between gap-3 ${btnStyles}`}
             >
               <span>{opt}</span>
               {submitted && isThisCorrect && (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#E4C766] shrink-0" />
               )}
               {submitted && isThisSelected && !isThisCorrect && (
-                <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <XCircle className="w-4 h-4 text-[#E58F99] shrink-0" />
               )}
             </button>
           );
@@ -154,23 +154,23 @@ export default function MicroCheckWidget({
 
       {/* Post-submission Feedback & Prerequisite Gap */}
       {submitted && (
-        <div className="mt-4 pt-3 border-t border-[#0D2542]/50 space-y-3 text-xs leading-relaxed relative z-10 animate-fade-in">
+        <div className="mt-4 pt-3 border-t border-[#141419]/50 space-y-3 text-xs leading-relaxed relative z-10 animate-fade-in">
           <div className="flex items-start gap-2">
             {isCorrect ? (
-              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-[#E4C766] shrink-0 mt-0.5" />
             ) : (
-              <AlertCircle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#E4C766] shrink-0 mt-0.5" />
             )}
-            <p className={isCorrect ? 'text-emerald-300' : 'text-slate-300'}>
+            <p className={isCorrect ? 'text-[#E4C766]' : 'text-[#D6D3CB]'}>
               {data.explanation}
             </p>
           </div>
 
           {/* Prerequisite Interleaving Button if missed */}
           {!isCorrect && prerequisiteGap && (
-            <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div className="p-3 rounded-[16px] bg-[#C9A227] border border-[#C9A227]/40 text-[#E4C766] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
               <div className="text-xs leading-snug">
-                <strong className="block text-sky-300 font-bold mb-0.5">
+                <strong className="block text-[#E4C766] font-bold mb-0.5">
                   {isAr ? 'فجوة في المتطلب السابق الموصى به:' : isFr ? 'Prérequis Recommandé Manquant :' : 'Prerequisite Gap Detected:'}
                 </strong>
                 <span>
@@ -189,7 +189,7 @@ export default function MicroCheckWidget({
                       isAr ? prerequisiteGap.nameAr : L(prerequisiteGap.nameEn)
                     )
                   }
-                  className="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                  className="px-3 py-1.5 rounded-[12px] bg-[#C9A227] hover:bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all shadow-md active:scale-95"
                 >
                   <span>{isAr ? 'مراجعة المتطلب أولاً' : isFr ? 'Réviser d’abord' : 'Review Prerequisite First'}</span>
                   {isAr ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}

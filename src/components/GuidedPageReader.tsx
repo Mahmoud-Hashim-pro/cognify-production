@@ -92,12 +92,12 @@ export default function GuidedPageReader({ lang, onClose }: Props) {
     <section
       aria-label={isAr ? 'تصوير صفحات كتاب بتوجيه صوتي' : L('Guided page scanner')}
       data-testid="guided-page-reader"
-      className="rounded-3xl bg-white dark:bg-[#092747] border-2 border-slate-300 dark:border-[#07558A] shadow-xl p-4 sm:p-5 space-y-3 text-start"
+      className="rounded-[16px] bg-white dark:bg-[#0C0C0F] border-2 border-[#232327] dark:border-[#B08F1F] shadow-xl p-4 sm:p-5 space-y-3 text-start"
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sky-700 dark:text-[#1769AA]">
+        <div className="flex items-center gap-2 text-[#C9A227] dark:text-[#C9A227]">
           <BookOpen className="w-4 h-4" />
-          <h2 className="text-base font-bold text-slate-900 dark:text-[#F5F8FF]">
+          <h2 className="text-base font-bold text-[#08080A] dark:text-[#F4F1EA]">
             {isAr ? 'تصوير صفحات كتاب بتوجيه صوتي' : L('Guided page scanner')}
           </h2>
         </div>
@@ -106,12 +106,12 @@ export default function GuidedPageReader({ lang, onClose }: Props) {
           onClick={onClose}
           aria-label={isAr ? 'قفل تصوير الصفحات' : L('Close the page scanner')}
           data-testid="guided-reader-close"
-          className="min-w-[48px] min-h-[48px] rounded-xl border-2 border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
+          className="min-w-[48px] min-h-[48px] rounded-[12px] border-2 border-[#232327] dark:border-[#232327] text-[#08080A] dark:text-white flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]/40"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
-      <p className="text-xs leading-relaxed text-slate-600 dark:text-[#94A3B8]">
+      <p className="text-xs leading-relaxed text-[#6E6E75] dark:text-[#A7A7AD]">
         {isAr
           ? 'وجّهي الكاميرا للصفحة، ولما تبقى واضحة وثابتة بصوّر لوحدي وبقراها. كل صفحة بتتحفظ في كتاب في قارئ المستندات، يشتغل من غير نت.'
           : L('Point the camera at the page; when it stays clear and steady I photograph it myself and read it. Every page is saved into a book in the document reader, working offline.')}
@@ -123,12 +123,12 @@ export default function GuidedPageReader({ lang, onClose }: Props) {
         onClose={onClose}
       />
       {note && (
-        <p role="status" className="text-sm font-bold leading-relaxed text-slate-900 dark:text-white" data-testid="guided-reader-note">
+        <p role="status" className="text-sm font-bold leading-relaxed text-[#08080A] dark:text-white" data-testid="guided-reader-note">
           {note}
         </p>
       )}
       {pageCount > 0 && (
-        <p className="text-xs font-bold text-slate-600 dark:text-[#94A3B8]" data-testid="guided-reader-count">
+        <p className="text-xs font-bold text-[#6E6E75] dark:text-[#A7A7AD]" data-testid="guided-reader-count">
           {isAr
             ? `${pageCount} ${pageCount === 1 ? 'صفحة' : 'صفحات'} اتحفظت في كتاب "${titleRef.current}" في قارئ المستندات.`
             : L(`${pageCount} page(s) saved in the book "${titleRef.current}" in the document reader.`)}

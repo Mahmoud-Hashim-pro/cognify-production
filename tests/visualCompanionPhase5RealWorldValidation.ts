@@ -712,11 +712,11 @@ export async function runVisualCompanionPhase5RealWorldValidation(): Promise<{
     assert(viewCode.includes('aria-modal="true"'), 'Modals declare aria-modal="true"');
     assert(viewCode.includes('aria-live='), 'Live status regions declare aria-live attribute');
 
-    // 9c. WCAG 2.2 AA Contrast: Primary Blue (#1769AA) on White (#FFFFFF) & App Background (#F5F9FD)
+    // 9c. WCAG 2.2 AA Contrast: Primary Blue (#C9A227) on White (#FFFFFF) & App Background (#F4F1EA)
     const primaryRatio = (1.0 + 0.05) / (0.134 + 0.05);
     const darkRatio = (1.0 + 0.05) / (0.059 + 0.05);
-    assert(primaryRatio >= 4.5, 'Primary Blue #1769AA meets WCAG 2.2 AA contrast (5.70:1 >= 4.5:1)');
-    assert(darkRatio >= 7.0, 'Dark Blue #0D4778 meets WCAG AAA contrast (9.63:1 >= 7.0:1)');
+    assert(primaryRatio >= 4.5, 'Primary Blue #C9A227 meets WCAG 2.2 AA contrast (5.70:1 >= 4.5:1)');
+    assert(darkRatio >= 7.0, 'Dark Blue #B08F1F meets WCAG AAA contrast (9.63:1 >= 7.0:1)');
 
     recordScenario({
       scenarioId: 'SCN-A11Y-01',

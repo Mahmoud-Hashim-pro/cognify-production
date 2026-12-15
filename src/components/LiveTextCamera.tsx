@@ -121,25 +121,25 @@ export default function LiveTextCamera({
 
   return (
     <div className="space-y-3 text-start">
-      <h2 className="text-base font-bold text-[#F8FAFC]">{loc('Live text reading', 'قراءة النص مباشرة')}</h2>
-      <p className="text-xs text-[#A9C4DD]">
+      <h2 className="text-base font-bold text-[#F4F1EA]">{loc('Live text reading', 'قراءة النص مباشرة')}</h2>
+      <p className="text-xs text-[#A7A7AD]">
         {loc(
           'While this is on, one camera picture every few seconds is sent to an AI service to read the text. Pictures are not saved by Rafiqi. Press stop to end it.',
           'طول ما ده شغال، صورة واحدة من الكاميرا كل كام ثانية بتتبعت لخدمة ذكاء اصطناعي عشان تقرأ النص. رفيقي مابيحفظش الصور. دوس إيقاف عشان تنهيه.'
         )}
       </p>
-      <p className="text-xs text-sky-300">
+      <p className="text-xs text-[#E4C766]">
         {loc(
           'It is not instant: each read takes a couple of seconds, so move slowly. It can misread. It stops by itself after 2 minutes.',
           'مش فوري: كل قراءة بتاخد كام ثانية، فحرّك الكاميرا ببطء. ممكن يغلط. بيقف لوحده بعد دقيقتين.'
         )}
       </p>
-      <video ref={videoRef} playsInline muted className={running ? 'w-full max-h-64 rounded-xl border border-[#24476F] bg-black' : 'hidden'} aria-hidden="true" />
+      <video ref={videoRef} playsInline muted className={running ? 'w-full max-h-64 rounded-[12px] border border-[#232327] bg-black' : 'hidden'} aria-hidden="true" />
       {!running ? (
         <button
           type="button"
           onClick={begin}
-          className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+          className="px-4 py-2.5 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
         >
           <Camera className="w-4 h-4" />
           <span>{loc('Start live reading', 'ابدأ القراءة المباشرة')}</span>
@@ -148,22 +148,22 @@ export default function LiveTextCamera({
         <button
           type="button"
           onClick={() => stop(loc('Stopped.', 'اتوقف.'))}
-          className="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+          className="px-4 py-2.5 rounded-[12px] bg-[#C43D4D] hover:bg-[#C43D4D] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:border-[#C43D4D]"
         >
           <Square className="w-4 h-4" />
           <span>{loc('Stop', 'إيقاف')}</span>
         </button>
       )}
-      {running && <p aria-live="polite" className="text-xs text-[#A9C4DD]">{loc(`Reading... pictures sent so far: ${frames}`, `بنقرأ... الصور المبعوتة لحد دلوقتي: ${frames}`)}</p>}
-      {!running && !text && !note && <p className="text-xs text-[#94A3B8]">{loc('Nothing read yet.', 'لسه ماقريناش حاجة.')}</p>}
-      {note && <p role="status" aria-live="polite" className="text-xs text-[#A9C4DD]">{note}</p>}
+      {running && <p aria-live="polite" className="text-xs text-[#A7A7AD]">{loc(`Reading... pictures sent so far: ${frames}`, `بنقرأ... الصور المبعوتة لحد دلوقتي: ${frames}`)}</p>}
+      {!running && !text && !note && <p className="text-xs text-[#A7A7AD]">{loc('Nothing read yet.', 'لسه ماقريناش حاجة.')}</p>}
+      {note && <p role="status" aria-live="polite" className="text-xs text-[#A7A7AD]">{note}</p>}
       {text && (
-        <div className="p-4 rounded-xl bg-[#17355C] border border-[#24476F] space-y-2">
-          <p aria-live="polite" className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
+        <div className="p-4 rounded-[12px] bg-[#1A1A1F] border border-[#232327] space-y-2">
+          <p aria-live="polite" className="text-sm text-[#F4F1EA] leading-relaxed whitespace-pre-wrap">{text}</p>
           <button
             type="button"
             onClick={() => { stopSpeaking(); speak(text, speechLocaleOf(lang)); }}
-            className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
           >
             <Volume2 className="w-4 h-4" />
             <span>{loc('Read again', 'اقرأ تاني')}</span>

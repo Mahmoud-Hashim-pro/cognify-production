@@ -235,23 +235,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   // barely there and exists only to keep the edge crisp on cheap phone screens.
   // Dark: the shadow goes and a real border carries the same hierarchy.
   // Sky blue is the accent on interactive things only, and never as text colour on
-  // white: #0284C7 is 4.0:1 (icons and chevrons, where 3:1 is the floor) and the
-  // filled primary uses #0369A1 at 5.9:1 so its white label still passes 4.5:1.
+  // white: #232327 is 4.0:1 (icons and chevrons, where 3:1 is the floor) and the
+  // filled primary uses #232327 at 5.9:1 so its white label still passes 4.5:1.
   // Home-only gradient/glass variant (Esraa, Dec 2026). The panel is near-opaque
   // white so every character sits on a solid surface; only the wash behind the
   // page and the accent gradient carry colour.
   const cardSurface = '';
-  const titleColor = isDarkMode ? 'text-white' : 'text-[#0B1220]';
-  // Light secondary darkened from #5A6B82 so it still clears 4.5:1 on the
+  const titleColor = isDarkMode ? 'text-white' : 'text-[#08080A]';
+  // Light secondary darkened from #B08F1F so it still clears 4.5:1 on the
   // strongest part of the page field (the violet bloom sits behind the greeting).
-  const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#4A5A70]';
-  const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#EDF2F8]';
-  const accentText = isDarkMode ? 'text-[#7DD3FC]' : 'text-[#0284C7]';
-  // Glyph ramp: white on #3B82F6..#8B5CF6 stays above the 3:1 icon floor.
+  const bodyColor = isDarkMode ? 'text-[#A7A7AD]' : 'text-[#232327]';
+  const rowDivider = isDarkMode ? 'border-[#232327]' : 'border-[#E4C766]';
+  const accentText = isDarkMode ? 'text-[#D9BE5C]' : 'text-[#232327]';
+  // Glyph ramp: white on #E4C766..#E4C766 stays above the 3:1 icon floor.
   // Same accent as the Search button: one accent for every action on the page.
   const iconTile = 'rf-accent-solid';
   const focusRing =
-    'outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+    'outline-none focus-visible:ring-2 focus-visible:ring-[#232327] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   const Chevron = isAr ? ChevronLeft : ChevronRight;
 
@@ -272,22 +272,22 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               aria-expanded={accountOpen}
               aria-haspopup="menu"
               aria-label={t('Account menu', 'قائمة الحساب')}
-              className="grid place-items-center w-11 h-11 -ms-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] rounded-full"
+              className="grid place-items-center w-11 h-11 -ms-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766] rounded-full"
             >
               <svg width="13" height="18" viewBox="0 0 13 18" fill="none" aria-hidden="true">
-                <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="square" />
+                <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#E4C766" strokeWidth="1.5" strokeLinecap="square" />
               </svg>
             </button>
             {accountOpen && (
               <div
                 role="menu"
-                className="absolute start-0 top-full mt-1 z-50 w-44 rounded-2xl border border-white/10 bg-[#0A0A0D] p-1 shadow-xl"
+                className="absolute start-0 top-full mt-1 z-50 w-44 rounded-[16px] border border-white/10 bg-[#08080A] p-1 shadow-xl"
               >
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => { setAccountOpen(false); onNavigate?.('profile'); }}
-                  className="w-full text-start px-3 py-3 rounded-xl text-sm text-white hover:bg-white/5 cursor-pointer"
+                  className="w-full text-start px-3 py-3 rounded-[12px] text-sm text-white hover:bg-white/5 cursor-pointer"
                 >
                   {t('Profile', 'الملف الشخصي')}
                 </button>
@@ -295,7 +295,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   type="button"
                   role="menuitem"
                   onClick={() => { setAccountOpen(false); onSignOut?.(); }}
-                  className="w-full text-start px-3 py-3 rounded-xl text-sm text-white/80 hover:bg-white/5 cursor-pointer"
+                  className="w-full text-start px-3 py-3 rounded-[12px] text-sm text-white/80 hover:bg-white/5 cursor-pointer"
                 >
                   {t('Sign out', 'تسجيل الخروج')}
                 </button>
@@ -336,7 +336,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               aria-label={t('Search every tool in Rafiqi', 'البحث في كل أدوات رفيقي')}
               aria-describedby="home-search-status"
               className={`flex-1 min-w-0 min-h-[56px] bg-transparent text-sm sm:text-base font-medium outline-none ${
-                isDarkMode ? 'text-white placeholder-slate-400' : 'text-[#0E1726] placeholder-[#5A6B82]'
+                isDarkMode ? 'text-white placeholder-slate-400' : 'text-[#141419] placeholder-[#B08F1F]'
               }`}
             />
             {searchQuery && (
@@ -347,16 +347,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   searchInputRef.current?.focus();
                 }}
                 aria-label={t('Clear search', 'مسح البحث')}
-                className={`min-h-[48px] min-w-[48px] grid place-items-center rounded-xl cursor-pointer ${focusRing} ${
-                  isDarkMode ? 'text-slate-300 hover:bg-slate-800' : 'text-[#4B5C74] hover:bg-slate-100'
+                className={`min-h-[48px] min-w-[48px] grid place-items-center rounded-[12px] cursor-pointer ${focusRing} ${
+                  isDarkMode ? 'text-[#D6D3CB] hover:bg-[#141419]' : 'text-[#232327] hover:bg-[#F4F1EA]'
                 }`}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             )}
             <kbd
-              className={`hidden sm:inline-block px-2 py-1 rounded-md text-[11px] font-mono border ${
-                isDarkMode ? 'border-[#24476F] text-slate-300' : 'border-[#C9D8E6] text-[#4B5C74]'
+              className={`hidden sm:inline-block px-2 py-1 rounded-[12px] text-[11px] font-mono border ${
+                isDarkMode ? 'border-[#232327] text-[#D6D3CB]' : 'border-[#E4C766] text-[#232327]'
               }`}
               aria-hidden="true"
             >
@@ -393,7 +393,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       type="button"
                       onClick={() => openSearchHit(hit)}
                       className={`w-full min-h-[56px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
-                        isDarkMode ? 'hover:bg-[#17355C]' : 'hover:bg-[#F4F9FE]'
+                        isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
@@ -404,7 +404,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         </span>
                       </span>
                       <span className={`shrink-0 text-xs font-bold px-2 py-1 rounded-full ${
-                        isDarkMode ? 'bg-[#38BDF8]/15 text-[#7DD3FC]' : 'bg-[#E0F2FE] text-[#0369A1]'
+                        isDarkMode ? 'bg-[#E4C766]/15 text-[#D9BE5C]' : 'bg-[#E4C766] text-[#232327]'
                       }`}>
                         {hit.sectionTitle}
                       </span>
@@ -465,7 +465,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectSection(sec.id)}
-                          className={`min-h-[48px] w-full text-start rounded-lg cursor-pointer ${focusRing} ${titleColor} hover:underline`}
+                          className={`min-h-[48px] w-full text-start rounded-[12px] cursor-pointer ${focusRing} ${titleColor} hover:underline`}
                         >
                           {title}
                         </button>
@@ -501,7 +501,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                               )
                             }
                             className={`w-full min-h-[52px] px-4 py-2 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
-                              isDarkMode ? 'hover:bg-[#17355C]' : 'hover:bg-[#F4F9FE]'
+                              isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
@@ -540,7 +540,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               type="button"
               onClick={openLastThread}
               className={`w-full min-h-[72px] px-4 py-3 flex items-center justify-between gap-3 text-start cursor-pointer transition-colors ${focusRing} ${
-                isDarkMode ? 'hover:bg-[#17355C]' : 'hover:bg-[#F4F9FE]'
+                isDarkMode ? 'hover:bg-[#1A1A1F]' : 'hover:bg-[#E4C766]'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">

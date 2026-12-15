@@ -463,7 +463,7 @@ export async function runPhase13FinalIntegrationTests(): Promise<{ passed: numbe
     if (fs.existsSync(fullPath)) {
       const code = fs.readFileSync(fullPath, 'utf8');
       assert(!code.includes('#00AEB8'), 'Design System & Regression', `${vf} contains ZERO #00AEB8 legacy cyan`);
-      assert(code.includes('#1769AA') || code.includes('#0D4778') || code.includes('#082344') || code.includes('#0D2542') || code.includes('rafiqi-primary') || code.includes('blue-600') || code.includes('themeColor'), 'Design System & Regression', `${vf} uses standard Unified Blue palette tokens`);
+      assert(code.includes('#C9A227') || code.includes('#B08F1F') || code.includes('#082344') || code.includes('#0D2542') || code.includes('rafiqi-primary') || code.includes('blue-600') || code.includes('themeColor'), 'Design System & Regression', `${vf} uses standard Unified Blue palette tokens`);
     }
   }
 

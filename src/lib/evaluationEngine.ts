@@ -113,7 +113,7 @@ export function getGainCategoryInfo(gain: number): GainCategoryInfo {
         labelAr: 'تحصيل عالي',
         descriptionEn: 'Substantial concept mastery and conceptual shift (g ≥ 0.7).',
         descriptionAr: 'استيعاب استثنائي للمفاهيم وتقدم تعليمي بارز (g ≥ 0.7).',
-        colorClass: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
+        colorClass: 'text-[#E4C766] bg-[#C9A227] border-[#C9A227]/40',
       };
     case 'medium':
       return {
@@ -122,7 +122,7 @@ export function getGainCategoryInfo(gain: number): GainCategoryInfo {
         labelAr: 'تحصيل متوسط',
         descriptionEn: 'Moderate conceptual improvement with strong growth potential (0.3 ≤ g < 0.7).',
         descriptionAr: 'تحسن مفاهيمي متوسط مع قابلية للتطور والتوسع (0.3 ≤ g < 0.7).',
-        colorClass: 'text-sky-500 bg-sky-500/10 border-sky-400/70',
+        colorClass: 'text-[#E4C766] bg-[#C9A227] border-[#C9A227]/40',
       };
     case 'low':
       return {
@@ -131,7 +131,7 @@ export function getGainCategoryInfo(gain: number): GainCategoryInfo {
         labelAr: 'تحصيل منخفض',
         descriptionEn: 'Minimal conceptual improvement; scaffolding and revision recommended (g < 0.3).',
         descriptionAr: 'تحسن طفيف؛ يُوصى بمراجعة المفاهيم الأساسية وتقديم دعم تدريجي (g < 0.3).',
-        colorClass: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
+        colorClass: 'text-[#E58F99] bg-[#C43D4D] border-[#C43D4D]',
       };
   }
 }

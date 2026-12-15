@@ -71,7 +71,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <div
         className={cn(
-          'inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white p-1.5 shadow-sm select-none',
+          'inline-flex items-center justify-center rounded-[12px] bg-gradient-to-br from-[#B08F1F] to-[#C9A227] text-white p-1.5 shadow-sm select-none',
           className
         )}
         aria-label="Rafiqi"
@@ -97,7 +97,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {/* Logomark Container */}
       <div
         className={cn(
-          'inline-flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white p-2 shadow-sm shrink-0'
+          'inline-flex items-center justify-center rounded-[16px] bg-gradient-to-br from-[#B08F1F] to-[#C9A227] text-white p-2 shadow-sm shrink-0'
         )}
         aria-hidden="true"
       >
@@ -109,7 +109,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex items-center gap-2">
           <TitleTag
             className={cn(
-              'tracking-tight text-stone-900 dark:text-white',
+              'tracking-tight text-[#08080A] dark:text-white',
               textStyles.title
             )}
           >
@@ -119,7 +119,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           {badgeText && (
             <span
               className={cn(
-                'font-bold rounded-lg uppercase tracking-wider border select-none',
+                'font-bold rounded-[12px] uppercase tracking-wider border select-none',
                 'bg-rafiqi-primary-light text-rafiqi-primary-dark border-rafiqi-primary/30 dark:bg-rafiqi-surface-elevated dark:text-rafiqi-primary-muted dark:border-rafiqi-primary/40',
                 textStyles.badge
               )}
@@ -132,7 +132,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {subtitle && (
           <p
             className={cn(
-              'text-stone-500 dark:text-stone-400 font-medium mt-1 leading-snug',
+              'text-[#6E6E75] dark:text-[#A7A7AD] font-medium mt-1 leading-snug',
               textStyles.subtitle
             )}
           >

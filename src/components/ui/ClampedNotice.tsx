@@ -18,7 +18,7 @@ export const ClampedNotice: React.FC<{
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="shrink-0 min-h-[44px] px-1 text-xs font-bold underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1] rounded"
+        className="shrink-0 min-h-[44px] px-1 text-xs font-bold underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766] rounded-[10px]"
       >
         {open ? (isAr ? 'عرض أقل' : L('Show less')) : isAr ? 'اقرأ المزيد' : L('Read more')}
       </button>

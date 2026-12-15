@@ -123,7 +123,7 @@ export const Drawer: React.FC<DrawerProps> = ({
               'relative z-10 flex flex-col font-sans shadow-2xl',
               'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border-rafiqi-border-light dark:border-rafiqi-border-dark',
               isBottom
-                ? 'w-full mt-auto border-t rounded-t-3xl'
+                ? 'w-full mt-auto border-t rounded-t-[16px]'
                 : isEnd
                 ? 'ms-auto h-full border-s'
                 : 'me-auto h-full border-e',
@@ -156,7 +156,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-2 min-h-[44px] min-w-[44px] rounded-xl text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus"
+                  className="p-2 min-h-[44px] min-w-[44px] rounded-[12px] text-rafiqi-text-secondary dark:text-rafiqi-text-dark-secondary hover:text-rafiqi-text-primary dark:hover:text-white hover:bg-[#F4F1EA] dark:hover:bg-[#141419] transition-colors flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-focus"
                   aria-label={L('Close drawer')}
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export const Drawer: React.FC<DrawerProps> = ({
 
             {/* Footer */}
             {footer && (
-              <div className="p-4 border-t border-rafiqi-border-light dark:border-rafiqi-border-dark bg-slate-50/50 dark:bg-slate-900/40">
+              <div className="p-4 border-t border-rafiqi-border-light dark:border-rafiqi-border-dark bg-[#F4F1EA] dark:bg-[#0C0C0F]">
                 {footer}
               </div>
             )}

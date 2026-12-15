@@ -226,10 +226,10 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
   };
 
   const cardCls = isDarkMode
-    ? 'bg-[#121B1E] border-stone-800'
-    : 'bg-white border-stone-200';
-  const textCls = isDarkMode ? 'text-stone-100' : 'text-stone-900';
-  const subCls = isDarkMode ? 'text-stone-400' : 'text-slate-700';
+    ? 'bg-[#0C0C0F] border-[#232327]'
+    : 'bg-white border-[#232327]';
+  const textCls = isDarkMode ? 'text-[#F4F1EA]' : 'text-[#08080A]';
+  const subCls = isDarkMode ? 'text-[#A7A7AD]' : 'text-[#3A3A40]';
 
   const statusLabel = (state: CheckState) => {
     if (state === 'checking') return isArabic ? 'جاري الفحص...' : L('Checking...');
@@ -299,9 +299,9 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
 
       <div className="grid sm:grid-cols-2 gap-4">
         {/* Lighting check */}
-        <div className={`p-4 rounded-2xl border space-y-3 ${cardCls}`}>
+        <div className={`p-4 rounded-[16px] border space-y-3 ${cardCls}`}>
           <div className="flex items-center gap-2">
-            <Sun className="w-5 h-5 text-sky-400" aria-hidden="true" />
+            <Sun className="w-5 h-5 text-[#E4C766]" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
               {isArabic ? 'فحص الإضاءة المحيطة' : L('Ambient lighting check')}
             </h3>
@@ -319,7 +319,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             </p>
           )}
           {LIGHT_PROBLEM_STATES.includes(lightState) && (
-            <p className="text-xs text-rose-400" role="alert">
+            <p className="text-xs text-[#E58F99]" role="alert">
               {statusLabel(lightState)}
             </p>
           )}
@@ -327,16 +327,16 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             type="button"
             onClick={checkLighting}
             disabled={lightState === 'checking'}
-            className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
+            className="w-full min-h-[48px] px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
           >
             {isArabic ? 'افحص الإضاءة الآن' : L('Check lighting now')}
           </button>
         </div>
 
         {/* Noise check */}
-        <div className={`p-4 rounded-2xl border space-y-3 ${cardCls}`}>
+        <div className={`p-4 rounded-[16px] border space-y-3 ${cardCls}`}>
           <div className="flex items-center gap-2">
-            <Volume2 className="w-5 h-5 text-sky-400" aria-hidden="true" />
+            <Volume2 className="w-5 h-5 text-[#E4C766]" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
               {isArabic ? 'فحص الضوضاء المحيطة' : L('Ambient noise check')}
             </h3>
@@ -358,14 +358,14 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
               <button
                 type="button"
                 onClick={cancelNoise}
-                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-stone-500 text-xs font-bold cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-[12px] border border-[#232327] text-xs font-bold cursor-pointer"
               >
                 {isArabic ? 'إلغاء' : L('Cancel')}
               </button>
             </div>
           )}
           {NOISE_PROBLEM_STATES.includes(noiseState) && (
-            <p className="text-xs text-rose-400" role="alert">
+            <p className="text-xs text-[#E58F99]" role="alert">
               {statusLabel(noiseState)}
             </p>
           )}
@@ -373,7 +373,7 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
             type="button"
             onClick={checkNoise}
             disabled={noiseState === 'checking'}
-            className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
+            className="w-full min-h-[48px] px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center transition-colors cursor-pointer"
           >
             {NOISE_PROBLEM_STATES.includes(noiseState)
               ? (isArabic ? 'جرّب تاني' : L('Try again'))
@@ -385,13 +385,13 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
       {/* Recommendations */}
       {recommendations && (
         <div
-          className={`p-4 rounded-2xl border space-y-3 ${
-            isDarkMode ? 'bg-[#0D2542] border-[#1769AA]/40' : 'bg-sky-50 border-sky-200'
+          className={`p-4 rounded-[16px] border space-y-3 ${
+            isDarkMode ? 'bg-[#141419] border-[#C9A227]/40' : 'bg-[#C9A227]/10 border-[#C9A227]/40'
           }`}
           data-testid="adaptive-recommendations"
         >
           <div className="flex items-center gap-2">
-            <Lightbulb className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+            <Lightbulb className="w-5 h-5 text-[#E4C766]" aria-hidden="true" />
             <h3 className={`text-sm font-black ${textCls}`}>
               {isArabic ? 'التوصيات' : L('Recommendations')}
             </h3>
@@ -401,17 +401,17 @@ export const AdaptiveEnvironmentPanel: React.FC<AdaptiveEnvironmentPanelProps> =
           </p>
           <div className="flex flex-wrap gap-2">
             {recommendations.highContrastRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/70 text-sky-300 text-xs font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-[#C9A227] border border-[#C9A227]/40 text-[#E4C766] text-xs font-bold">
                 {isArabic ? '⬛ وضع التباين العالي' : L('⬛ High-contrast mode')}
               </span>
             )}
             {recommendations.liveCaptionsRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-[#C9A227] border border-[#C9A227]/40 text-[#E4C766] text-xs font-bold">
                 {isArabic ? '💬 التسميات التوضيحية المباشرة' : L('💬 Live captions')}
               </span>
             )}
             {!recommendations.highContrastRecommended && !recommendations.liveCaptionsRecommended && (
-              <span className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+              <span className="px-3 py-1.5 rounded-full bg-[#C9A227] border border-[#C9A227]/40 text-[#E4C766] text-xs font-bold">
                 {isArabic ? '✓ البيئة الحالية مناسبة' : L('✓ Current environment is suitable')}
               </span>
             )}

@@ -12,7 +12,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-2xl transition-all duration-200 font-sans',
+          'rounded-[16px] transition-all duration-200 font-sans',
           'bg-rafiqi-surface-light dark:bg-rafiqi-surface-dark border border-rafiqi-border-light dark:border-rafiqi-border-dark text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary',
           variant === 'default' && 'shadow-sm',
           variant === 'elevated' && 'shadow-md border-rafiqi-border-light dark:border-rafiqi-border-dark dark:bg-rafiqi-surface-elevated',

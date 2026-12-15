@@ -24,8 +24,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
       status: 'offline',
       label: 'Offline',
       labelAr: 'غير متصل',
-      badgeCls: 'bg-slate-800/80 text-slate-400 border border-slate-700/60',
-      dotCls: 'bg-slate-500',
+      badgeCls: 'bg-[#141419] text-[#A7A7AD] border border-[#232327]',
+      dotCls: 'bg-[#6E6E75]',
       minutesAgo: Infinity,
     };
   }
@@ -44,8 +44,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
       status: 'offline',
       label: 'Never Active',
       labelAr: 'لم ينشط بعد',
-      badgeCls: 'bg-slate-800/80 text-slate-500 border border-slate-700/60',
-      dotCls: 'bg-slate-600',
+      badgeCls: 'bg-[#141419] text-[#6E6E75] border border-[#232327]',
+      dotCls: 'bg-[#6E6E75]',
       minutesAgo: Infinity,
     };
   }
@@ -61,8 +61,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
       status: 'offline',
       label: 'Offline',
       labelAr: 'غير متصل',
-      badgeCls: 'bg-slate-800/80 text-slate-400 border border-slate-700/60',
-      dotCls: 'bg-slate-500',
+      badgeCls: 'bg-[#141419] text-[#A7A7AD] border border-[#232327]',
+      dotCls: 'bg-[#6E6E75]',
       minutesAgo: 0,
     };
   }
@@ -73,8 +73,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
       status: 'online',
       label: 'Active Now',
       labelAr: 'نشط الآن',
-      badgeCls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/10',
-      dotCls: 'bg-emerald-400 animate-pulse ring-2 ring-emerald-400/30',
+      badgeCls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40 shadow-sm shadow-[#C9A227]',
+      dotCls: 'bg-[#C9A227] animate-pulse ring-2 ring-[#C9A227]/40',
       minutesAgo,
     };
   }
@@ -85,8 +85,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
       status: 'away',
       label: `${minutesAgo}m ago`,
       labelAr: `منذ ${minutesAgo} د`,
-      badgeCls: 'bg-sky-500/15 text-sky-300 border border-sky-400/70',
-      dotCls: 'bg-sky-400 ring-2 ring-sky-400/20',
+      badgeCls: 'bg-[#C9A227] text-[#E4C766] border border-[#C9A227]/40',
+      dotCls: 'bg-[#C9A227] ring-2 ring-[#C9A227]/40',
       minutesAgo,
     };
   }
@@ -101,8 +101,8 @@ export function getUserPresenceStatus(u?: UserProfile | null): UserPresenceInfo 
     status: 'offline',
     label,
     labelAr,
-    badgeCls: 'bg-slate-800/80 text-slate-400 border border-slate-700/60',
-    dotCls: 'bg-slate-500',
+    badgeCls: 'bg-[#141419] text-[#A7A7AD] border border-[#232327]',
+    dotCls: 'bg-[#6E6E75]',
     minutesAgo,
   };
 }

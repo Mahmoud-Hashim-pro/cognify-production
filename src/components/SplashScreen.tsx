@@ -65,7 +65,7 @@ export default function SplashScreen() {
           style={{
             width: 170,
             height: 170,
-            border: '2px solid rgba(75,159,225,0.55)',
+            border: '2px solid rgba(228,199,102,0.55)',
             animationDelay: `${i * 0.45}s`,
           }}
         />

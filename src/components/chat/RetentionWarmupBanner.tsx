@@ -99,21 +99,21 @@ export default function RetentionWarmupBanner({
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="mx-4 my-2 p-3.5 rounded-2xl bg-gradient-to-r bg-[#0D2542] border border-[#24476F] shadow-xl flex items-center justify-between gap-3 text-slate-100 backdrop-blur-xl animate-fade-in relative z-20"
+      className="mx-4 my-2 p-3.5 rounded-[16px] bg-gradient-to-r bg-[#141419] border border-[#232327] shadow-xl flex items-center justify-between gap-3 text-[#F4F1EA] backdrop-blur-xl animate-fade-in relative z-20"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-8 h-8 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center shrink-0 text-[#4B9FE1]">
+        <div className="w-8 h-8 rounded-[12px] bg-[#C9A227]/20 border border-[#C9A227]/40 flex items-center justify-center shrink-0 text-[#E4C766]">
           <Clock className="w-4 h-4 animate-spin-slow" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-[#4B9FE1]">
+            <span className="text-xs font-black uppercase tracking-wider text-[#E4C766]">
               {isAr ? 'إنعاش الذاكرة التباعدية (SM-2)' : isFr ? 'Rappel Espacé Actif (SM-2)' : 'Spaced Retention Due (SM-2)'}
             </span>
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-md border ${
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-[12px] border ${
               primeConcept.riskLevel === 'high'
-                ? 'bg-rose-500/20 border-rose-500/40 text-rose-300 animate-pulse'
-                : 'bg-sky-500/20 border-sky-400/70 text-sky-300'
+                ? 'bg-[#C43D4D] border-[#C43D4D] text-[#E58F99] animate-pulse'
+                : 'bg-[#C9A227] border-[#C9A227]/40 text-[#E4C766]'
             }`}>
               {primeConcept.riskLevel === 'high'
                 ? (isAr ? 'خطر نسيان مرتفع' : isFr ? 'Risque élevé' : 'High decay risk')
@@ -139,7 +139,7 @@ export default function RetentionWarmupBanner({
       <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={() => onStartRefresher(primeConcept.conceptId, primeConcept.conceptName ?? undefined)}
-          className="px-3 py-1.5 rounded-xl bg-[#1769AA] hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#38BDF8]/20 flex items-center gap-1 active:scale-95"
+          className="px-3 py-1.5 rounded-[12px] bg-[#C9A227] hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#E4C766]/20 flex items-center gap-1 active:scale-95"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>{isAr ? 'تحدي الـ 30 ثانية' : isFr ? 'Défi 30s' : '30s Refresher'}</span>
@@ -147,7 +147,7 @@ export default function RetentionWarmupBanner({
         </button>
         <button
           onClick={() => setIsDismissed(true)}
-          className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+          className="p-1.5 rounded-[12px] text-[#A7A7AD] hover:text-white hover:bg-[#141419] transition-colors"
           title={isAr ? 'إغلاق' : isFr ? 'Fermer' : 'Dismiss'}
         >
           <X className="w-3.5 h-3.5" />

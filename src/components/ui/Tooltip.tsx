@@ -75,8 +75,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
           id={tooltipId}
           role="tooltip"
           className={cn(
-            'absolute z-50 px-2.5 py-1 text-xs font-semibold rounded-lg shadow-lg pointer-events-none select-none whitespace-nowrap font-sans',
-            'bg-slate-900 text-white border border-slate-700/80 dark:bg-slate-800 dark:border-slate-700',
+            'absolute z-50 px-2.5 py-1 text-xs font-semibold rounded-[12px] shadow-lg pointer-events-none select-none whitespace-nowrap font-sans',
+            'bg-[#0C0C0F] text-white border border-[#232327] dark:bg-[#141419] dark:border-[#232327]',
             positionClasses[position],
             className
           )}

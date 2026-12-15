@@ -461,7 +461,7 @@ export default function AccessibleMobilityWorkspaceView({
     <div
       className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
         isDarkMode ? 'text-white' : 'tool-light text-white'
-      } font-sans selection:bg-[#1769AA]/30`}
+      } font-sans selection:bg-[#C9A227]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Screen reader live announcements */}
@@ -477,14 +477,14 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── HEADER ── */}
       <header
         role="banner"
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
+        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#1A1A1F]/95 backdrop-blur-md border-b border-[#232327] shadow-md"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={onNavigateBack}
             aria-label={localize(profile.language, 'Back to Move & Explore Section', 'الرجوع لقسم الحركة والاستكشاف')}
-            className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+            className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#1A1A1F] hover:bg-[#C9A227]/20 text-[#E4C766] border border-[#232327] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]"
           >
             <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
           </button>
@@ -493,7 +493,7 @@ export default function AccessibleMobilityWorkspaceView({
               type="button"
               onClick={onMenuClick}
               aria-label={localize(profile.language, 'Open Main Menu', 'فتح القائمة الرئيسية')}
-              className="hidden min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="hidden min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#1A1A1F] hover:bg-[#C9A227]/20 text-[#E4C766] border border-[#232327] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -501,16 +501,16 @@ export default function AccessibleMobilityWorkspaceView({
 
           <div className="min-w-0">
             <div className="hidden items-center gap-2">
-              <span className="text-xs font-bold text-[#4B9FE1] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#E4C766] uppercase tracking-wider">
                 {localize(profile.language, 'Section 4: Move & Explore', 'القسم 4: الحركة والاستكشاف')}
               </span>
-              <span className="text-[#24476F]">•</span>
+              <span className="text-[#232327]">•</span>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-400/70">
                 <ShieldAlert className="w-3 h-3" />
                 {localize(profile.language, 'Safety Critical Zone', 'منطقة حساسة للأمان')}
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
+            <h1 className="text-base sm:text-lg font-black text-[#F4F1EA] truncate">
               <span>{localize(profile.language, 'Mobility & Places', 'الحركة والأماكن')}</span>
               <span className="hidden">
                 {localize(
@@ -582,7 +582,7 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── SUB-NAV: 7 ACCESSIBLE MOBILITY TABS ── */}
       <nav
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
-        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
+        className="bg-[#141419] border-b border-[#232327] px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (Esraa: كل الكروت تبقى زي بعضها، مفيش صغير وكبير) */}
         <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
@@ -603,17 +603,17 @@ export default function AccessibleMobilityWorkspaceView({
                 }}
                 /* One card surface, no fill in any state: the open tool is
                    weight and ink. */
-                className={`rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-0 ${
+                className={`rf-card-surface relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227] border-0 ${
                   idx === tools.length - 1 && tools.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''
                 }`}
               >
                 <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#4B9FE1]'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-white' : 'text-[#E4C766]'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold text-white' : 'font-bold text-[#E2E8F0]'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className={`text-xs leading-snug ${isActive ? 'font-extrabold text-white' : 'font-bold text-[#E4C766]'}`}>{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#A7A7AD]'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>
@@ -654,8 +654,8 @@ export default function AccessibleMobilityWorkspaceView({
                   onClick={() => setCamKind(opt.id)}
                   aria-pressed={camKind === opt.id}
                   className={`min-h-[44px] px-4 rounded-xl border text-xs font-bold transition-colors ${camKind === opt.id
-                    ? 'bg-[#1769AA] text-white border-[#1769AA]'
-                    : isDarkMode ? 'bg-[#112C4F] text-slate-200 border-[#24476F]' : 'bg-white text-slate-800 border-slate-300'}`}
+                    ? 'bg-[#C9A227] text-white border-[#C9A227]'
+                    : isDarkMode ? 'bg-[#1A1A1F] text-slate-200 border-[#232327]' : 'bg-white text-slate-800 border-slate-300'}`}
                 >
                   {isAr ? opt.ar : L(opt.en)}
                 </button>
@@ -673,14 +673,14 @@ export default function AccessibleMobilityWorkspaceView({
             aria-label={localize(profile.language, 'Navigation and GPS Integration', 'الملاحة وتكامل الخرائط')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-4">
+            <div className="bg-[#1A1A1F] border border-[#232327] rounded-2xl p-4 shadow-lg space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Navigation className="w-5 h-5 text-[#1769AA]" />
+                  <h2 className="text-base font-bold text-[#F4F1EA] flex items-center gap-2">
+                    <Navigation className="w-5 h-5 text-[#C9A227]" />
                     <span>{localize(profile.language, 'My Location & Maps', 'موقعي والخرائط')}</span>
                   </h2>
-                  <p className="text-xs text-[#94A3B8] mt-1">
+                  <p className="text-xs text-[#A7A7AD] mt-1">
                     {localize(
                       profile.language,
                       'Find where you are now, then pick the maps app you like.',
@@ -693,7 +693,7 @@ export default function AccessibleMobilityWorkspaceView({
                   type="button"
                   onClick={handleRequestLocation}
                   disabled={isLocatingGps}
-                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#C9A227] hover:bg-[#B08F1F] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
                 >
                   <MapPin className="w-4 h-4" />
                   <span>
@@ -708,15 +708,15 @@ export default function AccessibleMobilityWorkspaceView({
                   place name is never printed as fact: naming a square from a
                   three-kilometre fix is what sent a blind user to the wrong place. */}
               {userCoords && gpsAccuracyMeters !== null && (
-                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2" role="status" aria-live="polite">
-                  <p className="text-xs font-bold text-[#CBD5E1]" data-testid="gps-accuracy">
+                <div className="p-4 rounded-2xl bg-[#0C0C0F] border border-[#232327] space-y-2" role="status" aria-live="polite">
+                  <p className="text-xs font-bold text-[#D6D3CB]" data-testid="gps-accuracy">
                     {localize(
                       profile.language,
                       `Location accuracy: ±${Math.round(gpsAccuracyMeters)} m`,
                       `دقة الموقع: ±${Math.round(gpsAccuracyMeters)} متر`
                     )}
                   </p>
-                  <p className="text-base font-bold text-[#F8FAFC]" data-testid="gps-place-name">
+                  <p className="text-base font-bold text-[#F4F1EA]" data-testid="gps-place-name">
                     {gpsPlaceStatus === 'too_coarse'
                       ? localize(
                           profile.language,
@@ -732,7 +732,7 @@ export default function AccessibleMobilityWorkspaceView({
                           : localize(profile.language, 'Your location was found. The place name is not available right now.', 'اتحدد موقعك. اسم المكان مش متاح دلوقتي.')}
                   </p>
                   {gpsPlaceStatus === 'too_coarse' && (
-                    <p className="text-xs text-[#CBD5E1]">
+                    <p className="text-xs text-[#D6D3CB]">
                       {localize(
                         profile.language,
                         'Move to an open spot and try again, or open the map with your coordinates below.',
@@ -744,14 +744,14 @@ export default function AccessibleMobilityWorkspaceView({
                     <button
                       type="button"
                       onClick={() => speakText(placeAnnouncement)}
-                      className="w-full min-h-[48px] px-4 py-2 rounded-xl border border-[#1769AA] text-[#4B9FE1] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                      className="w-full min-h-[48px] px-4 py-2 rounded-xl border border-[#C9A227] text-[#E4C766] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#C9A227]"
                     >
                       <Volume2 className="w-4 h-4" aria-hidden="true" />
                       <span>{localize(profile.language, 'Hear the place name', 'اسمع اسم المكان')}</span>
                     </button>
                   )}
                   {gpsPlaceStatus !== 'too_coarse' && (
-                    <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    <p className="text-xs text-[#A7A7AD] leading-relaxed">
                       {localize(
                         profile.language,
                         'To get the place name, your position is sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
@@ -769,8 +769,8 @@ export default function AccessibleMobilityWorkspaceView({
               )}
 
               {/* Provider Selection & Launch */}
-              <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
-                <h3 className="text-xs font-bold text-[#F8FAFC]">
+              <div className="p-4 rounded-2xl bg-[#0C0C0F] border border-[#232327] space-y-3">
+                <h3 className="text-xs font-bold text-[#F4F1EA]">
                   {localize(profile.language, 'Choose your maps app:', 'اختار تطبيق الخرائط:')}
                 </h3>
 
@@ -787,8 +787,8 @@ export default function AccessibleMobilityWorkspaceView({
                       onClick={() => setSelectedNavigationApp(p.id as any)}
                       className={`min-h-[48px] px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                         selectedNavigationApp === p.id
-                          ? 'bg-[#1769AA] text-white border-[#1769AA]'
-                          : 'bg-[#112C4F] text-[#CBD5E1] border-[#24476F] hover:text-white'
+                          ? 'bg-[#C9A227] text-white border-[#C9A227]'
+                          : 'bg-[#1A1A1F] text-[#D6D3CB] border-[#232327] hover:text-white'
                       }`}
                     >
                       {p.label}
@@ -809,13 +809,13 @@ export default function AccessibleMobilityWorkspaceView({
                     })()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#C9A227] hover:bg-[#B08F1F] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md"
                   >
                     <MapPin className="w-4 h-4" />
                     <span>{localize(profile.language, 'Show my location on the map', 'اعرض موقعي على الخريطة')}</span>
                   </a>
                 ) : (
-                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                  <p className="text-xs text-[#A7A7AD] leading-relaxed">
                     {localize(profile.language, 'Tap "Where am I now" first, then you can open your position in this app.', 'دوس على "أنا فين دلوقتي" الأول، وبعدين تقدر تفتح موقعك في التطبيق ده.')}
                   </p>
                 )}
@@ -838,14 +838,14 @@ export default function AccessibleMobilityWorkspaceView({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#112C4F] border-2 border-sky-500 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-5 text-start"
+              className="bg-[#1A1A1F] border-2 border-sky-500 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-5 text-start"
             >
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-2xl bg-sky-500/20 text-sky-400">
                   <ShieldAlert className="w-7 h-7" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-[#F8FAFC]">
+                  <h3 className="text-lg font-black text-[#F4F1EA]">
                     {isAr ? safetyAdvisory.titleAr : L(safetyAdvisory.titleEn)}
                   </h3>
                   <span className="text-xs text-sky-400 font-bold">
@@ -854,7 +854,7 @@ export default function AccessibleMobilityWorkspaceView({
                 </div>
               </div>
 
-              <ul className="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
+              <ul className="space-y-2.5 text-xs text-[#D6D3CB] leading-relaxed">
                 {(isAr ? safetyAdvisory.pointsAr : safetyAdvisory.pointsEn).map((pt, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="text-sky-400 font-bold text-sm leading-none mt-0.5">•</span>
@@ -863,11 +863,11 @@ export default function AccessibleMobilityWorkspaceView({
                 ))}
               </ul>
 
-              <div className="p-3.5 rounded-xl bg-[#0A2342] border border-sky-400/70 text-xs font-semibold text-sky-200 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-[#0C0C0F] border border-sky-400/70 text-xs font-semibold text-sky-200 leading-relaxed">
                 {isAr ? safetyAdvisory.fullAdvisoryAr : L(safetyAdvisory.fullAdvisoryEn)}
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-[#24476F]">
+              <div className="flex justify-end pt-2 border-t border-[#232327]">
                 <button
                   type="button"
                   onClick={() => setShowSafetyModal(false)}

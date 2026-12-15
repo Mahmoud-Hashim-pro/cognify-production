@@ -66,9 +66,9 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
     return () => unsub();
   }, [uid, isArabic]);
 
-  const cardCls = isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-stone-200';
-  const textCls = isDarkMode ? 'text-[#F8FAFC]' : 'text-stone-900';
-  const subCls = isDarkMode ? 'text-[#94A3B8]' : 'text-stone-500';
+  const cardCls = isDarkMode ? 'bg-[#1A1A1F] border-[#232327]' : 'bg-white border-[#232327]';
+  const textCls = isDarkMode ? 'text-[#F4F1EA]' : 'text-[#08080A]';
+  const subCls = isDarkMode ? 'text-[#A7A7AD]' : 'text-[#6E6E75]';
 
   const addSubject = async () => {
     if (!uid || !newName.trim()) return;
@@ -99,9 +99,9 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
 
   if (!uid) {
     return (
-      <div className={`p-6 rounded-3xl border ${cardCls}`} data-testid="attendance-signin-note">
+      <div className={`p-6 rounded-[16px] border ${cardCls}`} data-testid="attendance-signin-note">
         <div className="flex items-center gap-2 mb-2">
-          <CalendarCheck className="w-5 h-5 text-[#4B9FE1]" aria-hidden="true" />
+          <CalendarCheck className="w-5 h-5 text-[#E4C766]" aria-hidden="true" />
           <h3 className={`text-sm font-black ${textCls}`}>
             {isArabic ? 'متتبع الحضور والغياب' : L('Attendance tracker')}
           </h3>
@@ -118,9 +118,9 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
   return (
     <div className="space-y-4" data-testid="attendance-tracker">
       {/* Add subject */}
-      <div className={`p-5 rounded-3xl border space-y-3 ${cardCls}`}>
+      <div className={`p-5 rounded-[16px] border space-y-3 ${cardCls}`}>
         <div className="flex items-center gap-2">
-          <Plus className="w-5 h-5 text-[#4B9FE1]" aria-hidden="true" />
+          <Plus className="w-5 h-5 text-[#E4C766]" aria-hidden="true" />
           <h3 className={`text-sm font-black ${textCls}`}>
             {isArabic ? 'إضافة مادة' : L('Add a subject')}
           </h3>
@@ -133,8 +133,8 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
             dir="auto"
             aria-label={isArabic ? 'اسم المادة' : L('Subject name')}
             placeholder={isArabic ? 'اسم المادة (مثال: فيزياء)' : L('Subject name (e.g., Physics)')}
-            className={`p-3 rounded-2xl border text-xs ${
-              isDarkMode ? 'bg-[#09101A] border-[#24476F] text-[#F8FAFC] placeholder:text-[#94A3B8]' : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+            className={`p-3 rounded-[16px] border text-xs ${
+              isDarkMode ? 'bg-[#0C0C0F] border-[#232327] text-[#F4F1EA] placeholder:text-[#A7A7AD]' : 'bg-[#F4F1EA] border-[#232327] text-[#08080A] placeholder:text-[#A7A7AD]'
             }`}
           />
           <input
@@ -145,8 +145,8 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
             max={100}
             aria-label={isArabic ? 'نسبة الحضور المطلوبة' : L('Required attendance percent')}
             placeholder={isArabic ? 'النسبة المطلوبة % (افتراضي 75)' : L('Required % (default 75)')}
-            className={`p-3 rounded-2xl border text-xs ${
-              isDarkMode ? 'bg-[#09101A] border-[#24476F] text-[#F8FAFC] placeholder:text-[#94A3B8]' : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+            className={`p-3 rounded-[16px] border text-xs ${
+              isDarkMode ? 'bg-[#0C0C0F] border-[#232327] text-[#F4F1EA] placeholder:text-[#A7A7AD]' : 'bg-[#F4F1EA] border-[#232327] text-[#08080A] placeholder:text-[#A7A7AD]'
             }`}
           />
           <input
@@ -156,8 +156,8 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
             min={0}
             aria-label={isArabic ? 'إجمالي المحاضرات المخططة' : L('Total planned sessions')}
             placeholder={isArabic ? 'إجمالي المحاضرات (اختياري)' : L('Total sessions (optional)')}
-            className={`p-3 rounded-2xl border text-xs ${
-              isDarkMode ? 'bg-[#09101A] border-[#24476F] text-[#F8FAFC] placeholder:text-[#94A3B8]' : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+            className={`p-3 rounded-[16px] border text-xs ${
+              isDarkMode ? 'bg-[#0C0C0F] border-[#232327] text-[#F4F1EA] placeholder:text-[#A7A7AD]' : 'bg-[#F4F1EA] border-[#232327] text-[#08080A] placeholder:text-[#A7A7AD]'
             }`}
           />
         </div>
@@ -165,14 +165,14 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
           type="button"
           onClick={addSubject}
           disabled={busy || !newName.trim()}
-          className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
+          className="px-4 py-2.5 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
         >
           {isArabic ? 'أضف المادة' : L('Add subject')}
         </button>
       </div>
 
       {loadError && (
-        <p className="text-xs text-rose-400" role="alert">
+        <p className="text-xs text-[#E58F99]" role="alert">
           {loadError}
         </p>
       )}
@@ -192,7 +192,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
           const remaining = absencesRemaining(s);
           const deprived = isDeprived(s);
           return (
-            <div key={s.id} className={`p-5 rounded-3xl border space-y-3 ${cardCls}`}>
+            <div key={s.id} className={`p-5 rounded-[16px] border space-y-3 ${cardCls}`}>
               <div className="flex items-center justify-between gap-2">
                 <h4 className={`text-sm font-black ${textCls}`} dir="auto">
                   {s.name}
@@ -201,16 +201,16 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
                   type="button"
                   onClick={() => uid && deleteSubject(uid, s.id)}
                   aria-label={isArabic ? `حذف مادة ${s.name}` : `Delete subject ${s.name}`}
-                  className={`p-1.5 rounded-xl transition-colors cursor-pointer ${isDarkMode ? 'text-[#94A3B8] hover:text-rose-400' : 'text-stone-400 hover:text-rose-500'}`}
+                  className={`p-1.5 rounded-[12px] transition-colors cursor-pointer ${isDarkMode ? 'text-[#A7A7AD] hover:text-[#E58F99]' : 'text-[#A7A7AD] hover:text-[#E58F99]'}`}
                 >
                   <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="flex-1 h-2.5 rounded-full bg-stone-700/40 overflow-hidden">
+                <div className="flex-1 h-2.5 rounded-full bg-[#1A1A1F] overflow-hidden">
                   <div
-                    className={`h-full transition-all ${!hasSessions ? 'bg-stone-500' : pct >= s.threshold ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                    className={`h-full transition-all ${!hasSessions ? 'bg-[#6E6E75]' : pct >= s.threshold ? 'bg-[#C9A227]' : 'bg-[#C43D4D]'}`}
                     style={{ width: `${hasSessions ? pct : 0}%` }}
                     role="progressbar"
                     aria-valuenow={hasSessions ? pct : 0}
@@ -223,7 +223,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
                     }
                   />
                 </div>
-                <span className={`text-xs font-black shrink-0 ${!hasSessions ? subCls : pct >= s.threshold ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <span className={`text-xs font-black shrink-0 ${!hasSessions ? subCls : pct >= s.threshold ? 'text-[#E4C766]' : 'text-[#E58F99]'}`}>
                   {hasSessions ? `${pct}%` : (isArabic ? 'لا جلسات بعد' : 'No sessions yet')}
                 </span>
               </div>
@@ -252,7 +252,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
               </div>
 
               {deprived && (
-                <p className="text-[11px] font-bold text-rose-400 flex items-center gap-1.5" role="alert">
+                <p className="text-[11px] font-bold text-[#E58F99] flex items-center gap-1.5" role="alert">
                   <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                   {isArabic
                     ? 'تجاوزت حد الغياب المسموح لهذه المادة (الحرمان). راجع إدارة الكلية.'
@@ -264,14 +264,14 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => mark(s, 'attended')}
-                  className="px-4 py-2 rounded-xl bg-emerald-600/80 hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#C9A227] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   {isArabic ? '✓ حضرت اليوم' : L('✓ Attended today')}
                 </button>
                 <button
                   type="button"
                   onClick={() => mark(s, 'absent')}
-                  className="px-4 py-2 rounded-xl bg-rose-600/70 hover:bg-rose-600 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-[12px] bg-[#C43D4D] hover:bg-[#C43D4D] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   {isArabic ? '✗ غبت اليوم' : L('✗ Absent today')}
                 </button>

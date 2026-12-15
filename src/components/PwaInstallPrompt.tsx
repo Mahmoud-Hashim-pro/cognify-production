@@ -144,9 +144,9 @@ export default function PwaInstallPrompt({ language, show = false }: PwaInstallP
       role="alert"
       aria-live="polite"
       aria-label={L('Install Rafiqi Application', 'تثبيت تطبيق رفيقي')}
-      className="rf-card-surface mx-3 mt-3 sm:mx-6 rounded-2xl px-3 py-1.5 flex items-center gap-2.5"
+      className="rf-card-surface mx-3 mt-3 sm:mx-6 rounded-[16px] px-3 py-1.5 flex items-center gap-2.5"
     >
-      <Smartphone className="w-4 h-4 shrink-0 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
+      <Smartphone className="w-4 h-4 shrink-0 text-[#C9A227] dark:text-[#E4C766]" aria-hidden="true" />
       <p className="flex-1 min-w-0 text-xs font-bold leading-snug truncate">
         {L('Install Rafiqi on your phone', 'ثبّت رفيقي على هاتفك')}
       </p>
@@ -155,7 +155,7 @@ export default function PwaInstallPrompt({ language, show = false }: PwaInstallP
           type="button"
           onClick={handleInstall}
           disabled={isInstalling}
-          className="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#1769AA] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+          className="shrink-0 min-h-[36px] px-3 rounded-[12px] bg-[#C9A227] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
         >
           {L('Install', 'تثبيت')}
         </button>
@@ -163,7 +163,7 @@ export default function PwaInstallPrompt({ language, show = false }: PwaInstallP
       <button
         type="button"
         onClick={handleDismiss}
-        className="shrink-0 min-h-[36px] px-3 rounded-xl bg-transparent text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] cursor-pointer"
+        className="shrink-0 min-h-[36px] px-3 rounded-[12px] bg-transparent text-xs font-bold text-[#C9A227] dark:text-[#E4C766] cursor-pointer"
       >
         {L('Got it', 'فهمت ذلك')}
       </button>

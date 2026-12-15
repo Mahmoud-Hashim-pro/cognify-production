@@ -100,13 +100,13 @@ export const Toggle: React.FC<ToggleProps> = ({
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          'relative inline-flex shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]',
+          'relative inline-flex shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227]',
           'focus-visible:ring-2 focus-visible:ring-rafiqi-focus focus-visible:ring-offset-2 focus-visible:ring-offset-rafiqi-surface-light dark:focus-visible:ring-offset-rafiqi-bg-dark',
           'motion-reduce:transition-none',
           isSm ? 'w-10 h-6' : 'w-12 h-7',
           isChecked
             ? 'bg-rafiqi-primary'
-            : 'bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
+            : 'bg-[#E6E1D6] dark:bg-[#1A1A1F] hover:bg-[#A7A7AD] dark:hover:bg-[#6E6E75]'
         )}
       >
         <span

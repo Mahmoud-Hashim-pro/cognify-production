@@ -51,9 +51,9 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
     [tool, inputText, language]
   );
 
-  const cardCls = isDarkMode ? 'bg-[#121B1E] border-stone-800' : 'bg-white border-stone-200';
-  const textCls = isDarkMode ? 'text-stone-100' : 'text-stone-900';
-  const subCls = isDarkMode ? 'text-stone-400' : 'text-stone-500';
+  const cardCls = isDarkMode ? 'bg-[#0C0C0F] border-[#232327]' : 'bg-white border-[#232327]';
+  const textCls = isDarkMode ? 'text-[#F4F1EA]' : 'text-[#08080A]';
+  const subCls = isDarkMode ? 'text-[#A7A7AD]' : 'text-[#6E6E75]';
 
   const tools: Array<{ id: ReadingTool; icon: React.ReactNode; labelAr: string; labelEn: string }> = [
     {
@@ -77,7 +77,7 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
   ];
 
   return (
-    <div className={`p-6 rounded-3xl border space-y-4 ${cardCls}`} data-testid="reading-support-panel">
+    <div className={`p-6 rounded-[16px] border space-y-4 ${cardCls}`} data-testid="reading-support-panel">
       <h3 className={`text-sm font-black ${textCls}`}>
         {isArabic ? '📖 مساعد القراءة (دعم عسر القراءة)' : L('📖 Reading Support (Dyslexia Aids)')}
       </h3>
@@ -98,10 +98,10 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
             ? 'اكتب أو الصق النص هنا...'
             : L('Type or paste the text here...')
         }
-        className={`w-full p-3 rounded-2xl border text-sm leading-relaxed resize-y ${
+        className={`w-full p-3 rounded-[16px] border text-sm leading-relaxed resize-y ${
           isDarkMode
-            ? 'bg-stone-900 border-stone-700 text-stone-100 placeholder:text-stone-500'
-            : 'bg-stone-50 border-stone-300 text-stone-900 placeholder:text-stone-400'
+            ? 'bg-[#0C0C0F] border-[#232327] text-[#F4F1EA] placeholder:text-[#6E6E75]'
+            : 'bg-[#F4F1EA] border-[#232327] text-[#08080A] placeholder:text-[#A7A7AD]'
         }`}
       />
 
@@ -112,12 +112,12 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
             type="button"
             onClick={() => setTool(t.id)}
             aria-pressed={tool === t.id}
-            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-3 py-2 rounded-[12px] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
               tool === t.id
-                ? 'bg-[#1769AA] text-white'
+                ? 'bg-[#C9A227] text-white'
                 : isDarkMode
-                  ? 'bg-stone-800 text-stone-300 hover:bg-stone-700'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                  ? 'bg-[#141419] text-[#D6D3CB] hover:bg-[#1A1A1F]'
+                  : 'bg-[#F4F1EA] text-[#6E6E75] hover:bg-[#E6E1D6]'
             }`}
           >
             {t.icon}
@@ -128,8 +128,8 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
 
       {inputText.trim() && tool === 'bionic' && (
         <div
-          className={`p-4 rounded-2xl border text-base leading-loose ${
-            isDarkMode ? 'bg-stone-900 border-stone-700' : 'bg-stone-50 border-stone-200'
+          className={`p-4 rounded-[16px] border text-base leading-loose ${
+            isDarkMode ? 'bg-[#0C0C0F] border-[#232327]' : 'bg-[#F4F1EA] border-[#232327]'
           }`}
           dir="auto"
           data-testid="bionic-output"
@@ -154,8 +154,8 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
 
       {inputText.trim() && tool === 'syllables' && (
         <div
-          className={`p-4 rounded-2xl border text-base leading-loose ${
-            isDarkMode ? 'bg-stone-900 border-stone-700' : 'bg-stone-50 border-stone-200'
+          className={`p-4 rounded-[16px] border text-base leading-loose ${
+            isDarkMode ? 'bg-[#0C0C0F] border-[#232327]' : 'bg-[#F4F1EA] border-[#232327]'
           }`}
           dir="auto"
           data-testid="syllable-output"
@@ -167,7 +167,7 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
                   <React.Fragment key={si}>
                     <span className={si % 2 === 0 ? 'font-black' : ''}>{syl}</span>
                     {si < chunk.syllables.length - 1 && (
-                      <span className="text-[#4B9FE1] font-black">·</span>
+                      <span className="text-[#E4C766] font-black">·</span>
                     )}
                   </React.Fragment>
                 ))}
@@ -179,8 +179,8 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
 
       {inputText.trim() && tool === 'simplify' && simplified && (
         <div
-          className={`p-4 rounded-2xl border space-y-3 text-sm ${
-            isDarkMode ? 'bg-stone-900 border-stone-700' : 'bg-stone-50 border-stone-200'
+          className={`p-4 rounded-[16px] border space-y-3 text-sm ${
+            isDarkMode ? 'bg-[#0C0C0F] border-[#232327]' : 'bg-[#F4F1EA] border-[#232327]'
           }`}
           dir="auto"
           data-testid="simplify-output"

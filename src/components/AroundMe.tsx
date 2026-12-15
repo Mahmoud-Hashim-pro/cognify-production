@@ -110,15 +110,15 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
   };
 
   return (
-    <section aria-label={loc("What's around me", 'إيه اللي حواليا')} className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-4 shadow-lg space-y-3 text-start">
-      <h2 className="text-base font-bold text-[#F8FAFC]">{loc("What's around me", 'إيه اللي حواليا')}</h2>
-      <p className="text-xs text-[#A9C4DD]">
+    <section aria-label={loc("What's around me", 'إيه اللي حواليا')} className="bg-[#1A1A1F] border border-[#232327] rounded-[16px] p-4 shadow-lg space-y-3 text-start">
+      <h2 className="text-base font-bold text-[#F4F1EA]">{loc("What's around me", 'إيه اللي حواليا')}</h2>
+      <p className="text-xs text-[#A7A7AD]">
         {loc(
           'Your location is sent once to our server and then to OpenStreetMap to find named places within about 300 metres. It is not saved.',
           'موقعك بيتبعت مرة واحدة لسيرفرنا وبعدين لـ OpenStreetMap عشان نلاقي أماكن بأسماء في حدود ٣٠٠ متر. مابيتحفظش.'
         )}
       </p>
-      <p className="text-xs text-sky-300">
+      <p className="text-xs text-[#E4C766]">
         {loc(
           'Map data in Egypt is incomplete and the phone compass can be off. This only lists named places. It never tells you a road or crossing is safe.',
           'بيانات الخريطة في مصر ناقصة وبوصلة التليفون ممكن تغلط. دي بس بتسرد أماكن بأسماء. ومابتقولش أبدا إن طريق أو عبور آمن.'
@@ -128,19 +128,19 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
         type="button"
         onClick={run}
         disabled={status === 'working'}
-        className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+        className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C766]"
       >
         {status === 'working' ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Compass className="w-4 h-4" />}
         <span>{loc("Tell me what's around me", 'قولّي إيه اللي حواليا')}</span>
       </button>
-      {status === 'idle' && <p className="text-xs text-[#94A3B8]">{loc('Nothing yet. Press the button to start.', 'لسه مفيش حاجة. دوس الزرار عشان نبدأ.')}</p>}
-      {note && <p role={status === 'error' ? 'alert' : 'status'} aria-live="polite" className={`text-xs ${status === 'error' ? 'text-rose-300' : 'text-[#A9C4DD]'}`}>{note}</p>}
+      {status === 'idle' && <p className="text-xs text-[#A7A7AD]">{loc('Nothing yet. Press the button to start.', 'لسه مفيش حاجة. دوس الزرار عشان نبدأ.')}</p>}
+      {note && <p role={status === 'error' ? 'alert' : 'status'} aria-live="polite" className={`text-xs ${status === 'error' ? 'text-[#E58F99]' : 'text-[#A7A7AD]'}`}>{note}</p>}
       {items.length > 0 && (
         <ul className="space-y-2">
           {items.slice(0, 8).map((p, i) => (
-            <li key={i} className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-sm text-[#F8FAFC]">
+            <li key={i} className="p-4 rounded-[16px] bg-[#1A1A1F] border border-[#232327] text-sm text-[#F4F1EA]">
               <span className="font-bold">{p.name}</span>
-              <span className="block text-xs text-[#A9C4DD]">
+              <span className="block text-xs text-[#A7A7AD]">
                 {describeDistance(p.meters, isAr)}, {describeDirection(p.bearing, heading, isAr)}
                 {p.wheelchair ? ` · ${loc('wheelchair on OSM', 'كرسي متحرك على OSM')}: ${p.wheelchair}` : ''}
               </span>
@@ -149,7 +149,7 @@ export default function AroundMe({ isAr, onResult }: { isAr: boolean; onResult?:
         </ul>
       )}
       {summary && (
-        <ListenButton isAr={isAr} onSpeak={() => speakText(summary)} className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
+        <ListenButton isAr={isAr} onSpeak={() => speakText(summary)} className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-[12px] bg-[#C9A227] hover:bg-[#B08F1F] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
       )}
     </section>
   );

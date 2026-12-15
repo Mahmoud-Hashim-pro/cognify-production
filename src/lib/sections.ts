@@ -113,8 +113,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Transforms the camera into a trustworthy, fresh visual companion for blind and visually impaired users without stale hallucinations.',
     detailedPurposeAr: 'يحول كاميرا الهاتف إلى رفيق بصري ذكي وموثوق يقدم أوصافاً فورية دقيقة بدون هلوسة أو تأخير.',
     iconName: 'Eye',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_visual_assistant',
@@ -241,8 +241,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Transforms textbooks and lecture recordings into an accessible non-visual learning environment with honest grounded Q&A.',
     detailedPurposeAr: 'يحول الكتب والمحاضرات إلى بيئة تعليمية غير بصرية متكاملة مع أسئلة مدعومة بالمصادر وبدون تزييف.',
     iconName: 'BookOpen',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_audio_doc_intelligence',
@@ -329,8 +329,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Equips students and professionals with accessible executive tools to manage schedules, assignments, and learning velocity.',
     detailedPurposeAr: 'يمكّن الطلاب والمهنيين من إدارة مهامهم وجداولهم ومعدلاتهم التعليمية باستقلالية تامة.',
     iconName: 'Briefcase',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     toolCount: 6,
     features: [
       {
@@ -454,8 +454,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Supports physical orientation and independent room mobility with qualitative directional hints and zero metric distance hallucination.',
     detailedPurposeAr: 'يدعم التوجه المكاني والاستقلالية في الحركة داخل الغرف والمباني مع توجيهات نوعية صادقة.',
     iconName: 'Compass',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       // Removed (Esraa, Dec 2026): the umbrella door card opened the same workspace as
       // the six tools below it, and it was counted in the section badge. The badge said
@@ -567,8 +567,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'Equips blind and visually impaired users with audio, tactile, and visual communication autonomy.',
     detailedPurposeAr: 'يمكّن المكفوفين وضعاف البصر من التواصل باستقلالية تامة عبر وسائل صوتية ولمسية متكاملة.',
     iconName: 'MessageSquare',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_accessible_communication_workspace',
@@ -615,8 +615,8 @@ export const PRODUCT_SECTIONS: ProductSectionDefinition[] = [
     detailedPurposeEn: 'A central privacy-first control hub where users customize speech, text size, contrast, language, and security settings.',
     detailedPurposeAr: 'مركز تحكم موحد يضمن الخصوصية ويتيح تخصيص الصوت والخطوط والتباين واللغات ومشاركة التقدم بأمان.',
     iconName: 'Settings',
-    themeColor: '#1769AA',
-    accentBg: 'rgba(23, 105, 170, 0.12)',
+    themeColor: '#C9A227',
+    accentBg: 'rgba(201, 162, 39, 0.12)',
     features: [
       {
         id: 'feat_accessibility_passport',

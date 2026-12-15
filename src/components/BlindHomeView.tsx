@@ -66,7 +66,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
       hintAr: 'الكاميرا تشوفلك اللي قدامك',
       hintEn: 'The camera sees what is in front of you',
       icon: <Camera aria-hidden="true" />,
-      className: 'bg-teal-600 hover:bg-teal-500 focus-visible:ring-teal-300',
+      className: 'bg-[#C9A227] hover:bg-[#C9A227] focus-visible:ring-[#C9A227]/40',
       onClick: () => openVision('scene'),
     },
     {
@@ -76,7 +76,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
       hintAr: 'يقرالك أي ورقة أو لافتة',
       hintEn: 'Reads any paper or sign aloud',
       icon: <BookOpen aria-hidden="true" />,
-      className: 'bg-sky-700 hover:bg-sky-600 focus-visible:ring-sky-300',
+      className: 'bg-[#C9A227] hover:bg-[#C9A227] focus-visible:ring-[#C9A227]/40',
       onClick: () => openVision('read'),
     },
     {
@@ -86,7 +86,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
       hintAr: 'مشي بإرشاد صوتي خطوة بخطوة',
       hintEn: 'Walking directions, spoken step by step',
       icon: <Footprints aria-hidden="true" />,
-      className: 'bg-indigo-700 hover:bg-indigo-600 focus-visible:ring-indigo-300',
+      className: 'bg-[#C9A227] hover:bg-[#C9A227] focus-visible:ring-[#C9A227]/40',
       onClick: () => onNavigate('voice_navigation'),
     },
   ];
@@ -124,7 +124,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
               aria-label={`${isArabic ? b.labelAr : L(b.labelEn)}. ${isArabic ? b.hintAr : L(b.hintEn)}`}
               className="noc-row min-h-[64px] focus:outline-none"
             >
-              <span className="text-[#A8A29A] shrink-0 [&>svg]:w-6 [&>svg]:h-6" aria-hidden="true">
+              <span className="text-[#A7A7AD] shrink-0 [&>svg]:w-6 [&>svg]:h-6" aria-hidden="true">
                 {b.icon}
               </span>
               <span className="flex flex-col items-start text-start min-w-0">
@@ -132,8 +132,8 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
                 <span className="noc-row-sub">{isArabic ? b.hintAr : L(b.hintEn)}</span>
               </span>
               {isArabic
-                ? <ChevronLeft className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />
-                : <ChevronRight className="w-4 h-4 ms-auto text-[#6F6A64] shrink-0" aria-hidden="true" />}
+                ? <ChevronLeft className="w-4 h-4 ms-auto text-[#3A3A40] shrink-0" aria-hidden="true" />
+                : <ChevronRight className="w-4 h-4 ms-auto text-[#3A3A40] shrink-0" aria-hidden="true" />}
             </button>
           ))}
         </div>

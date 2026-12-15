@@ -68,7 +68,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
         {onNavigateBack && (
           <button
             onClick={onNavigateBack}
-            className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 transition-all flex items-center gap-2 shrink-0"
+            className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-[16px] active:scale-95 transition-all flex items-center gap-2 shrink-0"
             title={t('Back to Assistant', 'العودة للمساعد')}
           >
             <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
@@ -86,22 +86,22 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
       <div className="max-w-3xl w-full space-y-6 pb-10">
         {/* Contact card */}
-        <div className="rf-card-surface relative overflow-hidden rounded-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
+        <div className="rf-card-surface relative overflow-hidden rounded-[10px]-[28px] p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
           <div className="flex-1">
             <h2 className="font-display text-xl font-bold tracking-tight">{t('Need a hand?', 'محتاج مساعدة؟')}</h2>
             <p className="text-sm mt-1 font-medium opacity-85">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
           </div>
           <a
             href={SUPPORT_MAILTO}
-            className="inline-flex items-center justify-center gap-2 border border-slate-300 dark:border-[#33404E] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl active:scale-95 transition-all shrink-0"
+            className="inline-flex items-center justify-center gap-2 border border-[#232327] dark:border-[#3A3A40] font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-[16px] active:scale-95 transition-all shrink-0"
           >
             <Mail className="w-4 h-4 text-rafiqi-focus" /> {t('Email our team', 'ابعتلنا إيميل')}
           </a>
         </div>
 
         {/* FAQ */}
-        <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 rounded-[28px] overflow-hidden backdrop-blur-xl shadow-2xl">
-          <div className="px-6 py-4 border-b border-slate-300 dark:border-rafiqi-border-dark/60 bg-slate-100 dark:bg-rafiqi-surface-dark/40">
+        <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 rounded-[10px]-[28px] overflow-hidden backdrop-blur-xl shadow-2xl">
+          <div className="px-6 py-4 border-b border-[#232327] dark:border-rafiqi-border-dark/60 bg-slate-100 dark:bg-rafiqi-surface-dark/40">
             <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
           </div>
           {faqs.map((f, i) => {
@@ -111,9 +111,9 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                 <button
                   onClick={() => setOpen(isOpen ? null : i)}
                   aria-expanded={isOpen}
-                  className="w-full flex items-center gap-3.5 px-6 py-4.5 text-start hover:bg-slate-800/30 transition-all"
+                  className="w-full flex items-center gap-3.5 px-6 py-4.5 text-start hover:bg-[#141419] transition-all"
                 >
-                  <span className="w-9 h-9 rounded-xl bg-white border border-slate-300 shadow-sm dark:bg-rafiqi-surface-elevated/30 dark:border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
+                  <span className="w-9 h-9 rounded-[12px] bg-white border border-[#232327] shadow-sm dark:bg-rafiqi-surface-elevated/30 dark:border-rafiqi-focus/20 text-rafiqi-focus flex items-center justify-center shrink-0">
                     <f.icon className="w-4 h-4" />
                   </span>
                   <span className="flex-1 text-sm font-semibold text-slate-200">{f.q}</span>
@@ -131,8 +131,8 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
         {/* Trust & Transparency card removed: it showed hardcoded test, threat, audit and retention claims that were not generated from real data. */}
 
-        <p className="text-center text-xs text-slate-500 font-medium">
-          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-sky-700 hover:text-sky-900 dark:text-rafiqi-focus dark:hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
+        <p className="text-center text-xs text-[#6E6E75] font-medium">
+          {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-[#C9A227] hover:text-[#C9A227] dark:text-rafiqi-focus dark:hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
         </p>
       </div>
     </div>

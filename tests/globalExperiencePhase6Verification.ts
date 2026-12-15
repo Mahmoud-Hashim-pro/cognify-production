@@ -345,32 +345,32 @@ export function testDesignTokensAndContrast(): void {
     return (lighter + 0.05) / (darker + 0.05);
   }
 
-  // Primary Blue on Light Neutral
-  const primaryLightContrast = getContrastRatio('#1769AA', '#F5F9FD');
+  // Nocturne is dark-only: the accent is measured on the field it is used on.
+  const primaryFieldContrast = getContrastRatio('#C9A227', '#08080A');
   assert(
-    primaryLightContrast >= 4.5,
-    `Primary Blue (#1769AA) on Light (#F5F9FD) contrast ratio is ${primaryLightContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
+    primaryFieldContrast >= 4.5,
+    `Primary accent (#C9A227) on the field (#08080A) contrast ratio is ${primaryFieldContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
   );
 
-  // Dark Blue on White
-  const darkBlueWhiteContrast = getContrastRatio('#0D4778', '#FFFFFF');
+  // Ink on a champagne fill: #08080A, never white (2.42:1).
+  const inkOnPrimaryContrast = getContrastRatio('#08080A', '#C9A227');
   assert(
-    darkBlueWhiteContrast >= 7.0,
-    `Deep Navy (#0D4778) on White contrast ratio is ${darkBlueWhiteContrast.toFixed(2)}:1 (>= 7.0:1 WCAG AAA)`
+    inkOnPrimaryContrast >= 4.5,
+    `Ink (#08080A) on a champagne fill contrast ratio is ${inkOnPrimaryContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
   );
 
-  // Soft Blue text (#4B9FE1) on Dark Navy background (#0B131E)
-  const softBlueDarkContrast = getContrastRatio('#4B9FE1', '#0B131E');
+  // Soft Blue text (#E4C766) on Dark Navy background (#08080A)
+  const softBlueDarkContrast = getContrastRatio('#E4C766', '#08080A');
   assert(
     softBlueDarkContrast >= 4.5,
-    `Accessible Accent (#4B9FE1) on Dark Navy (#0B131E) contrast ratio is ${softBlueDarkContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
+    `Accessible Accent (#E4C766) on Dark Navy (#08080A) contrast ratio is ${softBlueDarkContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
   );
 
-  // White text on Primary Blue (#1769AA)
-  const whiteOnPrimaryContrast = getContrastRatio('#FFFFFF', '#1769AA');
+  // Body ink on the field (#F4F1EA on #08080A) is the pairing the app actually uses.
+  const inkOnFieldContrast = getContrastRatio('#F4F1EA', '#08080A');
   assert(
-    whiteOnPrimaryContrast >= 4.5,
-    `White (#FFFFFF) on Primary Blue (#1769AA) contrast ratio is ${whiteOnPrimaryContrast.toFixed(2)}:1 (>= 4.5:1 WCAG AA)`
+    inkOnFieldContrast >= 7.0,
+    `Body ink (#F4F1EA) on the field (#08080A) contrast ratio is ${inkOnFieldContrast.toFixed(2)}:1 (>= 7.0:1 WCAG AAA)`
   );
 }
 

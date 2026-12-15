@@ -60,7 +60,7 @@ export default function AppGate() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "#0F172A",
+            background: "#0C0C0F",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

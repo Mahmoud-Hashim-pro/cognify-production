@@ -126,26 +126,26 @@ class ErrorBoundary extends Component<Props, State> {
 
       if (isChunk) {
         return (
-          <div className="min-h-screen bg-[#080409] flex items-center justify-center p-6 font-sans">
-            <div className="max-w-md w-full bg-[#0E0610] border border-[#4A1224]/70 ring-1 ring-[#38BDF8]/20 rounded-2xl p-8 shadow-2xl shadow-[#38BDF8]/10 text-center">
-              <div className="w-16 h-16 bg-[#4A1224]/40 border border-[#38BDF8]/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Sparkles className="w-8 h-8 text-[#38BDF8]" />
+          <div className="min-h-screen bg-[#08080A] flex items-center justify-center p-6 font-sans">
+            <div className="max-w-md w-full bg-[#08080A] border border-[#2A1216]/70 ring-1 ring-[#E4C766]/20 rounded-[16px] p-8 shadow-2xl shadow-[#E4C766]/10 text-center">
+              <div className="w-16 h-16 bg-[#2A1216]/40 border border-[#E4C766]/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Sparkles className="w-8 h-8 text-[#E4C766]" />
               </div>
               
               <h1 className="text-xl font-semibold text-white mb-2">{L('New Version Available')}</h1>
-              <p className="text-slate-300 text-sm mb-6 leading-relaxed">
+              <p className="text-[#D6D3CB] text-sm mb-6 leading-relaxed">
                 {L('A fresh update was published. Click below to reload and apply the latest enhancements.')}
               </p>
 
               <button
                 onClick={this.handleReset}
-                className="w-full py-3 px-4 bg-[#1769AA] hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#38BDF8]/20"
+                className="w-full py-3 px-4 bg-[#C9A227] hover:opacity-95 text-white rounded-[12px] font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#E4C766]/20"
               >
                 <RefreshCcw className="w-4 h-4" />
                 {L('Update & Reload')}
               </button>
 
-              <p className="mt-6 text-xs text-slate-500 tracking-wide font-mono">
+              <p className="mt-6 text-xs text-[#6E6E75] tracking-wide font-mono">
                 {L('Auto-update standby')}
               </p>
             </div>
@@ -158,29 +158,29 @@ class ErrorBoundary extends Component<Props, State> {
         "Something went wrong on our side. Please reload and try again.";
 
       return (
-        <div className="min-h-screen bg-[#080409] flex items-center justify-center p-6 font-sans" dir="rtl">
-          <div className="max-w-md w-full bg-[#0E0610] border border-red-500/20 rounded-2xl p-8 shadow-2xl shadow-red-500/5 text-center">
-            <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <AlertTriangle className="w-8 h-8 text-red-500" />
+        <div className="min-h-screen bg-[#08080A] flex items-center justify-center p-6 font-sans" dir="rtl">
+          <div className="max-w-md w-full bg-[#08080A] border border-[#C43D4D] rounded-[16px] p-8 shadow-2xl shadow-[#C43D4D] text-center">
+            <div className="w-16 h-16 bg-[#C43D4D] rounded-full flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle className="w-8 h-8 text-[#E58F99]" />
             </div>
             
             <h1 className="text-xl font-bold text-white mb-2">حدث خطأ غير متوقع</h1>
-            <p className="text-slate-300 text-sm mb-6 leading-relaxed">
+            <p className="text-[#D6D3CB] text-sm mb-6 leading-relaxed">
               يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى. (إذا كنت تستخدم ترجمة جوجل التلقائية، يرجى إيقافها لأن الموقع يدعم العربية أصلاً).
             </p>
 
             <button
               onClick={this.handleReset}
-              className="w-full py-3.5 px-4 bg-red-600 hover:bg-red-500 text-white rounded-xl font-black text-sm transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95"
+              className="w-full py-3.5 px-4 bg-[#C43D4D] hover:bg-[#C43D4D] text-white rounded-[12px] font-black text-sm transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95"
             >
               <RefreshCcw className="w-4 h-4" />
               إعادة تحميل الصفحة · Reload
             </button>
 
-            <div className="mt-5 text-xs text-rose-300 tracking-wide font-mono bg-[#080409]/80 p-3 rounded-xl border border-rose-500/20 text-left select-all" dir="ltr">
-              <div className="font-bold text-rose-400">Ref: {this.state.error?.name || "APP_ERROR"}: {this.state.error?.message}</div>
+            <div className="mt-5 text-xs text-[#E58F99] tracking-wide font-mono bg-[#08080A]/80 p-3 rounded-[12px] border border-[#C43D4D] text-left select-all" dir="ltr">
+              <div className="font-bold text-[#E58F99]">Ref: {this.state.error?.name || "APP_ERROR"}: {this.state.error?.message}</div>
               {this.state.error?.stack && (
-                <div className="mt-2 text-xs text-slate-400 whitespace-pre-wrap max-h-24 overflow-y-auto">
+                <div className="mt-2 text-xs text-[#A7A7AD] whitespace-pre-wrap max-h-24 overflow-y-auto">
                   {this.state.error.stack.split('\n').slice(0, 3).join('\n')}
                 </div>
               )}

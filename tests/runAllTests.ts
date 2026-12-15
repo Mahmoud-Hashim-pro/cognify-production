@@ -1070,7 +1070,7 @@ async function run() {
     const presenceActive = getUserPresenceStatus(activeNowUser as any);
     assert(presenceActive.status === 'online', 'User active within 2 minutes is flagged as online');
     assert(presenceActive.label === 'Active Now', 'Online user has "Active Now" label');
-    assert(presenceActive.dotCls.includes('bg-emerald-400'), 'Online user gets pulsing emerald beacon');
+    assert(presenceActive.dotCls.includes('bg-[#C9A227]'), 'Online user gets the champagne pulsing beacon');
     assert(isUserOnlineNow(activeNowUser as any) === true, 'isUserOnlineNow returns true for recent heartbeat');
 
     const awayUser = {

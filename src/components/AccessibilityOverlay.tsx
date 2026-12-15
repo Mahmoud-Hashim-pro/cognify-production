@@ -708,7 +708,7 @@ export default function AccessibilityOverlay({
         onClick={() => toggleControlsHidden(false)}
         title={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
         aria-label={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
-        className="fixed bottom-3 start-3 md:bottom-20 md:start-24 z-50 w-12 h-12 rounded-full bg-white/95 dark:bg-[#112C4F]/90 text-[#1769AA] dark:text-[#4B9FE1] shadow-md border border-[#CBD5E1] dark:border-[#24476F] backdrop-blur-md flex items-center justify-center hover:bg-[#EAF1FA] dark:hover:bg-[#24476F] active:scale-95 pointer-events-auto transition-all"
+        className="fixed bottom-3 start-3 md:bottom-20 md:start-24 z-50 w-12 h-12 rounded-full bg-white/95 dark:bg-[#1A1A1F]/90 text-[#C9A227] dark:text-[#E4C766] shadow-md border border-[#D6D3CB] dark:border-[#232327] backdrop-blur-md flex items-center justify-center hover:bg-[#E4C766] dark:hover:bg-[#232327] active:scale-95 pointer-events-auto transition-all"
       >
         <Eye className="w-5 h-5" />
       </button>
@@ -735,7 +735,7 @@ export default function AccessibilityOverlay({
         onClick={() => toggleControlsHidden(true)}
         title={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
         aria-label={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
-        className="self-start pointer-events-auto w-9 h-9 rounded-full bg-[#112C4F]/90 backdrop-blur border border-[#24476F] text-slate-300 shadow flex items-center justify-center hover:text-white active:scale-95"
+        className="self-start pointer-events-auto w-9 h-9 rounded-full bg-[#1A1A1F]/90 backdrop-blur border border-[#232327] text-[#D6D3CB] shadow flex items-center justify-center hover:text-white active:scale-95"
       >
         <EyeOff className="w-4 h-4" />
       </button>
@@ -759,7 +759,7 @@ export default function AccessibilityOverlay({
                 mode === "Visual") && (
                 <button
                   onClick={handleToggleAutoSpeak}
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 ${
+                  className={`w-14 h-14 rounded-[16px] flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 ${
                     autoSpeak
                       ? "bg-primary-soft border-border text-primary"
                       : "bg-bg-card border-border text-faint hover:text-text-muted"
@@ -790,7 +790,7 @@ export default function AccessibilityOverlay({
                     }
                     setIsSpeaking(false);
                   }}
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 bg-danger-soft border-danger/20 text-danger hover:bg-danger-soft"
+                  className="w-14 h-14 rounded-[16px] flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 bg-danger-soft border-danger/20 text-danger hover:bg-danger-soft"
                   title={L('Stop AI Voice')}
                   aria-label={L('Stop AI Voice')}
                 >
@@ -810,10 +810,10 @@ export default function AccessibilityOverlay({
             className="flex flex-col items-start gap-3 pointer-events-auto cursor-grab active:cursor-grabbing"
           >
             {(transcription || liveLetter || isVisionActive) && (
-              <div className="bg-bg-card/95 backdrop-blur-md p-4 rounded-2xl border border-border shadow-2xl max-w-sm flex flex-col gap-3">
+              <div className="bg-bg-card/95 backdrop-blur-md p-4 rounded-[16px] border border-border shadow-2xl max-w-sm flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="w-2 h-2 rounded-full bg-[#C9A227] animate-pulse" />
                     <span className="text-xs font-black uppercase text-primary tracking-widest">
                       {localize(profile.language, "Fingerspelling", "تهجئة بالأصابع")}
                     </span>
@@ -828,7 +828,7 @@ export default function AccessibilityOverlay({
                       onClick={() => setTranscription((p) => p.slice(0, -1))}
                       disabled={!transcription}
                       title={localize(profile.language, "Backspace", "مسح حرف")}
-                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-xl hover:bg-surface-3 disabled:opacity-40"
+                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-[12px] hover:bg-surface-3 disabled:opacity-40"
                     >
                       ⌫
                     </button>
@@ -837,7 +837,7 @@ export default function AccessibilityOverlay({
                         setTranscription("");
                       }}
                       disabled={!transcription}
-                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-xl hover:bg-surface-3 disabled:opacity-40"
+                      className="px-2 py-1 bg-surface-3 text-text-muted text-xs font-black uppercase rounded-[12px] hover:bg-surface-3 disabled:opacity-40"
                     >
                       {localize(profile.language, "Clear", "مسح")}
                     </button>
@@ -845,7 +845,7 @@ export default function AccessibilityOverlay({
                       onClick={interpretWithAI}
                       disabled={!isVisionActive || isVisionAnalyzing}
                       title={localize(profile.language, "Interpret a full word/gesture with AI", "ترجمة كلمة/إشارة كاملة بالذكاء الاصطناعي")}
-                      className="px-2 py-1 bg-primary text-white text-xs font-black uppercase rounded-xl hover:bg-primary disabled:opacity-40 flex items-center gap-1"
+                      className="px-2 py-1 bg-primary text-white text-xs font-black uppercase rounded-[12px] hover:bg-primary disabled:opacity-40 flex items-center gap-1"
                     >
                       {isVisionAnalyzing ? (
                         <RefreshCw className="w-3 h-3 animate-spin" />
@@ -861,7 +861,7 @@ export default function AccessibilityOverlay({
                         setTranscription("");
                       }}
                       disabled={!transcription.trim()}
-                      className="px-2 py-1 bg-emerald-500 text-white text-xs font-black uppercase rounded-xl hover:bg-emerald-600 disabled:opacity-40"
+                      className="px-2 py-1 bg-[#C9A227] text-white text-xs font-black uppercase rounded-[12px] hover:bg-[#C9A227] disabled:opacity-40"
                     >
                       {localize(profile.language, "Send", "إرسال")}
                     </button>
@@ -880,7 +880,7 @@ export default function AccessibilityOverlay({
             // off-screen once the panel has been dragged.
             const cameraStudio = (
             <div
-              className={`overflow-hidden shadow-2xl border-4 transition-all ${camExpanded ? "fixed inset-3 sm:inset-8 z-[200] rounded-2xl bg-black pointer-events-auto" : "relative rounded-[32px]"} ${isVisionActive ? (isVisionAnalyzing ? "border-accent/20" : "border-primary") : "border-border opacity-50"}`}
+              className={`overflow-hidden shadow-2xl border-4 transition-all ${camExpanded ? "fixed inset-3 sm:inset-8 z-[200] rounded-[16px] bg-black pointer-events-auto" : "relative rounded-[10px]-[32px]"} ${isVisionActive ? (isVisionAnalyzing ? "border-accent/20" : "border-primary") : "border-border opacity-50"}`}
             >
               <button
                 onClick={() => setCamExpanded((v) => !v)}
@@ -900,7 +900,7 @@ export default function AccessibilityOverlay({
                       width: `${detectionConfidence * 100}%`,
                     }}
                     exit={{ opacity: 0 }}
-                    className="absolute bottom-0 left-0 h-1.5 bg-emerald-500 z-30"
+                    className="absolute bottom-0 left-0 h-1.5 bg-[#C9A227] z-30"
                   />
                 )}
               </AnimatePresence>
@@ -915,13 +915,13 @@ export default function AccessibilityOverlay({
                       duration: 3,
                       ease: "linear",
                     }}
-                    className="absolute left-0 right-0 h-0.5 bg-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.8)] z-10"
+                    className="absolute left-0 right-0 h-0.5 bg-[#C9A227] shadow-[0_0_15px_rgba(52,211,153,0.8)] z-10"
                   />
                   {/* Corner Brackets */}
-                  <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-emerald-400" />
-                  <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-emerald-400" />
-                  <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-emerald-400" />
-                  <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-emerald-400" />
+                  <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#C9A227]/40" />
+                  <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-[#C9A227]/40" />
+                  <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-[#C9A227]/40" />
+                  <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[#C9A227]/40" />
                 </div>
               )}
 
@@ -938,7 +938,7 @@ export default function AccessibilityOverlay({
                 ref={videoRef}
                 autoPlay
                 playsInline
-                className={`object-cover bg-[#0E0610] ${camExpanded ? "w-full h-full" : "w-56 h-44 sm:w-72 sm:h-56"} ${isVisionActive ? "opacity-100" : "opacity-20"}`}
+                className={`object-cover bg-[#08080A] ${camExpanded ? "w-full h-full" : "w-56 h-44 sm:w-72 sm:h-56"} ${isVisionActive ? "opacity-100" : "opacity-20"}`}
               />
               <canvas
                 ref={canvasRef}
@@ -969,8 +969,8 @@ export default function AccessibilityOverlay({
             <div className="flex gap-3">
               <button
                 onClick={isVisionActive ? stopVision : startVision}
-                className={`p-5 rounded-3xl shadow-2xl transition-all active:scale-95 flex items-center gap-3 ${
-                  isVisionActive ? "bg-emerald-500 scale-105" : "bg-[#112C4F]"
+                className={`p-5 rounded-[16px] shadow-2xl transition-all active:scale-95 flex items-center gap-3 ${
+                  isVisionActive ? "bg-[#C9A227] scale-105" : "bg-[#1A1A1F]"
                 }`}
               >
                 {isVisionActive ? (
