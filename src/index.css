@@ -1635,12 +1635,14 @@ textarea:not(.vision-ref *):focus {
 :root {
   --rf-surface-page: #F5F9FD;
   --rf-surface-card: #FFFFFF;
-  /* Visible on BOTH the white card and the #F1F5F9 page. #E9EFF6 (1.1:1) and
-     then #D6E1EC (1.28:1) both read as "no border" on her screen; this is the
-     dark end of the indigo-cast range and it is the edge she is reading, not the
-     shadow. Two-part shadow kept for depth only. */
-  --rf-surface-hairline: #B4C1DC;
-  --rf-surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 24px -14px rgba(15, 23, 42, 0.22);
+  /* The card floats on its shadow; the line only belongs to the surface
+     (Esraa, Dec 2026: «حاسه أنه بوكس والحواف لون مختلف»). #B4C1DC read as a drawn
+     outline in a foreign colour, so the edge is back in the surface family and
+     the separation is carried by a contact + ambient shadow pair that is tight
+     enough to register at laptop size. If it ever reads flat again, the answer
+     is a stronger shadow, never a darker line. */
+  --rf-surface-hairline: #E6EBF4;
+  --rf-surface-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18);
   --rf-radius-card: 24px;
   --rf-accent: #0284C7;
   --rf-accent-strong: #0369A1;
@@ -1711,12 +1713,12 @@ textarea:not(.vision-ref *):focus {
    ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
   --rf-tg-page: #17212B;
-  --rf-tg-raised: #232E3C;
+  --rf-tg-raised: #26323F;
   --rf-tg-inset: #0E1621;
   --rf-tg-selected: #2B5278;
   --rf-tg-accent: #64B5EF;
   --rf-tg-muted: #8FA3B8;
-  --rf-tg-border: #3A4A5C;
+  --rf-tg-border: #2B3746;
 }
 
 .dark body,
@@ -1764,6 +1766,10 @@ textarea:not(.vision-ref *):focus {
   border-color: var(--rf-tg-border) !important;
 }
 
+/* In dark a shadow does almost nothing, so the card is defined by its own value:
+   #26323F on the #17212B page, the way Telegram's own panels sit. The hairline is
+   a tint of the card surface, not a grey line, and exists only so the edge does
+   not go flat. */
 .dark .rf-card {
   background-color: var(--rf-tg-raised) !important;
   border-color: var(--rf-tg-border) !important;
@@ -1828,17 +1834,17 @@ textarea:not(.vision-ref *):focus {
 
 .rf-card-glass {
   background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid #B4C1DC;
+  border: 1px solid #E6EBF4;
   border-radius: var(--rf-radius-card);
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 18px 40px -24px rgba(79, 70, 229, 0.35);
+    0 1px 3px rgba(15, 23, 42, 0.10),
+    0 10px 24px -12px rgba(15, 23, 42, 0.18);
   backdrop-filter: blur(10px);
 }
 
 .dark .rf-card-glass {
-  background-color: rgba(35, 46, 60, 0.92);
-  border-color: #3A4A5C;
+  background-color: rgba(38, 50, 63, 0.94);
+  border-color: #2B3746;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.45),
     0 18px 40px -26px rgba(99, 102, 241, 0.35);
