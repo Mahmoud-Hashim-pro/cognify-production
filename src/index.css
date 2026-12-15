@@ -2160,8 +2160,11 @@ html.dark .rf-field-page :is(
     [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-stone-900"],
     [class*="bg-rafiqi-bg-dark"], [class*="bg-rafiqi-surface-dark"]
   ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *, [role="listbox"], [aria-modal="true"], [aria-modal="true"] *) {
-  background-color: rgba(9, 14, 24, 0.42) !important;
+  /* the home page's card grey, so a box anywhere is the box she likes */
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
   border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
 
 /* A tinted accent variant stays a tint: the substring match that used to turn
@@ -2272,6 +2275,7 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
     [class*=" bg-[#0E1416]"], [class*=" bg-[#0B0F14]"], [class*=" bg-[#071B33]"]
   ):not([role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *) {
   background-color: rgba(255, 255, 255, 0.94) !important;
+  color: #0B1220 !important;
   border-color: transparent !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
 }
@@ -2283,4 +2287,31 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 .rf-field-page [class*="bg-[#0D2542]"] [class*="bg-[#112C4F]"] {
   background-color: transparent !important;
   border-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE ONE CARD SURFACE
+   (Esraa: «المفروض لو بوكس يبقي الرمادي الحلو اللي فالرئيسيه».) Every box takes
+   the home page's card surface: the same white glass in light, the same grey
+   glass in dark, same shadow, own ink. The install banner uses it too, so
+   nothing is a shape without a surface.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-card-surface {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  color: #0B1220 !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+  backdrop-filter: blur(10px);
+}
+
+.dark .rf-card-surface {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
+}
+
+.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time) {
+  color: inherit !important;
 }
