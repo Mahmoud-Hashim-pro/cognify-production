@@ -867,7 +867,7 @@ export default function AccessibleBookStudioView({
                                 aria-pressed={vActive}
                                 className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                                   vActive
-                                    ? 'bg-[#1769AA] border-[#1769AA] text-white'
+                                    ? 'bg-[#1769AA]/25 border-[#1769AA] text-white'
                                     : isDarkMode
                                     ? 'border-[#33404E] text-stone-200'
                                     : 'border-[#B4C3D6] text-stone-700 bg-white'
