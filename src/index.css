@@ -1807,22 +1807,11 @@ textarea:not(.vision-ref *):focus {
 /* Removed: the per-page .rf-wash layer. The field is app chrome on <body>
    now (see ONE PAGE FIELD at the end of this file), so no screen paints its own. */
 
+/* .rf-card-glass is the home page's card class. Its values are declared once,
+   together with .rf-card-surface (see THE ONE CARD SURFACE near the end of this
+   file), so the two names cannot drift into a close match. */
 .rf-card-glass {
-  background-color: rgba(255, 255, 255, 0.94);
-  border: 1px solid transparent;
   border-radius: var(--rf-radius-card);
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.10),
-    0 10px 24px -12px rgba(15, 23, 42, 0.18);
-  backdrop-filter: blur(10px);
-}
-
-.dark .rf-card-glass {
-  background-color: rgba(38, 50, 63, 0.94);
-  border-color: transparent;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 18px 40px -26px rgba(99, 102, 241, 0.35);
 }
 
 /* Icon tiles and the primary action: #2563EB -> #7C3AED keeps white text at
@@ -1988,12 +1977,20 @@ textarea:not(.vision-ref *):focus {
    action keeps a rose edge instead of a red slab.
    ═══════════════════════════════════════════════════════════════════════════ */
 .rf-chrome {
-  /* Ink wash over the field: white text 7.7:1 on the light ramp's lightest stop and
-     11.6:1 on the dark ramp's darkest; the white edge holds 3.5:1 against the wash
-     it outlines, so a control boundary reads as a boundary. */
+  /* ONE PLACE FOR CHROME INK AND WASHES.
+     These follow the surface the chrome actually paints, not the theme, because
+     the header floats over the field in both themes while the drawer paints its
+     own light surface. The defaults are the field case: white ink 7.7:1 on the
+     light ramp's lightest stop and 11.6:1 on the dark ramp's darkest, with a
+     white edge holding 3.5:1 against the wash it outlines. A chrome that paints
+     a surface re-points every value below at its own ink (see the drawer scope
+     further down); no component sets chrome ink by hand, which is how white ink
+     ended up on a white drawer. */
+  --rf-chrome-ink: #FFFFFF;
   --rf-chrome-fill: rgba(15, 23, 42, 0.30);
   --rf-chrome-line: rgba(255, 255, 255, 0.55);
   --rf-chrome-active: rgba(15, 23, 42, 0.45);
+  --rf-chrome-active-line: rgba(255, 255, 255, 0.45);
 }
 
 .rf-chrome.rf-chrome.rf-chrome {
@@ -2001,24 +1998,32 @@ textarea:not(.vision-ref *):focus {
   background-image: none !important;
   border-color: rgba(255, 255, 255, 0.25) !important;
   box-shadow: none !important;
-  color: #FFFFFF !important;
+  color: var(--rf-chrome-ink) !important;
 }
 
 .rf-chrome.rf-chrome.rf-chrome :where(span, p, h1, h2, h3, h4, h5, h6, label, strong, small, time, li, dt, dd):not(
-  [role="menu"] *, [role="listbox"] *, [role="dialog"] *
+  [role="menu"] *, [role="listbox"] *,
+  /* A label on a fill keeps that fill's own ink: an accent button, a gradient
+     tile, a red row. Everything else takes the chrome ink from above. */
+  [class*=" bg-[#1769AA]"] *, [class*=" bg-[#0D4778]"] *, [class*=" bg-rafiqi-primary"] *,
+  [class*=" bg-indigo"] *, [class*=" bg-gradient"] *,
+  [class*=" bg-rose-5"] *, [class*=" bg-rose-6"] *, [class*=" bg-emerald-5"] *
 ) {
-  color: #FFFFFF !important;
+  color: var(--rf-chrome-ink) !important;
 }
 
 /* Neutral controls and rows: a boundary you can see, on the page's colours. */
 .rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass)
   :is(button, a, [role="button"], [role="tab"], select, input, textarea):not(
+    /* A control that is deliberately box-less is not given a box: the account
+       avatar and account row live on the chrome with nothing behind them. */
+    .rf-account-control, .rf-account-control *,
     [class*="bg-[#1769AA]"], [class*="bg-[#0D4778]"], [class*="bg-indigo"],
     [class*="bg-rafiqi-primary"], [class*="bg-primary"], [class*="bg-accent"], [class*="bg-gradient"]
   ) {
   background-color: var(--rf-chrome-fill) !important;
   border-color: var(--rf-chrome-line) !important;
-  color: #FFFFFF !important;
+  color: var(--rf-chrome-ink) !important;
 }
 
 /* Slabs inside the chrome (account chip, nav rows, drawers' own cards). */
@@ -2032,7 +2037,7 @@ textarea:not(.vision-ref *):focus {
 /* The selected conversation row. */
 .rf-chrome.rf-chrome.rf-chrome:not(.rf-chrome-glass) :is([class*="bg-[#1769AA]/20"], [class*="bg-[#1769AA]/10"]) {
   background-color: var(--rf-chrome-active) !important;
-  border-color: rgba(255, 255, 255, 0.45) !important;
+  border-color: var(--rf-chrome-active-line) !important;
 }
 
 /* Destructive: white label (a red label cannot reach 4.5:1 on a saturated blue
@@ -2045,7 +2050,7 @@ textarea:not(.vision-ref *):focus {
      so the destructive control is the same white glass every other control is,
      with the one restrained red on it: 6.2:1. No maroon slab, no fill of its own. */
   color: #B91C1C !important;
-  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-color: transparent !important;
   border-color: transparent !important;
 }
 
@@ -2306,7 +2311,12 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
    glass in dark, same shadow, own ink. The install banner uses it too, so
    nothing is a shape without a surface.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-card-surface {
+/* The home page's card class and the alias the tool screens use, in one rule, so
+   their resolved value is the same by construction - fill, shadow and ink.
+   Repeated three times on purpose: the legacy dark adapters further up this file
+   paint panel tokens with !important at a higher specificity. */
+.rf-card-glass.rf-card-glass.rf-card-glass,
+.rf-card-surface.rf-card-surface.rf-card-surface {
   background-color: rgba(255, 255, 255, 0.94) !important;
   background-image: none !important;
   color: #0B1220 !important;
@@ -2315,14 +2325,16 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   backdrop-filter: blur(10px);
 }
 
-.dark .rf-card-surface {
+.dark .rf-card-glass.rf-card-glass.rf-card-glass,
+.dark .rf-card-surface.rf-card-surface.rf-card-surface {
   background-color: rgba(38, 50, 63, 0.94) !important;
   color: #F8FAFC !important;
   border-color: transparent !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }
 
-.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time) {
+.rf-card-glass :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]),
+.rf-card-surface :where(h1, h2, h3, h4, h5, h6, p, span, strong, small, label, li, time):not([class*="text-"]) {
   color: inherit !important;
 }
 
@@ -2352,4 +2364,134 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
 ) {
   border-top-color: transparent !important;
   border-bottom-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   A CHROME THAT PAINTS A SURFACE OWNS ITS INK
+   (Esraa, light mode: the drawer was white ink on white glass - the brand line,
+   «Home», the chat row and the account name were all unreadable. Dark looked
+   fine, which is why a dark-only review missed it.)
+
+   The header floats over the field, so its default ink stays white. The drawer
+   paints the same white glass the cards use in light, so it re-points the one
+   ink variable at the body's dark ink and its washes at neutral ones. Nothing
+   here names a component: any chrome that paints a surface takes this scope and
+   inherits the fix.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root:not(.dark) [role="dialog"] > .rf-chrome {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  --rf-chrome-ink: #0B1220;
+  --rf-chrome-fill: rgba(15, 23, 42, 0.06);
+  --rf-chrome-line: rgba(15, 23, 42, 0.12);
+  --rf-chrome-active: rgba(15, 23, 42, 0.10);
+  --rf-chrome-active-line: rgba(15, 23, 42, 0.18);
+  color: #0B1220 !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 10px 24px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Secondary labels keep a secondary ink on that surface instead of being forced
+   to full strength: #475569 holds 7.5:1 on the white glass. */
+:root:not(.dark) [role="dialog"] > .rf-chrome.rf-chrome.rf-chrome.rf-chrome
+  :where(span, p, small, label, dt, dd, li, time):is(
+    [class*="text-slate-400"], [class*="text-slate-500"], [class*="text-slate-600"],
+    [class*="text-stone-400"], [class*="text-stone-500"]
+  ) {
+  color: #475569 !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SELECTION IS WEIGHT, NOT HUE
+   (Esraa: the selected tab «Reader» was an accent block while its three siblings
+   were dark - «ده متصلحش لي». The same complaint has arrived for the header
+   segments, the Book Studio steps, the template cards and now a tab row, each
+   time as a separate component.)
+
+   So it is one rule, keyed on the ARIA state rather than on a component, and it
+   covers tabs, segments, chips, radios and current-page rows at once: the
+   selected control keeps its siblings' surface, takes the ink of whatever it sits
+   on, and carries the state by weight. No fill, no accent slab, no drawn edge.
+   A new selector inherits this the moment it marks its state properly.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is(
+  [role="tab"][aria-selected="true"],
+  [role="option"][aria-selected="true"],
+  [role="radio"][aria-checked="true"],
+  [role="switch"][aria-checked="true"],
+  [aria-pressed="true"],
+  [aria-current="page"],
+  [aria-current="step"]
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-weight: 800 !important;
+}
+
+/* A TAB IS NOT A SURFACE
+   (Esraa circled the UNSELECTED tabs on Audio & Documents: «لي اللون ده زي ما
+   هو» - the dark boxes around Reader and Advanced were the same complaint as
+   the accent block on the selected one. A tab sits on the page, it is not a
+   card, and no state gives it a fill.)
+
+   So the whole group goes box-less in every state, and the state is carried by
+   ink alone: the open tab at full strength and weight 800 (rule above), the
+   others at 90% strength and weight 600. 90% is the floor that still clears
+   4.5:1 for white ink on the light field's lightest stop (4.55:1); anything
+   dimmer would fail AA. Scoped to the field, so the restored sign-in screen and
+   its own segmented control keep their design.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(.rf-card-surface),
+.rf-field-page :is([role="tab"], [role="radio"]):not(.rf-card-surface) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) > :is(button, a, [role="tab"], [role="radio"], [role="option"]):not(
+  [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]
+):not(.rf-card-surface) {
+  font-weight: 600 !important;
+  opacity: 0.9;
+}
+
+/* The tab row itself is a strip of labels, not a bar: no divider under it either. */
+.rf-field-page :is([role="tablist"], [role="radiogroup"]) {
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE CARD SURFACE, WHATEVER TOKEN THE PANEL WAS BUILT WITH
+   (Esraa: the six tool cards on Work & Create were visibly darker than the home
+   page's cards. They were not on the card token at all: the panel token mapping
+   above only covered fifteen of the dark navy fills the screens were built with,
+   and the rest fell through to the legacy adapter or to their own opaque colour.)
+
+   So the remaining panel tokens resolve to the same value as .rf-card-surface -
+   the home page's grey at 94%, the same shadow, the home card's ink. Limited to
+   block elements (a div, section, article, form, list) so an accent-filled
+   button or badge keeps its own colour, and to the field so the restored
+   sign-in screen is untouched.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.dark .rf-field-page :is(div, section, article, aside, form, ul, li):is(
+    [class*="bg-[#1A232E]"], [class*="bg-[#0B2A4A]"], [class*="bg-[#17212B]"],
+    [class*="bg-[#111622]"], [class*="bg-[#24344D]"], [class*="bg-[#102035]"],
+    [class*="bg-[#142338]"], [class*="bg-[#1E2F48]"], [class*="bg-[#232F3C]"],
+    [class*="bg-[#161A30]"], [class*="bg-[#181D36]"], [class*="bg-[#14182B]"],
+    [class*="bg-[#09101A]"], [class*="bg-[#121B1E]"], [class*="bg-[#162327]"],
+    [class*="bg-[#171E2E]"], [class*="bg-[#1E2E44]"], [class*="bg-[#0E1621]"]
+  ):not(
+    [role="dialog"], [role="dialog"] *, [role="menu"], [role="menu"] *,
+    [role="listbox"], [aria-modal="true"], [aria-modal="true"] *,
+    [class*="bg-[#1769AA]"], [class*="bg-gradient"]
+  ) {
+  background-color: rgba(38, 50, 63, 0.94) !important;
+  color: #F8FAFC !important;
+  border-color: transparent !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(99, 102, 241, 0.35) !important;
 }

@@ -485,7 +485,7 @@ ${incomingMessageText}`;
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F] items-stretch"
+        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 items-stretch"
       >
         {tools.map((t, idx) => {
           const IconComponent = t.icon;
@@ -501,18 +501,16 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
-                isSelected
-                  ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
-                  : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
-              }`}
+              /* One card surface, no fill in any state: the open tool is weight
+                 and ink. */
+              className="rf-card-surface relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border-0 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             >
               <span className="relative shrink-0">
-                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'text-white' : 'text-[#4B9FE1]'}`}>
                   <IconComponent className="w-4 h-4" aria-hidden="true" />
                 </span>
               </span>
-              <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className={`text-xs leading-snug ${isSelected ? 'font-extrabold text-white' : 'font-bold text-[#E2E8F0]'}`}>{isAr ? t.titleAr : L(t.titleEn)}</span>
               <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                 {isAr ? t.descAr : L(t.descEn)}
               </span>
