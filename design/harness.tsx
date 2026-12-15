@@ -11,6 +11,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/index.css';
 import BlindHomeView from '../src/components/BlindHomeView';
+import HomeDashboard from '../src/components/HomeDashboard';
 import AccessibleProductivityWorkspaceView from '../src/components/AccessibleProductivityWorkspaceView';
 import PrivacySecurityCenter from '../src/components/PrivacySecurityCenter';
 import ChatInterface from '../src/components/ChatInterface';
@@ -33,6 +34,15 @@ const profile = {
   chatThreads: [],
   accessibilityPassport: { fontSizeScale: 'normal', highContrast: false, reduceMotion: false },
 } as unknown as UserProfile;
+
+class EB extends React.Component<{ children?: React.ReactNode }, { msg: string }> {
+  state = { msg: '' };
+  static getDerivedStateFromError(e: unknown) { return { msg: String(e instanceof Error ? e.message : e) }; }
+  render() {
+    if (this.state.msg) return <pre style={{ color: '#fff', padding: 16, fontSize: 12, whiteSpace: 'pre-wrap' }}>ERR: {this.state.msg}</pre>;
+    return this.props.children;
+  }
+}
 
 const which = new URLSearchParams(location.search).get('s') || 'home';
 const noop = () => {};
@@ -61,6 +71,11 @@ function Screen() {
           onNavigateBack={noop}
         />
       );
+    case 'hub':
+      return (<EB>
+        <div className="px-6 pt-8" dir="rtl">
+          <HomeDashboard profile={profile} onSelectSection={noop} onSelectTab={noop} isDarkMode />
+        </div></EB>);
     default:
       return <BlindHomeView profile={profile} isArabic onNavigate={noop} />;
   }

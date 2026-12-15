@@ -258,13 +258,20 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     // scroll-mt-24 so a jump to them never lands beneath the sticky header.
     <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
 
+      {/* Bare initial — the phone has no top bar; the letter stands alone. */}
+      <div className="flex justify-start">
+        <span className="text-[18px] leading-none" style={{ color: '#8B5CF6' }} aria-hidden="true">
+          {((profile.name || 'E').trim().charAt(0) || 'E').toUpperCase()}
+        </span>
+      </div>
+
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
-        <p className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
-          <span className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-medium text-white/60">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] shrink-0" aria-hidden="true" />
           <span>{todayLabel}</span>
         </p>
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight text-white">
+        <h1 className="font-serif-ar text-[34px] leading-[1.25] text-white sm:text-5xl">
           {greeting}
         </h1>
         <p className="text-sm sm:text-base leading-relaxed max-w-2xl text-white">
@@ -279,11 +286,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       <section aria-label={t('Search tools', 'البحث في الأدوات')} className="space-y-2">
         <form role="search" onSubmit={handleSearchSubmit} className="relative">
           <div
-            className={`flex items-center gap-2 rounded-full border ps-4 pe-2 min-h-[60px] transition-colors ${
-              isDarkMode
-                ? 'border-[#24476F] bg-[#0E2745]'
-                : 'border-[#6E8299] bg-white shadow-[0_10px_28px_-20px_rgba(15,23,42,0.35)]'
-            }`}
+            className="flex items-center gap-2 border-b border-white/15 min-h-[52px] transition-colors"
           >
             <Search className={`w-5 h-5 shrink-0 ${accentText}`} aria-hidden="true" />
             <input
@@ -327,7 +330,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </kbd>
             <button
               type="submit"
-              className="rf-accent-solid min-h-[48px] px-5 rounded-xl text-sm font-bold cursor-pointer transition-all hover:brightness-110 outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2"
+              className="min-h-[44px] px-2 text-sm font-medium text-[#C9A227] cursor-pointer outline-none"
             >
               {t('Search', 'ابحث')}
             </button>
@@ -382,8 +385,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* ── C. THE SIX SECTIONS (the only place they are named on this page) ── */}
       <section aria-labelledby="home-sections-heading" className="space-y-3 scroll-mt-24">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/25 pb-2">
-          <h2 id="home-sections-heading" className="text-xl sm:text-2xl font-black tracking-tight text-white">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/15 pb-3">
+          <h2 id="home-sections-heading" className="font-serif-ar text-[26px] leading-tight text-white">
             {t('The six Rafiqi sections', 'أقسام رفيقي الستة')}
           </h2>
           <p className="text-xs sm:text-sm font-semibold text-white">
@@ -393,7 +396,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:auto-rows-fr">
+        <div className="home-rows grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:auto-rows-fr">
           {PRODUCT_SECTIONS.map((sec) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
             const title = isAr ? sec.titleAr : L(sec.titleEn);
@@ -435,7 +438,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                       </h3>
                       <p className={`text-xs font-semibold ${bodyColor}`}>{toolsWord(toolsInSection(sec))}</p>
                     </div>                    <span
-                      className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconTile}`}
+                      className="w-6 h-6 grid place-items-center shrink-0 text-white"
                       aria-hidden="true"
                     >
                       <SecIcon className="w-5 h-5" />
@@ -550,7 +553,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate?.('chat')}
-              className={`rf-accent-solid min-h-[48px] px-5 rounded-xl text-xs font-bold cursor-pointer transition-all hover:brightness-110 ${focusRing}`}
+              className={`min-h-[40px] px-0 text-xs font-medium text-white/70 cursor-pointer ${focusRing}`}
             >
               {t('Start a conversation', 'ابدأ محادثة')}
             </button>

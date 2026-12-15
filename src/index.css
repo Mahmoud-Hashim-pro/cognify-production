@@ -3569,3 +3569,29 @@ html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-w
 
 /* One hairline where a row group ends and a section begins, never two. */
 :root:root:root .noc-rows > .noc-row:last-child { border-block-end: 0; }
+
+/* Nocturne — home section list: the six sections are hairline rows, not cards. */
+.home-rows { display: block !important; }
+.home-rows > article {
+  border: 0 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 18px 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+.home-rows > article:first-child { border-top: 0 !important; }
+.home-rows > article [class*="rounded-2xl"] { border-radius: 0 !important; }
+
+/* Nocturne — the phone has no top bar: the bottom nav owns navigation. */
+@media (max-width: 767px) {
+  header.rf-chrome { display: none !important; }
+}
+
+/* Nocturne — inside a home row there are no boxes: no tiles, no chips, no fills. */
+.home-rows article * { border-radius: 0 !important; }
+.home-rows article [class*="border"] { border-width: 0 !important; }
+.home-rows article [class*="rf-accent"] { background: transparent !important; box-shadow: none !important; }
+.home-rows article [class*="bg-gradient"] { background-image: none !important; }

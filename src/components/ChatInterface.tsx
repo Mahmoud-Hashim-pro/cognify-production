@@ -535,7 +535,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
     const el = composerDockRef.current;
     if (!el) return;
     const publish = () => {
-      const clearance = Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 12;
+      // Nocturne: on phones the bottom nav owns the last 54px, so the pill clears it
+      // as well as the composer. Without this it sat half under the bar.
+      const navClearance = window.matchMedia('(max-width: 767px)').matches ? 54 + 8 : 0;
+      const clearance = Math.max(0, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 12 + navClearance;
       document.documentElement.style.setProperty('--rafiqi-voice-bottom', `${clearance}px`);
     };
     publish();
@@ -2091,7 +2094,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           ) : (
                             <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
                               {/* Assistant Message Bubble */}
-                              <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
+                              <div className="noc-section p-0 text-[#F8F5EF] leading-relaxed text-base space-y-4 w-full">
                                 <MarkdownMessage 
                                   content={m.content} 
                                   fontScale={fontScale}
@@ -2333,7 +2336,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {isLoading && (
                       <div className="space-y-3 w-full animate-fadeIn">
                         {streamingText ? (
-                          <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
+                          <div className="noc-section p-0 text-[#F8F5EF] leading-relaxed text-base space-y-4">
                             <MarkdownMessage content={streamingText} />
                           </div>
                         ) : (
