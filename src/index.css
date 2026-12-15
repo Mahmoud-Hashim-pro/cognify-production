@@ -2547,7 +2547,13 @@ html.dark .rf-field-page header {
 
 /* No control in a header is a box. Ink and weight carry its state. */
 .rf-field-page header :is(button, [role="button"], a, select, input):not(
-  .rf-account-control *, [class*="bg-[#1769AA]"]:not([class*="bg-transparent"]), [class*="bg-gradient"]
+  /* Token boundary, not substring: the back button carries "hover:bg-[#1769AA]/20"
+     in its class list, and the substring test read that hover as an accent fill and
+     left the box she has rejected around the back arrow. */
+  .rf-account-control *,
+  [class*=" bg-[#1769AA]"]:not([class*=" bg-transparent"]),
+  [class^="bg-[#1769AA]"]:not([class^="bg-transparent"]),
+  [class*="bg-gradient"]
 ),
 .rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a).rf-account-control,
 .rf-chrome.rf-chrome.rf-chrome :is(button, [role="button"], a)[class*="bg-white"]:not([class*="bg-[#1769AA]"]),
