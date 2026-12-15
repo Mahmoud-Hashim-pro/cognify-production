@@ -3651,3 +3651,19 @@ body {
   background-image: radial-gradient(ellipse 120% 42% at 50% -6%, rgba(201, 162, 39, 0.18) 0%, rgba(201, 162, 39, 0.06) 44%, transparent 74%) !important;
   background-repeat: no-repeat !important;
 }
+
+/* Chosen by Esraa: one thin rounded frame around each section, hairlines inside. */
+.home-rows > article {
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+}
+/* Interactive elements carry one rounded frame everywhere. The nav and the
+   hairline rows keep their own shape. */
+/* Interactive elements carry one rounded frame, added only where a control has
+   none of its own. No !important: a component's border and colour always win, and
+   danger controls (red) are excluded outright. */
+main button:not(nav button):not(header button):not([class*="border"]):not([class*="red"]),
+main [role="button"]:not(nav [role="button"]):not(header [role="button"]):not([class*="border"]):not([class*="red"]) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}

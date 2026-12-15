@@ -44,6 +44,7 @@ class EB extends React.Component<{ children?: React.ReactNode }, { msg: string }
   }
 }
 
+const frames = new URLSearchParams(location.search).get('frames') || '';
 const scrollEnd = new URLSearchParams(location.search).get('end') === '1';
 const which = new URLSearchParams(location.search).get('s') || 'home';
 const noop = () => {};
@@ -74,7 +75,7 @@ function Screen() {
       );
     case 'hub':
       return (<EB>
-        <div className="rf-field-page px-6 pt-8" dir="rtl">
+        <div className={`rf-field-page px-6 pt-8 ${frames === "section" ? "fr-section" : frames === "row" ? "fr-row" : ""}`} dir="rtl">
           <HomeDashboard profile={profile} onSelectSection={noop} onSelectTab={noop} isDarkMode />
         </div></EB>);
     default:
