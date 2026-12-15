@@ -230,15 +230,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   // Sky blue is the accent on interactive things only, and never as text colour on
   // white: #0284C7 is 4.0:1 (icons and chevrons, where 3:1 is the floor) and the
   // filled primary uses #0369A1 at 5.9:1 so its white label still passes 4.5:1.
-  // One definition, in index.css (.rf-card), shared with every other screen.
-  const cardSurface = 'rf-card';
+  // Home-only gradient/glass variant (Esraa, Dec 2026). The panel is near-opaque
+  // white so every character sits on a solid surface; only the wash behind the
+  // page and the accent gradient carry colour.
+  const cardSurface = 'rf-card-glass';
   const titleColor = isDarkMode ? 'text-white' : 'text-[#0B1220]';
   const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#5A6B82]';
   const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#EDF2F8]';
   const accentText = isDarkMode ? 'text-[#7DD3FC]' : 'text-[#0284C7]';
-  const iconTile = isDarkMode
-    ? 'bg-[#38BDF8]/15 text-[#7DD3FC]'
-    : 'bg-[#E0F2FE] text-[#0284C7]';
+  // Glyph ramp: white on #3B82F6..#8B5CF6 stays above the 3:1 icon floor.
+  const iconTile = 'rf-accent-glyph';
   const focusRing =
     'outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
@@ -249,7 +250,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     // 12px + safe area off the floor and is ~56px tall, so 96px (pb-24) let the last
     // card slide under it (Esraa, Dec 2026). The two section headings carry
     // scroll-mt-24 so a jump to them never lands beneath the sticky header.
-    <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
+    <div className="relative max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
+      {/* Decorative gradient wash. No text sits on it: the cards are near-opaque
+          panels above it, and it never receives pointer events. */}
+      <div className="rf-wash" aria-hidden="true" />
+
+      <div className="relative space-y-7 sm:space-y-9">
 
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
@@ -320,7 +326,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </kbd>
             <button
               type="submit"
-              className="min-h-[48px] px-5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-sm font-bold cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2"
+              className="rf-accent-solid min-h-[48px] px-5 rounded-xl text-sm font-bold cursor-pointer transition-all hover:brightness-110 outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2"
             >
               {t('Search', 'ابحث')}
             </button>
@@ -547,13 +553,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate?.('chat')}
-              className={`min-h-[48px] px-5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold cursor-pointer transition-colors ${focusRing}`}
+              className={`rf-accent-solid min-h-[48px] px-5 rounded-xl text-xs font-bold cursor-pointer transition-all hover:brightness-110 ${focusRing}`}
             >
               {t('Start a conversation', 'ابدأ محادثة')}
             </button>
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 };
