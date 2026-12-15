@@ -534,11 +534,15 @@ export default function AccessibleBookStudioView({
                 onClick={() => setActiveStep(item.step)}
                 aria-current={isActive ? 'step' : undefined}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center text-center leading-snug gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
+                  /* Selection by weight, not by hue: the active step is the same
+                     surface, heavier, with its number and label at full strength. */
                   isActive
-                    ? 'bg-[#1769AA] text-white shadow-sm font-black'
+                    ? isDarkMode
+                      ? 'bg-white/12 text-white font-black'
+                      : 'bg-white text-stone-950 font-black shadow-sm'
                     : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-stone-700'
-                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 border border-stone-300 shadow-sm'
+                    ? 'text-stone-400 hover:text-stone-200 hover:bg-white/5 font-bold'
+                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60 font-bold'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
