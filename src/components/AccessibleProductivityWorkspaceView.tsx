@@ -740,7 +740,7 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
-      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
+      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col pb-[calc(120px+env(safe-area-inset-bottom,0px))] md:pb-0 ${
         isDarkMode ? 'text-white' : 'tool-light text-white'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}

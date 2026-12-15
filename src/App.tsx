@@ -1770,7 +1770,7 @@ export default function App() {
             id="main-content"
             tabIndex={-1}
             aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
-            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] pb-[calc(54px+env(safe-area-inset-bottom,0px))] md:pb-0"
+            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] pb-[calc(86px+env(safe-area-inset-bottom,0px))] md:pb-0"
           >
             <PwaInstallPrompt language={profile?.language} show={currentView === 'disability' && (disabilityTab === 'hub' || !disabilityTab)} />
             <Suspense

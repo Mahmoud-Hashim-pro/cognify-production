@@ -44,6 +44,7 @@ class EB extends React.Component<{ children?: React.ReactNode }, { msg: string }
   }
 }
 
+const scrollEnd = new URLSearchParams(location.search).get('end') === '1';
 const which = new URLSearchParams(location.search).get('s') || 'home';
 const noop = () => {};
 
@@ -81,6 +82,15 @@ function Screen() {
   }
 }
 
+if (scrollEnd) {
+  setTimeout(() => {
+    document.querySelectorAll('*').forEach((e) => {
+      const el = e as HTMLElement;
+      if (el.scrollHeight > el.clientHeight + 4) el.scrollTop = el.scrollHeight;
+    });
+  }, 1200);
+}
+
 // Diagnostic: list every element (and pseudo-element) that paints, dev-only.
 setTimeout(() => {
   const root = document.getElementById('stage');
@@ -105,7 +115,7 @@ setTimeout(() => {
 
 createRoot(document.getElementById('stage')!).render(
   <React.StrictMode>
-    <div style={{ width: 390, height: 844, overflow: 'hidden', background: '#08080A' }}>
+    <div style={{ width: 390, height: 844, overflow: 'hidden', background: '#08080A', paddingBottom: 62, boxSizing: 'border-box', ['--app-h' as any]: '782px' }}>
       <Screen />
     </div>
   </React.StrictMode>,

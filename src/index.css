@@ -3595,3 +3595,30 @@ html[dir="rtl"] .noc-nav-label { letter-spacing: normal; font-size: 12px; font-w
 .home-rows article [class*="border"] { border-width: 0 !important; }
 .home-rows article [class*="rf-accent"] { background: transparent !important; box-shadow: none !important; }
 .home-rows article [class*="bg-gradient"] { background-image: none !important; }
+
+.home-rows article [class*="rf-card"] { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.home-rows article [class*="bg-white/"] { background: transparent !important; }
+
+/* Nocturne — nothing inside a home row paints a surface: tools are plain text on the field. */
+.home-rows article > div,
+.home-rows article ul,
+.home-rows article li,
+.home-rows article li > button,
+.home-rows article li > button > span { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+.home-rows article div, .home-rows article span, .home-rows article li, .home-rows article ul { background-image: none !important; }
+.home-rows article div { background-color: transparent !important; }
+/* Nocturne — no pseudo-element paints a panel inside a home row either. */
+.home-rows article::before, .home-rows article::after,
+.home-rows article *::before, .home-rows article *::after { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; }
+.home-rows article { backdrop-filter: none !important; }
+
+/* Nocturne — the home rows are the field. Nothing behind them paints #0A0A0D or any
+   other panel, whatever the old card-grey pass wrote with !important. Boosted to win. */
+:root:root:root .home-rows > article,
+:root:root:root .home-rows > article * {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root:root:root .home-rows > article { border-top: 1px solid rgba(255, 255, 255, 0.10) !important; }

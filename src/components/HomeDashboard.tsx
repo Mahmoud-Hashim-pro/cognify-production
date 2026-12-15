@@ -236,7 +236,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   // Home-only gradient/glass variant (Esraa, Dec 2026). The panel is near-opaque
   // white so every character sits on a solid surface; only the wash behind the
   // page and the accent gradient carry colour.
-  const cardSurface = 'rf-card-glass';
+  const cardSurface = '';
   const titleColor = isDarkMode ? 'text-white' : 'text-[#0B1220]';
   // Light secondary darkened from #5A6B82 so it still clears 4.5:1 on the
   // strongest part of the page field (the violet bloom sits behind the greeting).
@@ -258,16 +258,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     // scroll-mt-24 so a jump to them never lands beneath the sticky header.
     <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
 
-      {/* Bare initial — the phone has no top bar; the letter stands alone. */}
-      <div className="flex justify-start">
-        <span className="text-[18px] leading-none" style={{ color: '#8B5CF6' }} aria-hidden="true">
-          {((profile.name || 'E').trim().charAt(0) || 'E').toUpperCase()}
-        </span>
-      </div>
-
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
-        <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-medium text-white/60">
+        <p className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.18em] font-medium text-white/60">
+          <svg width="13" height="18" viewBox="0 0 13 18" fill="none" aria-hidden="true" className="shrink-0">
+            <path d="M2 1.2h10M2 1.2v15.6M2 9h7.5M2 16.8h10" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="square" />
+          </svg>
           <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] shrink-0" aria-hidden="true" />
           <span>{todayLabel}</span>
         </p>
@@ -492,7 +488,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* ── D. ONE RECENT CONVERSATION ──────────────────────────────── */}
       <section aria-labelledby="home-last-chat-heading" className="space-y-3 scroll-mt-24">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/25 pb-2">
-          <h2 id="home-last-chat-heading" className="text-xl sm:text-2xl font-black tracking-tight text-white">
+          <h2 id="home-last-chat-heading" className="font-serif-ar text-[26px] leading-tight text-white">
             {t('Last conversation', 'آخر محادثة')}
           </h2>
           <p className="text-xs sm:text-sm font-semibold text-white">
@@ -539,7 +535,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </button>
           </div>
         ) : (
-          <div className={`p-4 sm:p-5 text-center space-y-2 ${cardSurface}`}>
+          <div className="py-6 text-center space-y-2">
             <Clock className={`w-5 h-5 mx-auto ${bodyColor}`} aria-hidden="true" />
             <h3 className={`text-sm font-bold ${titleColor}`}>
               {t('No conversations yet', 'لا توجد محادثات مسجلة بعد')}
