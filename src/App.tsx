@@ -1573,7 +1573,10 @@ export default function App() {
         {/* Mobile menu backdrop */}
         {isMobileMenuOpen && (
           <div
-            className="fixed inset-0 bg-black/25 z-40 backdrop-blur-sm lg:hidden"
+            /* The scrim follows the theme: a neutral grey veil over the light page, a
+               black wash over the dark one. A fixed black wash read as a navy haze
+               over the light field. */
+            className="fixed inset-0 bg-slate-500/25 dark:bg-black/50 z-40 backdrop-blur-sm lg:hidden"
             onClick={handleCloseMobileMenu}
           />
         )}

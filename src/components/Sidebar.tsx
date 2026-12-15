@@ -439,7 +439,7 @@ export default function Sidebar({
               setCurrentView('profile');
               window.location.hash = '#profile';
             }} 
-            className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 flex-1'} min-w-0 min-h-[48px] text-start group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-xl`} 
+            className={`rf-account-control flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 flex-1'} min-w-0 min-h-[48px] text-start group cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none rounded-xl`} 
             title={t('View Profile', 'الملف الشخصي وجواز الإتاحة')}
             aria-label={t('View Profile and Accommodation Passport', 'الملف الشخصي وجواز الإتاحة')}
           >
