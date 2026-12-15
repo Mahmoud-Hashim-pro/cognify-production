@@ -238,7 +238,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   // page and the accent gradient carry colour.
   const cardSurface = 'rf-card-glass';
   const titleColor = isDarkMode ? 'text-white' : 'text-[#0B1220]';
-  const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#5A6B82]';
+  // Light secondary darkened from #5A6B82 so it still clears 4.5:1 on the
+  // strongest part of the page field (the violet bloom sits behind the greeting).
+  const bodyColor = isDarkMode ? 'text-[#94A3B8]' : 'text-[#4A5A70]';
   const rowDivider = isDarkMode ? 'border-[#24476F]' : 'border-[#EDF2F8]';
   const accentText = isDarkMode ? 'text-[#7DD3FC]' : 'text-[#0284C7]';
   // Glyph ramp: white on #3B82F6..#8B5CF6 stays above the 3:1 icon floor.
@@ -253,12 +255,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     // 12px + safe area off the floor and is ~56px tall, so 96px (pb-24) let the last
     // card slide under it (Esraa, Dec 2026). The two section headings carry
     // scroll-mt-24 so a jump to them never lands beneath the sticky header.
-    <div className="relative max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
-      {/* Decorative gradient wash. No text sits on it: the cards are near-opaque
-          panels above it, and it never receives pointer events. */}
-      <div className="rf-wash" aria-hidden="true" />
-
-      <div className="relative space-y-7 sm:space-y-9">
+    <div className="max-w-6xl mx-auto pb-40 space-y-7 sm:space-y-9 text-start">
 
       {/* ── A. WELCOME ───────────────────────────────────────────────── */}
       <section aria-label={t('Personal welcome', 'الترحيب الشخصي')} className="space-y-2">
@@ -561,7 +558,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         )}
       </section>
-      </div>
     </div>
   );
 };

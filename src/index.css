@@ -1800,40 +1800,8 @@ textarea:not(.vision-ref *):focus {
   background-color: var(--rf-tg-selected) !important;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   HOME GRADIENT / GLASS VARIANT (Esraa, Dec 2026: «اه» to the blue-violet
-   gradient reference). HOME PAGE ONLY — every other screen keeps the plain
-   white and the Telegram dark palette.
-
-   Rules that keep it accessible:
-   - the gradient is a decorative wash BEHIND the content (aria-hidden,
-     pointer-events-none); no text ever sits on it directly;
-   - card panels are near-opaque white, so text always lands on a solid
-     surface: rgba(255,255,255,0.88) over the palest part of the wash still
-     resolves to about #FAFAFE, where #0B1220 body text is ~17:1;
-   - the accent gradient is only used on surfaces that carry white glyphs or a
-     white label, and both ramps are chosen to stay above 4.5:1 for the label
-     and 3:1 for the icons.
-   ═══════════════════════════════════════════════════════════════════════════ */
-.rf-wash {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 420px;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(120% 90% at 85% -10%, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 60%),
-    radial-gradient(110% 80% at 10% 0%, rgba(59, 130, 246, 0.20) 0%, rgba(59, 130, 246, 0) 62%),
-    linear-gradient(180deg, rgba(238, 242, 255, 0.85) 0%, rgba(248, 250, 252, 0) 100%);
-}
-
-.dark .rf-wash {
-  /* restrained: one low-opacity violet glow, the Telegram base is untouched */
-  background:
-    radial-gradient(120% 90% at 85% -10%, rgba(139, 92, 246, 0.16) 0%, rgba(139, 92, 246, 0) 62%),
-    radial-gradient(110% 80% at 10% 0%, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 64%);
-}
+/* Removed: the per-page .rf-wash layer. The field is app chrome on <body>
+   now (see ONE PAGE FIELD at the end of this file), so no screen paints its own. */
 
 .rf-card-glass {
   background-color: rgba(255, 255, 255, 0.88);
@@ -1864,4 +1832,81 @@ textarea:not(.vision-ref *):focus {
 .rf-accent-glyph {
   background-image: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
   color: #FFFFFF;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ONE PAGE FIELD FOR THE WHOLE APP (Esraa, Dec 2026: «المفروض يتبطق عليها كلها»)
+
+   The gradient is app chrome now, not a home-page decoration: it lives on the
+   document with background-attachment: fixed, so every screen — section
+   landings, tool screens, settings, vision, audio/documents — sits on the same
+   continuous field, and it can never end in a band because it is the viewport,
+   not the content.
+
+   Page-colour surfaces are made transparent so nothing paints its own page
+   background on top of the field. Cards and controls keep their own surfaces.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Solid fallback on the document; the gradient itself is the fixed layer below. */
+:root:not(.dark) body,
+:root:not(.dark) body:has(.app-navy) {
+  background-color: #F1F5F9 !important;
+  background-image: none !important;
+}
+
+.dark body,
+.dark body:has(.app-navy) {
+  background-color: #17212B !important;
+  background-image: none !important;
+}
+
+/* The page field: a fixed decorative layer, not a background on the document.
+   `background-attachment: fixed` is treated as `scroll` by iOS Safari and
+   detaches inside scroll containers, which is exactly the seam that could not be
+   checked. A fixed div behaves the same everywhere, never scrolls, and cannot
+   band at the fold because it is not attached to the content. z-index:-1 keeps
+   it behind every screen; it takes no pointer events and is hidden from AT. */
+.rf-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #F1F5F9;
+  background-image:
+    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 80%),
+    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.09) 0%, rgba(59, 130, 246, 0) 82%),
+    linear-gradient(180deg, #F0F3FB 0%, #F2F5FB 42%, #F1F5F9 76%, #F1F5F9 100%);
+}
+
+.dark .rf-field {
+  background-color: #17212B;
+  background-image:
+    radial-gradient(110% 55% at 88% 0%, rgba(139, 92, 246, 0.09) 0%, rgba(139, 92, 246, 0) 80%),
+    radial-gradient(100% 52% at 8% 4%, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0) 82%),
+    linear-gradient(180deg, #19222F 0%, #182230 44%, #17212B 74%, #17212B 100%);
+}
+
+/* Page-colour surfaces step aside so the field is what you see. */
+:root:not(.dark) #root,
+:root:not(.dark) .app-navy,
+:root:not(.dark) .bg-\[\#F1F5F9\] {
+  background-color: transparent !important;
+}
+
+.dark #root,
+.dark .app-navy,
+.dark .bg-\[\#17212B\],
+.dark .bg-\[\#0A2342\] {
+  background-color: transparent !important;
+}
+
+/* The old near-black blocks behind regions (greeting, panels) were page colour
+   in disguise; in dark they read as a black slab. They are the page, so they go. */
+.dark .app-navy .bg-slate-50,
+.dark .app-navy .bg-bg-main,
+.dark .app-navy .bg-slate-100,
+.dark .app-navy .bg-\[\#f1f5f9\],
+.dark .bg-\[\#0B0F14\],
+.dark .bg-\[\#0B131E\] {
+  background-color: transparent !important;
+  border-color: transparent !important;
 }
