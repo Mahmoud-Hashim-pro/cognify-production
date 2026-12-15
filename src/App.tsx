@@ -1537,8 +1537,11 @@ export default function App() {
         );
       case 'privacy_security':
       case 'privacy':
+        // Page surface: #F5F9FD, not the app's #F1F5F9 page colour - that one is made
+        // transparent so the field shows through, and this screen's own text is dark
+        // stone. So this screen paints its own page instead of sitting on the field.
         return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#17212B] text-stone-100' : 'bg-[#F1F5F9] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
+          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#17212B] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
             <header className="flex items-center gap-3 mb-6">
               <button
                 type="button"

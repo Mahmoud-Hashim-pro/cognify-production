@@ -80,7 +80,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
   };
 
   return (
-    <div className="w-full h-full overflow-y-auto custom-scrollbar p-4 md:p-8">
+    <div className="w-full h-full overflow-y-auto custom-scrollbar p-4 md:p-8 bg-[#F5F9FD] dark:bg-transparent">
       <div className="max-w-5xl mx-auto space-y-5 pb-24">
         {/* Header */}
         <div className="flex items-center gap-3">

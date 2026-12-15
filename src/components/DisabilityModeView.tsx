@@ -813,8 +813,14 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   const isAr = profile.language === 'Arabic' || profile.language === 'Egyptian Ammiya';
 
 
+  // The hub (the home page) is the one screen in the light theme whose page is the
+  // field: its root steps aside so the blue-violet gradient is what you see, and
+  // HomeDashboard draws its own page-level text in white on it. Every other tab and
+  // the section landings keep this screen's #F5F9FD page, so their dark text never
+  // lands on the gradient. In the dark theme the page is the field everywhere (the
+  // #0A2342 page colour is transparent there).
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-full w-full min-h-screen font-sans antialiased overflow-hidden selection:bg-[#1769AA]/40 selection:text-white transition-colors ${isDarkMode ? 'bg-[#F5F9FD] dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-slate-900'}`}>
+    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-full w-full min-h-screen font-sans antialiased overflow-hidden selection:bg-[#1769AA]/40 selection:text-white transition-colors ${isDarkMode ? 'bg-[#F5F9FD] dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC]' : `tool-light text-slate-900 ${activeTab === 'hub' && !selectedSectionLanding ? 'bg-transparent' : 'bg-[#F5F9FD]'}`}`}>
       
       {/* ── TOP HEADER (Suppressed when running inside App.tsx shell with onMenuClick) ── */}
       {!onMenuClick && (
