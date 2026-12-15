@@ -1635,8 +1635,11 @@ textarea:not(.vision-ref *):focus {
 :root {
   --rf-surface-page: #F5F9FD;
   --rf-surface-card: #FFFFFF;
-  --rf-surface-hairline: #E9EFF6;
-  --rf-surface-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.30);
+  /* Visible on BOTH the white card and the #F1F5F9 page: #E9EFF6 was 1.1:1
+     against the page and disappeared. Two-part shadow — a tight contact layer so
+     the edge registers at laptop size, plus a soft ambient layer for depth. */
+  --rf-surface-hairline: #D6E1EC;
+  --rf-surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 10px 24px -14px rgba(15, 23, 42, 0.22);
   --rf-radius-card: 24px;
   --rf-accent: #0284C7;
   --rf-accent-strong: #0369A1;

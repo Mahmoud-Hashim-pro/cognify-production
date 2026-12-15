@@ -196,7 +196,7 @@ export default function Sidebar({
       } max-w-[85vw] h-full shrink-0 ${
         isDarkMode 
           ? 'bg-[#0E2745] text-slate-200 border-[#1E2E44]' 
-          : 'bg-white text-slate-800 border-[#E7EEF6]'
+          : 'bg-white text-slate-800 border-[#D6E1EC]'
       } border-e backdrop-blur-2xl flex flex-col px-3 py-4 select-none transition-[width] duration-200`}
     >
       {/* ── Brand Logo Header & Mobile Close ── */}
