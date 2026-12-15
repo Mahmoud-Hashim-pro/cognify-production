@@ -71,7 +71,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
   };
 
   return (
-    <div className="w-full rounded-3xl bg-[#080409]/90 border border-[#4A1224]/60 p-6 backdrop-blur-xl shadow-2xl text-slate-100 font-sans space-y-5">
+    <div className="rf-field-page w-full rounded-3xl p-6 font-sans space-y-5 text-white">
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-[#4A1224]/50">
         <div className="flex items-center gap-2.5">
