@@ -807,7 +807,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* What actually happens to the recording */}
-              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-3">
+              <div className="text-xs text-[#94A3B8] flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {localize(
@@ -853,7 +853,7 @@ ${incomingMessageText}`;
 
               {/* The picked recording, played for real */}
               {voiceFile && (
-                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
+                <div className="pt-4 border-t border-[#24476F]/60 space-y-3">
                   <div>
                     <h4 className="text-sm font-bold text-[#F8FAFC] break-all">{voiceFile.name}</h4>
                     <p className="text-xs text-[#94A3B8]">
@@ -887,7 +887,7 @@ ${incomingMessageText}`;
 
               {/* Real transcript and summary */}
               {voiceTranscript && (
-                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-4">
+                <div className="pt-4 border-t border-[#24476F]/60 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
                     <div>
                       <h4 className="text-sm font-bold text-[#F8FAFC]">
@@ -993,7 +993,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* What leaves the device */}
-              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-3">
+              <div className="text-xs text-[#94A3B8] flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {localize(
@@ -1005,7 +1005,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* Image picker + real description */}
-              <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
+              <div className="pt-4 border-t border-[#24476F]/60 space-y-3">
                 <h4 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
@@ -1036,7 +1036,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* Reply Drafter */}
-              <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-4">
+              <div className="pt-4 border-t border-[#24476F]/60 space-y-4">
                 <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
                   <Send className="w-4 h-4 text-[#4B9FE1]" />
                   <span>{localize(profile.language, 'Draft a reply', 'صياغة رد')}</span>
