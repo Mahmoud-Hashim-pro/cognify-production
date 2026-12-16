@@ -1273,7 +1273,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {generatedDraft.fullDraftText}
                   </div>
                 ) : (
-                  <div className="p-8 rounded-xl bg-[#0A2342] border border-dashed border-[#24476F] text-center space-y-2">
+                  <div className="py-3 text-center space-y-2">
                     <Mail className="w-8 h-8 mx-auto text-[#4B9FE1]" aria-hidden="true" />
                     <p className="text-sm font-bold text-[#F8FAFC]">
                       {localize(profile.language, 'No draft yet', 'لا توجد مسودة بعد')}
