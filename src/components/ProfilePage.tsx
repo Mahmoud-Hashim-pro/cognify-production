@@ -523,7 +523,7 @@ export default function ProfilePage({
         <div className="grid grid-cols-2 gap-3">
           
           {/* Card 1: Academic Level */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+          <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
               <GraduationCap className="w-6 h-6" />
             </div>
@@ -538,7 +538,7 @@ export default function ProfilePage({
           </div>
 
           {/* Card 4: Study Sessions */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+          <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
               <Clock className="w-6 h-6" />
             </div>
@@ -682,7 +682,7 @@ export default function ProfilePage({
              ═════════════════════════════════════════════════════════════════ */}
           <div className="xl:col-span-4 space-y-6">
             
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center shadow-lg relative">
+            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center shadow-lg relative">
               
               {/* Circular Avatar with Monogram & Verified Badge */}
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
@@ -795,7 +795,7 @@ export default function ProfilePage({
           <div className="xl:col-span-8 space-y-6">
 
             {/* ── CARD 1: ACADEMIC PROGRESS ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-6 sm:p-8 shadow-lg">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
@@ -844,7 +844,7 @@ export default function ProfilePage({
             </div>
 
             {/* ── CARD 2: RECENT ACTIVITY ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-6 sm:p-8 shadow-lg">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
