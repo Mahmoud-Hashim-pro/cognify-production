@@ -520,6 +520,15 @@ export default function AccessibleMobilityWorkspaceView({
           <p className="flex-1 min-w-0 leading-relaxed font-semibold">
             {isAr ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
           </p>
+          {/* Visible again (Esraa, Dec 2026): the full safety rules lived only inside the removed "..." menu. */}
+          <button
+            type="button"
+            onClick={() => setShowSafetyModal(true)}
+            className="shrink-0 min-h-[36px] px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            <span>{localize(profile.language, 'Safety rules', 'تعليمات الأمان')}</span>
+          </button>
         </div>
       </aside>
 
@@ -565,7 +574,7 @@ export default function AccessibleMobilityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
         {activeTool === 'environment' && (
           <div className="p-4">
             <AdaptiveEnvironmentPanel

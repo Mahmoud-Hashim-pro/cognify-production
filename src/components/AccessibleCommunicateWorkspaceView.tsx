@@ -518,7 +518,7 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 space-y-4">
+      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
         {/* ═══════════════════════════════════════════════════════════════════ */}

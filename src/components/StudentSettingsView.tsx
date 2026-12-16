@@ -729,7 +729,7 @@ export default function StudentSettingsView({
       dir={isAr ? 'rtl' : 'ltr'}
       className="flex-1 w-full min-h-full bg-[#F5F9FD] dark:bg-[#0B0F14] text-slate-900 dark:text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
     >
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6 pb-6">
 
         {/* ── PAGE HEADER (Exact Match with Reference & Canonical Requirements) ── */}
         <div className="space-y-3 text-start">
@@ -766,19 +766,15 @@ export default function StudentSettingsView({
                 <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
               </span>
               <ToolSwitcherSlot />
-              <HeaderMenu
-                ariaLabel={localize(profile.language, 'More actions', 'المزيد')}
-                isDarkMode={isDarkMode}
-                items={[
-                  {
-                    key: 'reset',
-                    label: localize(profile.language, 'Reset All Defaults', 'استعادة الافتراضي'),
-                    icon: <RotateCcw className="w-4 h-4" />,
-                    danger: true,
-                    onSelect: () => setShowResetConfirm(true),
-                  },
-                ]}
-              />
+              {/* Visible again (Esraa, Dec 2026): Reset All Defaults lived only inside the removed "..." menu. */}
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm(true)}
+                className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-[#33404E] bg-white dark:bg-[#1A232E] text-xs font-bold text-slate-700 dark:text-[#A9C4DD] hover:border-[#1769AA] flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span className="max-sm:sr-only">{localize(profile.language, 'Reset All Defaults', 'استعادة الافتراضي')}</span>
+              </button>
             </div>
           </div>
 

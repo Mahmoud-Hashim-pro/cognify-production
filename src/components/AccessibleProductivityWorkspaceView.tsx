@@ -832,7 +832,7 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}

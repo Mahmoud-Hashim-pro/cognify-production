@@ -2020,7 +2020,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto w-full space-y-3 sm:space-y-4">
+      <div className="max-w-6xl mx-auto w-full space-y-3 sm:space-y-4 pb-6">
         {/* ── TOP ACCESSIBILITY & PREFERENCES TOOLBAR ── */}
         <div className="flex items-center justify-between gap-2 bg-[#082344]/80 p-1.5 rounded-2xl border border-[#07558A]/80 backdrop-blur-md">
           {onNavigateBack ? (

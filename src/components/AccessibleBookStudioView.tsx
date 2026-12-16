@@ -510,6 +510,18 @@ export default function AccessibleBookStudioView({
                 : []),
             ]}
           />
+          {/* Visible again (Esraa, Dec 2026): the saved-documents archive lived only inside the removed "..." menu. */}
+          <button
+            type="button"
+            onClick={() => setShowHistoryModal(true)}
+            aria-label={isArLocale ? 'أرشيف الكتب المحفوظة' : L('Saved documents')}
+            className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-[#4B9FE1]' : 'bg-stone-100 border-stone-200 text-[#1769AA]'
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span className="max-sm:sr-only">{isArLocale ? 'الأرشيف' : L('Archive')}</span>
+          </button>
         </div>
       </header>
 
@@ -560,7 +572,7 @@ export default function AccessibleBookStudioView({
           <span>{stats.questionsCount} {isArLocale ? 'سؤال مكتشف' : L('questions')}</span>
         </div>
       </nav>
-        <div className="p-3 sm:p-4 lg:p-5">
+        <div className="p-3 sm:p-4 lg:p-5 pb-6">
         <div className="max-w-5xl mx-auto space-y-4">
 
           {/* ═════════════════════════════════════════════════════════════════
