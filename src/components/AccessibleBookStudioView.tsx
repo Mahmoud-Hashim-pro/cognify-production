@@ -425,7 +425,7 @@ export default function AccessibleBookStudioView({
       <header
         className={`px-4 py-2.5 sm:px-6 sm:py-3 border-b backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 z-20 transition-colors duration-300 ${
           isDarkMode
-            ? 'border-stone-800 bg-rafiqi-bg-dark/95 text-white'
+            ? 'border-stone-800 bg-[#0E2745]/95 text-white'
             : 'border-stone-200/90 bg-white/95 text-stone-900 shadow-sm'
         }`}
       >
@@ -513,6 +513,9 @@ export default function AccessibleBookStudioView({
         </div>
       </header>
 
+
+      {/* ── MAIN WORKSPACE CONTENT ── */}
+      <main className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
@@ -520,7 +523,7 @@ export default function AccessibleBookStudioView({
           isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-stone-100 border-stone-200'
         }`}
       >
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full py-1">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full min-w-0 py-1">
           {[
             { step: 1 as const, labelAr: '1. المصدر والمحتوى', labelEn: '1. Content & Source', icon: FileUp },
             { step: 2 as const, labelAr: '2. القالب والتنسيق', labelEn: '2. Template & Layout', icon: Settings2 },
@@ -544,7 +547,7 @@ export default function AccessibleBookStudioView({
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{isArLocale ? item.labelAr : L(item.labelEn)}</span>
+                <span className="min-w-0 break-words">{isArLocale ? item.labelAr : L(item.labelEn)}</span>
               </button>
             );
           })}
@@ -557,10 +560,8 @@ export default function AccessibleBookStudioView({
           <span>{stats.questionsCount} {isArLocale ? 'سؤال مكتشف' : L('questions')}</span>
         </div>
       </nav>
-
-      {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-3 sm:p-4 lg:p-5">
-        <div className="max-w-5xl mx-auto space-y-4 pb-24">
+        <div className="p-3 sm:p-4 lg:p-5">
+        <div className="max-w-5xl mx-auto space-y-4">
 
           {/* ═════════════════════════════════════════════════════════════════
               STEP 1: INPUT, IMPORT & EDUCATIONAL METADATA
@@ -1425,6 +1426,7 @@ export default function AccessibleBookStudioView({
             );
           })()}
 
+        </div>
         </div>
       </main>
 

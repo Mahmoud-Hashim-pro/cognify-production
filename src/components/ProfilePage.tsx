@@ -430,7 +430,7 @@ export default function ProfilePage({
         <div className="absolute top-1/2 -right-32 w-[520px] h-[520px] bg-[#1769B0]/10 rounded-full blur-[140px]" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-6 pb-20">
+      <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ── TOP ACTION BAR (Exact Reference Match) ── */}
         <div className="flex flex-row items-center justify-between gap-2">

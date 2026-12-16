@@ -299,7 +299,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div 
-      className="max-w-6xl mx-auto space-y-4 pb-24 text-start select-none"
+      className="max-w-6xl mx-auto space-y-4 text-start select-none"
       aria-label={t('Rafiqi Home Dashboard', 'لوحة التحكم الرئيسية لرفيقي')}
     >
       {/* ── A. COMPACT WELCOME AREA (Replaces Oversized Hero) ── */}

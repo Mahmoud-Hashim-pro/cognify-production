@@ -1600,7 +1600,7 @@ export default function AudioDocumentIntelligenceView({
       </nav>
 
       {/* Main Content Viewport */}
-      <main className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4">
+      <main className="flex-1 p-3 sm:p-4 max-w-6xl mx-auto w-full space-y-4">
 
         {/* ═══════════════════════════════════════════════════════════════
             SUBPHASE 6.1: LECTURE INTELLIGENCE

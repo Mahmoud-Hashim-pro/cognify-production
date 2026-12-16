@@ -3,7 +3,6 @@ import { scoreFeature } from '../lib/featureSearch';
 import { 
   Menu, 
   Search, 
-  Bell, 
   Sun, 
   Moon, 
   User, 
@@ -11,8 +10,6 @@ import {
   ChevronDown, 
   Home, 
   ChevronRight,
-  ShieldCheck, 
-  Sparkles,
   X,
   Volume2,
   CheckCircle2,
@@ -58,7 +55,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   const t = (en: string, ar: string) => (isAr ? ar : L(en));
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSectionsOpen, setIsSectionsOpen] = useState(false);
   const sectionsRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -131,7 +127,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   }, []);
   
   const profileMenuRef = useRef<HTMLDivElement>(null);
-  const notificationsRef = useRef<HTMLDivElement>(null);
 
   // Close dropdowns on outside click or escape
   useEffect(() => {
@@ -142,15 +137,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       if (sectionsRef.current && !sectionsRef.current.contains(e.target as Node)) {
         setIsSectionsOpen(false);
       }
-      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
-        setIsNotificationsOpen(false);
-      }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSectionsOpen(false);
         setIsProfileMenuOpen(false);
-        setIsNotificationsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -260,30 +251,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     const pair = labels[mode];
     return pair ? t(pair[0], pair[1]) : mode;
   })();
-
-  // Functional Notifications (Never fake: reads authentic system state)
-  const functionalNotifications = useMemo(() => {
-    const list: Array<{ id: string; title: string; desc: string; icon: any; type: string }> = [];
-    if (profile.accessibilityMode && profile.accessibilityMode !== 'None') {
-      list.push({
-        id: 'a11y_active',
-        title: t('Accessibility Passport Active', 'جواز التيسير مفعّل'),
-        desc: t('Visual, speech, and contrast preferences applied.', 'تم تطبيق تفضيلات العرض والنطق والتباين.'),
-        icon: ShieldCheck,
-        type: 'info',
-      });
-    }
-    if (!profile.onboardingComplete) {
-      list.push({
-        id: 'onboarding_pending',
-        title: t('Complete your setup', 'أكمل إعداد حسابك'),
-        desc: t('Finish the accessibility setup so Rafiqi adapts to you.', 'أكمل إعداد إمكانية الوصول عشان رفيقي يتظبط على احتياجك.'),
-        icon: Sparkles,
-        type: 'info',
-      });
-    }
-    return list;
-  }, [profile.accessibilityMode, profile.onboardingComplete, isAr]);
 
   const handleLanguageChange = (newLang: string) => {
     setProfile({ ...profile, language: newLang as any });
@@ -506,23 +473,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
       {/* ── RIGHT ZONE: LANGUAGE, THEME, NOTIFICATIONS & PROFILE MENU ── */}
       <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
-        {/* Phone: search icon opens the search box */}
-        <button
-          type="button"
-          onClick={() => {
-            const next = !mobileSearchOpen;
-            setMobileSearchOpen(next);
-            if (next) setTimeout(() => searchInputRef.current?.focus(), 50);
-          }}
-          data-testid="header-search-toggle"
-          aria-expanded={mobileSearchOpen}
-          aria-label={t('Search tools', 'ابحث عن أداة')}
-          className={`md:hidden min-h-[44px] min-w-[44px] rounded-full border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-            isDarkMode ? 'border-[#24476F] text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-800 hover:bg-slate-100'
-          }`}
-        >
-          <Search className="w-5 h-5" aria-hidden="true" />
-        </button>
+        {/* Removed (Esraa, Dec 2026): the header search button was taken out of the DOM.
+            The search field is still on the home dashboard. */}
 
         {/* Removed (Esraa, Dec 2026): the header eye was a fifth door to the vision camera and
             collided with the floating accessibility-panel eye. The camera stays reachable from the
@@ -579,64 +531,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           className="shadow-xs"
         />
 
-        {/* Functional Notifications Dropdown */}
-        <div className="relative" ref={notificationsRef}>
-          <button
-            type="button"
-            onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-            aria-expanded={isNotificationsOpen}
-            aria-haspopup="true"
-            aria-label={t('Functional notifications', 'التنبيهات والإشعارات الوظيفية')}
-            className={`p-2 min-h-[44px] min-w-[44px] rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] text-slate-300 hover:text-white hover:bg-slate-800' 
-                : 'border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100'
-            } flex items-center justify-center relative cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-          >
-            <Bell className="w-4 h-4" aria-hidden="true" />
-            {functionalNotifications.length > 0 && (
-              <span className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#1769AA] ring-2 ring-white dark:ring-[#0E2745]" />
-            )}
-          </button>
-
-          {isNotificationsOpen && (
-            <div 
-              role="region"
-              aria-label={t('Notifications panel', 'لوحة الإشعارات')}
-              className={`absolute end-0 mt-2 w-72 sm:w-80 rounded-2xl border ${
-                isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-200 text-slate-900'
-              } shadow-xl p-3 z-50 text-start space-y-2.5 animate-in fade-in duration-150`}
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-[#24476F]">
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  {t('Functional Notifications', 'الإشعارات والتنبيهات')}
-                </span>
-                <span className="text-xs text-slate-500 font-mono">
-                  {functionalNotifications.length > 0
-                    ? `${functionalNotifications.length} ${t('active', 'نشط')}`
-                    : t('none', 'لا يوجد')}
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                {functionalNotifications.length === 0 && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-3">
-                    {t('No notifications right now.', 'مفيش إشعارات دلوقتي.')}
-                  </p>
-                )}
-                {functionalNotifications.map((notif) => (
-                  <div key={notif.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0E2745] border border-slate-200 dark:border-[#24476F] flex items-start gap-2.5">
-                    <notif.icon className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1] shrink-0 mt-0.5" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold leading-tight">{notif.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{notif.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Removed (Esraa, Dec 2026): the notifications bell and its panel were taken out of the DOM. */}
 
         {/* User Profile Menu Dropdown */}
         <div className="relative" ref={profileMenuRef}>
@@ -646,19 +541,20 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className={`flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl border ${
+            className={`flex items-center gap-2 p-1.5 min-h-[48px] min-w-[44px] justify-center rounded-xl sm:border ${
               isDarkMode 
-                ? 'border-[#24476F] bg-[#112C4F] hover:bg-slate-800' 
-                : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+                ? 'sm:border-[#24476F] sm:bg-[#112C4F] sm:hover:bg-slate-800' 
+                : 'sm:border-slate-200 sm:bg-slate-50 sm:hover:bg-slate-100'
             } cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
           >
-            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#0D4778] to-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
-              {profile.photoURL ? (
-                <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-xl" />
-              ) : (
-                userInitial
-              )}
-            </div>
+            {profile.photoURL ? (
+              <img src={profile.photoURL} alt="" className="w-7 h-7 rounded-xl object-cover shrink-0" />
+            ) : (
+              /* No frame around the initial (Esraa, Dec 2026): the letter sits straight on the header. */
+              <span className="w-7 h-7 flex items-center justify-center shrink-0 text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">
+                {userInitial}
+              </span>
+            )}
             <span className="text-xs font-bold hidden sm:inline max-w-[100px] truncate text-slate-800 dark:text-slate-200">
               {profile.name || profile.email?.split('@')[0] || 'User'}
             </span>
