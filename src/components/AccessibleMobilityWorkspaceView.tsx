@@ -54,6 +54,8 @@ import MobilityCameraTool from './MobilityCameraTool';
 import { AdaptiveEnvironmentPanel } from './AdaptiveEnvironmentPanel';
 import {
   getMobilitySafetyAdvisory,
+  MOBILITY_SAFETY_ONELINE_AR,
+  MOBILITY_SAFETY_ONELINE_EN,
   MOBILITY_SAFETY_DISCLAIMER_AR,
   MOBILITY_SAFETY_DISCLAIMER_EN,
   analyzePlaceEnvironment,
@@ -518,7 +520,7 @@ export default function AccessibleMobilityWorkspaceView({
           {/* Safety text is shown in full, never clamped: a truncated warning reads
               as a broken banner and a safety advisory must not look optional. */}
           <p className="flex-1 min-w-0 leading-relaxed font-semibold">
-            {isAr ? MOBILITY_SAFETY_DISCLAIMER_AR : L(MOBILITY_SAFETY_DISCLAIMER_EN)}
+            {isAr ? MOBILITY_SAFETY_ONELINE_AR : L(MOBILITY_SAFETY_ONELINE_EN)}
           </p>
           {/* Visible again (Esraa, Dec 2026): the full safety rules lived only inside the removed "..." menu. */}
           <button
@@ -527,7 +529,7 @@ export default function AccessibleMobilityWorkspaceView({
             className="shrink-0 min-h-[36px] px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
-            <span>{localize(profile.language, 'Safety rules', 'تعليمات الأمان')}</span>
+            <span className="max-sm:sr-only">{localize(profile.language, 'Safety rules', 'تعليمات الأمان')}</span>
           </button>
         </div>
       </aside>

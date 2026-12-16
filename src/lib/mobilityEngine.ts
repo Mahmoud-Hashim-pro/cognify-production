@@ -25,6 +25,10 @@ import { L } from './translations';
 export const MOBILITY_SAFETY_DISCLAIMER_AR =
   'تنبيه أمان جوهري: ميزات استكشاف الأماكن والمساعدة الحركية في رفيقي هي أدوات إرشادية مساعدة وليست نظام ملاحة موثوق لتفادي العوائق. رفيقي لا يضمن تجنب العوائق ولا يحل محل العصا البيضاء، كلب المرشد أو كلب الإرشاد، تدريب التوجه والحركة، أو المساعدة البشرية الموثوقة. لا تعتمد على التطبيق بمفرده في عبور الشوارع أو البيئات الخطرة، فالأوصاف البصرية ونظام GPS قد لا تكون دقيقة في كافة الأوقات ولا يمكن ضمان خلو المسار.';
 
+// One-line banner version (Esraa, Dec 2026): the full advisory above stays for the details modal.
+export const MOBILITY_SAFETY_ONELINE_AR = 'إرشادية فقط، وليست بديلًا عن المساعدة البشرية.';
+export const MOBILITY_SAFETY_ONELINE_EN = 'Advisory only, not a substitute for human assistance.';
+
 export const MOBILITY_SAFETY_DISCLAIMER_EN =
   'Essential Safety Advisory: Move & Explore features in Rafiqi are assistive informational aids and NOT a guaranteed mobility or obstacle-avoidance system. Rafiqi DOES NOT replace a white cane, guide dog, professional orientation and mobility training, or trusted human assistance. Never rely on the app alone to cross streets or navigate hazardous environments; camera AI and GPS telemetry may be inaccurate or interrupted and path clearance cannot be guaranteed.';
 
