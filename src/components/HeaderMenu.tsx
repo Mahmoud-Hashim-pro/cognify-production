@@ -46,6 +46,8 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
   }, [open]);
 
   if (items.length === 0) return null;
+  // The "..." trigger was removed app-wide (Esraa, Dec 2026). Only labeled menus render.
+  if (!label) return null;
   const dark = isDarkMode;
   return (
     <div ref={ref} className="relative shrink-0" data-testid={testId}>

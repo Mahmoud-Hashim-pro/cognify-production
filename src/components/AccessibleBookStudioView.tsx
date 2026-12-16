@@ -417,7 +417,7 @@ export default function AccessibleBookStudioView({
   return (
     <div
       dir={metadata.language === 'ar' || metadata.language === 'mixed' ? 'rtl' : 'ltr'}
-      className={`flex-1 flex flex-col h-full overflow-hidden tool-blue transition-colors duration-300 ${
+      className={`flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar tool-blue transition-colors duration-300 ${
         isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-rafiqi-bg-light text-stone-900'
       }`}
     >
@@ -515,7 +515,7 @@ export default function AccessibleBookStudioView({
 
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+      <main className="flex-1">
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
