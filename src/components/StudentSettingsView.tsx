@@ -1,5 +1,7 @@
 import { localize, isArabicLocale, L } from '../lib/translations';
 import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
+import { PrivacySecurityCenter } from './PrivacySecurityCenter';
+import SupportCenter from './SupportCenter';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getDescriptionDetail, setDescriptionDetail, type DescriptionDetail } from '../lib/descriptionDetail';
 import { UserProfile, AccessibilityPassport, LanguagePreference, PedagogyStyle } from '../types';
@@ -65,7 +67,7 @@ import {
 // Esraa (Dec 2026): 8 tabs consolidated to 4 - العام والنظام (general+shortcuts+offline),
 // الصوت والنطق, القراءة وسجلها (descriptions+history), الخصوصية (memory; the standalone
 // privacy center stays the single privacy destination). Old ids accepted via initialTab mapping.
-export type SettingsTabId = 'general' | 'voice' | 'reading' | 'privacy';
+export type SettingsTabId = 'general' | 'voice' | 'reading' | 'privacy' | 'privacy_center' | 'support';
 
 export interface StudentSettingsViewProps {
   profile: UserProfile;
@@ -717,6 +719,8 @@ export default function StudentSettingsView({
     { id: 'voice', labelAr: 'الصوت والنطق', labelEn: 'Voice & Speech', icon: Volume2 },
     { id: 'reading', labelAr: 'القراءة وسجلها', labelEn: 'Reading & History', icon: BookOpen },
     { id: 'privacy', labelAr: 'الخصوصية', labelEn: 'Privacy', icon: ShieldCheck },
+    { id: 'privacy_center', labelAr: 'الخصوصية والأمان', labelEn: 'Privacy & Security', icon: Lock },
+    { id: 'support', labelAr: 'الدعم والمساعدة', labelEn: 'Support', icon: MessageSquare },
   ];
 
   // These controls must reach the whole app, not just the preview button.
@@ -1735,6 +1739,21 @@ export default function StudentSettingsView({
         {/* ═════════════════════════════════════════════════════════════════
             TAB 6: ASSISTANT MEMORY & PRIVACY (الذاكرة والخصوصية)
            ═════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'privacy_center' && (
+          <section aria-label={localize(profile.language, 'Privacy & Security Center', 'مركز الخصوصية والأمان')} className="space-y-4">
+            <PrivacySecurityCenter
+              currentStudent={profile.studentState}
+              isArabic={isAr}
+            />
+          </section>
+        )}
+
+        {activeTab === 'support' && (
+          <section aria-label={localize(profile.language, 'Support & Assistance', 'الدعم والمساعدة')} className="space-y-4">
+            <SupportCenter profile={profile} />
+          </section>
+        )}
+
         {activeTab === 'privacy' && (
           <div 
             id="panel-privacy" 

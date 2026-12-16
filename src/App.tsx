@@ -1412,36 +1412,6 @@ export default function App() {
             toggleTheme={toggleTheme}
           />
         );
-      case 'privacy_security':
-      case 'privacy':
-        return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
-            <header className="flex items-center gap-3 mb-6">
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-              >
-                <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
-              </button>
-              <button 
-                type="button"
-                onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-                aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-            </header>
-            <PrivacySecurityCenter
-              currentStudent={activeProfile.studentState}
-              isArabic={isArabicLocale(activeProfile.language)}
-            />
-          </div>
-        );
       case 'admin':
         return (
           <DisabilityModeView
@@ -1465,9 +1435,10 @@ export default function App() {
             toggleTheme={toggleTheme}
           />
         );
-      case 'support':
-        return <SupportCenter profile={activeProfile} onMenuClick={handleOpenMobileMenu} onNavigateBack={handleBack} />;
 
+      case 'privacy_security':
+      case 'privacy':
+      case 'support':
       case 'settings':
         return (
           <DisabilityModeView
@@ -1481,7 +1452,13 @@ export default function App() {
             onStreamingUpdate={(text) => setCurrentAIResponse(text)}
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
-            initialSettingsTab={(window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any}
+            initialSettingsTab={
+              (currentView === 'support'
+                ? 'support'
+                : currentView === 'privacy_security' || currentView === 'privacy'
+                  ? 'privacy_center'
+                  : (window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1]) as any
+            }
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;
               if (newTab === 'progress') {

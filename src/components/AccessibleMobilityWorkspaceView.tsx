@@ -526,7 +526,9 @@ export default function AccessibleMobilityWorkspaceView({
           <button
             type="button"
             onClick={() => setShowSafetyModal(true)}
-            className="shrink-0 min-h-[36px] px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+            aria-label={localize(profile.language, 'Open safety rules', 'افتح تعليمات الأمان')}
+            title={localize(profile.language, 'Safety rules', 'تعليمات الأمان')}
+            className="shrink-0 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2342]"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             <span className="max-sm:sr-only">{localize(profile.language, 'Safety rules', 'تعليمات الأمان')}</span>
