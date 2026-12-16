@@ -173,6 +173,15 @@ export default function AccessibleMobilityWorkspaceView({
     setIsSpeaking(false);
   }, []);
 
+  // Read-aloud stayed reachable after the "..." menu was removed (Esraa, Dec 2026).
+  const readAloud = useCallback(() => {
+    const textToRead =
+      activeTool === 'gps_nav'
+        ? (userCoords ? (isAr ? `إحداثياتك الحالية محددة بدقة ${gpsAccuracyMeters} متراً.` : L(`Your location is set to within ${gpsAccuracyMeters} meters.`)) : (isAr ? 'فعّل زر تحديد الموقع.' : L('Turn on the locate button.')))
+        : (camText || (isAr ? 'لسه مفيش نتيجة. اختار صورة.' : L('No result yet. Choose a photo.')));
+    speakText(textToRead);
+  }, [activeTool, userCoords, gpsAccuracyMeters, camText, isAr, speakText]);
+
   // ─────────────────────────────────────────────────────────────────────────────
   // GPS HANDLER
   // ─────────────────────────────────────────────────────────────────────────────
@@ -470,6 +479,16 @@ export default function AccessibleMobilityWorkspaceView({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => (isSpeaking ? stopSpeaking() : readAloud())}
+            aria-label={isSpeaking ? localize(profile.language, 'Stop reading aloud', 'إيقاف النطق الصوتي') : localize(profile.language, 'Read this page aloud', 'قراءة الصفحة بصوت واضح')}
+            className={`min-h-[44px] min-w-[44px] rounded-xl border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+              isSpeaking ? 'bg-rose-500/20 border-rose-500/40 text-rose-300' : 'bg-[#112C4F] border-[#24476F] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#1769AA]'
+            }`}
+          >
+            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
           <ToolSwitcherSlot />
           <HeaderMenu
             ariaLabel={localize(profile.language, 'More actions', 'المزيد')}

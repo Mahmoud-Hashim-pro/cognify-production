@@ -682,10 +682,10 @@ export default function ProfilePage({
              ═════════════════════════════════════════════════════════════════ */}
           <div className="xl:col-span-4 space-y-6">
             
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 flex flex-col items-center text-center shadow-lg relative">
+            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-5 sm:p-6 flex flex-col items-center text-center shadow-lg relative">
               
               {/* Circular Avatar with Monogram & Verified Badge */}
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
                 {profile.photoURL ? (
                   <img 
                     src={profile.photoURL} 
@@ -694,7 +694,7 @@ export default function ProfilePage({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="text-2xl sm:text-3xl font-black text-white tracking-wider">
+                  <span className="text-xl sm:text-2xl font-black text-white tracking-wider">
                     {monogram}
                   </span>
                 )}

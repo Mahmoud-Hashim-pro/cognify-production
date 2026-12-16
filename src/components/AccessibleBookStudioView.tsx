@@ -510,6 +510,20 @@ export default function AccessibleBookStudioView({
                 : []),
             ]}
           />
+          {/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
+          {rawSourceHistory.length > 0 && (
+            <button
+              type="button"
+              onClick={handleRevertToOriginal}
+              aria-label={isArLocale ? 'تراجع عن التنسيق واسترجاع النص الأصلي' : L('Undo formatting and restore the original text')}
+              className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-stone-200' : 'bg-stone-100 border-stone-200 text-stone-700'
+              }`}
+            >
+              <Undo2 className="w-4 h-4" />
+              <span className="max-sm:sr-only">{isArLocale ? 'تراجع' : L('Undo')}</span>
+            </button>
+          )}
           {/* Visible again (Esraa, Dec 2026): the saved-documents archive lived only inside the removed "..." menu. */}
           <button
             type="button"

@@ -494,6 +494,25 @@ export default function AccessibleProductivityWorkspaceView({
     setIsSpeaking(false);
   }, []);
 
+  // Read-aloud stayed reachable after the "..." menu was removed (Esraa, Dec 2026): same text as before.
+  const readAloud = useCallback(() => {
+    const currentText =
+      activeTool === 'voice_doc'
+        ? exportDocumentToPlainText(voiceDoc)
+        : activeTool === 'writing_assistant'
+        ? (generatedDraft ? generatedDraft.fullDraftText : (isAr ? 'لا توجد مسودة بعد. املأ النموذج واضغط توليد المسودة.' : L('No draft yet. Fill the form and press generate.')))
+        : activeTool === 'powerpoint_creator'
+        ? `الشريحة ${currentSlideIndex + 1}: ${presentationModel.slides[currentSlideIndex]?.title}. ${presentationModel.slides[currentSlideIndex]?.bulletPoints.join('. ')}`
+        : activeTool === 'excel_assistant'
+        ? generateSpreadsheetSummary(spreadsheetModel).summaryTextAr
+        : activeTool === 'chart_describer'
+        ? chartAnalysis.fullAccessibleDescriptionAr
+        : activeTool === 'attendance'
+        ? 'متتبع الحضور والغياب: أضف موادك وسجل حضورك وغيابك لتعرف نسبتك والغيابات المتبقية قبل الحرمان.'
+        : selectedFormTemplate.descriptionAr;
+    speakText(currentText);
+  }, [activeTool, voiceDoc, generatedDraft, currentSlideIndex, presentationModel, spreadsheetModel, chartAnalysis, selectedFormTemplate, isAr, speakText]);
+
   const handleCopy = (text: string, key: string, labelAr: string, labelEn: string) => {
     navigator.clipboard?.writeText(text);
     setCopiedKey(key);
@@ -747,6 +766,17 @@ export default function AccessibleProductivityWorkspaceView({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => (isSpeaking ? stopSpeaking() : readAloud())}
+            aria-label={isSpeaking ? localize(profile.language, 'Stop reading aloud', 'إيقاف النطق الصوتي') : localize(profile.language, 'Read this workspace aloud', 'قراءة مساحة العمل بصوت واضح')}
+            title={isSpeaking ? localize(profile.language, 'Stop', 'إيقاف') : localize(profile.language, 'Read aloud', 'قراءة صوتية')}
+            className={`min-h-[44px] min-w-[44px] rounded-xl border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+              isSpeaking ? 'bg-rose-500/20 border-rose-500/40 text-rose-300' : 'bg-[#112C4F] border-[#24476F] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#1769AA]'
+            }`}
+          >
+            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
           <ToolSwitcherSlot />
           <HeaderMenu
             ariaLabel={localize(profile.language, 'More actions', 'المزيد')}

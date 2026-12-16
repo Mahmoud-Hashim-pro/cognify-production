@@ -118,7 +118,9 @@ export async function runPhase3AppShellAndHomeVerification(): Promise<{
   assert(globalHeaderCode.includes('ThemeSelector') || (globalHeaderCode.includes('toggleTheme') && globalHeaderCode.includes('isDarkMode')), 'GlobalHeader must integrate theme selection');
 
   // Real Notifications (Never fake)
-  assert(globalHeaderCode.includes('notifications') && globalHeaderCode.includes('Bell'), 'GlobalHeader must provide functional notifications dropdown');
+  // Updated (Esraa, Dec 2026): the notifications bell was removed from the header on request,
+  // so the guard is now inverted: the header must NOT bring it back.
+  assert(!globalHeaderCode.includes('Bell') && !globalHeaderCode.includes('isNotificationsOpen'), 'GlobalHeader must not reintroduce the notifications bell (removed on request)');
   assert(!globalHeaderCode.includes('fake_notification') && !globalHeaderCode.includes('mock_alert_unverified'), 'GlobalHeader notifications must not contain fabricated data');
 
   // User Profile Menu
