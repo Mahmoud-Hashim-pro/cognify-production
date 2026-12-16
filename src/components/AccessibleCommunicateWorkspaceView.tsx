@@ -377,7 +377,7 @@ ${incomingMessageText}`;
       {/* ── HEADER ── */}
       <header
         role="banner"
-        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
+        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#0D2542] backdrop-blur-md border-b border-[#1769AA]/30 shadow-md"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
@@ -540,7 +540,7 @@ ${incomingMessageText}`;
               </p>
               </ClampedNotice>
             </div>
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
@@ -667,7 +667,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'handwriting' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <FileText className="w-6 h-6" />
@@ -696,7 +696,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'form_reader' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <CheckCircle2 className="w-6 h-6" />
@@ -787,7 +787,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'voice_notes' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <Volume2 className="w-6 h-6" />
@@ -973,7 +973,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'social_assistant' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <ImageIcon className="w-6 h-6" />
@@ -1126,7 +1126,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'payment_guidance' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="p-6 rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <Banknote className="w-6 h-6" />
@@ -1230,7 +1230,7 @@ ${incomingMessageText}`;
           aria-label={localize(profile.language, 'Communication Privacy & Safety Principles', 'مبادئ أمان وخصوصية التواصل')}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
         >
-          <div className="max-w-lg w-full rounded-3xl bg-[#112C4F] border border-[#24476F] p-6 space-y-5 text-start shadow-2xl">
+          <div className="max-w-lg w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm p-6 space-y-5 text-start shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                 <ShieldCheck className="w-6 h-6" />

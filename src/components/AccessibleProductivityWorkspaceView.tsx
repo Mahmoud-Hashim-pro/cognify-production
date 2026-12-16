@@ -719,7 +719,7 @@ export default function AccessibleProductivityWorkspaceView({
       {/* ── HEADER & NAVIGATION ── */}
       <header
         role="banner"
-        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
+        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#0D2542] backdrop-blur-md border-b border-[#1769AA]/30 shadow-md"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
