@@ -3745,12 +3745,12 @@ Examine what is visible in front of the camera right now with utmost precision:
               )}
             </div>
           ) : (
-            <div className="p-8 sm:p-12 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#082344]/50 dark:border-dashed dark:border-[#07558A] space-y-2">
-              <Eye className="w-8 h-8 text-[#1769AA] mx-auto opacity-75" />
-              <h3 className="text-sm sm:text-base font-bold text-[#F5F8FF]">
+            <div className="py-3 text-center space-y-1.5">
+              <Eye className="w-7 h-7 text-[#4B9FE1] mx-auto opacity-80" />
+              <h3 className="text-sm font-bold text-[#F5F8FF]">
                 {t('No scene analyzed yet', 'لم يتم إجراء أي تحليل بعد')}
               </h3>
-              <p className="text-xs text-[#B9CDE3] max-w-md mx-auto leading-relaxed">
+              <p className="text-xs text-[#94A3B8] max-w-sm mx-auto leading-relaxed">
                 {t(
                   'Point your camera and click "What is in front of me now?" or upload a photo to receive an instant voice description.',
                   'وجّه الكاميرا واضغط على زر «ماذا أمامي الآن؟» أو ارفع صورة لتحليل المشهد وسماع الوصف الصوتي الفوري.'
@@ -3880,7 +3880,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center rounded-2xl bg-white border border-slate-300 shadow-sm dark:bg-[#0A2342]/50 dark:border-dashed dark:border-[#07558A] space-y-1">
+            <div className="py-3 text-center space-y-1">
               <p className="text-xs text-[#B9CDE3]">
                 {memorySearchQuery
                   ? t('No memories match your search filter.', 'لا توجد عناصر مطابقة لبحثك.')
