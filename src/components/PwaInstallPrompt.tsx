@@ -129,11 +129,11 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
       role="alert"
       aria-live="polite"
       aria-label={L('Install Rafiqi Application', 'تثبيت تطبيق رفيقي')}
-      className="fixed bottom-24 start-4 end-4 sm:start-auto sm:end-6 max-w-md z-50 bg-[#0D2542] border border-[#24476F]/50 shadow-2xl rounded-3xl p-5 backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-5"
+      className="mx-[16px] mt-[16px] flex items-start gap-3 rounded-2xl border border-[#24476F] bg-[#112C4F] px-4 py-3"
     >
       <div className="flex items-start gap-3.5">
-        <div className="p-3 bg-[#1769AA]/15 text-sky-400 rounded-2xl shrink-0 mt-0.5 border border-sky-400/20">
-          <Smartphone className="w-6 h-6" />
+        <div className="p-1.5 bg-[#1769AA]/15 text-sky-400 rounded-xl shrink-0 mt-0.5 border border-sky-400/20">
+          <Smartphone className="w-4 h-4" />
         </div>
 
         <div className="flex-1 text-start">

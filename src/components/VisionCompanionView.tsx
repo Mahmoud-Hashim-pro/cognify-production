@@ -2023,21 +2023,9 @@ Examine what is visible in front of the camera right now with utmost precision:
       <div className="max-w-6xl mx-auto w-full space-y-3 sm:space-y-4 pb-6">
         {/* ── TOP ACCESSIBILITY & PREFERENCES TOOLBAR ── */}
         <div className="flex items-center justify-between gap-2 bg-[#082344]/80 p-1.5 rounded-2xl border border-[#07558A]/80 backdrop-blur-md">
-          {onNavigateBack ? (
-            <button
-              type="button"
-              onClick={onNavigateBack}
-              data-testid="vision-navigate-back-btn"
-              aria-label={t('Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية', 'Retour au tableau de bord')}
-              title={t('Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية', 'Retour au tableau de bord')}
-              className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[#082344] hover:bg-[#0D2542] border border-[#07558A] hover:border-[#1769AA]/60 text-[#B9CDE3] hover:text-white transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-            >
-              <ArrowLeft className="w-4 h-4 rtl:rotate-180 text-[#1769AA]" />
-              <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع', 'Retour')}</span>
-            </button>
-          ) : (
-            <div />
-          )}
+          {/* The back chevron lives in the top bar only (Esraa, 17 Dec): the in-page
+              copy squeezed the page title down to "المساعد…". */}
+
 
           <span className="flex-1 min-w-0 truncate page-title text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</span>
           <div className="relative flex items-center gap-2">
@@ -2090,7 +2078,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 role="group"
                 aria-label={t('Vision settings', 'إعدادات الرؤية')}
                 onKeyDown={(e) => { if (e.key === 'Escape') setShowSettingsMenu(false); }}
-                className="absolute end-0 top-full mt-2 z-30 w-[min(92vw,22rem)] p-3 rounded-2xl bg-[#082344] border border-[#07558A] shadow-2xl flex flex-col gap-3 text-start"
+                className="absolute end-0 top-full mt-2 z-30 w-[min(92vw,22rem)] p-3 card flex flex-col gap-3 text-start"
               >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#B9CDE3]">{t('Mode', 'الوضع')}</span>
@@ -2253,7 +2241,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <span>{t('Simple 3-Step Assistive Guide', 'دليل الخطوات الثلاث السريع للرؤية')}</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
+              <div className="flex items-start gap-3 p-3.5 card-row bg-[#0A2342]/85">
                 <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   1
                 </span>
@@ -2261,7 +2249,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   {t('Point your camera toward what you want to identify or read.', 'وجّه كاميرا جهازك نحو ما تريد معرفته أو قراءته.')}
                 </p>
               </div>
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
+              <div className="flex items-start gap-3 p-3.5 card-row bg-[#0A2342]/85">
                 <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   2
                 </span>
@@ -2269,7 +2257,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   {t('Press the large button below (or press V on your keyboard).', 'اضغط على الزر الكبير في المنتصف (أو اضغط حرف V بلوحة المفاتيح).')}
                 </p>
               </div>
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#0A2342]/85 border border-[#07558A]/60">
+              <div className="flex items-start gap-3 p-3.5 card-row bg-[#0A2342]/85">
                 <span className="w-7 h-7 rounded-xl bg-[#1769AA] text-white font-black text-xs flex items-center justify-center shrink-0">
                   3
                 </span>
@@ -2435,7 +2423,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="visual-companion-hud"
           aria-label={t('Visual Workspace Controls & Status', 'حالة وتحكم الرفيق البصري')}
-          className="p-2 rounded-2xl bg-[#082344] border border-[#07558A] shadow-lg flex flex-row items-center justify-between gap-2"
+          className="p-2 card flex flex-row items-center justify-between gap-2"
         >
           {/* Status Indicators */}
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -2545,7 +2533,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="visual-safety-notice"
           aria-label={t(L('Safety Notice'), 'تنبيه السلامة والأمان')}
-          className="hidden p-3.5 sm:p-4 rounded-2xl bg-[#092747] border border-sky-400/70 text-sky-200 text-xs flex items-start gap-3"
+          className="hidden p-3.5 sm:p-4 card border-sky-400/70 text-sky-200 text-xs flex items-start gap-3"
         >
           <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed opacity-90">
@@ -2953,7 +2941,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         </section>
 
         {/* ── Accessible Safety Notice Banner ── */}
-        <div className="rounded-2xl bg-[#092747]/90 border border-[#07558A] p-2 sm:p-3 flex flex-row items-center justify-between gap-2 text-xs text-[#B9CDE3]">
+        <div className="card p-2 sm:p-3 flex flex-row items-center justify-between gap-2 text-xs text-[#B9CDE3]">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-3" aria-hidden="true" />
             <ClampedNotice isAr={companionLang === 'ar'}>
@@ -3169,7 +3157,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             <div className="space-y-4">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 {/* Thumbnail */}
-                <div className="w-full sm:w-44 h-28 sm:h-32 rounded-2xl overflow-hidden border border-[#07558A] bg-[#082344] shrink-0 relative flex items-center justify-center">
+                <div className="w-full sm:w-44 h-28 sm:h-32 card overflow-hidden shrink-0 relative flex items-center justify-center">
                   {lastSnapshot ? (
                     <img
                       src={lastSnapshot}
@@ -3278,7 +3266,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
               {/* Raw OCR Text Review Box (For OCR Tool) */}
               {activeTool === 'read' && lastDescription && (
-                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#07558A] space-y-2.5">
+                <div className="p-4 card space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-bold text-[#1769AA]">
                       <FileText className="w-4 h-4" />

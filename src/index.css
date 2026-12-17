@@ -1311,7 +1311,7 @@ html.high-contrast button:focus-visible {
 :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/60, :root:not(.dark) .tool-auto .border-rafiqi-border-dark\/50 { border-color: #BFD3E6 !important; }
 :root:not(.dark) .tool-auto .text-slate-300 { color: #334155 !important; }
 .dark .app-navy .bg-rafiqi-bg-dark { background-color: #0B0F14; }
-.dark .app-navy .bg-rafiqi-surface-dark { background-color: #1A232E; }
+.dark .app-navy .bg-rafiqi-surface-dark { background-color: #112C4F; }
 
 /* --- Light theme: the navy surfaces used across the accessible suites -------
    Those cards hard-code navy hexes, so in Light they stayed dark while their
@@ -1664,3 +1664,13 @@ body { line-height: 1.5; }
 .text-xs { font-size: 12px; line-height: 20px; }
 .text-sm { font-size: 14px; line-height: 22px; }
 .text-base { font-size: 16px; line-height: 24px; }
+
+/* Button and tile labels are never below 14px (rule 28). The chips that ride
+   inside a button (text-xs) come up with it, which is what the audit asked for. */
+button .text-xs,
+button.text-xs,
+a.text-xs,
+[role="button"].text-xs {
+  font-size: 14px;
+  line-height: 20px;
+}

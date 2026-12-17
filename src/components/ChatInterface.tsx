@@ -1532,14 +1532,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               <img
                 src={attSrc(previewFile)}
                 alt={previewFile.name}
-                className="max-w-full max-h-[85vh] object-contain shadow-2xl rounded-2xl border border-[#24476F] bg-[#17355C]"
+                className="max-w-full max-h-[85vh] object-contain shadow-2xl card"
               />
             ) : previewFile.type.startsWith('video/') ? (
               <video
                 src={attSrc(previewFile)}
                 controls
                 autoPlay
-                className="max-w-full max-h-[85vh] shadow-2xl rounded-2xl border border-[#24476F] bg-[#17355C]"
+                className="max-w-full max-h-[85vh] shadow-2xl card"
               />
             ) : (previewFile.type === 'application/pdf' || previewFile.name.toLowerCase().endsWith('.pdf')) && previewFile.data ? (
               <div className="w-full max-w-4xl h-[84vh] flex flex-col bg-[#112C4F] border border-[#24476F] rounded-2xl overflow-hidden shadow-2xl">
@@ -1777,7 +1777,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
                       <div className="flex flex-col items-center justify-center text-center py-4 sm:py-8 space-y-4 w-full animate-fadeIn select-none">
                         {/* Calm Bot Avatar */}
-                        <div className="w-14 h-14 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center text-[#4B9FE1] shadow-lg">
+                        <div className="w-14 h-14 card flex items-center justify-center text-[#4B9FE1] shadow-lg">
                           <Bot className="w-7 h-7 text-[#4B9FE1]" />
                         </div>
 
@@ -1963,7 +1963,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           ) : (
                             <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
                               {/* Assistant Message Bubble */}
-                              <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
+                              <div className="p-5 sm:p-6 card text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
                                 <MarkdownMessage 
                                   content={m.id === 'decrypt_error'
                                     ? localize(
@@ -2114,7 +2114,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {isLoading && (
                       <div className="space-y-3 w-full animate-fadeIn">
                         {streamingText ? (
-                          <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
+                          <div className="p-5 sm:p-6 card text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
                             <MarkdownMessage content={streamingText} />
                           </div>
                         ) : (

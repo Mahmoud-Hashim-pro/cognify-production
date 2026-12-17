@@ -1530,7 +1530,6 @@ export default function App() {
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
 
-        <PwaInstallPrompt language={profile?.language} />
         <ReadAloudSelection language={profile?.language} />
 
         {/* Mobile menu backdrop */}
@@ -1637,6 +1636,10 @@ export default function App() {
             setProfile={setProfile}
             onLogout={handleLogout}
           />
+
+          {/* The install banner sits in the page flow under the title bar (Esraa, 17 Dec):
+              it used to float over the tool cards and cover them until dismissed. */}
+          <PwaInstallPrompt language={profile?.language} />
 
           {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
