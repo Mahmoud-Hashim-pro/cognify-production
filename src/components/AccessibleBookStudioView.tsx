@@ -428,25 +428,20 @@ export default function AccessibleBookStudioView({
               type="button"
               onClick={handleRevertToOriginal}
               aria-label={isArLocale ? 'تراجع عن التنسيق وإلغاء التغييرات واسترجاع النص الأصلي' : L('Undo formatting, cancel the changes and restore the original text')}
-              className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-stone-200' : 'bg-stone-100 border-stone-200 text-stone-700'
-              }`}
+              className="w-10 h-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+            
             >
               <Undo2 className="w-4 h-4" />
-              <span className="max-sm:sr-only">{isArLocale ? 'تراجع' : L('Undo')}</span>
-            </button>
+                          </button>
           )}
           {/* Visible again (Esraa, Dec 2026): the saved-documents archive lived only inside the removed "..." menu. */}
           <button
             type="button"
             onClick={() => setShowHistoryModal(true)}
             aria-label={isArLocale ? 'أرشيف الكتب المحفوظة' : L('Saved documents')}
-            className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-              isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-[#4B9FE1]' : 'bg-stone-100 border-stone-200 text-[#1769AA]'
-            }`}
+            className="w-10 h-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
             <History className="w-4 h-4" />
-            <span className="max-sm:sr-only">{isArLocale ? 'الأرشيف' : L('Archive')}</span>
           </button>
       </div>
 
@@ -504,7 +499,7 @@ export default function AccessibleBookStudioView({
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-[16px] py-[16px] sm:p-[16px] lg:p-[20px]">
-        <div className="max-w-5xl mx-auto space-y-4 pb-24">
+        <div className="max-w-5xl mx-auto space-y-4">
 
           {/* ═════════════════════════════════════════════════════════════════
               STEP 1: INPUT, IMPORT & EDUCATIONAL METADATA

@@ -339,8 +339,14 @@ export async function runPhase12PersonalizeTests(): Promise<{ passed: number; fa
 
   // 8. Her palette reaches the screen (Esraa, 17 Dec 2026: the charcoal remap was removed,
   // so التخصيص now renders the page/card/border hexes she chose, not #1A232E / #33404E).
-  const usesHerPalette = settingsCode.includes('#0A2342') && settingsCode.includes('#112C4F') && settingsCode.includes('#24476F');
-  assert(usesHerPalette, 'Design System & Regression', 'StudentSettingsView renders her palette (#0A2342, #112C4F, #24476F)');
+  // Dec 17: the page is the shared .rf-field-page field (no page hex of its own), so
+  // the invariant is her card hexes present and no charcoal surfaces anywhere.
+  const usesHerPalette =
+    settingsCode.includes('#112C4F') &&
+    settingsCode.includes('#24476F') &&
+    !settingsCode.includes('#1A232E') &&
+    !settingsCode.includes('#33404E');
+  assert(usesHerPalette, 'Design System & Regression', 'StudentSettingsView renders her card palette (#112C4F, #24476F) and no charcoal (#1A232E, #33404E)');
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;

@@ -1836,7 +1836,7 @@ export default function StudentSettingsView({
                   </button>
                 )}
                 {historyUndo && (
-                  <div role="status" aria-live="polite" className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#33404E] bg-slate-50 dark:bg-[#1A232E]">
+                  <div role="status" aria-live="polite" className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#112C4F]">
                     <span className="text-xs font-semibold text-slate-800 dark:text-[#F4F7FB]">
                       {localize(profile.language, 'Reading history cleared', 'تم مسح سجل القراءة')}
                     </span>

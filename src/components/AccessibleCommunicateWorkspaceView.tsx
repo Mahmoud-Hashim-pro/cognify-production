@@ -462,10 +462,10 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-2 p-3.5 text-center rounded-3xl border-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-2 p-3.5 text-center rounded-[24px] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
-                  ? 'bg-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)] border-[#1769AA]'
-                  : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
+                  ? 'bg-[#1769AA] text-white'
+                  : 'bg-[#112C4F] text-[#F8FAFC]'
               }`}
             >
               <span className="relative shrink-0">

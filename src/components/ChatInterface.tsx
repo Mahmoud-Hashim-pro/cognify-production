@@ -2319,7 +2319,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+              <div ref={composerDockRef} className="shrink-0 px-[12px] pt-[8px] pb-[env(safe-area-inset-bottom,0px)] bg-[#112C4F]" data-testid="chat-composer-dock">
                 <div className="w-full space-y-1.5">
 
                   {/* Selected Files Preview Chips */}
@@ -2621,7 +2621,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             // the view pinned to the newest message when it already was.
                             const wasPinned = !!sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight < 40;
                             el.style.height = 'auto';
-                            const next = Math.min(el.scrollHeight, 112);
+                            const next = Math.min(el.scrollHeight, 120);
                             el.style.height = next + 'px';
                             el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
                             if (wasPinned && sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
@@ -2642,7 +2642,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onClick={toggleListening}
                           aria-label={isListening ? localize(profile.language, "Stop voice input", "إيقاف الإدخال الصوتي") : localize(profile.language, "Start voice input", "بدء الإدخال الصوتي")}
                           title={isListening ? "Listening... (Tap to stop)" : "Tap to Speak (Voice Input)"}
-                          className={`order-3 w-11 h-11 min-w-[44px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                          className={`order-3 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
                             isListening 
                               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
                               : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
@@ -2690,7 +2690,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             onClick={() => { stopRef.current = true; abortRef.current?.abort(); }}
                             title={localize(profile.language, "Stop generating", "إيقاف التوليد")}
                             aria-label={localize(profile.language, "Stop generating", "إيقاف التوليد")}
-                            className="order-5 ms-auto w-11 h-11 min-w-[44px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Square className="w-3.5 h-3.5 fill-current" />
                           </button>
@@ -2699,7 +2699,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             type="submit"
                             disabled={!input.trim() && selectedFiles.length === 0}
                             aria-label={localize(profile.language, "Send message", "إرسال")}
-                            className="order-5 ms-auto w-11 h-11 min-w-[44px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Send className="w-4 h-4" />
                           </button>

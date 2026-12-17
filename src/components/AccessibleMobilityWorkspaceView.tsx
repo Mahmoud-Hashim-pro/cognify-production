@@ -569,7 +569,7 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── SUB-NAV: 7 ACCESSIBLE MOBILITY TABS ── */}
       <nav
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
-        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
+        className="px-[16px] pt-[16px] pb-0"
       >
         {/* Tool cards: uniform size, numbered, with a short description (Esraa: كل الكروت تبقى زي بعضها، مفيش صغير وكبير) */}
         <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
@@ -588,10 +588,10 @@ export default function AccessibleMobilityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
+                className={`relative min-w-0 w-full h-full p-3.5 rounded-[24px] text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
                   isActive
-                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
-                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
+                    ? 'bg-[#1769AA] text-white'
+                    : 'bg-[#112C4F] text-[#F8FAFC]'
                 }`}
               >
                 <span className="relative shrink-0">

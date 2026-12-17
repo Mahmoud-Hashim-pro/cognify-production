@@ -1777,7 +1777,7 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(56px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}
