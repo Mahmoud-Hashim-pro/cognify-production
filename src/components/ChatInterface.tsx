@@ -1708,7 +1708,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar"
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
-          <header className="bg-white dark:bg-[#0A2342] border-b border-slate-200 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] h-12 px-3 sm:px-6 flex justify-between items-center z-10 shrink-0 transition-colors">
+          <header className="bg-[#0D2542] border-b border-[#1769AA]/30 text-[#F8FAFC] min-h-[48px] px-3 sm:px-6 py-2 flex justify-between items-center z-10 shrink-0 transition-colors">
             <div className="flex items-center gap-3">
               {/* Back to Hub Button */}
               <button
@@ -1725,13 +1725,9 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               {/* AI Tutor Title & Short Description */}
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-2">
-                  <Bot className="w-4 h-4 text-[#4B9FE1] shrink-0" />
                   <h1 className="font-bold text-sm sm:text-base text-[#F8FAFC] leading-none truncate">
                     {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
                   </h1>
-                  <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#0D4778] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
-                    Rafiqi
-                  </span>
                 </div>
                 <p className="text-xs text-[#64748B] hidden sm:block truncate mt-0.5">
                   {localize(profile.language, 'Calm, adaptive study copilot', 'رفيق دراسي ذكي ومخصص وبدون مشتتات')}
@@ -1742,19 +1738,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
             {/* Header Right Actions */}
             <div className="flex items-center gap-2">
               <ToolSwitcherSlot />
-              {/* Search Toggle */}
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className={`p-2 rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
-                  isSearchOpen ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]' : 'bg-[#112C4F] border-[#24476F] text-[#64748B] hover:text-[#F8FAFC]'
-                }`}
-                aria-label={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
-                title={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
-              >
-                <Search className="w-4 h-4" />
-              </button>
-
               {/* Bookmarks Toggle */}
               <button
                 type="button"
@@ -2006,7 +1989,13 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               {/* Assistant Message Bubble */}
                               <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-sm text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
                                 <MarkdownMessage 
-                                  content={m.content} 
+                                  content={m.id === 'decrypt_error'
+                                    ? localize(
+                                        profile.language,
+                                        'Message history was encrypted in another session or on a different device. You can sync your device vault recovery key in Settings to view this conversation.',
+                                        'سجل المحادثة ده متشفّر من جلسة تانية أو من جهاز تاني. تقدر تزامن مفتاح استرجاع الخزنة بتاعتك من الإعدادات عشان تشوف المحادثة دي.'
+                                      )
+                                    : m.content} 
                                   fontScale={fontScale}
                                   language={profile.language}
                                   onPrerequisiteClick={(prereqId) => {
@@ -2047,7 +2036,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                               {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
                               {m.id !== 'welcome' && (
-                              <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                              <div className="flex items-center gap-1.5 flex-nowrap pt-1">
                                 {/* Listen (icon only): audio stays one tap away on every answer */}
                                 {'speechSynthesis' in window && (
                                   <button
@@ -2075,7 +2064,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                 <button
                                   type="button"
                                   onClick={() => handleReactToMessage(m.id, 'up')}
-                                  className={`text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                  className={`w-8 h-8 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                     m.reaction === 'up'
                                       ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
                                       : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
@@ -2083,12 +2072,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   title={localize(profile.language, 'Helpful', 'مفيد')}
                                 >
                                   <ThumbsUp className="w-3 h-3" />
-                                  <span>{localize(profile.language, 'Helpful', 'مفيد')}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleReactToMessage(m.id, 'down')}
-                                  className={`text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                  className={`w-8 h-8 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                     m.reaction === 'down'
                                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
                                       : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
@@ -2096,7 +2084,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   title={localize(profile.language, 'Unhelpful', 'غير مفيد')}
                                 >
                                   <ThumbsDown className="w-3 h-3" />
-                                  <span>{localize(profile.language, 'Unhelpful', 'غير مفيد')}</span>
                                 </button>
                                 <button
                                   type="button"
@@ -2105,25 +2092,23 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                       () => toast.success(localize(profile.language, 'Copied', 'تم النسخ'))
                                     );
                                   }}
-                                  className="text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="w-8 h-8 rounded-xl border transition-colors flex items-center justify-center text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                   title={localize(profile.language, 'Copy answer', 'نسخ الإجابة')}
                                 >
                                   <Copy className="w-3 h-3" />
-                                  <span>{localize(profile.language, 'Copy', 'نسخ')}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleSimplify(m)}
-                                  className="text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#4B9FE1] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="w-8 h-8 rounded-xl border transition-colors flex items-center justify-center text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#4B9FE1] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                   title={localize(profile.language, 'Explain this in simpler terms (ELI5)', 'شرح مبسط بدون أي تعقيد')}
                                 >
                                   <Zap className="w-3 h-3 text-[#4B9FE1]" />
-                                  <span>{localize(profile.language, 'Simplify', 'بسّط')}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleToggleBookmark(m)}
-                                  className={`text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                  className={`w-8 h-8 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                     bookmarkedInsights.some((b) => b.messageId === m.id)
                                       ? 'bg-[#1769AA]/20 text-[#4B9FE1] border-[#1769AA]'
                                       : 'text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#4B9FE1] hover:border-[#1769AA]'
@@ -2131,16 +2116,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   title={localize(profile.language, 'Pin to saved insights', 'تثبيت في بنك الأفكار')}
                                 >
                                   <Bookmark className={`w-3 h-3 ${bookmarkedInsights.some((b) => b.messageId === m.id) ? 'fill-current text-[#4B9FE1]' : ''}`} />
-                                  <span>{localize(profile.language, 'Pin', 'تثبيت')}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleCompareAI(m)}
                                   disabled={comparingId === m.id}
-                                  className="text-[11px] font-bold px-2 py-1 rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] disabled:opacity-50"
+                                  className="w-8 h-8 rounded-xl border transition-colors flex items-center justify-center text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] disabled:opacity-50"
                                 >
                                   <Scale className="w-3 h-3" />
-                                  <span>{comparingId === m.id ? localize(profile.language, 'Reviewing…', 'جاري المراجعة…') : localize(profile.language, 'Second opinion', 'رأي تاني')}</span>
                                 </button>
                               </div>
                               )}
@@ -2460,7 +2443,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="order-1 basis-full w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-3 py-3 outline-none resize-none min-h-[48px] max-h-[3.25rem] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="order-1 flex-1 min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-2 outline-none resize-none min-h-[40px] max-h-[3.25rem] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}

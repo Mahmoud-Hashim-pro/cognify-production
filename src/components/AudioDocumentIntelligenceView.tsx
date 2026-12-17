@@ -3181,9 +3181,12 @@ export default function AudioDocumentIntelligenceView({
                   className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#0A2342] border border-[#24476F] text-white text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-[#1769AA]"
                 />
 
-                <div className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/40 text-lg tracking-widest text-[#93FFD8] select-all font-mono">
-                  {brailleOutput || '⠀'}
-                </div>
+                {/* Only rendered once there is real output (Esraa, Dec 2026): no empty box, no second surface. */}
+                {brailleOutput ? (
+                  <div className="text-lg tracking-widest text-[#93FFD8] select-all font-mono">
+                    {brailleOutput}
+                  </div>
+                ) : null}
 
                 <p className="text-xs text-[#94A3B8]">
                   {isAr
