@@ -1577,7 +1577,7 @@ export default function AudioDocumentIntelligenceView({
                 announce(isAr ? tab.labelAr : L(tab.labelEn));
               }}
               title={isAr ? tab.labelAr : L(tab.labelEn)}
-              className={`min-w-0 min-h-[48px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-normal sm:shrink-0 sm:whitespace-nowrap cursor-pointer focus:ring-2 focus:ring-[#1769AA] border-2 ${
+              className={`min-w-0 min-h-[48px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-snug sm:shrink-0 sm:whitespace-nowrap cursor-pointer focus:ring-2 focus:ring-[#1769AA] border-2 ${
                 isSelected
                   ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
                   : 'bg-white text-slate-900 border-slate-300 shadow-sm hover:bg-slate-100 dark:bg-transparent dark:text-[#94A3B8] dark:border-[#24476F] dark:hover:text-white dark:hover:bg-[#24476F]'
@@ -1591,7 +1591,7 @@ export default function AudioDocumentIntelligenceView({
       </nav>
 
       {/* Main Content Viewport */}
-      <main className="flex-1 px-4 py-4 sm:p-4 max-w-6xl mx-auto w-full space-y-4 pb-6">
+      <main className="flex-1 p-3 sm:p-4 max-w-6xl mx-auto w-full space-y-4 pb-6">
 
         {/* ═══════════════════════════════════════════════════════════════
             SUBPHASE 6.1: LECTURE INTELLIGENCE
@@ -1692,7 +1692,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={startTranscription}
                       disabled={isTranscribing}
-                      className="px-4 py-2 rounded-xl bg-[#16845B] hover:bg-[#16845B]/80 text-white font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#16845B] hover:bg-[#16845B]/80 text-white font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                     >
                       {isTranscribing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                       <span>{isTranscribing ? (isAr ? 'جارٍ التفريغ...' : L('Transcribing...')) : (isAr ? 'بدء التفريغ الصوتي' : L('Start Transcription'))}</span>
@@ -1819,7 +1819,7 @@ export default function AudioDocumentIntelligenceView({
                     </h3>
 
                     {/* Speed Controls */}
-                    <div data-testid="audio-playback-controls" className="flex items-center gap-2 text-xs font-bold">
+                    <div data-testid="audio-playback-controls" className="flex items-center gap-1.5 text-xs font-bold">
                       <span className="text-[#94A3B8] text-xs">{isAr ? 'السرعة:' : L('Speed:')}</span>
                       {[0.75, 1.0, 1.25, 1.5, 2.0].map((rate) => (
                         <button
@@ -1887,7 +1887,7 @@ export default function AudioDocumentIntelligenceView({
                         >
                           <div className="flex items-center justify-between gap-2 mb-1.5 border-b border-white/5 pb-1">
                             <span className="font-bold text-[#4B9FE1]">[{seg.timestamp}]</span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleReplaySegment(idx)}
@@ -1966,7 +1966,7 @@ export default function AudioDocumentIntelligenceView({
                       <Sparkles className="w-4 h-4 text-[#4B9FE1]" />
                       <span>{isAr ? 'الملخص الدراسي الذكي الموثق' : L('Smart Grounded Study Summary')}</span>
                     </h3>
-                    <div className="flex items-center gap-2 p-1 rounded-xl bg-[#0A2342] border border-[#1769AA]/40 text-xs font-bold w-fit" role="group" aria-label={isAr ? 'لغة الملخص' : L('Summary language')}>
+                    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0A2342] border border-[#1769AA]/40 text-xs font-bold w-fit" role="group" aria-label={isAr ? 'لغة الملخص' : L('Summary language')}>
                       {([
                         { id: 'ar' as const, label: 'عربي' },
                         { id: 'en' as const, label: 'EN' },
@@ -1989,7 +1989,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={handleGenerateSummary}
                       disabled={isGeneratingSummary}
-                      className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {isGeneratingSummary ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                       <span>{isAr ? 'توليد الملخص' : L('Generate Summary')}</span>
@@ -1998,7 +1998,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       data-testid="lecture-export-docx-btn"
                       onClick={handleExportLectureDocx}
-                      className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#0D2542] hover:bg-[#1769AA]/40 border border-[#1769AA]/60 text-white text-sm font-bold flex items-center gap-2 cursor-pointer"
+                      className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#0D2542] hover:bg-[#1769AA]/40 border border-[#1769AA]/60 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>{isAr ? 'تنزيل المحاضرة كملف Word' : L('Download lecture as Word')}</span>
@@ -2037,7 +2037,7 @@ export default function AudioDocumentIntelligenceView({
                       {lectureSummary.datesAndNumbers && lectureSummary.datesAndNumbers.length > 0 && (
                         <div className="space-y-1">
                           <span className="font-bold text-white block">{isAr ? 'التواريخ والأرقام والإحصائيات:' : L('Dates, Numbers & Metrics:')}</span>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-1.5">
                             {lectureSummary.datesAndNumbers.map((num, i) => (
                               <span key={i} className="px-2 py-0.5 rounded-xl bg-[#0D2542] border border-[#1769AA]/40 text-[#4B9FE1] font-mono">
                                 {num}
@@ -2095,7 +2095,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={handleAskLecture}
                       disabled={isAskingLecture || !lectureQuestion.trim()}
-                      className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                     >
                       {isAskingLecture ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                     </button>
@@ -2181,7 +2181,7 @@ export default function AudioDocumentIntelligenceView({
                     onClick={runPdfOcr}
                     disabled={pdfOcrStatus === 'running'}
                     data-testid="pdf-ocr-run"
-                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                    className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
                   >
                     <FileText className="w-4 h-4" />
                     <span>
@@ -2269,7 +2269,7 @@ export default function AudioDocumentIntelligenceView({
                       <button
                         type="button"
                         onClick={stopLocalOcr}
-                        className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white text-sm font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
+                        className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-slate-400"
                       >
                         {isAr ? 'إيقاف' : L('Stop')}
                       </button>
@@ -2414,7 +2414,7 @@ export default function AudioDocumentIntelligenceView({
                       type="button"
                       onClick={pauseOrStopAudio}
                       aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
-                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer flex items-center gap-2 font-bold"
+                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer flex items-center gap-1.5 font-bold"
                       title={isAr ? 'إيقاف' : L('Stop')}
                     >
                       <VolumeX className="w-4 h-4" />
@@ -2555,7 +2555,7 @@ export default function AudioDocumentIntelligenceView({
                             type="button"
                             onClick={runPdfOcr}
                             disabled={pdfOcrStatus === 'running'}
-                            className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
+                            className="min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] disabled:opacity-60"
                           >
                             <FileText className="w-4 h-4" />
                             <span>
@@ -2746,7 +2746,7 @@ export default function AudioDocumentIntelligenceView({
                   type="button"
                   onClick={handleGenerateQuiz}
                   disabled={isGeneratingQuiz}
-                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isGeneratingQuiz ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   <span>{isAr ? 'توليد اختبار' : L('Generate Quiz')}</span>
@@ -2918,7 +2918,7 @@ export default function AudioDocumentIntelligenceView({
                   type="button"
                   onClick={handleGenerateStudyNotes}
                   disabled={isGeneratingNotes}
-                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isGeneratingNotes ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   <span>{isAr ? 'توليد مذكرة دراسية' : L('Generate Study Notes')}</span>
@@ -3006,7 +3006,7 @@ export default function AudioDocumentIntelligenceView({
                       <Grid className="w-5 h-5" aria-hidden="true" />
                     </span>
                   </span>
-                  <h2 id="table-reader-title" className="text-sm font-bold text-white min-w-0 leading-normal text-center">
+                  <h2 id="table-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ الجداول الميسر خلية بخلية' : L('Accessible Cell-by-Cell Table Reader')}</span>
                   </h2>
                 </div>
@@ -3089,7 +3089,7 @@ export default function AudioDocumentIntelligenceView({
                       <Calculator className="w-5 h-5" aria-hidden="true" />
                     </span>
                   </span>
-                  <h2 id="math-reader-title" className="text-sm font-bold text-white min-w-0 leading-normal text-center">
+                  <h2 id="math-reader-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                     <span>{isAr ? 'قارئ المعادلات الرياضية اللفظي' : L('Accessible Math Equation Verbalizer')}</span>
                   </h2>
                 </div>
@@ -3133,7 +3133,7 @@ export default function AudioDocumentIntelligenceView({
                     <BookMarked className="w-5 h-5" aria-hidden="true" />
                   </span>
                 </span>
-                <h2 id="braille-title" className="text-sm font-bold text-white min-w-0 leading-normal text-center">
+                <h2 id="braille-title" className="text-sm font-bold text-white min-w-0 leading-snug text-center">
                   <span>{isAr ? 'التوافق مع أجهزة برايل الإلكترونية' : L('Refreshable Braille Display Compatibility')}</span>
                 </h2>
               </div>
@@ -3150,7 +3150,7 @@ export default function AudioDocumentIntelligenceView({
                     URL.revokeObjectURL(url);
                     toast.success(isAr ? 'تم تنزيل ملف برايل' : L('Braille file downloaded'));
                   }}
-                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="w-full min-h-[48px] px-3 py-1.5 justify-center rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{isAr ? 'تنزيل ملف .BRF' : L('Download .BRF')}</span>
