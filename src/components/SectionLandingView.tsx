@@ -479,7 +479,7 @@ export default function SectionLandingView({
             </p>
 
             {/* Detailed Purpose */}
-            <p className={`hidden text-xs leading-relaxed max-w-2xl line-clamp-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
+            <p className={`hidden text-xs leading-relaxed max-w-2xl ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`}>
               {isAr ? section.detailedPurposeAr : L(section.detailedPurposeEn)}
             </p>
           </div>
@@ -512,7 +512,7 @@ export default function SectionLandingView({
                   <div className="text-xs font-medium text-blue-200 uppercase tracking-wider">
                     {isAr ? 'الميزة الأساسية' : L('Primary Quick Start')}
                   </div>
-                  <div className="text-sm font-bold line-clamp-2 break-words">
+                  <div className="text-sm font-bold break-words">
                     {isAr ? primaryFeature.titleAr : L(primaryFeature.titleEn)}
                   </div>
                 </div>
@@ -551,7 +551,7 @@ export default function SectionLandingView({
             <h2 className="text-xs sm:text-sm font-bold">
               {isAr ? 'المساعد البصري الذكي: توجيه فوري للمشهد بدون هلوسة' : L('AI Visual Companion: Real-Time Hallucination-Free Vision')}
             </h2>
-            <p className="text-xs leading-normal opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90">
               {isAr
                 ? 'يعتمد النظام على تحليل الإطارات الحية للكاميرا بنظام ساعة الاتجاهات لتحديد العوائق والمقتنيات بدقة وأمانة، مع الاعتراف الفوري عند عدم وضوح الرؤية.'
                 : L('Operates on live camera frame analysis with directional clock coordinates. Unambiguously reports optical ambiguity and low certainty without fabricating surroundings.')}
@@ -650,7 +650,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'ضمان أمانة النص الأصلي والتنسيق الحرفي' : L('Source Text Preservation Guarantee')}
             </h2>
-            <p className="text-xs leading-normal opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90">
               {isAr
                 ? 'في استوديو تنسيق الكتب والمستندات: عند طلب التنسيق فقط، يلتزم رفيقي بالحفاظ على النص الأصلي حرفياً دون أي تعديل أو إعادة صياغة أو حذف.'
                 : L('In Word Book Formatting Studio: when formatting only is requested, Rafiqi guarantees the exact source text is preserved verbatim without alteration or omission.')}
@@ -675,7 +675,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'تنبيه أمان وإخلاء مسؤولية الحركة في الطرقات' : L('Road Safety Notice: Does Not Replace Mobility Aids')}
             </h2>
-            <p className="text-xs leading-normal opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90">
               {isAr
                 ? 'أدوات الاستكشاف تقدم توجيهاً نوعياً للمحيط والمداخل والمعالم، ولكنها لا تضمن السلامة المطلقة في الطرقات ولا تحل بديلاً عن العصا البيضاء أو كلب الإرشاد أو الانتباه الشخصي.'
                 : L('Rafiqi orientation tools provide qualitative spatial cues and entrance descriptions, but never guarantee road safety or replace a white cane, guide dog, or physical mobility aids.')}
@@ -700,7 +700,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'إتاحة شاملة ومفتوحة لجميع المستخدمين بدون إفصاح طبي' : L('Universal Accessibility: No Disability Disclosure Required')}
             </h2>
-            <p className="text-xs leading-normal opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90">
               {isAr
                 ? 'جميع أدوات التيسير وجواز الإتاحة متاحة لك بحرية تامة دون اشتراط تقديم أي تقارير طبية أو تصنيف إعاقة مسبق.'
                 : L('All accessibility tools and customization features are freely accessible to every user without requiring any medical disclosure or disability categorization.')}
@@ -739,7 +739,7 @@ export default function SectionLandingView({
                   }`}
                 >
                   <TabIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span className="line-clamp-2 break-words">{isAr ? g.titleAr : L(g.titleEn)}</span>
+                  <span className="break-words">{isAr ? g.titleAr : L(g.titleEn)}</span>
                   <span className="opacity-70 text-xs shrink-0">{g.count}</span>
                 </button>
               );
@@ -833,7 +833,7 @@ export default function SectionLandingView({
 
                         {/* Title */}
                         <h3
-                          className={`text-sm font-bold transition-colors leading-normal line-clamp-2 break-words ${
+                          className={`text-sm font-bold transition-colors leading-normal break-words ${
                             feature.id === primaryFeature?.id
                               ? '!text-white'
                               : isDarkMode
@@ -973,9 +973,7 @@ export default function SectionLandingView({
       <section
         data-testid="section-quick-tips"
         aria-label={isAr ? 'إرشادات الوصول السريع والتنقل' : L('Accessibility and Keyboard Tips')}
-        className={`p-5 rounded-2xl border space-y-2.5 transition-all ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
-        }`}
+        className="card space-y-2.5 transition-all"
       >
         <div className="flex items-center gap-2 text-rafiqi-primary dark:text-[#4B9FE1]">
           <Info className="w-4 h-4 shrink-0" />

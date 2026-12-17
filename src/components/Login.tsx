@@ -405,7 +405,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
         </div>
 
         {/* Header Controls: ThemeSelector & EN/AR Switcher */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 order-last w-full justify-between sm:order-none sm:w-auto sm:justify-end">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 justify-end">
           <ThemeSelector
             variant="compact"
             language={isRtl ? 'Arabic' : 'English'}
@@ -460,7 +460,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
       <main className="w-full max-w-md z-10 py-4 sm:py-6">
         {/* Solid, readable authentication card over the full-page artwork. */}
-        <div className="w-full bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-3xl p-3.5 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
+        <div className="w-full bg-white dark:bg-[#112C4F] border-2 border-slate-200 dark:border-[#24476F] rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
           
           {/* Segmented Mode Selector: Sign In vs Create Account */}
           {mode !== 'reset-password' && (
@@ -476,7 +476,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 aria-selected={mode === 'email-login'}
                 aria-controls="panel-login"
                 onClick={() => { setMode('email-login'); setError(null); }}
-                className={`min-h-[48px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`min-h-[48px] rounded-xl text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   mode === 'email-login'
                     ? 'bg-white dark:bg-[#1769AA] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -491,7 +491,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 aria-selected={mode === 'email-register'}
                 aria-controls="panel-register"
                 onClick={() => { setMode('email-register'); setError(null); }}
-                className={`min-h-[48px] rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`min-h-[48px] rounded-xl text-sm font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   mode === 'email-register'
                     ? 'bg-white dark:bg-[#1769AA] text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-500 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
@@ -537,8 +537,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             </div>
           ) : mode === 'reset-password' ? (
             /* Password Reset Form */
-            <form onSubmit={handleResetPassword} className="space-y-3 sm:space-y-4">
-              <div className="space-y-1.5">
+            <form onSubmit={handleResetPassword} className="space-y-4">
+              <div className="space-y-2">
                 <label htmlFor="reset-email" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Email Address', 'البريد الإلكتروني')}
                 </label>
@@ -587,10 +587,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             <form 
               id={mode === 'email-login' ? 'panel-login' : 'panel-register'} 
               onSubmit={handleManualAuth} 
-              className="space-y-3 sm:space-y-4"
+              className="space-y-4"
             >
               {/* Email Field */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label htmlFor="auth-email" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Email Address', 'البريد الإلكتروني')}
                 </label>
@@ -612,7 +612,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               </div>
 
               {/* Password Field */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label htmlFor="auth-password" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Password', 'كلمة المرور')}
                 </label>
@@ -644,7 +644,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
               {/* Confirm Password (when registering) */}
               {mode === 'email-register' && (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <label htmlFor="auth-confirm-password" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                     {t('Confirm Password', 'تأكيد كلمة المرور')}
                   </label>
@@ -768,7 +768,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       <footer className="max-w-5xl mx-auto w-full z-10 py-2 text-center px-2">
         <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#112C4F]/80 border border-slate-200 dark:border-[#24476F] text-xs sm:text-xs text-slate-500 dark:text-[#94A3B8] shadow-xs max-w-full">
           <Accessibility className="w-3.5 h-3.5 text-[#1769AA] shrink-0" aria-hidden="true" />
-          <span className="truncate sm:whitespace-normal">
+          <span className="whitespace-normal">
             {t(
               'Rafiqi Universal Access: built toward WCAG 2.2 AA conformance and screen-reader ready.',
               'رفيقى للإتاحة الشاملة: بنسعى للتوافق مع WCAG 2.2 AA ومتوافق مع قارئات الشاشة.'

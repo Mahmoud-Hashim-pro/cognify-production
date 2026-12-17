@@ -1486,7 +1486,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   return (
-    <div className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0 ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
+    <div className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0 ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
 
       {/* File Preview Modal */}
       <AnimatePresence>
@@ -2392,7 +2392,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onClick={() => fileInputRef.current?.click()}
                           aria-label={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
                           title={localize(profile.language, 'Attach images or PDF files', 'إرفاق صور أو مستندات')}
-                          className="order-2 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                          className="order-2 w-[44px] h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                         >
                           <Paperclip className="w-4 h-4" />
                         </button>
@@ -2427,7 +2427,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           onClick={toggleListening}
                           aria-label={isListening ? localize(profile.language, "Stop voice input", "إيقاف الإدخال الصوتي") : localize(profile.language, "Start voice input", "بدء الإدخال الصوتي")}
                           title={isListening ? "Listening... (Tap to stop)" : "Tap to Speak (Voice Input)"}
-                          className={`order-3 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                          className={`order-3 w-[44px] h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
                             isListening 
                               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse' 
                               : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
@@ -2457,7 +2457,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   ? localize(profile.language, 'Stop', 'إيقاف')
                                   : localize(profile.language, 'Listen', 'استماع')
                               }
-                              className={`order-4 w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                              className={`order-4 w-[44px] h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                                 isSpeaking
                                   ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse'
                                   : 'text-[#64748B] hover:text-[#F8FAFC] hover:bg-[#17355C]'
@@ -2475,7 +2475,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             onClick={() => { stopRef.current = true; abortRef.current?.abort(); }}
                             title={localize(profile.language, "Stop generating", "إيقاف التوليد")}
                             aria-label={localize(profile.language, "Stop generating", "إيقاف التوليد")}
-                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-[44px] h-[44px] min-w-[44px] rounded-full bg-[#0D4564] text-[#F8FAFC] hover:bg-[#17355C] border border-[#24476F] flex items-center justify-center transition-all focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Square className="w-3.5 h-3.5 fill-current" />
                           </button>
@@ -2484,7 +2484,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             type="submit"
                             disabled={!input.trim() && selectedFiles.length === 0}
                             aria-label={localize(profile.language, "Send message", "إرسال")}
-                            className="order-5 ms-auto w-12 h-12 min-w-[48px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                            className="order-5 ms-auto w-[44px] h-[44px] min-w-[44px] rounded-full bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] disabled:bg-[#43566B] disabled:text-[#64748B] disabled:cursor-not-allowed flex items-center justify-center transition-all shadow-md active:scale-95 focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
                           >
                             <Send className="w-4 h-4" />
                           </button>

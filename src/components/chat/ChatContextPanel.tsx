@@ -166,7 +166,7 @@ export default function ChatContextPanel({
               key={source.id}
               onClick={() => onCiteSource(source)}
               title={localize(profile.language, 'Click to ground explanation with this source', 'اضغط لتوثيق الشرح من هذا المصدر')}
-              className="p-3 rounded-xl bg-[#0A203A]/90 border border-[#16395E]/50 hover:border-[#0A96A5]/50 hover:bg-[#1A232E] transition-all cursor-pointer group shadow-sm"
+              className="p-3 rounded-xl bg-[#0A203A]/90 border border-[#16395E]/50 hover:border-[#0A96A5]/50 hover:bg-[#112C4F] transition-all cursor-pointer group shadow-sm"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">

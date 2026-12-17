@@ -431,7 +431,8 @@ export default function AccessibleMobilityWorkspaceView({
 
       {/* ── HEADER ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+      <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+        <h1 className="page-title flex-1 min-w-0 truncate">localize(profile.language, 'Mobility & Places', 'الحركة والأماكن')</h1>
 <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -486,7 +487,7 @@ export default function AccessibleMobilityWorkspaceView({
       <aside
         role="alert"
         aria-label={localize(profile.language, 'Orientation & Mobility Safety Advisory', 'إشعار السلامة والأمان الحركي')}
-        className="bg-sky-500/10 border-b border-sky-400/70 px-4 sm:px-6 py-2.5 text-xs text-sky-200"
+        className="mx-4 mt-4 rounded-2xl border border-sky-400/70 bg-sky-500/10 px-4 py-3 text-sm text-sky-200"
       >
         <div className="max-w-7xl mx-auto flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />

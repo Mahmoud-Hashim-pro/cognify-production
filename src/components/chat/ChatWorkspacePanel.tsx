@@ -247,7 +247,7 @@ export default function ChatWorkspacePanel({
                 className={`w-full text-start p-3 rounded-xl border transition-all cursor-pointer group relative ${
                   isActive
                     ? 'bg-gradient-to-r from-[#16395E]/50 via-[#0A203A] to-[#0A203A] border-[#0A96A5]/60 shadow-lg shadow-[#16395E]/20'
-                    : 'bg-[#0A203A]/80 border-[#16395E]/50 hover:border-[#0A96A5]/40 hover:bg-[#1A232E]'
+                    : 'bg-[#0A203A]/80 border-[#16395E]/50 hover:border-[#0A96A5]/40 hover:bg-[#112C4F]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">

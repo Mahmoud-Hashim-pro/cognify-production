@@ -2039,7 +2039,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             <div />
           )}
 
-          <span className="flex-1 min-w-0 truncate text-sm font-black text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</span>
+          <span className="flex-1 min-w-0 truncate page-title text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</span>
           <div className="relative flex items-center gap-2">
             {/* Voice Command Recognition Mic Toggle */}
             <button
@@ -2330,7 +2330,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-xs sm:text-xs font-bold leading-normal line-clamp-2 break-words">{(companionLang === 'ar' ? SHORT_TOOL[tool.id]?.[1] : companionLang === 'fr' ? (SHORT_TOOL[tool.id] ? frOf(SHORT_TOOL[tool.id][0]) : undefined) : SHORT_TOOL[tool.id]?.[0]) || title}</h3>
+                    <h3 className="text-xs sm:text-xs font-bold leading-normal break-words">{(companionLang === 'ar' ? SHORT_TOOL[tool.id]?.[1] : companionLang === 'fr' ? (SHORT_TOOL[tool.id] ? frOf(SHORT_TOOL[tool.id][0]) : undefined) : SHORT_TOOL[tool.id]?.[0]) || title}</h3>
                     <p className="hidden text-xs text-[#B9CDE3]/70 truncate">{badge}</p>
                   </div>
                 </button>
@@ -3847,7 +3847,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         })}
                       </span>
                     </div>
-                    <p className="text-xs text-[#B9CDE3] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#B9CDE3] leading-relaxed">
                       {mem.description}
                     </p>
                   </div>

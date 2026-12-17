@@ -305,11 +305,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* ── A. COMPACT WELCOME AREA (Replaces Oversized Hero) ── */}
       <section 
         aria-label={t('Personal Welcome', 'الترحيب الشخصي')}
-        className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-colors ${
-          isDarkMode 
-            ? 'bg-[#112C4F] border-[#24476F]' 
-            : 'bg-white border-slate-300 shadow-sm'
-        }`}
+        className="card transition-colors"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Concise Greeting + 1 Supporting Sentence */}
@@ -473,7 +469,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
                       {isAr ? sec.titleAr : L(sec.titleEn)}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
+                    <p className="card-body text-slate-500 dark:text-[#94A3B8] mt-0.5">
                       {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
                     </p>
                   </div>
@@ -538,9 +534,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {consolidatedRecentActivity.map((item) => (
               <div
                 key={item.id}
-                className={`p-3.5 rounded-2xl border text-start flex flex-col justify-between gap-2 ${
-                  isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
-                } shadow-xs`}
+                className="card text-start flex flex-col justify-between gap-2"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -568,9 +562,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         ) : (
           /* Honest Empty State for new users without reading, tasks, or conversations */
-          <div className={`p-4 sm:p-5 rounded-2xl border text-center space-y-2 ${
-            isDarkMode ? 'bg-[#112C4F]/60 border-[#24476F]' : 'bg-slate-50 border-slate-200'
-          }`}>
+          <div className="card text-center space-y-2">
             <Clock className="w-5 h-5 text-slate-400 mx-auto" aria-hidden="true" />
             <div className="space-y-0.5">
               <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">

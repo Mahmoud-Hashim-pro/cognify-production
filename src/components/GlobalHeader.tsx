@@ -272,11 +272,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   return (
     <header 
       aria-label={t('Global Application Header', 'شريط العنوان والتحكم الرئيسي')}
-      className={`relative ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-16 md:flex-nowrap md:py-0' : 'h-16'} w-full shrink-0 border-b bg-gradient-to-b from-[#0E2745] to-[#0A2342] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+      className={`sticky top-0 ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-[56px] md:flex-nowrap md:py-0' : 'h-[56px]'} w-full shrink-0 border-b bg-gradient-to-b from-[#0E2745] to-[#0A2342] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
         isDarkMode 
           ? 'bg-[#0E2745]/95 border-[#1E2E44] text-slate-100' 
           : 'bg-white/95 border-slate-200 text-slate-900'
-      } backdrop-blur-md px-1 lg:px-6 flex items-center justify-between gap-0.5 sm:gap-3 z-30 transition-colors select-none`}
+      } backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-1 sm:gap-3 z-30 transition-colors select-none`}
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
       <div className="flex items-center gap-1 shrink-0">
@@ -562,17 +562,13 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className={`flex items-center gap-2 p-1.5 min-h-[48px] min-w-[44px] justify-center rounded-xl sm:border ${
-              isDarkMode 
-                ? 'sm:border-[#24476F] sm:bg-[#112C4F] sm:hover:bg-slate-800' 
-                : 'sm:border-slate-200 sm:bg-slate-50 sm:hover:bg-slate-100'
-            } cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
+            className={`flex items-center gap-2 p-0 min-h-[48px] min-w-[48px] justify-center rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
           >
             {profile.photoURL ? (
               <img src={profile.photoURL} alt="" className="w-7 h-7 rounded-xl object-cover shrink-0" />
             ) : (
               /* No frame around the initial (Esraa, Dec 2026): the letter sits straight on the header. */
-              <span className="w-8 h-8 rounded-full p-[1.5px] bg-gradient-to-br from-[#1769AA] to-[#7FB2E8] shrink-0 shadow-[0_0_0_1px_rgba(23,105,170,0.25)]">
+              <span className="w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-br from-[#1769AA] to-[#7FB2E8] shrink-0 shadow-[0_0_0_1px_rgba(23,105,170,0.25)]">
                 <span className="w-full h-full rounded-full bg-[#0E2745] flex items-center justify-center text-xs font-bold text-white">
                   {userInitial}
                 </span>

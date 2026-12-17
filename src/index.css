@@ -1136,18 +1136,18 @@ html.high-contrast button:focus-visible {
 }
 .dark .app-navy .bg-white,
 .dark .app-navy .bg-bg-card {
-  background-color: #1A232E !important;
-  border-color: #33404E !important;
+  background-color: #112C4F !important;
+  border-color: #24476F !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-100,
 .dark .app-navy .bg-\[\#f1f5f9\] {
-  background-color: #1A232E !important;
-  border-color: #33404E !important;
+  background-color: #112C4F !important;
+  border-color: #24476F !important;
   color: #F8FAFC !important;
 }
 .dark .app-navy .bg-slate-200 {
-  background-color: #232F3C !important;
+  background-color: #16395E !important;
 }
 .dark .app-navy .text-slate-900,
 .dark .app-navy .text-black,
@@ -1167,15 +1167,15 @@ html.high-contrast button:focus-visible {
 .dark .app-navy .border-slate-200,
 .dark .app-navy .border-slate-300,
 .dark .app-navy .border-border {
-  border-color: #33404E !important;
+  border-color: #24476F !important;
 }
-.dark .app-navy .bg-surface-2 { background-color: #1A232E !important; }
-.dark .app-navy .bg-surface-3 { background-color: #232F3C !important; }
+.dark .app-navy .bg-surface-2 { background-color: #112C4F !important; }
+.dark .app-navy .bg-surface-3 { background-color: #16395E !important; }
 .dark .app-navy .text-faint { color: #94A3B8 !important; }
-.dark .app-navy .border-border-2 { border-color: #33404E !important; }
+.dark .app-navy .border-border-2 { border-color: #24476F !important; }
 .dark .app-navy .bg-primary { background-color: #1769AA !important; }
-.dark .app-navy .bg-primary-soft { background-color: #1A232E !important; }
-.dark .app-navy .bg-accent-soft { background-color: #1A232E !important; }
+.dark .app-navy .bg-primary-soft { background-color: #112C4F !important; }
+.dark .app-navy .bg-accent-soft { background-color: #112C4F !important; }
 .dark .app-navy .bg-danger-soft { background-color: #2C1517 !important; }
 .dark .app-navy .text-primary { color: #4B9FE1 !important; }
 .dark .app-navy .text-accent { color: #4B9FE1 !important; }
@@ -1514,26 +1514,10 @@ html.high-contrast button:focus-visible {
    only - every rule is scoped under html.dark, light theme is untouched.
    ========================================================================== */
 html.dark body { background-image: none !important; }
-html.dark [class*="bg-[#071B33]"],
-html.dark [class*="bg-[#0B131E]"] { background-color: #0B0F14 !important; }
 html.dark [class*="blur-[140px]"] { display: none !important; }
-html.dark [class*="bg-[#0A2342]"],
-html.dark [class*="bg-[#082344]"],
-html.dark [class*="bg-[#0E2745]"],
-html.dark [class*="bg-[#0D2542]"],
-html.dark [class*="bg-[#092747]"],
-html.dark [class*="bg-[#112C4F]"],
-html.dark [class*="bg-[#16395E]"],
-html.dark [class*="bg-[#17355C]"],
-html.dark [class*="bg-[#102C4D]"] { background-color: #1A232E !important; }
-html.dark [class*="border-[#07558A]"],
-html.dark [class*="border-[#24476F]"],
-html.dark [class*="border-[#16395E]"] { border-color: #33404E !important; }
-html.dark [class*="rounded-3xl"],
-html.dark [class*="rounded-2xl"] { box-shadow: 0 2px 0 rgba(255,255,255,0.03) inset, 0 12px 28px rgba(0,0,0,0.50) !important; }
-html.dark [class*="text-[#B9CDE3]"],
-html.dark [class*="text-[#A9C4DD]"],
-html.dark [class*="text-[#94A3B8]"] { color: #8A96A3 !important; }
+/* Her palette reaches the screen exactly as written (Esraa, 17 Dec): the
+   charcoal remap that used to swallow #0A2342 / #112C4F / #24476F is gone.
+   Page, card and border hexes in the markup are the hexes that render. */
 
 /* Variable-based pages (Book Studio, ui kit, Support Center) join the minimal
    dark palette: the rafiqi-* dark tokens flip to the same flat charcoal so no
@@ -1550,10 +1534,10 @@ html.dark .tool-blue .bg-\[\#121B1E\], html.dark .tool-blue .bg-\[\#162327\] { b
 html.dark .tool-blue .border-stone-800, html.dark .tool-blue .border-stone-700 { border-color: #33404E !important; }
 
 html.dark {
-  --color-rafiqi-bg-dark: #0B0F14;
-  --color-rafiqi-surface-dark: #1A232E;
-  --color-rafiqi-surface-elevated: #1F2933;
-  --color-rafiqi-border-dark: #33404E;
+  --color-rafiqi-bg-dark: #0A2342;
+  --color-rafiqi-surface-dark: #112C4F;
+  --color-rafiqi-surface-elevated: #16395E;
+  --color-rafiqi-border-dark: #24476F;
 }
 
 /* Uniform comfortable control size app-wide (48px minimum for buttons and inputs).
@@ -1633,3 +1617,42 @@ svg[class*="lucide"] {
 html { -webkit-text-size-adjust: 100%; }
 body { line-height: 1.5; }
 [dir="rtl"] { line-height: 1.5; }
+
+/* ── One card system (Esraa, 17 Dec 2026) ──────────────────────────────────
+   Every card in the app is this shape: 24px radius, 20px padding, a 2px
+   #24476F border, the soft shadow and the #112C4F surface. Geometry is in px
+   on purpose: the font-size control scales type (rem), and it must not stretch
+   the card's radius or padding along with it. Inner blocks are rows, never
+   cards: no radius, no border box, one 1px divider between them. */
+.card {
+  background: #112C4F;
+  border: 2px solid #24476F;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+:root:not(.dark) .card {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+.card-row {
+  padding: 12px 16px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.card-row + .card-row,
+.card > .card-row:not(:first-child) {
+  border-top: 1px solid #24476F;
+}
+.card > .card-row:first-child { padding-top: 0; }
+.card > .card-row:last-child { padding-bottom: 0; }
+
+/* One type scale. */
+.page-title { font-size: 22px; line-height: 32px; font-weight: 700; color: #FFFFFF; }
+.section-title { font-size: 16px; line-height: 26px; font-weight: 700; color: #FFFFFF; }
+.card-title { font-size: 15px; line-height: 24px; font-weight: 600; color: #FFFFFF; }
+.card-body { font-size: 14px; line-height: 22px; color: #E2E8F0; }
+.caption { font-size: 12px; line-height: 20px; color: #94A3B8; }
+.btn-label { font-size: 14px; line-height: 20px; font-weight: 600; }

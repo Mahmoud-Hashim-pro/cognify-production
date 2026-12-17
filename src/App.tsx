@@ -1437,9 +1437,26 @@ export default function App() {
           />
         );
 
+      /* Deep links open their own pages again (Esraa, 17 Dec): #support and
+         #privacy used to land on the Settings tabs, so their real pages were
+         unreachable from a link. */
+      case 'support':
+        return (
+          <SupportCenter
+            profile={activeProfile}
+            onMenuClick={handleOpenMobileMenu}
+            onNavigateBack={() => navigateTo('settings')}
+          />
+        );
+
       case 'privacy_security':
       case 'privacy':
-      case 'support':
+        return (
+          <PrivacySecurityCenter
+            isArabic={activeProfile?.language === 'Arabic'}
+          />
+        );
+
       case 'settings':
         return (
           <DisabilityModeView
@@ -1454,11 +1471,7 @@ export default function App() {
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
             initialSettingsTab={
-              (currentView === 'support'
-                ? 'support'
-                : currentView === 'privacy_security' || currentView === 'privacy'
-                  ? 'privacy_center'
-                  : (window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1]) as any
+              (window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any
             }
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;

@@ -27,7 +27,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
     <nav
       aria-label={isArabic ? 'التنقل السريع' : 'Quick navigation'}
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1 min-h-[56px]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {items.map(({ id, ar, en, Icon }) => {
@@ -39,7 +39,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
             onClick={() => onNavigate(id)}
             aria-current={isActive ? 'page' : undefined}
             aria-label={isArabic ? ar : en}
-            className={`flex-1 min-h-[64px] min-w-[44px] flex flex-col items-center justify-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] transition-colors motion-reduce:transition-none`}
+            className={`flex-1 min-h-[56px] min-w-[64px] flex flex-col items-center justify-center gap-[2px] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] transition-colors motion-reduce:transition-none`}
           >
             <span
               className={`flex items-center justify-center gap-1.5 px-3 py-1 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${
@@ -53,7 +53,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
                 strokeLinecap="round"
                 {...(isActive ? { fill: 'currentColor' } : {})}
               />
-              <span className={`text-[11px] font-bold leading-none ${isActive ? '' : 'text-[#94A3B8]'}`}>
+              <span className={`text-[11px] font-bold leading-[16px] ${isActive ? '' : 'text-[#94A3B8]'}`}>
                 {isArabic ? ar : en}
               </span>
             </span>

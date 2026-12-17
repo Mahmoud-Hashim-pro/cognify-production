@@ -451,16 +451,8 @@ export default function ProfilePage({
 
           {/* Action Buttons: Theme Toggle & Edit Profile */}
           <div className="flex items-center gap-2.5">
-            {toggleTheme && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
-                title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
-              >
-                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
+            {/* The theme toggle lives in the top bar only (Esraa, 17 Dec): a second
+                sun button here duplicated the one on screen a few pixels above. */}
 
             {!isEditing ? (
               <button 
@@ -682,7 +674,7 @@ export default function ProfilePage({
              ═════════════════════════════════════════════════════════════════ */}
           <div className="xl:col-span-4 space-y-6">
             
-            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center shadow-lg relative">
+            <div className="card flex flex-col items-center text-center lg relative">
               
               {/* Circular Avatar with Monogram & Verified Badge */}
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
@@ -795,7 +787,7 @@ export default function ProfilePage({
           <div className="xl:col-span-8 space-y-6">
 
             {/* ── CARD 1: ACADEMIC PROGRESS ── */}
-            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div className="card">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
@@ -844,7 +836,7 @@ export default function ProfilePage({
             </div>
 
             {/* ── CARD 2: RECENT ACTIVITY ── */}
-            <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-3xl p-6 sm:p-8 shadow-lg">
+            <div className="card">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
