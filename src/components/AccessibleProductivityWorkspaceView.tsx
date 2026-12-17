@@ -719,7 +719,7 @@ export default function AccessibleProductivityWorkspaceView({
       {/* ── HEADER & NAVIGATION ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
       <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
-        <h1 className="page-title flex-1 min-w-0 truncate">localize(profile.language, 'Productivity Workspace', 'مساحة الإنتاجية')</h1>
+        <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Productivity Workspace', 'مساحة الإنتاجية')}</h1>
 <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"

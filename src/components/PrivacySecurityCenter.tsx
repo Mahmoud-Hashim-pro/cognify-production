@@ -247,7 +247,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
 
   return (
-    <div className="tool-auto w-full bg-[#0A2342] text-slate-100 p-4 sm:p-6 rounded-3xl border border-[#24476F] font-sans relative">
+    <div className="tool-auto w-full bg-[#0A2342] text-slate-100 px-4 py-4 font-sans relative">
       {/* Background glow ambiance */}
       <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -266,7 +266,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
         </div>
 
         {/* Header Cockpit */}
-        <div className="bg-[#112C4F] border border-[#24476F] rounded-3xl p-4 sm:p-8 backdrop-blur-xl shadow-2xl">
+        <div className="card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-3">
@@ -326,7 +326,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 2: Self-Service Data Export */}
         {activeTab === 'export' && (
-          <div className="bg-[#112C4F] border border-[#24476F] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="card space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -388,7 +388,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 3: Cascade Erasure */}
         {activeTab === 'erasure' && (
-          <div className="bg-[#112C4F] border border-[#24476F] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="card space-y-6">
             <div>
               <h3 className="text-lg font-bold text-rose-400 flex items-center gap-2">
                 <Trash2 className="w-5 h-5" />
@@ -481,7 +481,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
 
         {/* Tab 4: Tamper-Resistant Audit Trail */}
         {activeTab === 'audit' && (
-          <div className="bg-[#112C4F] border border-[#24476F] rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+          <div className="card space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">

@@ -1515,7 +1515,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Personal Voice Command Phrase */}
-              <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] space-y-3">
+              <div className="card-row space-y-3">
                 <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                   {localize(profile.language, 'Personal Voice Wake Phrase', 'عبارة التنبيه الصوتي المخصصة')}
                 </label>
@@ -1542,7 +1542,7 @@ export default function StudentSettingsView({
                 <h3 className="text-sm font-bold text-slate-900 dark:text-[#F4F7FB]">
                   {localize(profile.language, 'System Navigation & Control Shortcuts', 'جدول الاختصارات والتنقل السريع')}
                 </h3>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#24476F]">
+                <div className="overflow-x-auto">
                   <table className="w-full text-start text-xs border-collapse">
                     <thead>
                       <tr className="bg-slate-100 dark:bg-[#112C4F] border-b border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
@@ -1658,7 +1658,7 @@ export default function StudentSettingsView({
                 </h3>
 
                 {readingHistory.length === 0 ? (
-                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-center space-y-2">
+                  <div className="card-row text-center space-y-2">
                     <Book className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
                       {localize(
@@ -1673,7 +1673,7 @@ export default function StudentSettingsView({
                     {readingHistory.map((item) => (
                       <div 
                         key={item.id}
-                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        className="card-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                       >
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center gap-2">
@@ -1832,7 +1832,7 @@ export default function StudentSettingsView({
 
               {/* Add Memory Item with Sensitive Data Validation */}
               {memoryOptIn && (
-                <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] space-y-3">
+                <div className="card-row space-y-3">
                   <h3 className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
                     {localize(profile.language, 'Add Verified Memory Note', 'إضافة ملاحظة ذاكرة موثقة')}
                   </h3>
@@ -1891,7 +1891,7 @@ export default function StudentSettingsView({
                 </h3>
 
                 {memoryEntries.length === 0 ? (
-                  <div className="p-8 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-center space-y-2">
+                  <div className="card-row text-center space-y-2">
                     <ShieldCheck className="w-8 h-8 text-slate-400 dark:text-[#A9C4DD]/50 mx-auto" />
                     <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
                       {localize(
@@ -1906,7 +1906,7 @@ export default function StudentSettingsView({
                     {memoryEntries.map((mem) => (
                       <div 
                         key={mem.id}
-                        className="p-4 rounded-2xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] flex items-start justify-between gap-4"
+                        className="card-row flex items-start justify-between gap-4"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -2002,7 +2002,7 @@ export default function StudentSettingsView({
               </div>
 
               {/* Capability Matrix Table */}
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-[#24476F]">
+              <div className="overflow-x-auto">
                 <table className="w-full text-start text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-100 dark:bg-[#112C4F] border-b border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] font-bold">

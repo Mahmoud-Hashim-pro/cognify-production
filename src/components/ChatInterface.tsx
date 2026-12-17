@@ -1697,7 +1697,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           </div>
 
           {/* B. Main Conversation Surface Card */}
-          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-2 sm:p-4 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-4 overflow-hidden">
             <div className="flex-1 min-h-0 flex flex-col bg-[#17355C] border border-[#24476F] rounded-2xl shadow-xl overflow-hidden relative">
 
               {/* Scroll Container */}
@@ -1709,7 +1709,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-                <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+                <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+                  <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
                                 <ToolSwitcherSlot />

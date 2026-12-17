@@ -422,7 +422,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       >
         <div className="flex items-center justify-between px-1">
           <div>
-            <h2 className="text-sm font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="section-title flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
               <span>{t('The Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}</span>
             </h2>
@@ -578,7 +578,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onSelectSection('read_learn')}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+              className="w-full max-w-[200px] mx-auto min-h-[44px] px-4 rounded-xl bg-[#1769AA] text-white btn-label hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
             >
               <span>{t('Explore Read & Learn', 'استكشف قسم القراءة والتعلّم')}</span>
               <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />

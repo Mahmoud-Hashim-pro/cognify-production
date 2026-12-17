@@ -512,7 +512,7 @@ export default function SectionLandingView({
                   <div className="text-xs font-medium text-blue-200 uppercase tracking-wider">
                     {isAr ? 'الميزة الأساسية' : L('Primary Quick Start')}
                   </div>
-                  <div className="text-sm font-bold break-words">
+                  <div className="card-title break-words">
                     {isAr ? primaryFeature.titleAr : L(primaryFeature.titleEn)}
                   </div>
                 </div>
@@ -548,7 +548,7 @@ export default function SectionLandingView({
             <Eye className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
-            <h2 className="text-xs sm:text-sm font-bold">
+            <h2 className="card-title">
               {isAr ? 'المساعد البصري الذكي: توجيه فوري للمشهد بدون هلوسة' : L('AI Visual Companion: Real-Time Hallucination-Free Vision')}
             </h2>
             <p className="text-xs leading-normal opacity-90">
@@ -647,7 +647,7 @@ export default function SectionLandingView({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
-            <h2 className="text-sm font-bold">
+            <h2 className="card-title">
               {isAr ? 'ضمان أمانة النص الأصلي والتنسيق الحرفي' : L('Source Text Preservation Guarantee')}
             </h2>
             <p className="text-xs leading-normal opacity-90">
@@ -672,7 +672,7 @@ export default function SectionLandingView({
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
-            <h2 className="text-sm font-bold">
+            <h2 className="card-title">
               {isAr ? 'تنبيه أمان وإخلاء مسؤولية الحركة في الطرقات' : L('Road Safety Notice: Does Not Replace Mobility Aids')}
             </h2>
             <p className="text-xs leading-normal opacity-90">
@@ -697,7 +697,7 @@ export default function SectionLandingView({
             <Shield className="w-5 h-5" />
           </div>
           <div className="space-y-1 text-start">
-            <h2 className="text-sm font-bold">
+            <h2 className="card-title">
               {isAr ? 'إتاحة شاملة ومفتوحة لجميع المستخدمين بدون إفصاح طبي' : L('Universal Accessibility: No Disability Disclosure Required')}
             </h2>
             <p className="text-xs leading-normal opacity-90">
