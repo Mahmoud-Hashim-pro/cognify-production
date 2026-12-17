@@ -1,0 +1,63 @@
+import React from 'react';
+import { Home, LayoutGrid, MessageCircle, Settings } from 'lucide-react';
+
+export type BottomNavId = 'home' | 'tools' | 'chat' | 'settings';
+
+interface Props {
+  active: BottomNavId;
+  isArabic: boolean;
+  onNavigate: (id: BottomNavId) => void;
+}
+
+/**
+ * Bottom quick-navigation bar (Esraa, Dec 2026).
+ * Four destinations that already exist in the app; it is an addition to the
+ * sidebar, never a replacement. Fixed on purpose — she asked for the one
+ * exception to the "nothing stays fixed" rule.
+ */
+export default function BottomNav({ active, isArabic, onNavigate }: Props) {
+  const items: { id: BottomNavId; ar: string; en: string; Icon: any }[] = [
+    { id: 'home', ar: 'الرئيسية', en: 'Home', Icon: Home },
+    { id: 'tools', ar: 'الأدوات', en: 'Tools', Icon: LayoutGrid },
+    { id: 'chat', ar: 'المحادثة', en: 'Chat', Icon: MessageCircle },
+    { id: 'settings', ar: 'الإعدادات', en: 'Settings', Icon: Settings },
+  ];
+
+  return (
+    <nav
+      aria-label={isArabic ? 'التنقل السريع' : 'Quick navigation'}
+      dir={isArabic ? 'rtl' : 'ltr'}
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0D2542] border-t border-[#24476F] flex items-stretch justify-around px-1"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      {items.map(({ id, ar, en, Icon }) => {
+        const isActive = active === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onNavigate(id)}
+            aria-current={isActive ? 'page' : undefined}
+            aria-label={isArabic ? ar : en}
+            className={`flex-1 min-h-[64px] min-w-[44px] flex flex-col items-center justify-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] transition-colors motion-reduce:transition-none`}
+          >
+            <span
+              className={`flex items-center justify-center gap-1.5 px-3 py-1 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${
+                isActive ? 'bg-[#1769AA] text-white' : 'bg-transparent text-[#94A3B8]'
+              }`}
+            >
+              <Icon
+                className="w-[20px] h-[20px] shrink-0"
+                aria-hidden="true"
+                {...(isActive ? { fill: 'currentColor', strokeWidth: 1.5 } : { strokeWidth: 2 })}
+              />
+              <span className={`text-[11px] font-bold leading-none ${isActive ? '' : 'text-[#94A3B8]'}`}>
+                {isArabic ? ar : en}
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}

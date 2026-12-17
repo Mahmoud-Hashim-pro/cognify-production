@@ -7,6 +7,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
+import BottomNav from "./components/BottomNav";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
 import { motion, AnimatePresence } from "motion/react";
@@ -1594,7 +1595,7 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+24px)] lg:pb-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}
@@ -1653,6 +1654,30 @@ export default function App() {
             />
           </Suspense>
         )}
+          {/* Bottom quick navigation (Esraa, Dec 2026): fixed on purpose, four existing destinations. */}
+          <BottomNav
+            active={
+              currentView === 'chat'
+                ? 'chat'
+                : currentView === 'settings'
+                  ? 'settings'
+                  : currentView === 'disability' && currentSection
+                    ? 'tools'
+                    : 'home'
+            }
+            isArabic={isArabicLocale(profile?.language)}
+            onNavigate={(id) => {
+              if (id === 'chat') { navigateTo('chat'); return; }
+              if (id === 'settings') { navigateTo('settings'); return; }
+              navigateTo('disability', 'hub');
+              if (id === 'tools') {
+                setTimeout(() => {
+                  const grid = document.querySelector('[data-testid="hub-sections-grid"], #sections-grid');
+                  grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+              }
+            }}
+          />
         </div>
 
         {/* The floating accessibility overlay (sign avatar / mic / vision) is ONLY for
