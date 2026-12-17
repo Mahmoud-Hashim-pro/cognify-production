@@ -5,11 +5,13 @@
  * concepts at risk of memory decay (due for review). Surfaces a 30-second
  * contextual warm-up before new topics.
  */
+import { L } from '../../lib/translations';
+
 import React, { useState, useMemo } from 'react';
 import { Clock, RotateCcw, X, Brain, ChevronRight, ChevronLeft, Sparkles } from 'lucide-react';
-import { isArabicLocale } from '../../lib/translations';
+import { localize, isArabicLocale } from '../../lib/translations';
 import { useStudentState } from '../../lib/useStudentState';
-import { conceptDisplayName } from '../../lib/userFacingText';
+import { getConcept } from '../../lib/conceptGraph';
 import { RetentionSchedule } from '../../lib/spacedRetention';
 import type { PersonalLearningModel } from '../../types/studentState';
 
@@ -40,7 +42,7 @@ export default function RetentionWarmupBanner({
     const now = Date.now();
     const list: {
       conceptId: string;
-      conceptName: string | null;
+      conceptName: string;
       intervalDays: number;
       dueDaysAgo: number;
       riskLevel: 'high' | 'medium';
@@ -51,7 +53,10 @@ export default function RetentionWarmupBanner({
     for (const [cid, sched] of Object.entries(schedules)) {
       if (sched.nextReviewDate <= now) {
         seen.add(cid);
-        const name = conceptDisplayName(cid, isAr, isFr);
+        const node = getConcept(cid);
+        const name = node
+          ? (isAr ? node.nameAr : isFr ? node.nameEn : L(node.nameEn))
+          : cid.replace(/_/g, ' ');
         const dueDaysAgo = Math.max(0, Math.floor((now - sched.nextReviewDate) / 86400000));
         const prof = plm?.conceptProfiles?.[cid];
         list.push({
@@ -69,7 +74,10 @@ export default function RetentionWarmupBanner({
       for (const [cid, prof] of Object.entries(plm.conceptProfiles)) {
         if (!seen.has(cid) && (prof.retentionRisk === 'high' || prof.retentionRisk === 'medium')) {
           seen.add(cid);
-          const name = conceptDisplayName(cid, isAr, isFr);
+          const node = getConcept(cid);
+          const name = node
+            ? (isAr ? node.nameAr : isFr ? node.nameEn : L(node.nameEn))
+            : cid.replace(/_/g, ' ');
           list.push({
             conceptId: cid,
             conceptName: name,
@@ -122,23 +130,17 @@ export default function RetentionWarmupBanner({
           </div>
           <p className="text-xs font-semibold text-white truncate mt-0.5">
             {isAr
-              ? primeConcept.conceptName
-                ? `حان وقت تثبيت مفهوم "${primeConcept.conceptName}" قبل تلاشيه من الذاكرة.`
-                : 'حان وقت تثبيت هذا المفهوم قبل تلاشيه من الذاكرة.'
+              ? `حان وقت تثبيت مفهوم "${primeConcept.conceptName}" قبل تلاشيه من الذاكرة.`
               : isFr
-              ? primeConcept.conceptName
-                ? `Il est temps de consolider "${primeConcept.conceptName}" pour éviter l'oubli.`
-                : "Il est temps de consolider ce concept pour éviter l'oubli."
-              : primeConcept.conceptName
-              ? `Time to reinforce "${primeConcept.conceptName}" before memory decay.`
-              : 'Time to reinforce this concept before memory decay.'}
+              ? `Il est temps de consolider "${primeConcept.conceptName}" pour éviter l'oubli.`
+              : `Time to reinforce "${primeConcept.conceptName}" before memory decay.`}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
         <button
-          onClick={() => onStartRefresher(primeConcept.conceptId, primeConcept.conceptName ?? undefined)}
+          onClick={() => onStartRefresher(primeConcept.conceptId, primeConcept.conceptName)}
           className="px-3 py-1.5 rounded-xl bg-[#1769AA] hover:opacity-95 text-white font-black text-xs transition-all shadow-md shadow-[#38BDF8]/20 flex items-center gap-1 active:scale-95"
         >
           <Sparkles className="w-3.5 h-3.5" />

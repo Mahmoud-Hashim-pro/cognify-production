@@ -132,16 +132,9 @@ async function run() {
     visionContent.includes('جاري تجهيز الكاميرا'),
     'VisionCompanionView.tsx displays helpful warming up notice instead of immediately popping file upload'
   );
-  // Dec 15 vision rebuild: the old «إعادة الفحص» re-ran analysis on the same frame.
-  // The screen now offers the thing that actually helps — take another photo —
-  // and keeps a camera retry for camera failures. The invariant is that a failed
-  // or unconvincing result always leaves the user an action, not just a message.
   assert(
-    visionContent.includes('Not accurate? Take another photo') ||
-    visionContent.includes('مش دقيق؟ صوّر تاني') ||
-    visionContent.includes('Retry Camera') ||
-    visionContent.includes('إعادة محاولة الكاميرا'),
-    'VisionCompanionView.tsx leaves the user a real way to try again after a failed or unconvincing result'
+    visionContent.includes('Retry Analysis') || visionContent.includes('إعادة الفحص'),
+    'VisionCompanionView.tsx preserves captured frame and provides a Retry Analysis button on error'
   );
 
   // Test 8: Verify Removal of Rogue Effect in DisabilityModeView.tsx

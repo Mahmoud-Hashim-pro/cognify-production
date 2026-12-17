@@ -1,6 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCcw, Sparkles } from 'lucide-react';
-import { L } from '../lib/translations';
 
 interface Props {
   children?: ReactNode;
@@ -112,9 +111,9 @@ class ErrorBoundary extends Component<Props, State> {
                 <Sparkles className="w-8 h-8 text-[#38BDF8]" />
               </div>
               
-              <h1 className="text-xl font-semibold text-white mb-2">{L('New Version Available')}</h1>
+              <h1 className="text-xl font-semibold text-white mb-2">New Version Available</h1>
               <p className="text-slate-300 text-sm mb-6 leading-relaxed">
-                {L('A fresh update was published. Click below to reload and apply the latest enhancements.')}
+                A fresh update was published. Click below to reload and apply the latest enhancements.
               </p>
 
               <button
@@ -122,11 +121,11 @@ class ErrorBoundary extends Component<Props, State> {
                 className="w-full py-3 px-4 bg-[#1769AA] hover:opacity-95 text-white rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#38BDF8]/20"
               >
                 <RefreshCcw className="w-4 h-4" />
-                {L('Update & Reload')}
+                Update & Reload
               </button>
 
               <p className="mt-6 text-xs text-slate-500 tracking-wide font-mono">
-                {L('Auto-update standby')}
+                Auto-update standby
               </p>
             </div>
           </div>

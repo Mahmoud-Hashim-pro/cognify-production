@@ -4,25 +4,8 @@ import { Camera, ImageUp, RefreshCw, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { descriptionDetailInstruction, getDescriptionDetail } from '../lib/descriptionDetail';
-import { loadPersonalizePreferences } from '../lib/personalizeEngine';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
-import {
-  hasUnmeasuredDistanceClaim,
-  UNMEASURED_DISTANCE_NOTICE_AR,
-  UNMEASURED_DISTANCE_NOTICE_EN,
-} from '../lib/mobilityEngine';
-
-/**
- * A photo cannot measure distance. The vision model still writes "about two
- * steps" unless it is caught, so a place or door description that carries a
- * distance is disclosed before it is read: a blind user moving on an invented
- * distance is the one mistake this screen must not make.
- */
-function withDistanceNotice(text: string, isAr: boolean): string {
-  if (!hasUnmeasuredDistanceClaim(text)) return text;
-  return `${isAr ? UNMEASURED_DISTANCE_NOTICE_AR : L(UNMEASURED_DISTANCE_NOTICE_EN)}\n\n${text}`;
-}
 
 export type MobilityCameraKind = 'place' | 'sign' | 'entrance' | 'transit';
 
@@ -33,9 +16,9 @@ const COPY: Record<MobilityCameraKind, { en: string; ar: string; btnEn: string; 
     btnEn: 'Take or choose a photo of the place',
     btnAr: 'صوّر أو اختار صورة للمكان',
     promptEn:
-      'You are describing a photo for a blind person who is walking. Describe the place and the landmarks you can see: what is ahead, left and right (use simple directions), doors, stairs, counters, signs, and anything in the way. Do not say whether it is safe to walk or cross. Say plainly what you cannot see or are unsure about. Never give a distance in steps, metres, feet or centimetres: one photo cannot measure distance. If distance matters, say you cannot tell it from the photo. Keep it short and plain.',
+      'You are describing a photo for a blind person who is walking. Describe the place and the landmarks you can see: what is ahead, left and right (use simple directions), doors, stairs, counters, signs, and anything in the way. Do not say whether it is safe to walk or cross. Say plainly what you cannot see or are unsure about. Keep it short and plain.',
     promptAr:
-      'بتوصف صورة لشخص كفيف ماشي. صف المكان والمعالم اللي ظاهرة: إيه قدام ويمين وشمال (بكلمات بسيطة)، أبواب، سلالم، كاونترات، لافتات، وأي حاجة في الطريق. ماتقولش إن الطريق آمن أو إن العبور آمن. قل بوضوح اللي مش ظاهر أو مش متأكد منه. ماتديش أي مسافة بالخطوات أو الأمتار أو السنتيمترات: الصورة الواحدة مش بتقيس مسافة. لو المسافة مهمة قول إنك مش قادر تحددها من الصورة. خليها قصيرة وبسيطة بالعربية المصرية.',
+      'بتوصف صورة لشخص كفيف ماشي. صف المكان والمعالم اللي ظاهرة: إيه قدام ويمين وشمال (بكلمات بسيطة)، أبواب، سلالم، كاونترات، لافتات، وأي حاجة في الطريق. ماتقولش إن الطريق آمن أو إن العبور آمن. قل بوضوح اللي مش ظاهر أو مش متأكد منه. خليها قصيرة وبسيطة بالعربية المصرية.',
   },
   sign: {
     en: 'Sign Reader',
@@ -53,9 +36,9 @@ const COPY: Record<MobilityCameraKind, { en: string; ar: string; btnEn: string; 
     btnEn: 'Take or choose a photo of the door or entrance',
     btnAr: 'صوّر أو اختار صورة الباب أو المدخل',
     promptEn:
-      'Describe the door or entrance in this photo for a blind person: type of door (glass, revolving, sliding, double), where the handle or button is, whether it looks like push or pull, steps or ramp, and any sign on it. Say plainly what you cannot see. Do not say it is safe to walk through. Never give a distance in steps, metres, feet or centimetres: one photo cannot measure distance. If distance matters, say you cannot tell it from the photo.',
+      'Describe the door or entrance in this photo for a blind person: type of door (glass, revolving, sliding, double), where the handle or button is, whether it looks like push or pull, steps or ramp, and any sign on it. Say plainly what you cannot see. Do not say it is safe to walk through.',
     promptAr:
-      'صف الباب أو المدخل في الصورة لشخص كفيف: نوع الباب (زجاج، دوار، منزلق، ضلفتين)، فين المقبض أو الزرار، شكله زق ولا سحب، فيه درج أو مطلع، وأي كتابة عليه. قل بوضوح اللي مش ظاهر. ماتقولش إن العبور آمن. ماتديش أي مسافة بالخطوات أو الأمتار أو السنتيمترات: الصورة الواحدة مش بتقيس مسافة. لو المسافة مهمة قول إنك مش قادر تحددها من الصورة.',
+      'صف الباب أو المدخل في الصورة لشخص كفيف: نوع الباب (زجاج، دوار، منزلق، ضلفتين)، فين المقبض أو الزرار، شكله زق ولا سحب، فيه درج أو مطلع، وأي كتابة عليه. قل بوضوح اللي مش ظاهر. ماتقولش إن العبور آمن.',
   },
   transit: {
     en: 'Transit Assistant',
@@ -111,22 +94,11 @@ export default function MobilityCameraTool({
     try {
       const dataUrl = await downscaleImageFile(file);
       setPreview(dataUrl);
-      // The measurement units chosen in settings shape how distances are spoken.
-      const storedUnits = loadPersonalizePreferences().descriptions.measurementUnits;
-      const unitsExtra =
-        kind === 'place' || kind === 'entrance'
-          ? storedUnits === 'imperial'
-            ? (isAr ? '\nوحدات القياس: استخدم القدم والبوصة للمسافات.' : L('\nUnits: use feet and inches for distances.'))
-            : (isAr ? '\nوحدات القياس: استخدم المتر والسنتيمتر للمسافات.' : L('\nUnits: use meters and centimeters for distances.'))
-          : '';
-      const detailExtra = (kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '') + unitsExtra;
+      const detailExtra = kind === 'place' || kind === 'entrance' ? descriptionDetailInstruction(getDescriptionDetail(), isAr) : '';
       const res = await readImageWithPrompt(dataUrl, (isAr ? c.promptAr : c.promptEn) + detailExtra);
       if (res.ok && res.text) {
-        const guarded = kind === 'place' || kind === 'entrance'
-          ? withDistanceNotice(res.text, isAr)
-          : res.text;
-        setText(guarded);
-        onResult?.(guarded);
+        setText(res.text);
+        onResult?.(res.text);
         setStatus('done');
       } else {
         setStatus('error');

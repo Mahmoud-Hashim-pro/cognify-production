@@ -16,9 +16,6 @@ interface PwaInstallPromptProps {
 }
 
 const STORAGE_KEY = 'rafiqi_pwa_dismissed';
-// A visitor who has seen the app once should not be asked to install it on the very
-// first screen; the prompt waits for the second visit and never returns after a dismissal.
-const VISITS_KEY = 'rafiqi_pwa_visits';
 
 export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -47,16 +44,8 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
     // Check if iOS Safari
     const isIos = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    // Count visits so the first visit is never interrupted by an install prompt.
-    let visits = 0;
-    try {
-      visits = Number(localStorage.getItem(VISITS_KEY) || '0') + 1;
-      localStorage.setItem(VISITS_KEY, String(visits));
-    } catch {}
-
     if (isIos) {
       setIsIosDevice(true);
-      if (visits < 2) return;
       // Show on iOS after a brief delay so page renders first
       const timer = setTimeout(() => setIsVisible(true), 2500);
       return () => clearTimeout(timer);
@@ -66,7 +55,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
       // Prevent automatic mini-infobar or default banner
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      if (visits >= 2) setIsVisible(true);
+      setIsVisible(true);
     };
 
     const handleAppInstalled = () => {

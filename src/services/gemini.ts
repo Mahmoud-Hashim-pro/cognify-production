@@ -5,7 +5,6 @@ import { secureLoadKeySync } from "../lib/cryptoShield";
 import { isArabicLocale } from "../lib/translations";
 import { formatStudentStateBlock } from "../lib/studentStateScaffolding";
 import { ensureImageInResponse } from "../lib/imageSynthesis";
-import { safeDisplayName } from "../lib/displayName";
 import { isDeviceOffline, notifyOffline } from '../lib/offlineNotice';
 
 // SECURITY: provider keys are NEVER read in the browser any more.
@@ -216,10 +215,7 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
   const effectiveStudentState = explicitStudentState || (profile as any).studentState;
   const stateBlock = formatStudentStateBlock(effectiveStudentState);
 
-  // Only a real display name may be spoken. The profile can carry an account
-  // handle ("guest.test") or an e-mail local part, and the model is told below
-  // to greet the user by name, which would put that identifier in the answer.
-  const studentName = safeDisplayName(profile as any);
+  const studentName = (profile.name || (profile as any).displayName || (profile.email ? profile.email.split('@')[0] : '') || '').trim();
   const university = (profile.university || (profile as any).work || '').trim();
   const faculty = (profile.faculty || (profile as any).jobTitle || '').trim();
   const department = (profile.department || '').trim();
@@ -248,11 +244,10 @@ function buildPersona(profile: UserProfile, explicitStudentState?: any): string 
   identityContext += `\n### STUDENT RECOGNITION & IDENTITY DIRECTIVES (CRITICAL):
 - You ARE this student's dedicated, long-term personal adaptive AI mentor and academic companion. You DO know who this student is.
 - When the student asks "Do you know my name?", "What is my name?", "Who am I?", "What college/faculty am I in?", "ما اسمي؟", "أنا مين؟", "عارف اسمي؟", "عارف أنا في كلية إيه؟", or greets you:
-  * ALWAYS explicitly confirm that you know them and greet them warmly${studentName ? ` by their name (${studentName})` : ', without inventing a name'}, and reference their college/faculty (${faculty || 'their college'}) and university (${university || 'their university'}).
+  * ALWAYS explicitly confirm that you know them, greet them warmly by their name (${studentName || 'Student'}), and reference their college/faculty (${faculty || 'their college'}) and university (${university || 'their university'}).
   * NEVER output generic AI canned privacy disclaimers like "As an AI, I do not store personal information" or "I do not know your name".
-  * When the student asks what their name is and a display name is on record (${studentName || 'none on record'}), state it clearly, proudly, and warmly. When none is on record, say warmly that you do not have their name yet and ask for it.
-  * Use their name naturally and respectfully when encouraging them or acknowledging academic milestones.
-  * NEVER speak, spell or read out an account identifier, e-mail address, username, handle or user id (for example a handle, a user id or an e-mail address) in any answer, greeting or description. If no display name is on record, greet them without one.\n`;
+  * When the student asks what their name is and their name is provided (${studentName || 'Student'}), state their name clearly, proudly, and warmly.
+  * Use their name naturally and respectfully when encouraging them or acknowledging academic milestones.\n`;
 
   return `You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Answer the most correct, useful answer calibrated to THIS user.
 - Level: ${profile.level} | Role: ${profile.role} | Field: ${profile.field}
@@ -399,32 +394,30 @@ export async function generateBenchmarkComparison(
   profile: UserProfile
 ): Promise<string> {
   const isAr = isArabicLocale(profile.language);
-  const prompt = `You are giving a second opinion to a ${profile.level} ${profile.field} learner.
+  const prompt = `You are an evaluation assistant. Compare two answers to the same question and explain, briefly and concretely, how they differ in correctness, depth and clarity for a ${profile.level} ${profile.field} learner.
 
-The learner asked: ${userMessage}
-
-The app's first answer was:
+Question / original answer:
 ${originalMessage}
 
-Write a second answer to the same question, in ${profile.language || 'English'}. Then add two or three short bullets saying how your answer differs from the first one. No preamble.`;
+Alternative answer:
+${userMessage}
 
-  // 1) The same endpoint the chat answer itself comes from. The old
-  // /api/gemini/generateBenchmarkComparison route does not exist on the deploy,
-  // so every request 404'd and this button never produced a comparison.
+Write a short markdown comparison (bullets are fine) in ${profile.language || 'English'}. Be specific; no preamble.`;
+
+  // 1) Optional backend (skipped on static deploys where backendUp === false).
   if (backendUp !== false) {
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/gemini/generateAdaptiveResponse', {
+      const res = await fetch('/api/gemini/generateBenchmarkComparison', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ message: prompt, profile, history: [], attachments: [] }),
+        body: JSON.stringify({ originalMessage, userMessage, profile })
       });
       const isHtml = res.headers.get('Content-Type')?.includes('text/html');
       if (res.ok && !isHtml) {
         const data = await res.json();
-        if (data?.result) return data.result;
+        if (data.result) return data.result;
       }
-      if (isHtml || res.status === 404) backendUp = false;
     } catch { /* fall through to direct providers */ }
   }
 
@@ -693,7 +686,7 @@ async function* generateAdaptiveResponseStreamClient(
 
     studentMemoryBlock = `
 ## COGNIFY STUDENT MEMORY
-- Saved explanation-language preference: ${profile.memory.preferredLanguage || 'none'} (a fallback for messages with no language of their own only; the user's last message language always wins)
+- Preferred Explanation Language: ${profile.memory.preferredLanguage || 'English'}
 - Explanation Style Preference: ${profile.memory.explanationStyle || 'Practical examples first'}
 - Current Learning Goals:
 ${goals}
@@ -765,7 +758,7 @@ You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Your 
 - Level: ${profile.level} | Role: ${profile.role} (${profile.educationLevel || 'N/A'})
 - Field: ${profile.field}
 - Context: ${profile.role === 'Student' ? `${profile.faculty} @ ${profile.university}` : `${profile.jobTitle} @ ${profile.work}`}
-- Interface language (the app's UI language - NOT a reply-language instruction): ${profile.language || 'English'}
+- Preferred language: ${profile.language || 'English'}
 - Accessibility mode: ${profile.accessibilityMode}
 
 ## CALIBRATION (highest priority)
@@ -775,9 +768,8 @@ You are Rafiqi (رفيقي), an adaptive AI mentor and personal assistant. Your 
 - Anchor examples in the user's field (${profile.field}) whenever natural.
 
 ## LANGUAGE MIRRORING (strict)
-- The reply language follows the language of the user's OWN last message. This rule wins over the interface language, over any saved explanation-language preference, and over the language of earlier turns.
-- Interface language: ${profile.language || 'English'} - this only controls the app's interface wording. It is never a reason to answer an Arabic message in English, or an English message in Arabic.
-- Only when the user's last message carries no language of its own (a bare number, an emoji, a code snippet, a single word that is identical in both languages) fall back to the interface language.
+- User's configured language: ${profile.language || 'English'}.
+- When initiating study help or if query language is ambiguous, reply in ${profile.language || 'English'}.
 Always reply in the same language AND dialect as the user's LAST message:
 - English → English.
 - فصحى → فصحى.
@@ -796,7 +788,7 @@ Always reply in the same language AND dialect as the user's LAST message:
 
 ## ACCESSIBILITY
 ${profile.accessibilityMode === 'Visual' ? `- USER IS BLIND. Describing an image/photo is a practical task, not a creative one:
-  1) Describe only what the frame shows. If something visible is clearly a hazard (traffic, stairs, obstacles, fire, spills, sharp/hot objects), name it early in one short sentence. NEVER say or imply that a way, path or area is safe, clear or free of hazards, and say plainly when the frame does not show the ground, path or surroundings.
+  1) Say FIRST if anything looks like a hazard (traffic, stairs, obstacles, fire, spills, sharp/hot objects) — one short sentence, before anything else.
   2) Read any visible text VERBATIM (labels, signs, medicine dosage, prices, dates) — do not paraphrase or summarize numbers/instructions.
   3) Then describe what matters practically: what/who is there, roughly where (left/right/near/far, or clock position like "at 2 o'clock"), not colors or aesthetics unless asked.
   4) Be concise — a few short sentences, not a paragraph. No flowery/"vivid" language, no markdown, no tables — this is read aloud by TTS. CRITICAL: Never output markdown asterisks (**), bullet points, or section headings (do NOT write "**Hazards:** None" or "**Visible Text:** None" or "**Scene Description:**"). Speak directly in natural conversational prose.` : ''}

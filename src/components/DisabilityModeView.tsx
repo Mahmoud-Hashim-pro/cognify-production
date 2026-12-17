@@ -813,12 +813,8 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
   const isAr = profile.language === 'Arabic' || profile.language === 'Egyptian Ammiya';
 
 
-  // Every tab of this screen sits on the page field (Esraa: «طبق نفس الكلام فكل
-  // الفاتح»), so its root paints no page colour at all and the fixed gradient is
-  // the page. The text that lands on it is white via .rf-field-page in index.css;
-  // cards, panels and controls keep their own surfaces and their own text.
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-full w-full min-h-screen font-sans antialiased overflow-hidden selection:bg-[#1769AA]/40 selection:text-white transition-colors ${isDarkMode ? 'rf-field-page text-white' : 'tool-light rf-field-page text-white'}`}>
+    <div dir={isAr ? 'rtl' : 'ltr'} className={`flex flex-col h-full w-full min-h-screen font-sans antialiased overflow-hidden selection:bg-[#1769AA]/40 selection:text-white transition-colors ${isDarkMode ? 'bg-[#F5F9FD] dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-slate-900'}`}>
       
       {/* ── TOP HEADER (Suppressed when running inside App.tsx shell with onMenuClick) ── */}
       {!onMenuClick && (
@@ -908,7 +904,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               onClick={toggleTheme}
               className="p-2 min-h-[36px] min-w-[38px] rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-100 dark:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-sky-400 hover:border-[#1769AA]/50 transition-all flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
-              aria-label={L('Toggle light or dark theme')}
+              aria-label="Toggle light or dark theme"
             >
               {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4 text-slate-500 dark:text-[#94A3B8]" />}
             </button>
@@ -1315,11 +1311,8 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
         </AnimatePresence>
         )}
 
-        {/* ── MAIN CONTENT CONTAINER ──
-            A plain container, not a second <main>: this screen renders inside the
-            app shell's <main id="main-content">, and two nested landmarks with no
-            names are worse than one. */}
-        <div className="flex-1 min-w-0 flex flex-col overflow-hidden relative pb-16 md:pb-0">
+        {/* ── MAIN CONTENT CONTAINER ── */}
+        <main className="flex-1 min-w-0 flex flex-col overflow-hidden relative pb-16 md:pb-0">
           <AnimatePresence mode="wait">
 
             {/* ═════════════════════════════════════════════════════════════════════
@@ -1367,11 +1360,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                       onSelectSection={handleSelectSection}
                       onSelectTab={handleSelectTab}
                       onNavigate={onNavigate}
-                      onOpenThread={(threadId) => {
-                        // Home carries one row only; it opens that saved conversation.
-                        if (setProfile) setProfile({ ...profile, activeThreadId: threadId });
-                        if (onNavigate) onNavigate('chat');
-                      }}
+                      onOpenPassport={() => setShowPassportModal(true)}
                       isDarkMode={isDarkMode}
                     />
 
@@ -1558,7 +1547,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
             )}
 
           </AnimatePresence>
-        </div>
+        </main>
       </div>
 
       {/* Universal Accessibility Passport Modal */}

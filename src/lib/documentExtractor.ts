@@ -7,8 +7,6 @@
  * - Audio & Image format validation
  */
 
-import bidiFactory from 'bidi-js';
-
 export interface DocumentValidationResult {
   valid: boolean;
   category: 'pdf' | 'docx' | 'epub' | 'txt' | 'image' | 'audio' | 'unsupported';
@@ -328,47 +326,6 @@ async function decompressZlib(data: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
- * The visible text of one Word XML fragment: its <w:t> runs joined in order.
- *
- * The tag name has to be exactly w:t. A looser /<w:t[^>]*>/ also matches
- * <w:tblPr>, <w:tbl>, <w:tr>, <w:tc> and <w:tcPr>, and that is how raw
- * WordprocessingML used to be dumped into the reader as if it were the table's
- * text: the match ran from <w:tblPr> to the next </w:t> and kept every tag in
- * between.
- */
-function docxRunText(fragment: string): string {
-  const runs = fragment.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g);
-  if (!runs || runs.length === 0) return '';
-  const joined = runs
-    .map((run) => run.replace(/^<w:t(?:\s[^>]*)?>/, '').replace(/<\/w:t>$/, ''))
-    .join('');
-  return joined
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .trim();
-}
-
-/**
- * One line per table row, cells separated so they never run together.
- * The table reader finds a table by its separated cells, so a row written as
- * "أحمد | الرياضيات | 18" is both readable and navigable cell by cell.
- */
-function docxTableRows(tableXml: string): string[] {
-  const rows: string[] = [];
-  for (const rowXml of tableXml.split(/<\/w:tr>/)) {
-    const cells = rowXml.split(/<\/w:tc>/).map((cellXml) => docxRunText(cellXml));
-    // The piece after the last cell is the row or table close, not a cell.
-    while (cells.length > 0 && cells[cells.length - 1] === '') cells.pop();
-    while (cells.length > 0 && cells[0] === '') cells.shift();
-    if (cells.length > 0) rows.push(cells.join(' | '));
-  }
-  return rows;
-}
-
-/**
  * Extract structured text from Word (.docx) package
  * Unpacks PKZip archive and parses word/document.xml with paragraphs, tables, and lists
  */
@@ -440,27 +397,35 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
     const xmlBytes = isCompressed ? await decompressDeflateRaw(documentXmlData) : documentXmlData;
     const xmlText = new TextDecoder('utf-8').decode(xmlBytes);
 
-    // Extract text from XML nodes, in document order: body paragraphs as they
-    // are, and each table row as one line with its cells separated.
+    // Extract text from XML nodes
     const hasTables = xmlText.includes('<w:tbl') || xmlText.includes('<w:tr');
 
+    // Split paragraphs by </w:p>
+    const pMatches = xmlText.split(/<\/w:p>/);
     const paragraphs: string[] = [];
-    const appendParagraphs = (fragment: string) => {
-      for (const p of fragment.split(/<\/w:p>/)) {
-        const pText = docxRunText(p);
-        if (pText.length > 0) paragraphs.push(pText);
-      }
-    };
 
-    const tablePattern = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>/g;
-    let lastIndex = 0;
-    let tableMatch: RegExpExecArray | null;
-    while ((tableMatch = tablePattern.exec(xmlText)) !== null) {
-      appendParagraphs(xmlText.slice(lastIndex, tableMatch.index));
-      for (const row of docxTableRows(tableMatch[0])) paragraphs.push(row);
-      lastIndex = tableMatch.index + tableMatch[0].length;
+    for (const p of pMatches) {
+      // Find all text runs <w:t>...</w:t>
+      const textMatches = p.match(/<w:t[^>]*>(.*?)<\/w:t>/g);
+      if (textMatches && textMatches.length > 0) {
+        let pText = textMatches
+          .map((t) => t.replace(/<w:t[^>]*>/, '').replace(/<\/w:t>/, ''))
+          .join('');
+
+        // Decode XML entities
+        pText = pText
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'")
+          .trim();
+
+        if (pText.length > 0) {
+          paragraphs.push(pText);
+        }
+      }
     }
-    appendParagraphs(xmlText.slice(lastIndex));
 
     const fullText = paragraphs.join('\n\n');
     const words = fullText.split(/\s+/).filter(Boolean);
@@ -486,67 +451,17 @@ export async function extractTextFromDocx(buffer: ArrayBuffer | Uint8Array): Pro
 }
 
 /**
- * A PDF starts with %PDF- and ends with %%EOF. A download that stopped early,
- * or a file that was never a PDF, has no end marker: reading it produced a
- * handful of junk words and the reader accepted the file silently.
- */
-export function isCompletePdf(bytes: Uint8Array): boolean {
-  if (bytes.length < 64) return false;
-  const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
-  if (!head.includes('%PDF-')) return false;
-  const tail = new TextDecoder('latin1').decode(bytes.subarray(Math.max(0, bytes.length - 4096)));
-  return tail.includes('%%EOF');
-}
-
-const PDF_CORRUPTED_RESULT = (): ExtractedPdfResult => ({
-  valid: false,
-  text: '',
-  pages: [],
-  pageCount: 0,
-  isScanned: false,
-  needsOcr: false,
-  selectableTextRatio: 0,
-  error: 'PDF_CORRUPTED',
-  errorMessage:
-    'الملف ده مش PDF سليم: ناقص أو تالف، ومقدرناش نقراه. جرّب تنزّله تاني أو تجيب نسخة تانية منه.',
-});
-
-/**
  * Extract selectable text from PDF documents
  * Parses objects, decompresses FlateDecode streams, extracts BT...ET text,
  * detects scanned pages needing OCR, and handles malformed documents gracefully.
  */
-export async function extractTextFromPdf(
-  buffer: ArrayBuffer | Uint8Array,
-  onProgress?: (done: number, total: number) => void
-): Promise<ExtractedPdfResult> {
-  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-
-  const header = new TextDecoder('ascii').decode(bytes.subarray(0, 10));
-  if (!header.startsWith('%PDF-')) {
-    return {
-      valid: false,
-      text: '',
-      pages: [],
-      pageCount: 0,
-      isScanned: false,
-      needsOcr: false,
-      selectableTextRatio: 0,
-      error: 'INVALID_PDF_HEADER',
-      errorMessage: 'الملف ليس مستند PDF صالحاً (توقيع %PDF- مفقود).',
-    };
-  }
-
-  // Say it plainly instead of reading a broken file and showing whatever
-  // scraps of text happened to survive.
-  if (!isCompletePdf(bytes)) return PDF_CORRUPTED_RESULT();
-
+export async function extractTextFromPdf(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult> {
   // In the browser, use the real PDF engine (pdf.js). The built-in reader below
   // only understands the simplest PDFs and reports almost every normal PDF
   // (Word, Google Docs, Chrome print) as "scanned" because those store text as
   // font glyph codes. If pdf.js is not available, fall back to the built-in one.
   if (typeof window !== 'undefined') {
-    const viaEngine = await extractTextWithPdfJs(buffer, onProgress);
+    const viaEngine = await extractTextWithPdfJs(buffer);
     if (viaEngine) return viaEngine;
   }
   return extractTextFromPdfBasic(buffer);
@@ -554,172 +469,9 @@ export async function extractTextFromPdf(
 
 const PDFJS_MAX_PAGES = 300;
 
-/**
- * Text runs, lines and reading order.
- *
- * pdf.js reports text runs in the order the producer drew them, and for a
- * right-to-left script that is the visual order on the page: Arabic is drawn
- * from the right edge, so its runs arrive back to front. Producers that draw
- * one run per glyph (Chrome print exports, Skia, Wikipedia's PDF endpoint)
- * therefore arrive as single letters in reverse, and producers that never mark
- * end-of-line arrive with every line of the page run together.
- *
- * Reading order is rebuilt from the runs' coordinates with the Unicode
- * Bidirectional Algorithm (bidi-js) instead of guessing a direction, and word
- * breaks come from the horizontal gap between runs instead of an unconditional
- * space after every run. Left-to-right documents come out unchanged.
- */
-interface PdfTextRun {
-  str: string;
-  x: number;
-  endX: number;
-  y: number;
-  size: number;
-  hasEOL: boolean;
-}
-
-/** Scripts written right to left. */
-const PDF_RTL_SCRIPT = /[\u0591-\u07FF\u08A0-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
-/** Arabic positional glyph forms, which Chrome and Skia write instead of letters. */
-const PDF_ARABIC_PRESENTATION_FORM = /[\uFB50-\uFDFF\uFE70-\uFEFF]/g;
-/** Gap between runs, in ems, that stands for a word break. */
-const PDF_SPACE_GAP_EM = 0.15;
-/** Gap between runs, in ems, that stands for a column gutter rather than a space. */
-const PDF_COLUMN_GAP_EM = 2.5;
-
-const pdfBidi = bidiFactory();
-
-function toPdfTextRuns(items: any[]): PdfTextRun[] {
-  const runs: PdfTextRun[] = [];
-  for (const item of items) {
-    if (typeof item?.str !== 'string' || item.str.length === 0) continue;
-    const x = Number(item.transform?.[4]) || 0;
-    const y = Number(item.transform?.[5]) || 0;
-    const size = Math.abs(Number(item.height) || Number(item.transform?.[3]) || 0) || 10;
-    runs.push({
-      str: item.str,
-      x,
-      endX: x + Math.abs(Number(item.width) || 0),
-      y,
-      size,
-      hasEOL: Boolean(item.hasEOL),
-    });
-  }
-  return runs;
-}
-
-/** Group runs that share a baseline, keeping the end-of-line marks producers do send. */
-function pdfRunsToLines(runs: PdfTextRun[]): PdfTextRun[][] {
-  const lines: PdfTextRun[][] = [];
-  let line: PdfTextRun[] = [];
-  let baseline = 0;
-  let lineSize = 10;
-  for (const run of runs) {
-    if (line.length > 0 && Math.abs(run.y - baseline) > Math.max(1, lineSize * 0.5)) {
-      lines.push(line);
-      line = [];
-    }
-    if (line.length === 0) {
-      baseline = run.y;
-      lineSize = run.size;
-    }
-    line.push(run);
-    if (run.hasEOL) {
-      lines.push(line);
-      line = [];
-    }
-  }
-  if (line.length > 0) lines.push(line);
-  return lines;
-}
-
-/** Punctuation that ends a sentence and never opens one. */
-const PDF_SENTENCE_FINAL = new Set(['.', ',', ';', ':', '!', '?', '\u060C', '\u061B', '\u061F', '\u2026']);
-
-/** Direction of the first strong character in a run of text, or null when it has none. */
-function pdfStrongDirection(text: string): 'rtl' | 'ltr' | null {
-  for (const char of text) {
-    if (PDF_RTL_SCRIPT.test(char)) return 'rtl';
-    if (/\p{L}/u.test(char)) return 'ltr';
-  }
-  return null;
-}
-
-/**
- * Base direction for one line's bidi reorder.
- *
- * The paragraph, not the line, sets the base direction, and a line of Latin
- * text inside a right-to-left paragraph cannot say so on its own. There the
- * full stop at the end of the sentence is a neutral character, so the producer
- * draws it at the left edge of the Latin run and the line arrives as
- * ".TCP is reliable and UDP is faster". Reading it back with a right-to-left
- * base returns the stop to the end of the sentence. Only a line that begins
- * with punctuation which cannot open a sentence is treated that way, and only
- * on a page that carries right-to-left text, so a left-to-right document keeps
- * every line exactly as it is.
- */
-function pdfLineBaseDirection(visual: string, pageHasRtl: boolean): 'ltr' | 'rtl' | 'auto' {
-  if (!pageHasRtl) return 'auto';
-  if (!PDF_SENTENCE_FINAL.has(visual.charAt(0))) return 'auto';
-  return pdfStrongDirection(visual) === 'ltr' ? 'rtl' : 'auto';
-}
-
-/** Lay one line out as it appears on the page, then read it back in logical order. */
-function pdfLineToLogicalText(runs: PdfTextRun[], pageHasRtl: boolean): string {
-  const ordered = runs.slice().sort((a, b) => a.x - b.x);
-  let visual = '';
-  let previousEnd: number | null = null;
-  let previousSize = 10;
-  for (const run of ordered) {
-    // A run holding right-to-left text stores its characters in reading order,
-    // so mirror it to get the order it is actually drawn in.
-    const text = PDF_RTL_SCRIPT.test(run.str) ? Array.from(run.str).reverse().join('') : run.str;
-    if (previousEnd !== null) {
-      const em = Math.max(previousSize, run.size);
-      const gap = run.x - previousEnd;
-      if (gap > em * PDF_COLUMN_GAP_EM) visual += '\n';
-      else if (gap > em * PDF_SPACE_GAP_EM && !/\s$/.test(visual) && !/^\s/.test(text)) visual += ' ';
-    }
-    visual += text;
-    previousEnd = run.endX;
-    previousSize = run.size;
-  }
-  // Chrome and Skia write Arabic as positional glyph forms. Fold them back to
-  // the letters they stand for so the text stays searchable and readable for
-  // the quiz and speech paths.
-  const normalized = visual.replace(PDF_ARABIC_PRESENTATION_FORM, (glyph) => glyph.normalize('NFKC'));
-  if (!normalized) return '';
-  const levels = pdfBidi.getEmbeddingLevels(normalized, pdfLineBaseDirection(normalized, pageHasRtl));
-  return pdfBidi.getReorderedString(normalized, levels);
-}
-
-/**
- * Page text from pdf.js text items: one line per line, in reading order.
- * Exported so the reader's line reconstruction can be checked against the
- * items a real PDF produces.
- */
-export function pdfItemsToPageText(items: any[]): string {
-  const runs = toPdfTextRuns(items);
-  const pageHasRtl = runs.some((run) => PDF_RTL_SCRIPT.test(run.str));
-  return pdfRunsToLines(runs)
-    .map((line) => pdfLineToLogicalText(line, pageHasRtl))
-    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
-    .filter(Boolean)
-    .join('\n');
-}
-
-async function extractTextWithPdfJs(
-  buffer: ArrayBuffer | Uint8Array,
-  onProgress?: (done: number, total: number) => void
-): Promise<ExtractedPdfResult | null> {
-  let pdfjs: any;
+async function extractTextWithPdfJs(buffer: ArrayBuffer | Uint8Array): Promise<ExtractedPdfResult | null> {
   try {
-    pdfjs = await import('pdfjs-dist');
-  } catch {
-    // No engine in this environment: the built-in reader is the only option.
-    return null;
-  }
-  try {
+    const pdfjs: any = await import('pdfjs-dist');
     if (!pdfjs.GlobalWorkerOptions.workerSrc) {
       pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
     }
@@ -743,34 +495,30 @@ async function extractTextWithPdfJs(
           errorMessage: 'مستند PDF محمي بكلمة مرور. يرجى إزالة الحماية لتتمكن من قراءته.',
         };
       }
-      // Only a real parse failure means the file is broken. If the engine itself
-      // could not start (no worker in this environment), say nothing about her
-      // file and let the built-in reader try instead.
-      if (err?.name === 'InvalidPDFException' || err?.name === 'MissingPDFException') {
-        return PDF_CORRUPTED_RESULT();
-      }
       return null;
     }
 
     const pageCount: number = doc.numPages;
-    if (!pageCount || pageCount < 1) return PDF_CORRUPTED_RESULT();
     const limit = Math.min(pageCount, PDFJS_MAX_PAGES);
     const pagesInfo: { pageNum: number; text: string; isScanned: boolean }[] = [];
     for (let n = 1; n <= limit; n++) {
       const page = await doc.getPage(n);
       const content = await page.getTextContent();
-      const text = pdfItemsToPageText(content.items as any[]);
-      pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
-      if (onProgress) {
-        try {
-          onProgress(n, limit);
-        } catch {
-          /* progress reporting must never break extraction */
+      let line = '';
+      const lines: string[] = [];
+      for (const item of content.items as any[]) {
+        if (typeof item.str !== 'string') continue;
+        line += item.str;
+        if (item.hasEOL) {
+          lines.push(line);
+          line = '';
+        } else if (item.str && !/\s$/.test(item.str)) {
+          line += ' ';
         }
       }
-      // Hand the main thread back every few pages so the reader stays responsive
-      // instead of freezing for the whole document.
-      if (n % 5 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+      if (line.trim()) lines.push(line);
+      const text = lines.map((l) => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+      pagesInfo.push({ pageNum: n, text, isScanned: text.length < 20 });
     }
     try {
       await doc.destroy();
@@ -790,12 +538,7 @@ async function extractTextWithPdfJs(
       needsOcr: isFullyScanned || pagesInfo.some((p) => p.isScanned),
       selectableTextRatio: totalChars > 200 ? 1.0 : totalChars > 50 ? 0.5 : 0.0,
     };
-  } catch (err: any) {
-    // A page that will not read is a broken file; an engine that will not start
-    // is not, so fall back to the built-in reader in that case.
-    if (err?.name === 'InvalidPDFException' || err?.name === 'MissingPDFException') {
-      return PDF_CORRUPTED_RESULT();
-    }
+  } catch {
     return null;
   }
 }

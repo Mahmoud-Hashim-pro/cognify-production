@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, Square } from 'lucide-react';
 import { L } from '../lib/translations';
 import { cancelSpeech, isSpeaking } from '../lib/tts';
-import { frOf, type UiLang } from '../lib/translations';
 
 /**
  * A listen button that turns into a stop button while its own audio plays.
@@ -12,7 +11,6 @@ import { frOf, type UiLang } from '../lib/translations';
 export default function ListenButton({
   onSpeak,
   isAr,
-  lang,
   label,
   className = '',
   iconClassName = 'w-4 h-4',
@@ -21,8 +19,7 @@ export default function ListenButton({
   iconOnly = false,
 }: {
   onSpeak: () => void;
-  isAr?: boolean;
-  lang?: UiLang;
+  isAr: boolean;
   label: React.ReactNode;
   className?: string;
   iconClassName?: string;
@@ -46,7 +43,7 @@ export default function ListenButton({
 
   useEffect(() => () => { /* leaving the page keeps playback decisions with the caller */ }, []);
 
-  const stopText = (lang ?? (isAr ? 'ar' : 'en')) === 'ar' ? 'إيقاف الصوت' : (lang === 'fr' ? frOf('Stop audio') : L('Stop audio'));
+  const stopText = isAr ? 'إيقاف الصوت' : L('Stop audio');
   return (
     <button
       type="button"

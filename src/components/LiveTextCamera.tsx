@@ -3,7 +3,6 @@ import { Camera, Square, Volume2 } from 'lucide-react';
 import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { readImageWithPrompt } from '../lib/visionRead';
-import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 const INTERVAL_MS = 4000; // one frame every 4 seconds, never overlapping
 const MAX_SESSION_MS = 2 * 60 * 1000; // stops by itself after 2 minutes
@@ -14,14 +13,13 @@ const MAX_SESSION_MS = 2 * 60 * 1000; // stops by itself after 2 minutes
  * takes a couple of seconds. Throttling is client-side only.
  */
 export default function LiveTextCamera({
-  lang,
+  isAr,
   ensureConsent,
 }: {
-  lang: UiLang;
+  isAr: boolean;
   ensureConsent: (proceed: () => void) => void;
 }) {
-  const loc = (en: string, ar: string, fr?: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr || frOf(en) : en);
-  const isAr = lang === 'ar';
+  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -66,8 +64,6 @@ export default function LiveTextCamera({
     setFrames((n) => n + 1);
     const prompt = isAr
       ? 'اقرأ أي نص ظاهر في الصورة كما هو بالضبط، من غير شرح. لو مفيش نص واضح اكتب كلمة واحدة: NONE.'
-      : lang === 'fr'
-      ? "Lisez tout texte visible dans l'image exactement comme il est écrit, sans explication. S'il n'y a pas de texte clair, répondez avec le seul mot : NONE."
       : 'Read any text visible in the image exactly as written, with no explanation. If there is no clear text, reply with the single word: NONE.';
     const res = await readImageWithPrompt(frame, prompt);
     busyRef.current = false;
@@ -83,7 +79,7 @@ export default function LiveTextCamera({
         lastTextRef.current = t;
         setText(t);
         stopSpeaking();
-        speak(t, speechLocaleOf(lang));
+        speak(t, isAr ? 'ar-SA' : 'en-US');
       }
     } else {
       setNote(loc('The service did not answer. Trying again.', 'الخدمة ماردتش. بنحاول تاني.'));
@@ -162,7 +158,7 @@ export default function LiveTextCamera({
           <p aria-live="polite" className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
           <button
             type="button"
-            onClick={() => { stopSpeaking(); speak(text, speechLocaleOf(lang)); }}
+            onClick={() => { stopSpeaking(); speak(text, isAr ? 'ar-SA' : 'en-US'); }}
             className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
           >
             <Volume2 className="w-4 h-4" />

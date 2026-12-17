@@ -91,8 +91,8 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
   ];
 
   return (
-    <div className="rf-field-page flex-1 w-full h-full overflow-y-auto text-white" dir={isArabic ? 'rtl' : 'ltr'}>
-      <div className="mx-auto w-full max-w-xl px-[16px] py-[16px] flex flex-col gap-4">
+    <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div className="mx-auto w-full max-w-xl px-4 py-4 flex flex-col gap-4 pb-6">
         <header className="space-y-1">
           <h1 className="text-[22px] leading-[32px] font-bold">{isArabic ? 'التذكيرات والمساعدات اليومية' : L('Daily reminders and aids')}</h1>
           <p className="text-base text-slate-700 dark:text-slate-300" role="note">

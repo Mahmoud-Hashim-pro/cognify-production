@@ -340,8 +340,7 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
   if (sectionId) {
     const sec = getProductSection(sectionId);
     if (sec) {
-      // The announcement names the screen, not the section index: the drawer keeps the number.
-      return isArLang ? sec.titleAr : L(sec.titleEn);
+      return isArLang ? `${sec.numericOrder}. ${sec.titleAr}` : `${sec.numericOrder}. ${sec.titleEn}`;
     }
   }
   const isAr = lang === 'Arabic' || lang === 'Egyptian Ammiya' || lang === 'ar';
@@ -372,8 +371,6 @@ export function getRouteTitle(route: RouteState, lang?: string): string {
       return isAr ? 'مساعد الحركة واستكشاف الأماكن' : L('Mobility & Place Assistant');
     case 'productivity':
       return isAr ? 'مساحة الإنتاجية ومساعد العمل والإبداع' : L('Productivity Workspace & Assistant');
-    case 'audio_document_intelligence':
-      return isAr ? 'الصوت والمستندات' : L('Audio & Documents');
     case 'book_studio':
       return isAr ? 'استوديو الكتب والمستندات' : L('Accessible Book Studio');
     case 'chat':

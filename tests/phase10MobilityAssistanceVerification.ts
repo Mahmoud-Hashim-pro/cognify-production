@@ -72,15 +72,11 @@ export async function runPhase10MobilityTests() {
   assert(moveSection?.titleAr === 'الحركة والاستكشاف', 'Section 4 Arabic title is "الحركة والاستكشاف"');
   assert(moveSection?.titleEn === 'Move & Explore', 'Section 4 English title is "Move & Explore"');
 
-  // Esraa, Dec 2026: the umbrella door card was removed. It opened the same workspace
-  // as the six tools and was counted in the section badge, so the number described a
-  // card that opens six. The badge now counts the tools that ship.
-  const umbrella = moveSection?.features.find((f) => f.id === 'feat_mobility_workspace');
-  assert(!umbrella, 'the umbrella door card is gone from Section 4');
-  assert(moveSection?.features.length === 6, 'Section 4 lists exactly the six tools that ship');
-  const primaryFeat = moveSection?.features.find((f) => f.isPrimaryAction);
-  assert(primaryFeat?.id === 'feat_place_description', 'the primary action is a real tool: place description');
-  assert(primaryFeat?.targetTab === 'place_desc', 'the primary action opens the place description tab');
+  // Check Flagship feature
+  const flagshipFeat = moveSection?.features.find((f) => f.id === 'feat_mobility_workspace');
+  assert(!!flagshipFeat, 'Flagship feature feat_mobility_workspace is registered in Section 4');
+  assert(flagshipFeat?.targetView === 'mobility', 'feat_mobility_workspace routes to targetView="mobility"');
+  assert(flagshipFeat?.isPrimaryAction === true, 'feat_mobility_workspace is marked as primary flagship action');
 
   // Check 6 Sub-features
   const subFeatureIds = [

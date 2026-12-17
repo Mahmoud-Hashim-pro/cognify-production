@@ -48,6 +48,7 @@ import {
   Clock,
   Layers,
   Sparkle,
+  Radio,
   Ear,
   ScanLine,
   Navigation,
@@ -261,7 +262,7 @@ export default function SectionLandingView({
             descEn: 'Qualitative clock-face directions for rooms, counters, and doors without metric hallucination.',
             descAr: 'توجيهات اتجاهية بساعة الاتجاهات للمداخل والأروقة دون افتعال مسافات رقمية وهمية.',
             icon: Compass,
-            featureIds: ['feat_place_description', 'feat_entrance_door_assistant'],
+            featureIds: ['feat_mobility_workspace', 'feat_place_description', 'feat_entrance_door_assistant'],
           },
           {
             id: 'grp_signs_indoor',
@@ -281,10 +282,15 @@ export default function SectionLandingView({
             icon: Navigation,
             featureIds: ['feat_public_transit_assistant', 'feat_navigation_gps_integration'],
           },
-          // Removed (Esraa, Dec 2026): this group promised haptic obstacle
-          // detection and an ambient sound radar. Neither exists anywhere in the
-          // app, and the group had no features behind it, so it advertised an
-          // empty door. Removed rather than reworded: there is nothing to open.
+          {
+            id: 'grp_hazard_radar',
+            titleEn: 'Hazard Pulses & Ambient Sound Radar',
+            titleAr: 'تنبيه العوائق ورادار الأصوات المحيطة',
+            descEn: 'Haptic vibration alerts for steps/drop-offs and visual radar for environmental sounds.',
+            descAr: 'نبضات اهتزاز لمسية فورية عند السلالم ورادار بصري للأصوات المحيطة لتأمين الحركة.',
+            icon: Radio,
+            featureIds: [], // spatial/hazard/radar cards removed (duplicates + stale) — Esraa, Dec 2026
+          },
         ];
 
       case 'communicate':
@@ -299,10 +305,6 @@ export default function SectionLandingView({
             // handwriting/voice-notes cards removed as duplicate doors (Esraa, Dec 2026);
             // form/payment ids never had features.
             featureIds: [
-              // The section's main workspace had no card here, so the landing showed a
-              // single tile and the communication workspace was unreachable from it
-              // (found in the Dec 15 pass).
-              'feat_accessible_communication_workspace',
               'feat_social_message_describer',
             ],
           },
@@ -376,7 +378,9 @@ export default function SectionLandingView({
 
   return (
     <div
-      className={`rf-field-page min-h-full flex flex-col px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-3 sm:space-y-4 select-none transition-colors duration-200 text-white`}
+      className={`min-h-full flex flex-col px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
+        isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'bg-[#F5F9FD] text-slate-900'
+      }`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* ── BREADCRUMB NAVIGATION & ACTIONS ── */}
@@ -724,8 +728,6 @@ export default function SectionLandingView({
                   key={g.id}
                   type="button"
                   role="tab"
-                  id={`section-group-tab-${g.id}`}
-                  aria-controls={`section-group-panel-${g.id}`}
                   aria-selected={selected}
                   onClick={() => setActiveGroupId(g.id)}
                   className={`min-h-[48px] px-3.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rafiqi-primary text-start ${
@@ -752,13 +754,7 @@ export default function SectionLandingView({
           if (useTabs && group.id !== currentGroupId) return null;
 
           return (
-            <div
-              key={group.id}
-              role={useTabs ? 'tabpanel' : undefined}
-              id={useTabs ? `section-group-panel-${group.id}` : undefined}
-              aria-labelledby={useTabs ? `section-group-tab-${group.id}` : undefined}
-              className="space-y-2"
-            >
+            <div key={group.id} className="space-y-2">
               {/* Group Header */}
               <div className={`${useTabs || hideGroupHeaders ? 'hidden ' : ''}flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-slate-200 dark:border-[#24476F]`}>
                 <div className="flex items-center gap-3">

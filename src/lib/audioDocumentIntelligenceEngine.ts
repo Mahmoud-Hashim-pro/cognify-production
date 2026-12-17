@@ -33,7 +33,6 @@ export interface AudioValidationDetails {
   error?: string;
   errorMessageAr?: string;
   errorMessageEn?: string;
-  errorMessageFr?: string;
 }
 
 const SUPPORTED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.m4a', '.webm', '.ogg', '.aac', '.flac'];
@@ -64,7 +63,6 @@ export function validateLectureAudioFile(file: {
       error: 'EMPTY_FILE',
       errorMessageAr: 'الملف الصوتي فارغ (0 بايت). يرجى اختيار تسجيل صوتي يحتوي على بيانات.',
       errorMessageEn: 'The audio file is empty (0 bytes). Please select a valid recording with content.',
-      errorMessageFr: "Le fichier audio est vide (0 octet). Choisissez un enregistrement qui contient du son.",
     };
   }
 
@@ -77,7 +75,6 @@ export function validateLectureAudioFile(file: {
       error: 'FILE_TOO_LARGE',
       errorMessageAr: `حجم الملف الصوتي كبير جداً (${sizeFormatted}). الحد الأقصى المسموح به هو 50 ميجابايت.`,
       errorMessageEn: `Audio file is too large (${sizeFormatted}). Maximum allowed limit is 50 MB.`,
-      errorMessageFr: `Le fichier audio est trop volumineux (${sizeFormatted}). La limite est de 50 Mo.`,
     };
   }
 
@@ -93,7 +90,6 @@ export function validateLectureAudioFile(file: {
       error: 'UNSUPPORTED_FORMAT',
       errorMessageAr: `صيغة الملف "${file.name}" غير مدعومة. الصيغ الصوتية المدعومة هي: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
       errorMessageEn: `Audio format "${file.name}" is not supported. Supported formats: MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
-      errorMessageFr: `Le format audio de « ${file.name} » n'est pas pris en charge. Formats acceptés : MP3, WAV, M4A, WEBM, OGG, AAC, FLAC.`,
     };
   }
 
@@ -109,37 +105,6 @@ export function validateLectureAudioFile(file: {
     sizeFormatted,
     durationEstimateSeconds: estimatedSeconds,
   };
-}
-
-/**
- * Decides whether the browser can actually decode this file as audio.
- *
- * validateLectureAudioFile only reads the name and the MIME type, so a text
- * file renamed .mp3 sailed through and the app then announced a finished
- * transcription of it. Here the bytes have to load as real media.
- */
-export async function canDecodeAudioFile(file: File): Promise<boolean> {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return true;
-  const url = URL.createObjectURL(file);
-  return await new Promise<boolean>((resolve) => {
-    const el = new Audio();
-    let settled = false;
-    let timer: number | undefined;
-    const finish = (ok: boolean) => {
-      if (settled) return;
-      settled = true;
-      if (timer !== undefined) window.clearTimeout(timer);
-      el.removeAttribute('src');
-      try { el.load(); } catch { /* nothing to release */ }
-      URL.revokeObjectURL(url);
-      resolve(ok);
-    };
-    timer = window.setTimeout(() => finish(false), 8000);
-    el.preload = 'metadata';
-    el.addEventListener('loadedmetadata', () => finish(true), { once: true });
-    el.addEventListener('error', () => finish(false), { once: true });
-    el.src = url;
-  });
 }
 
 export interface LectureChapter {
@@ -692,11 +657,6 @@ export async function extractTextFromEpub(
 
       // Strip HTML tags and extract readable paragraphs
       const cleanText = rawHtml
-        // The document head carries the chapter title too. Leaving it in meant
-        // every chapter's text began with its own title, and the reader printed
-        // the name twice: once as the chapter heading, once as the first line.
-        .replace(/<head[\s\S]*?<\/head>/gi, '')
-        .replace(/<title[\s\S]*?<\/title>/gi, '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
         .replace(/<br\s*[\/]?>/gi, '\n')
@@ -712,38 +672,25 @@ export async function extractTextFromEpub(
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
-      const chapterNumber = chapters.length + 1;
-      const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
-      const rawTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
-      const chapterTitle = rawTitle || `Chapter ${chapterNumber}`;
-
-      // The heading the title came from is still part of the body text, so the
-      // reader printed the chapter name twice ("Chapter One Chapter One"). When
-      // the first line repeats the title, drop that one copy from the content.
-      let bodyText = cleanText;
-      if (rawTitle) {
-        const norm = (v: string) => v.replace(/\s+/g, ' ').trim().toLowerCase();
-        const lines = bodyText.split('\n');
-        if (lines.length > 0 && norm(lines[0]) === norm(rawTitle)) {
-          bodyText = lines.slice(1).join('\n').trim();
-        }
-      }
-
-      if (bodyText.length > 20) {
-        const paragraphs = bodyText
+      if (cleanText.length > 20) {
+        const paragraphs = cleanText
           .split(/\n\s*\n/)
           .map((p) => p.trim())
           .filter((p) => p.length > 0);
 
+        const chapterNumber = chapters.length + 1;
+        const titleMatch = rawHtml.match(/<title[^>]*>(.*?)<\/title>/i) || rawHtml.match(/<h[1-3][^>]*>(.*?)<\/h[1-3]>/i);
+        const chapterTitle = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : `Chapter ${chapterNumber}`;
+
         chapters.push({
           id: `epub-chap-${chapterNumber}`,
           chapterNumber,
-          title: chapterTitle,
-          content: bodyText,
-          paragraphs: paragraphs.length > 0 ? paragraphs : [bodyText],
+          title: chapterTitle || `Chapter ${chapterNumber}`,
+          content: cleanText,
+          paragraphs: paragraphs.length > 0 ? paragraphs : [cleanText],
         });
 
-        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + bodyText;
+        fullTextAccumulator += (fullTextAccumulator ? '\n\n' : '') + cleanText;
       }
     }
 
@@ -863,48 +810,9 @@ export interface DocumentGroundedAnswer {
   citationSnippet?: string;
 }
 
-const ARABIC_LETTER = /[\u0600-\u06FF]/;
-
-/**
- * True when the question and the document are written in different scripts.
- * Letter-for-letter matching cannot decide anything in that case, so the model
- * gets the full text instead of an early "not found".
- */
-function isCrossScriptQuestion(question: string, documentText: string): boolean {
-  return ARABIC_LETTER.test(question) !== ARABIC_LETTER.test(documentText);
-}
-
 /**
  * Answers questions grounded in document text with exact page citations
  */
-/**
- * The model sometimes opens a document answer with a greeting and a
- * self-introduction ("أهلاً بكي يا إسراء... أنا رفيقي، مساعدك الذكي... تم ابتكاري
- * وتطويري بواسطة فريق..."), so a blind reader has to listen through 40 words
- * before hearing the answer. Drop leading sentences that only greet or
- * introduce the assistant. If nothing but padding is left, the answer stands.
- */
-export function stripAnswerPadding(answer: string): string {
-  let text = (answer || '').trim();
-  if (!text) return text;
-  const isPaddingSentence = (sentence: string): boolean => {
-    const s = sentence.trim();
-    if (!s) return false;
-    if (/^(?:أهلا|أهلًا|مرحبا|مرحبًا|السلام عليكم|hello|hi\b|hey\b)/i.test(s)) return true;
-    if (/^(?:منور|نورت|نورتي)/.test(s)) return true;
-    return /رفيقي|مساعدك الذكي|مساعد ذكي|فريق تطوير|تم ابتكاري|تم تطويري|your smart assistant|built by|developed by/i.test(s);
-  };
-  for (let i = 0; i < 4; i++) {
-    const match = text.match(/^([^.؟!\n]{0,220}[.؟!\n])\s*/);
-    if (!match) break;
-    if (!isPaddingSentence(match[1])) break;
-    const rest = text.slice(match[0].length).trim();
-    if (rest.length < 20) break;
-    text = rest;
-  }
-  return text;
-}
-
 export async function askDocumentContent(
   documentText: string,
   question: string,
@@ -934,14 +842,10 @@ export async function askDocumentContent(
     }
   }
 
-  // A lexical miss only proves the concept is absent when the question and the
-  // document are written in the same script. An Arabic question about an English
-  // document matches nothing letter for letter, and that is the normal case for a
-  // student reading a textbook, so cross-script questions always reach the model.
+  // If query tokens have zero matches anywhere in document text, concept is absent
   const docLower = documentText.toLowerCase();
   const hasAnyMatchInDoc = qTokens.some((tok) => docLower.includes(tok));
-  const crossScript = isCrossScriptQuestion(question, documentText);
-  if (!crossScript && qTokens.length > 0 && !hasAnyMatchInDoc && highestPageScore === 0) {
+  if (qTokens.length > 0 && !hasAnyMatchInDoc && highestPageScore === 0) {
     return {
       question,
       answer: isAr
@@ -951,39 +855,30 @@ export async function askDocumentContent(
     };
   }
 
-  // Page markers let the model cite a page whether it answers in Arabic or English.
-  const numberedText = pages.length > 0
-    ? pages.map((p) => `[[page ${p.pageNum}]]\n${p.text}`).join('\n\n').slice(0, 24000)
-    : documentText.slice(0, 24000);
-
   const prompt = isAr
     ? `أنت مساعد أكاديمي لخدمة الطلاب المكفوفين.
-المحتوى أدناه مستخرج من مستند دراسي، والصفحات معلَّمة بـ [[page رقم]]:
+المحتوى أدناه مستخرج من مستند دراسي:
 """
-${numberedText}
+${documentText.slice(0, 24000)}
 """
 
 السؤال: "${question}"
 
 قواعد صارمة:
 1. استخرج الإجابة حصرياً من النص أعلاه واذكر رقم الصفحة أو القسم إن أمكن.
-2. المستند ممكن يكون مكتوب بلغة تانية غير لغة السؤال (مثلاً مستند إنجليزي وسؤال بالعربي): افهم المستند وترجم الإجابة للغة السؤال، والاختلاف في اللغة مش سبب تقول إن المعلومة غير موجودة.
-3. لو الإجابة مش موجودة فعلاً في المستند، قل بوضوح: "هذه المعلومة غير موجودة في المستند المرفق." ومتألفش إجابات من خارج النص.
-4. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.
-5. ابدأ بالإجابة فورًا. ممنوع التحية أو التعريف بنفسك أو ذكر فريق التطوير: أول كلمة في ردك هي الإجابة نفسها.`
-    : `You are an academic assistive AI answering questions from this study document (pages are marked [[page N]]):
+2. إذا كانت الإجابة غير موجودة تماماً في المستند، قل بوضوح: "هذه المعلومة غير موجودة في المستند المرفق." ولا تؤلف إجابات من خارج النص.
+3. تجنب علامات التنسيق المعقدة لتسهيل القراءة عبر قارئ الشاشة.`
+    : `You are an academic assistive AI answering questions from this study document:
 """
-${numberedText}
+${documentText.slice(0, 24000)}
 """
 
 Question: "${question}"
 
 Strict Rules:
 1. Answer ONLY using explicit facts in the document text above. Include page/section citations.
-2. The document may be written in a different language from the question (for example an English textbook and an Arabic question): understand the document and answer in the language of the question. A language difference is never a reason to say the information is missing.
-3. If the answer truly cannot be found in the document, state clearly: "This information cannot be found in the provided document." NEVER fabricate facts.
-4. Format cleanly for screen-reader TTS.
-5. Start with the answer. No greeting, no self-introduction, no mention of who built you: the first word of your reply is the answer itself.`;
+2. If the answer cannot be found in the document, state clearly: "This information cannot be found in the provided document." NEVER fabricate facts.
+3. Format cleanly for screen-reader TTS.`;
 
   const rawAns = await generateAdaptiveResponse(
     prompt,
@@ -992,7 +887,7 @@ Strict Rules:
     []
   );
 
-  let cleanAns = stripAnswerPadding(cleanVisionDescription(rawAns, lang));
+  let cleanAns = cleanVisionDescription(rawAns, lang);
   if (!cleanAns || cleanAns.includes('⚠️') || cleanAns.includes('غير مهيأة') || cleanAns.includes('لم تكتمل العملية')) {
     if (matchingPage) {
       cleanAns = isAr
@@ -1012,22 +907,12 @@ Strict Rules:
   ];
   const isNotFound = notFoundPatterns.some((p) => cleanAns.toLowerCase().includes(p.toLowerCase()));
 
-  // A cross-language answer carries no lexical match, so take the page it cites.
-  const citedPageNumber = (() => {
-    if (matchingPage) return matchingPage.pageNum;
-    const cited = cleanAns.match(/(?:صفحة|صفحه|page)\s*[#:：]?\s*([0-9\u0660-\u0669]+)/i);
-    if (!cited) return undefined;
-    const digits = cited[1].replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
-    return Number(digits);
-  })();
-  const citedPage = pages.find((p) => p.pageNum === citedPageNumber);
-
   return {
     question,
     answer: cleanAns,
     isFound: !isNotFound,
-    citationPage: citedPageNumber,
-    citationSnippet: citedPage ? citedPage.text.slice(0, 150) + '...' : undefined,
+    citationPage: matchingPage?.pageNum,
+    citationSnippet: matchingPage ? matchingPage.text.slice(0, 150) + '...' : undefined,
   };
 }
 

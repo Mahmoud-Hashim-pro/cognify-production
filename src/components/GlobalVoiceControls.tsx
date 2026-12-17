@@ -67,24 +67,6 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
           onNavigate('blind_home');
           say('رجعت للشاشة الرئيسية', 'Back to the home screen');
           return true;
-        case 'open_screen': {
-          const destinations: Record<string, { view: any; tab?: any; ar: string; en: string }> = {
-            settings: { view: 'settings', ar: 'بفتح الإعدادات', en: 'Opening settings' },
-            chat: { view: 'chat', ar: 'بفتح المحادثة', en: 'Opening the conversation' },
-            book_studio: { view: 'book_studio', ar: 'بفتح استوديو الكتاب', en: 'Opening Book Studio' },
-            audio_documents: {
-              view: 'audio_document_intelligence',
-              ar: 'بفتح الصوت والمستندات',
-              en: 'Opening audio and documents',
-            },
-            mobility: { view: 'mobility', ar: 'بفتح الحركة والاستكشاف', en: 'Opening Mobility and Places' },
-          };
-          const dest = destinations[intent.screen];
-          if (!dest) return false;
-          onNavigate(dest.view, dest.tab);
-          say(dest.ar, dest.en);
-          return true;
-        }
         case 'read_screen': {
           const main = document.getElementById('main-content');
           const text = (main?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
@@ -238,16 +220,13 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
       )}
       {/* Small floating voice button in the screen corner: no bar behind it.
           It sits on the opposite side from the accessibility eye button, above the
-          phone's safe area. On the chat screen the composer publishes its top edge
-          through --rafiqi-voice-bottom, so the button floats just above the composer
-          instead of sitting in a reserved band underneath it.
-          The written instructions live in the button's aria-label. */}
+          phone's safe area. The written instructions live in the button's aria-label. */}
       <div
         role="region"
         aria-label={isArabic ? 'التحكم الصوتي' : L('Voice control')}
         data-voice-dock
         className="fixed end-3 z-[60] pointer-events-none"
-        style={{ bottom: 'var(--rafiqi-voice-bottom, calc(12px + env(safe-area-inset-bottom, 0px)))' }}
+        style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
       >
       <button
         type="button"
@@ -263,11 +242,9 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         onPointerCancel={handlePressEnd}
         onPointerLeave={handlePressEnd}
         onContextMenu={(e) => e.preventDefault()}
-        className={`pointer-events-auto inline-flex items-center gap-1.5 h-14 px-4 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white shadow-xl border-2 transition-all select-none touch-none ${
+        className={`pointer-events-auto w-14 h-14 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white flex items-center justify-center shadow-xl border-2 transition-all select-none touch-none ${
           voice.status === 'listening'
             ? 'bg-red-600 border-red-300 scale-110 animate-pulse'
-            : voice.status === 'starting'
-            ? 'bg-[#1769AA] border-white opacity-80'
             : voice.status === 'processing'
             ? 'bg-sky-500 border-sky-200'
             : 'bg-[#1769AA] border-white hover:bg-[#0D4778]'
@@ -275,14 +252,9 @@ const GlobalVoiceControls: React.FC<GlobalVoiceControlsProps> = ({ profile, isAr
         style={{ minWidth: 56, minHeight: 56 }}
       >
         <Mic className="w-6 h-6" aria-hidden="true" />
-        <span className="text-xs font-bold whitespace-nowrap" aria-hidden="true">
-          {isArabic ? 'التحكم الصوتي' : L('Voice control')}
-        </span>
         <span className="sr-only" aria-live="polite">
           {voice.status === 'listening'
             ? (isArabic ? 'بسمعك دلوقتي' : L('Listening now'))
-            : voice.status === 'starting'
-            ? (isArabic ? 'بفتح الميكروفون' : L('Opening the microphone'))
             : voice.status === 'processing'
             ? (isArabic ? 'بفهم الأمر' : L('Understanding'))
             : ''}

@@ -23,10 +23,7 @@ function parseLatLon(raw: unknown): { lat: number; lon: number } | null {
 }
 
 export default async function handler(req: any, res: any) {
-  // applyCorsHeaders returns true when the request may proceed (it answers
-  // preflight itself and writes the 403 for a rejected origin), so returning
-  // on true answered every real request with no response at all.
-  if (!applyCorsHeaders(req, res)) return;
+  if (applyCorsHeaders(req, res)) return;
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' });
     return;

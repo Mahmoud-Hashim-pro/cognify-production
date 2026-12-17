@@ -17,26 +17,22 @@ export interface ToastItem {
   action?: ToastAction;
 }
 
-// Default toast headings. They are resolved where the toast is rendered, not where
-// it is fired: the helper below runs from non-React code with no access to the
-// profile, so it leaves the title empty and ToastContainer fills it in the UI
-// language (Esraa 74947853: Arabic toasts led with the English "Success").
-const DEFAULT_TOAST_TITLES: Record<ToastItem["type"], { en: string; ar: string }> = {
-  success: { en: "Success", ar: "تم بنجاح" },
-  error: { en: "API Error", ar: "خطأ في الخدمة" },
-  warning: { en: "Warning", ar: "تنبيه" },
-  info: { en: "Information", ar: "معلومة" },
-};
-
 // Global helper to trigger toasts from any file (including non-component files)
 export const toast = {
   show: (type: ToastItem["type"], message: string, title?: string, duration = 6000, action?: ToastAction) => {
+    let fallbackTitle = "";
+    switch (type) {
+      case "success": fallbackTitle = "Success"; break;
+      case "error": fallbackTitle = "API Error"; break;
+      case "warning": fallbackTitle = "Warning"; break;
+      case "info": fallbackTitle = "Information"; break;
+    }
     if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
       const event = new CustomEvent("rafiqi-toast", {
         detail: {
           id: Math.random().toString(36).substring(2, 9),
           type,
-          title: title || "",
+          title: title || fallbackTitle,
           message,
           duration,
           action
@@ -133,7 +129,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
   return (
     <div
       role="region"
-      aria-label={rtl ? 'الإشعارات' : L('Notifications')}
+      aria-label="Notifications"
       aria-live="polite"
       aria-atomic="false"
       className={`fixed top-4 z-[9999] flex flex-col gap-3 w-full max-w-sm pointer-events-none px-4 ${
@@ -144,23 +140,23 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
       <AnimatePresence>
         {toasts.map(item => {
           let Icon = Info;
-          let borderAccent = "border-s-2 border-s-[#38BDF8] border-[#4A1224]/60 shadow-[#4A1224]/40";
+          let borderAccent = "border-s-4 border-s-[#38BDF8] border-[#4A1224]/60 shadow-[#4A1224]/40";
           let iconColor = "text-[#38BDF8]";
 
           switch (item.type) {
             case "success":
               Icon = CheckCircle2;
-              borderAccent = "border-s-2 border-s-emerald-400 border-white/10 shadow-emerald-950/40";
+              borderAccent = "border-s-4 border-s-emerald-400 border-white/10 shadow-emerald-950/40";
               iconColor = "text-emerald-400";
               break;
             case "error":
               Icon = AlertCircle;
-              borderAccent = "border-s-2 border-s-rose-500 border-white/10 shadow-rose-950/40";
+              borderAccent = "border-s-4 border-s-rose-500 border-white/10 shadow-rose-950/40";
               iconColor = "text-rose-400";
               break;
             case "warning":
               Icon = AlertTriangle;
-              borderAccent = "border-s-2 border-s-sky-400 border-white/10 shadow-sky-950/40";
+              borderAccent = "border-s-4 border-s-sky-400 border-white/10 shadow-sky-950/40";
               iconColor = "text-sky-400";
               break;
           }
@@ -175,7 +171,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, y: -10 }}
               transition={{ type: "spring", stiffness: 400, damping: 28 }}
-              className={`pointer-events-auto flex w-full rounded-[24px] shadow-2xl p-[20px] bg-[#0E0610]/95 border-2 backdrop-blur-2xl transition-all duration-300 hover:shadow-[#38BDF8]/10 ring-1 ring-[#38BDF8]/10 ${borderAccent}`}
+              className={`pointer-events-auto flex w-full rounded-2xl shadow-2xl p-4 bg-[#0E0610]/95 border backdrop-blur-2xl transition-all duration-300 hover:shadow-[#38BDF8]/10 ring-1 ring-[#38BDF8]/10 ${borderAccent}`}
             >
               <div className="flex gap-3 w-full">
                 <div className="flex-shrink-0 mt-0.5">
@@ -184,8 +180,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                 
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm font-semibold text-text-main dark:text-slate-100 flex items-center gap-2">
-                    {item.title ||
-                      (rtl ? DEFAULT_TOAST_TITLES[item.type].ar : L(DEFAULT_TOAST_TITLES[item.type].en))}
+                    {item.title}
                   </h3>
                   <p className="mt-1 text-xs text-text-muted dark:text-faint break-words leading-relaxed">
                     {item.message}

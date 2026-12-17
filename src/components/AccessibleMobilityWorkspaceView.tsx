@@ -50,7 +50,7 @@ import { localize, isArabicLocale, L } from '../lib/translations';
 import { getAuthHeaders } from '../services/gemini';
 import { speak, cancelSpeech } from '../lib/tts';
 import { toast } from './Toast';
-import MobilityCameraTool, { MobilityCameraKind } from './MobilityCameraTool';
+import MobilityCameraTool from './MobilityCameraTool';
 import { AdaptiveEnvironmentPanel } from './AdaptiveEnvironmentPanel';
 import {
   getMobilitySafetyAdvisory,
@@ -70,10 +70,9 @@ import {
   TransitMatchResult,
   VERIFIED_ACCESSIBLE_PLACES,
   AccessiblePlaceItem,
+  evaluateGpsAccuracy,
   buildNavigationProviderUrl,
   getIndoorNavigationBoundary,
-  classifyPlaceNameConfidence,
-  PlaceNameConfidence,
 } from '../lib/mobilityEngine';
 
 export type MobilityToolId =
@@ -105,17 +104,9 @@ export default function AccessibleMobilityWorkspaceView({
   const isAr = isArabicLocale(profile.language);
   const langKey = isAr ? 'ar' : 'en';
 
-  const legacyKindFor = (tool: MobilityToolId): MobilityCameraKind =>
-    tool === 'sign_reader' ? 'sign'
-      : tool === 'entrance_door' ? 'entrance'
-        : tool === 'transit_assistant' ? 'transit'
-          : 'place';
-  const [activeTool, setActiveTool] = useState<MobilityToolId>(() => {
-    if (!VALID_MOBILITY_TOOLS.includes(initialTool)) return 'place_desc';
-    // The four camera tabs are one screen now; old deep links keep working.
-    return ['sign_reader', 'entrance_door', 'transit_assistant'].includes(initialTool) ? 'place_desc' : initialTool;
-  });
-  const [camKind, setCamKind] = useState<MobilityCameraKind>(() => legacyKindFor(initialTool));
+  const [activeTool, setActiveTool] = useState<MobilityToolId>(() =>
+    VALID_MOBILITY_TOOLS.includes(initialTool) ? initialTool : 'place_desc'
+  );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSafetyModal, setShowSafetyModal] = useState(false);
 
@@ -154,10 +145,7 @@ export default function AccessibleMobilityWorkspaceView({
   const [isLocatingGps, setIsLocatingGps] = useState(false);
   const [selectedNavigationApp, setSelectedNavigationApp] = useState<'google_maps' | 'apple_maps' | 'waze' | 'osm'>('google_maps');
   const [gpsPlaceName, setGpsPlaceName] = useState<string | null>(null);
-  const [gpsPlaceStatus, setGpsPlaceStatus] = useState<'idle' | 'loading' | 'done' | 'unavailable' | 'too_coarse'>('idle');
-  // How far the fix can be trusted to name a street or a square. A name is only
-  // spoken as fact when this is 'precise'.
-  const [gpsPlaceConfidence, setGpsPlaceConfidence] = useState<PlaceNameConfidence | null>(null);
+  const [gpsPlaceStatus, setGpsPlaceStatus] = useState<'idle' | 'loading' | 'done' | 'unavailable'>('idle');
   const gpsWatchRef = useRef<number | null>(null);
   // Real places come from OpenStreetMap through the app's own proxies.
   type RealPlace = { name: string; wheelchair: string | null; lat: number | null; lon: number | null; osmUrl: string | null };
@@ -231,9 +219,7 @@ export default function AccessibleMobilityWorkspaceView({
       }
       setGpsPlaceName(name);
       setGpsPlaceStatus('done');
-      // The name is never spoken from here. A name spoken on its own reads as a
-      // fact; the user asks for it with the "Hear the place name" button, and
-      // that button always reads the accuracy figure with it.
+      speakText(isAr ? `أنت في ${name}` : L(`You are in ${name}`));
     } catch {
       setGpsPlaceStatus('unavailable');
     }
@@ -254,7 +240,6 @@ export default function AccessibleMobilityWorkspaceView({
     setGpsErrorState(null);
     setGpsPlaceName(null);
     setGpsPlaceStatus('idle');
-    setGpsPlaceConfidence(null);
 
     // Take several readings for a few seconds and keep the most accurate one,
     // instead of trusting a single fix.
@@ -279,46 +264,22 @@ export default function AccessibleMobilityWorkspaceView({
       const lat = best.coords.latitude;
       const lng = best.coords.longitude;
       const accuracy = best.coords.accuracy;
-      const roundedAccuracy = Math.round(accuracy);
-      const confidence = classifyPlaceNameConfidence(accuracy);
       setUserCoords({ lat, lng });
       setGpsAccuracyMeters(accuracy);
-      setGpsPlaceConfidence(confidence);
-      setGpsPlaceName(null);
 
-      if (confidence === 'too_coarse') {
-        // A fix measured in hundreds of metres or kilometres cannot name a street
-        // or a square. No name is fetched and none is spoken: a place named from
-        // a fix like this invites a blind user to move on the wrong place.
-        setGpsPlaceStatus('too_coarse');
-        const messageAr = `اتحدد موقعك، لكن دقة الموقع ±${roundedAccuracy} متر. الدقة دي مش كفاية لأقول لك اسم الشارع أو الميدان، فمش هقول اسم مكان. جرّب في مكان مفتوح، أو افتح الخريطة بالإحداثيات.`;
-        const messageEn = `Your location was found, but only to ±${roundedAccuracy} metres. That is not precise enough to name the street or the square, so no place name is given. Try again in the open, or open the map with the coordinates.`;
-        toast.warning(isAr ? messageAr : L(messageEn));
-        speakText(isAr ? messageAr : messageEn);
-        return;
-      }
-
-      if (confidence === 'precise') {
-        toast.success(isAr
-          ? `تم تحديد الموقع بدقة ±${roundedAccuracy} متر.`
-          : L(`Location found to ±${roundedAccuracy} metres.`));
-      } else {
-        toast.warning(isAr
-          ? `تم تحديد الموقع بدقة ضعيفة ±${roundedAccuracy} متر.`
-          : L(`Location found only to ±${roundedAccuracy} metres.`));
-      }
-
-      const placeHintAr = confidence === 'approximate'
-        ? 'الاسم اللي هيظهر تقريبي، ومتعتمدش عليه في تحديد شارع بعينه.'
-        : 'اسم المكان متاح تحت زرار «اسمع اسم المكان».';
-      const placeHintEn = confidence === 'approximate'
-        ? 'The name shown is approximate; do not rely on it to identify a street.'
-        : 'The place name is available under the "Hear the place name" button.';
-      speakText(isAr
-        ? `اتحدد موقعك، ودقة الموقع ±${roundedAccuracy} متر. ${placeHintAr}`
-        : L(`Your location was found to ±${roundedAccuracy} metres. ${placeHintEn}`));
-
+      const evalResult = evaluateGpsAccuracy(accuracy);
+      const spoken =
+        accuracy > 30
+          ? (isAr
+              ? 'اتحدد موقعك تقريبًا. اعتمد على الإشارات اللي حواليك.'
+              : L('Your location was found, approximately. Rely on the cues around you.'))
+          : (isAr
+              ? 'اتحدد موقعك.'
+              : L('Your location was found.'));
+      toast.success(localize(profile.language, 'Location acquired', 'تم تحديد الموقع'));
+      speakText(spoken);
       void lookupPlaceName(lat, lng);
+      void evalResult;
     };
 
     try {
@@ -440,38 +401,21 @@ export default function AccessibleMobilityWorkspaceView({
 
   // Tools definition
   const tools: Array<{ id: MobilityToolId; titleAr: string; titleEn: string; descAr: string; descEn: string; icon: any }> = [
-    // One camera screen with a purpose switch. The four separate tabs that used to
-    // sit here rendered the same screen with a different button label.
-    { id: 'place_desc', titleAr: 'قراءة المكان', titleEn: 'Read the place', descAr: 'وصف المكان، اللافتات، الأبواب، والمواصلات', descEn: 'Places, signs, doors, transit', icon: Compass },
+    { id: 'place_desc', titleAr: 'وصف المكان والمعالم', titleEn: 'Place & Landmarks', descAr: 'صوّر واسمع وصف المكان', descEn: 'Photo to place description', icon: Compass },
+    { id: 'sign_reader', titleAr: 'قارئ اللافتات واللوحات', titleEn: 'Sign Reader', descAr: 'قراءة اللافتات بصوت', descEn: 'Reads signs aloud', icon: Signpost },
+    { id: 'entrance_door', titleAr: 'مرشد المداخل والأبواب', titleEn: 'Entrances & Doors', descAr: 'إرشاد حتى الباب', descEn: 'Guides you to the door', icon: DoorOpen },
+    { id: 'transit_assistant', titleAr: 'مساعد النقل والمواصلات', titleEn: 'Transit Assistant', descAr: 'مساعدة في المواصلات', descEn: 'Public transit help', icon: Bus },
     { id: 'gps_nav', titleAr: 'الملاحة وتكامل الخرائط', titleEn: 'Navigation GPS', descAr: 'اتجاهات وملاحة صوتية', descEn: 'Voice navigation', icon: Navigation },
     // بيت مساعد البيئة الجديد بعد إزالة صفحة الأدوات المكررة (الإضاءة والضجيج)
     { id: 'environment', titleAr: 'مساعد البيئة', titleEn: 'Environment Assistant', descAr: 'إضاءة وضجيج المكان', descEn: 'Light & noise levels', icon: Leaf },
   ];
 
-  // What the "Hear the place name" button says. The accuracy travels with the
-  // name every time, and an approximate name is announced as approximate.
-  const placeAnnouncement = useMemo(() => {
-    if (!gpsPlaceName) return '';
-    const rounded = gpsAccuracyMeters !== null ? Math.round(gpsAccuracyMeters) : null;
-    const accuracyText = rounded !== null
-      ? (isAr ? `دقة الموقع ±${rounded} متر.` : L(`Location accuracy is ±${rounded} metres.`))
-      : '';
-    if (gpsPlaceConfidence === 'approximate') {
-      return isAr
-        ? `الاسم الأقرب على الخريطة: ${gpsPlaceName}. الاسم ده تقريبي، ${accuracyText} ومتعتمدش عليه في تحديد شارع بعينه.`
-        : L(`The nearest name on the map is ${gpsPlaceName}. That name is approximate; ${accuracyText} Do not rely on it to identify a street.`);
-    }
-    return isAr
-      ? `أنت في ${gpsPlaceName}. ${accuracyText}`
-      : L(`You are in ${gpsPlaceName}. ${accuracyText}`);
-  }, [gpsPlaceName, gpsPlaceConfidence, gpsAccuracyMeters, isAr]);
-
   const safetyAdvisory = getMobilitySafetyAdvisory();
 
   return (
     <div
-      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
-        isDarkMode ? 'text-white' : 'tool-light text-white'
+      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
+        isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -569,7 +513,7 @@ export default function AccessibleMobilityWorkspaceView({
       {/* ── SUB-NAV: 7 ACCESSIBLE MOBILITY TABS ── */}
       <nav
         aria-label={localize(profile.language, 'Mobility Assistant Tools', 'أدوات مساعد الحركة والاستكشاف')}
-        className="px-[16px] pt-[16px] pb-0"
+        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (Esraa: كل الكروت تبقى زي بعضها، مفيش صغير وكبير) */}
         <div role="tablist" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
@@ -581,21 +525,19 @@ export default function AccessibleMobilityWorkspaceView({
                 key={t.id}
                 type="button"
                 role="tab"
-                id={`tool-tab-${t.id}`}
-                aria-controls="tool-panel"
                 aria-selected={isActive}
                 onClick={() => {
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full p-3.5 rounded-[24px] text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] ${
+                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
                   isActive
-                    ? 'bg-[#1769AA] text-white'
-                    : 'bg-[#112C4F] text-[#F8FAFC]'
+                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
+                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
                 }`}
               >
                 <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-[#1769AA] dark:text-[#64B5EF]' : 'text-slate-500 dark:text-[#94A3B8]'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
@@ -610,13 +552,7 @@ export default function AccessibleMobilityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT ── */}
-      <div
-        
-        role="tabpanel"
-        aria-labelledby={`tool-tab-${activeTool}`}
-        tabIndex={-1}
-        className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] pb-4 space-y-4"
-      >
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6">
         {activeTool === 'environment' && (
           <div className="p-4">
             <AdaptiveEnvironmentPanel
@@ -626,31 +562,10 @@ export default function AccessibleMobilityWorkspaceView({
             />
           </div>
         )}
-        {activeTool === 'place_desc' && (
-          <div className="space-y-3">
-            <div role="group" aria-label={localize(profile.language, 'What are you photographing?', 'بتصوّر إيه؟')} className="flex flex-wrap gap-2 px-1">
-              {([
-                { id: 'place', ar: 'مكان', en: 'Place' },
-                { id: 'sign', ar: 'لافتة', en: 'Sign' },
-                { id: 'entrance', ar: 'باب أو مدخل', en: 'Door or entrance' },
-                { id: 'transit', ar: 'مواصلات', en: 'Transit' },
-              ] as const).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setCamKind(opt.id)}
-                  aria-pressed={camKind === opt.id}
-                  className={`min-h-[44px] px-4 rounded-xl border text-xs font-bold transition-colors ${camKind === opt.id
-                    ? 'bg-[#1769AA] text-white border-[#1769AA]'
-                    : isDarkMode ? 'bg-[#112C4F] text-slate-200 border-[#24476F]' : 'bg-white text-slate-800 border-slate-300'}`}
-                >
-                  {isAr ? opt.ar : L(opt.en)}
-                </button>
-              ))}
-            </div>
-            <MobilityCameraTool isAr={isAr} kind={camKind} onResult={setCamText} />
-          </div>
-        )}
+        {activeTool === 'place_desc' && <MobilityCameraTool isAr={isAr} kind="place" onResult={setCamText} />}
+        {activeTool === 'sign_reader' && <MobilityCameraTool isAr={isAr} kind="sign" onResult={setCamText} />}
+        {activeTool === 'entrance_door' && <MobilityCameraTool isAr={isAr} kind="entrance" onResult={setCamText} />}
+        {activeTool === 'transit_assistant' && <MobilityCameraTool isAr={isAr} kind="transit" onResult={setCamText} />}
 
         {/* ═════════════════════════════════════════════════════════════════════
             6. NAVIGATION & EXTERNAL GPS TAB
@@ -691,61 +606,28 @@ export default function AccessibleMobilityWorkspaceView({
                 </button>
               </div>
 
-              {/* Current position. The accuracy figure is always shown, and a
-                  place name is never printed as fact: naming a square from a
-                  three-kilometre fix is what sent a blind user to the wrong place. */}
+              {/* Current position: one clear line */}
               {userCoords && gpsAccuracyMeters !== null && (
-                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2" role="status" aria-live="polite">
-                  <p className="text-xs font-bold text-[#CBD5E1]" data-testid="gps-accuracy">
+                <div className="p-4 card space-y-2" role="status" aria-live="polite">
+                  <p className="text-base font-bold text-[#F8FAFC]" data-testid="gps-place-name">
+                    {gpsPlaceName
+                      ? `${localize(profile.language, 'You are in:', 'أنت في:')} ${gpsPlaceName}`
+                      : gpsPlaceStatus === 'loading'
+                        ? localize(profile.language, 'Finding the place name...', 'بندور على اسم المكان...')
+                        : localize(profile.language, 'Your location was found. The place name is not available right now.', 'اتحدد موقعك. اسم المكان مش متاح دلوقتي.')}
+                  </p>
+                  {gpsAccuracyMeters > 30 && (
+                    <p className="text-xs text-[#CBD5E1]">
+                      {localize(profile.language, 'This is an approximate position. Rely on the signs around you.', 'ده موقع تقريبي. اعتمد على اللافتات والإشارات اللي حواليك.')}
+                    </p>
+                  )}
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
                     {localize(
                       profile.language,
-                      `Location accuracy: ±${Math.round(gpsAccuracyMeters)} m`,
-                      `دقة الموقع: ±${Math.round(gpsAccuracyMeters)} متر`
+                      'To get the place name, your position is sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
+                      'عشان نعرف اسم المكان، موقعك بيتبعت لـ OpenStreetMap. مفيش أي حاجة تانية بتتبعت ومفيش حاجة بتتخزن.'
                     )}
                   </p>
-                  <p className="text-base font-bold text-[#F8FAFC]" data-testid="gps-place-name">
-                    {gpsPlaceStatus === 'too_coarse'
-                      ? localize(
-                          profile.language,
-                          'That accuracy is not enough to name the street or the square, so no place name is shown.',
-                          'الدقة دي مش كفاية لأقول لك اسم الشارع أو الميدان، فمفيش اسم مكان معروض.'
-                        )
-                      : gpsPlaceName
-                        ? `${gpsPlaceConfidence === 'approximate'
-                            ? localize(profile.language, 'Nearest name:', 'الاسم الأقرب:')
-                            : localize(profile.language, 'You are in:', 'أنت في:')} ${gpsPlaceName}`
-                        : gpsPlaceStatus === 'loading'
-                          ? localize(profile.language, 'Finding the place name...', 'بندور على اسم المكان...')
-                          : localize(profile.language, 'Your location was found. The place name is not available right now.', 'اتحدد موقعك. اسم المكان مش متاح دلوقتي.')}
-                  </p>
-                  {gpsPlaceStatus === 'too_coarse' && (
-                    <p className="text-xs text-[#CBD5E1]">
-                      {localize(
-                        profile.language,
-                        'Move to an open spot and try again, or open the map with your coordinates below.',
-                        'جرّب في مكان مفتوح تاني، أو افتح الخريطة بإحداثياتك تحت.'
-                      )}
-                    </p>
-                  )}
-                  {gpsPlaceStatus === 'done' && gpsPlaceName && (
-                    <button
-                      type="button"
-                      onClick={() => speakText(placeAnnouncement)}
-                      className="w-full min-h-[48px] px-4 py-2 rounded-xl border border-[#1769AA] text-[#4B9FE1] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-                    >
-                      <Volume2 className="w-4 h-4" aria-hidden="true" />
-                      <span>{localize(profile.language, 'Hear the place name', 'اسمع اسم المكان')}</span>
-                    </button>
-                  )}
-                  {gpsPlaceStatus !== 'too_coarse' && (
-                    <p className="text-xs text-[#94A3B8] leading-relaxed">
-                      {localize(
-                        profile.language,
-                        'To get the place name, your position is sent to OpenStreetMap. Nothing else is sent and nothing is stored.',
-                        'عشان نعرف اسم المكان، موقعك بيتبعت لـ OpenStreetMap. مفيش أي حاجة تانية بتتبعت ومفيش حاجة بتتخزن.'
-                      )}
-                    </p>
-                  )}
                 </div>
               )}
 
@@ -810,7 +692,7 @@ export default function AccessibleMobilityWorkspaceView({
             </div>
           </section>
         )}
-      </div>
+      </main>
 
       {/* ── SAFETY MODAL ── */}
       <AnimatePresence>

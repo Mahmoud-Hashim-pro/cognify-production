@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   signInWithGoogle, 
   signInWithGoogleRedirect, 
@@ -21,74 +21,22 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { ThemeSelector } from './ui/ThemeSelector';
-import { LiveAnnouncer, announcePolite, focusRegionById } from './ui/LiveAnnouncer';
-import { getReturnDestination, getRouteTitle, parseRoute } from '../lib/navigation';
-import type { RouteState } from '../lib/navigation';
 import { speak } from '../lib/tts';
-import { frOf, L, setActiveUiLanguage } from '../lib/translations';
+import { frOf, L } from '../lib/translations';
 
 interface LoginProps {
   onLoginSuccess?: () => void;
   onBackToWelcome?: () => void;
   initialMode?: 'email-login' | 'email-register' | 'reset-password';
-  /** The hash the visitor arrived on, read by App at the moment it showed this screen. */
-  pendingHash?: string;
 }
 
-/**
- * The screen a signed-out visitor was trying to reach, in the order that can be
- * trusted: the hash App handed over, the destination App saved, then the live hash.
- */
-function resolvePendingRoute(hashFromApp?: string, liveHash?: string): RouteState | null {
-  const named = (r: RouteState): RouteState | null =>
-    r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
-  try {
-    // The live address is the truth: it is where the visitor is right now, and on a
-    // hash-only move it is the only thing that changed. The hash App handed over and
-    // the saved destination are fallbacks for the first load.
-    const live = liveHash ?? (typeof window !== 'undefined' ? window.location.hash || '' : '');
-    const here = named(parseRoute(live));
-    if (here) return here;
-    if (hashFromApp) {
-      const fromProp = named(parseRoute(hashFromApp));
-      if (fromProp) return fromProp;
+export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login' }: LoginProps = {}) {
+  const [lang, setLang] = useState<'en' | 'ar' | 'fr'>(() => {
+    if (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) {
+      return 'ar';
     }
-    const saved = getReturnDestination();
-    if (saved?.hash) {
-      const fromSavedHash = named(parseRoute(saved.hash));
-      if (fromSavedHash) return fromSavedHash;
-    }
-    if (!saved) return null;
-    return named({ view: saved.view, tab: saved.tab });
-  } catch {
-    return null;
-  }
-}
-
-/** Signed-out language choice, kept across reloads. */
-const LOGIN_LANGUAGE_KEY = 'rafiqi_language';
-
-export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login', pendingHash }: LoginProps = {}) {
-  const [lang, setLangState] = useState<'en' | 'ar' | 'fr'>(() => {
-    // Remember the language the visitor picked last time. With nothing stored,
-    // follow the device language, then fall back to Arabic as the brand locale.
-    try {
-      const saved = localStorage.getItem(LOGIN_LANGUAGE_KEY);
-      if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
-    } catch {}
-    // Arabic is the app's default, whatever the device language says (Esraa, 17 Dec:
-    // the sign-in screen opened in English on an English browser).
-    return 'ar';
+    return 'ar'; // Default to Arabic as primary brand locale
   });
-
-  // The switcher keeps its original setLang name so the existing login
-  // verification still finds the two handlers, and now it also remembers the pick.
-  const setLang = (next: 'en' | 'ar' | 'fr') => {
-    setLangState(next);
-    try {
-      localStorage.setItem(LOGIN_LANGUAGE_KEY, next);
-    } catch {}
-  };
 
   const [mode, setMode] = useState<'email-login' | 'email-register' | 'reset-password'>(() => {
     if (typeof window !== 'undefined') {
@@ -141,40 +89,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const [resetSuccess, setResetSuccess] = useState(false);
   const [showRedirectOption, setShowRedirectOption] = useState(false);
 
-  // Per-field validity. Until this existed the only sign that a value was wrong
-  // was a banner at the bottom of the form: no field ever said "this is the wrong
-  // one", and nothing tied the message to the input it was about.
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string; confirmPassword?: string }>({});
-  const errorRef = useRef<HTMLDivElement>(null);
-
-  // Where a deep link was sending this visitor before the app asked them to sign
-  // in. It follows the address, not just the first load: signing out and then moving
-  // by hash alone (back/forward, an in-app link) used to leave the first route's name
-  // on screen (Esraa, 17 Dec).
-  const [liveHash, setLiveHash] = useState<string>(() =>
-    typeof window !== 'undefined' ? window.location.hash : ''
-  );
-  useEffect(() => {
-    const sync = () => setLiveHash(window.location.hash);
-    window.addEventListener('hashchange', sync);
-    window.addEventListener('popstate', sync);
-    return () => {
-      window.removeEventListener('hashchange', sync);
-      window.removeEventListener('popstate', sync);
-    };
-  }, []);
-  const pendingRoute = useMemo(
-    () => resolvePendingRoute(pendingHash, liveHash),
-    [pendingHash, liveHash]
-  );
-
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);
-
-  // L() follows the app-wide active language, which App.tsx sets from the signed-in
-  // profile. Before sign-in there is no profile, so the login screen sets it from its
-  // own switcher; without this the theme control kept English labels in French.
-  setActiveUiLanguage(lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English');
 
   const isMountedRef = useRef(true);
   const authTimeoutRef = useRef<any>(null);
@@ -183,76 +99,6 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
   }, [lang, isRtl]);
-
-  // The tab title has to follow this screen's language. The static index.html
-  // title is English, so a signed-out Arabic user was read an English page name.
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.title = t('Sign in — Rafiqi', 'تسجيل الدخول — رفيقي');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
-
-  // A deep link used to dump the visitor on this screen with no explanation.
-  // Say which screen they were going to, once, when the screen appears.
-  const pendingTitle = pendingRoute
-    ? getRouteTitle(pendingRoute, lang === 'ar' ? 'Arabic' : lang === 'fr' ? 'French' : 'English')
-    : null;
-  useEffect(() => {
-    if (!pendingTitle) return;
-    announcePolite(
-      t(
-        `Sign in to open ${pendingTitle}. You will go there as soon as you sign in.`,
-        `سجّل دخولك عشان تفتح ${pendingTitle}. بعد الدخول هنوديك هناك على طول.`
-      )
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingTitle, lang]);
-
-  // Swapping one form for another (sign in / create account / reset password)
-  // replaces the whole screen. Announce the new screen and put focus on its
-  // heading, the same way a route change announces itself and moves focus.
-  // Without this, focus fell to <body> and every live region stayed empty.
-  const modeAnnouncedRef = useRef(false);
-  useEffect(() => {
-    if (!modeAnnouncedRef.current) {
-      modeAnnouncedRef.current = true;
-      return;
-    }
-    const message =
-      mode === 'reset-password'
-        ? t(
-            'Reset password. Enter your registered email to receive a recovery link.',
-            'استعادة كلمة المرور. أدخل بريدك الإلكتروني المسجل لتصلك رسالة الاستعادة.'
-          )
-        : mode === 'email-register'
-        ? t('Create account. Enter your email and choose a password.', 'إنشاء حساب. اكتب بريدك الإلكتروني واختار كلمة مرور.')
-        : t('Sign in. Enter your email and password.', 'تسجيل الدخول. اكتب بريدك الإلكتروني وكلمة المرور.');
-    announcePolite(message);
-    focusRegionById('auth-title');
-    setFieldErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
-
-  // The reset confirmation is a result, and it used to appear silently below the
-  // button. Say it and put the user on it instead of leaving it for a swipe hunt.
-  useEffect(() => {
-    if (!resetSuccess) return;
-    announcePolite(
-      t(
-        'Reset link sent. Check your email inbox.',
-        'تم إرسال رابط إعادة التعيين. راجع بريدك الإلكتروني.'
-      )
-    );
-    focusRegionById('auth-reset-success');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetSuccess]);
-
-  // Errors are announced by role="alert", but the banner sat at the bottom of
-  // the form. Focus it so the user is taken to the message that just appeared.
-  useEffect(() => {
-    if (!error) return;
-    errorRef.current?.focus();
-  }, [error]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -369,42 +215,6 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const handleManualAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-
-    // Work out what is actually wrong, per field, and put that state on the field
-    // itself (aria-invalid + aria-describedby/aria-errormessage) instead of only in
-    // a banner. The password rule is now also enforced by minlength on the input,
-    // so the browser stops a short password before it reaches the network.
-    const nextFieldErrors: { email?: string; password?: string; confirmPassword?: string } = {};
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      nextFieldErrors.email = t('Enter your email address.', 'اكتب بريدك الإلكتروني.');
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      nextFieldErrors.email = t('This email address is not complete.', 'البريد الإلكتروني ناقص.');
-    }
-    if (!password) {
-      nextFieldErrors.password = t('Enter your password.', 'اكتب كلمة المرور.');
-    } else if (mode === 'email-register' && password.length < 8) {
-      nextFieldErrors.password = t(
-        'Password must be at least 8 characters.',
-        'كلمة المرور يجب أن تكون 8 خانات على الأقل.'
-      );
-    }
-    if (mode === 'email-register' && password && password !== confirmPassword) {
-      nextFieldErrors.confirmPassword = t(
-        "Passwords don't match. Please re-enter them.",
-        'كلمتا المرور غير متطابقتين. يرجى إعادة إدخالهما.'
-      );
-    }
-    if (Object.keys(nextFieldErrors).length > 0) {
-      setFieldErrors(nextFieldErrors);
-      focusRegionById(
-        nextFieldErrors.email ? 'auth-email' : nextFieldErrors.password ? 'auth-password' : 'auth-confirm-password'
-      );
-      setError(t('Check the marked field and try again.', 'راجع الحقل المعلّم وجرب تاني.'));
-      setLoading(false);
-      return;
-    }
-    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -427,6 +237,20 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
         }
         await loginWithEmail(normalizedEmail, password.trim());
       } else {
+        if (password.length < 8) {
+          if (isMountedRef.current) {
+            setError(t('Password must be at least 8 characters.', 'كلمة المرور يجب أن تكون 8 خانات على الأقل.'));
+            setLoading(false);
+          }
+          return;
+        }
+        if (password !== confirmPassword) {
+          if (isMountedRef.current) {
+            setError(t("Passwords don't match. Please re-enter them.", 'كلمتا المرور غير متطابقتين. يرجى إعادة إدخالهما.'));
+            setLoading(false);
+          }
+          return;
+        }
         await registerWithEmail(normalizedEmail, password.trim());
       }
     } catch (err: any) {
@@ -468,12 +292,9 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
-      setFieldErrors({ email: t('Please enter your email address.', 'يرجى كتابة البريد الإلكتروني.') });
       setError(t('Please enter your email address.', 'يرجى كتابة البريد الإلكتروني.'));
-      focusRegionById('reset-email');
       return;
     }
-    setFieldErrors({});
     setError(null);
     setLoading(true);
     setResetSuccess(false);
@@ -518,15 +339,6 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       className="min-h-screen bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] flex flex-col items-center justify-between p-3 sm:p-6 font-sans relative selection:bg-[#1769AA]/50 selection:text-white"
       dir={isRtl ? 'rtl' : 'ltr'}
     >
-      {/* WCAG 2.4.1 Skip to main content link. The app has one; this screen did not,
-          so a keyboard or switch user started at the artwork on every sign-in. */}
-      <a
-        href="#auth-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
-      >
-        {t('Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
-      </a>
-
       {/* Chosen full-page sign-in artwork behind everything, with a readability scrim.
           Mobile crops to the woman (her face, phone and the sonar waves); from md up the
           frame centers, so wide screens show the full scene including the bus. */}
@@ -565,7 +377,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 <span className="text-base sm:text-xl font-black text-white drop-shadow-md tracking-tight">
                   {isRtl ? 'رفيقى' : L('Rafiqi')}
                 </span>
-                <span lang="en" className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
                   A11y
                 </span>
               </div>
@@ -580,7 +392,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   <span className="text-base sm:text-xl font-black text-white drop-shadow-md tracking-tight">
                     {isRtl ? 'رفيقى' : L('Rafiqi')}
                   </span>
-                  <span lang="en" className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
+                  <span className="px-1.5 py-0.5 rounded-md bg-[#1769AA]/15 text-[#0D4778] dark:text-[#4B9FE1] font-bold text-xs uppercase">
                     A11y
                   </span>
                 </div>
@@ -609,11 +421,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('ar')}
               aria-pressed={lang === 'ar'}
-              lang="ar"
-              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'ar'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               عربي
@@ -622,11 +433,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('en')}
               aria-pressed={lang === 'en'}
-              lang="en"
-              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'en'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               EN
@@ -635,11 +445,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               type="button"
               onClick={() => setLang('fr')}
               aria-pressed={lang === 'fr'}
-              lang="fr"
-              className={`min-h-[44px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              className={`min-h-[40px] flex-1 rounded-full px-3 py-1.5 text-xs font-black transition-all sm:min-h-0 sm:flex-none sm:px-2.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 lang === 'fr'
                   ? 'bg-[#1769AA] text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
+                  : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               FR
@@ -649,23 +458,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       </header>
 
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
-      <main id="auth-main" tabIndex={-1} className="w-full max-w-md z-10 py-[16px] outline-none">
-        <LiveAnnouncer />
-
-        {/* A deep link that needs an account used to land here with no explanation.
-            Name the screen they were going to, and say it is waiting for them. */}
-        {pendingTitle && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mb-3 w-full bg-[#0D4778] border border-[#4B9FE1] rounded-2xl px-3.5 py-2.5 text-white text-xs sm:text-sm font-bold text-start leading-relaxed"
-          >
-            {t(
-              `Sign in to open ${pendingTitle}. You will go there as soon as you sign in.`,
-              `سجّل دخولك عشان تفتح ${pendingTitle}. بعد الدخول هنوديك هناك على طول.`
-            )}
-          </div>
-        )}
+      <main className="w-full max-w-md z-10 py-4 sm:py-6">
         {/* Solid, readable authentication card over the full-page artwork. */}
         <div className="w-full card shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
           
@@ -710,12 +503,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
           )}
 
           {/* Form Card Header */}
-          <div className="space-y-1 mb-4 sm:mb-5">
-            <h1
-              id="auth-title"
-              tabIndex={-1}
-              className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight outline-none"
-            >
+          <div className="space-y-1 mb-4 sm:mb-4">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
               {mode === 'email-login'
                 ? t('Welcome Back', 'أهلاً بك مجدداً')
                 : mode === 'email-register'
@@ -733,13 +522,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
           {/* Password Reset Mode: Success State */}
           {mode === 'reset-password' && resetSuccess ? (
-            <div
-              id="auth-reset-success"
-              role="status"
-              aria-live="polite"
-              tabIndex={-1}
-              className="p-4 bg-teal-500/10 border border-teal-500/30 rounded-2xl text-teal-800 dark:text-teal-200 text-xs sm:text-sm font-bold space-y-3 outline-none"
-            >
+            <div className="p-4 bg-teal-500/10 border border-teal-500/30 rounded-2xl text-teal-800 dark:text-teal-200 text-xs sm:text-sm font-bold space-y-3">
               <div className="flex items-center gap-2 text-teal-700 dark:text-teal-300">
                 <CheckCircle2 className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>{t('Reset link sent! Please check your email inbox.', 'تم إرسال رابط إعادة التعيين! يرجى مراجعة بريدك الإلكتروني.')}</span>
@@ -747,7 +530,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={() => { setMode('email-login'); setResetSuccess(false); setError(null); }}
-                className="block min-h-[44px] text-[#1769AA] dark:text-[#4B9FE1] hover:underline pt-2 font-black cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="block text-[#1769AA] dark:text-[#4B9FE1] hover:underline pt-2 font-black cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 {t('Return to Sign In', 'العودة لتسجيل الدخول')}
               </button>
@@ -770,29 +553,14 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                    }}
-                    aria-invalid={fieldErrors.email ? true : undefined}
-                    aria-errormessage={fieldErrors.email ? 'reset-email-error' : undefined}
-                    aria-describedby={fieldErrors.email ? 'reset-email-error' : undefined}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
-                {fieldErrors.email && (
-                  <p id="reset-email-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
-                    {fieldErrors.email}
-                  </p>
-                )}
               </div>
 
               {error && (
-                <div
-                  role="alert"
-                  tabIndex={-1}
-                  className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2 outline-none"
-                >
+                <div role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
@@ -809,7 +577,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={() => { setMode('email-login'); setError(null); }}
-                className="w-full min-h-[44px] text-center text-xs text-slate-600 dark:text-slate-300 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold py-1 cursor-pointer outline-none focus-visible:underline"
+                className="w-full text-center text-xs text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold py-1 cursor-pointer outline-none focus-visible:underline"
               >
                 {t('Back to Sign In', 'العودة لتسجيل الدخول')}
               </button>
@@ -818,8 +586,6 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             /* Primary Authentication Form (Login or Register) */
             <form 
               id={mode === 'email-login' ? 'panel-login' : 'panel-register'} 
-              role="tabpanel"
-              aria-labelledby={mode === 'email-login' ? 'tab-login' : 'tab-register'}
               onSubmit={handleManualAuth} 
               className="space-y-[16px]"
             >
@@ -839,21 +605,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     autoComplete="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                    }}
-                    aria-invalid={fieldErrors.email ? true : undefined}
-                    aria-errormessage={fieldErrors.email ? 'auth-email-error' : undefined}
-                    aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                 </div>
-                {fieldErrors.email && (
-                  <p id="auth-email-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
-                    {fieldErrors.email}
-                  </p>
-                )}
               </div>
 
               {/* Password Field */}
@@ -869,45 +624,22 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    minLength={mode === 'email-register' ? 8 : undefined}
                     autoComplete={mode === 'email-login' ? 'current-password' : 'new-password'}
-                    placeholder={t('8 characters minimum', '8 خانات على الأقل')}
+                    placeholder={t('Enter password (min 8 chars)', 'أدخل كلمة المرور (8 خانات على الأقل)')}
                     value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                    }}
-                    aria-invalid={fieldErrors.password ? true : undefined}
-                    aria-errormessage={fieldErrors.password ? 'auth-password-error' : undefined}
-                    aria-describedby={
-                      fieldErrors.password
-                        ? 'auth-password-error'
-                        : mode === 'email-register'
-                        ? 'auth-password-hint'
-                        : undefined
-                    }
-                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? t('Hide password', 'إخفاء كلمة المرور') : t('Show password', 'إظهار كلمة المرور')}
                     aria-pressed={showPassword}
-                    className="absolute inset-y-0 end-0 pe-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer outline-none focus-visible:text-[#1769AA]"
+                    className="absolute inset-y-0 end-0 pe-3.5 flex items-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer outline-none focus-visible:text-[#1769AA]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {mode === 'email-register' && !fieldErrors.password && (
-                  <p id="auth-password-hint" className="text-xs text-slate-600 dark:text-slate-300">
-                    {t('At least 8 characters.', '8 خانات على الأقل.')}
-                  </p>
-                )}
-                {fieldErrors.password && (
-                  <p id="auth-password-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
-                    {fieldErrors.password}
-                  </p>
-                )}
               </div>
 
               {/* Confirm Password (when registering) */}
@@ -924,38 +656,26 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                       id="auth-confirm-password"
                       type={showPassword ? 'text' : 'password'}
                       required
-                      minLength={8}
                       autoComplete="new-password"
                       placeholder={t('Re-enter your password', 'أعد إدخال كلمة المرور للتأكيد')}
                       value={confirmPassword}
-                      onChange={(e) => {
-                        setConfirmPassword(e.target.value);
-                        if (fieldErrors.confirmPassword) setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }));
-                      }}
-                      aria-invalid={fieldErrors.confirmPassword ? true : undefined}
-                      aria-errormessage={fieldErrors.confirmPassword ? 'auth-confirm-error' : undefined}
-                      aria-describedby={fieldErrors.confirmPassword ? 'auth-confirm-error' : undefined}
-                      className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-9 pe-10 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA]"
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="min-h-[48px] w-full bg-slate-50 dark:bg-[#0A2342] border border-slate-300 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 text-sm sm:text-sm font-medium rounded-xl py-2.5 ps-10 pe-11 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all focus:ring-2 focus:ring-[#1769AA] focus:border-[#1769AA] px-4 py-2.5"
                     />
                   </div>
-                  {fieldErrors.confirmPassword && (
-                    <p id="auth-confirm-error" className="text-xs font-bold text-rose-700 dark:text-rose-300">
-                      {fieldErrors.confirmPassword}
-                    </p>
-                  )}
                 </div>
               )}
 
               {/* Remember me & Forgot Password Options (Login Mode) */}
               {mode === 'email-login' && (
                 <div className="flex items-center justify-between text-xs pt-0.5">
-                  <label className="flex items-center gap-2 min-h-[44px] cursor-pointer select-none text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors font-bold">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-slate-800 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors font-bold">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       aria-label={t('Remember me on this device', 'تذكر تسجيل دخولي على هذا الجهاز')}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="w-5 h-5 rounded text-[#1769AA] focus:ring-[#1769AA] accent-[#1769AA] cursor-pointer"
+                      className="w-4 h-4 rounded text-[#1769AA] focus:ring-[#1769AA] accent-[#1769AA] cursor-pointer"
                     />
                     <span>{t('Remember me', 'تذكرني')}</span>
                   </label>
@@ -963,7 +683,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   <button
                     type="button"
                     onClick={() => { setMode('reset-password'); setError(null); }}
-                    className="min-h-[44px] px-1 text-[#1769AA] dark:text-[#4B9FE1] hover:underline font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
+                    className="text-[#1769AA] dark:text-[#4B9FE1] hover:underline font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
                   >
                     {t('Forgot password?', 'نسيت كلمة المرور؟')}
                   </button>
@@ -972,12 +692,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
               {/* Error Notification Banner */}
               {error && (
-                <div
-                  role="alert"
-                  ref={errorRef}
-                  tabIndex={-1}
-                  className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2 outline-none"
-                >
+                <div role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                   <span className="text-xs leading-normal line-clamp-2">{error}</span>
                 </div>
@@ -1023,7 +738,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   type="button"
                   onClick={handleGoogleRedirectAuth}
                   disabled={loading}
-                  className="w-full min-h-[44px] py-1 text-center text-xs text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
+                  className="w-full py-1 text-center text-sm text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
                 >
                   {t('Direct Google Sign-In (No Pop-ups)', 'تسجيل جوجل المباشر (بدون نوافذ منبثقة)')}
                 </button>
@@ -1038,7 +753,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={onBackToWelcome}
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs text-slate-600 dark:text-slate-300 hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
+                className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 <span>{t('Return to Welcome Screen', 'العودة لشاشة الترحيب')}</span>
@@ -1053,7 +768,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       <footer className="max-w-5xl mx-auto w-full z-10 py-2 text-center px-2">
         <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-[#112C4F]/80 border border-slate-200 dark:border-[#24476F] text-xs sm:text-xs text-slate-500 dark:text-[#94A3B8] shadow-xs max-w-full">
           <Accessibility className="w-3.5 h-3.5 text-[#1769AA] shrink-0" aria-hidden="true" />
-          <span className="whitespace-normal break-words">
+          <span className="whitespace-normal">
             {t(
               'Rafiqi Universal Access: built toward WCAG 2.2 AA conformance and screen-reader ready.',
               'رفيقى للإتاحة الشاملة: بنسعى للتوافق مع WCAG 2.2 AA ومتوافق مع قارئات الشاشة.'
@@ -1066,7 +781,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       <div className="sr-only" aria-hidden="true">
         <span>رفيقك في الحياة، والتعلم، والعمل</span>
         <span>العالم أقرب إليك، خطوة بخطوة.</span>
-        <span>{L('Your Everyday Accessibility Companion')}</span>
+        <span>Your Everyday Accessibility Companion</span>
         <span>Rafiqi empowers people of all abilities with assistive AI across seeing, reading, creating, moving, and communicating (الرؤية، القراءة، العمل، التنقل، والتواصل).</span>
         <span>Accessible by Design · تصميم ميسر للجميع</span>
         <span>Multimodal AI · ذكاء اصطناعي متعدد الوسائط</span>

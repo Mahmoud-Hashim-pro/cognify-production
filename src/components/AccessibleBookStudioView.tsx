@@ -417,7 +417,9 @@ export default function AccessibleBookStudioView({
   return (
     <div
       dir={metadata.language === 'ar' || metadata.language === 'mixed' ? 'rtl' : 'ltr'}
-      className={`rf-field-page flex-1 flex flex-col h-full overflow-hidden tool-blue transition-colors duration-300 text-white`}
+      className={`flex-1 flex flex-col tool-blue transition-colors duration-300 ${
+        isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-rafiqi-bg-light text-stone-900'
+      }`}
     >
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
       <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
@@ -428,30 +430,37 @@ export default function AccessibleBookStudioView({
               type="button"
               onClick={handleRevertToOriginal}
               aria-label={isArLocale ? 'تراجع عن التنسيق وإلغاء التغييرات واسترجاع النص الأصلي' : L('Undo formatting, cancel the changes and restore the original text')}
-              className="w-10 h-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-            
+              className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-sm font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-stone-200' : 'bg-stone-100 border-stone-200 text-stone-700'
+              }`}
             >
               <Undo2 className="w-4 h-4" />
-                          </button>
+              <span className="max-sm:sr-only">{isArLocale ? 'تراجع' : L('Undo')}</span>
+            </button>
           )}
           {/* Visible again (Esraa, Dec 2026): the saved-documents archive lived only inside the removed "..." menu. */}
           <button
             type="button"
             onClick={() => setShowHistoryModal(true)}
             aria-label={isArLocale ? 'أرشيف الكتب المحفوظة' : L('Saved documents')}
-            className="w-10 h-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-[#94A3B8] hover:text-white transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+            className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-[#4B9FE1]' : 'bg-stone-100 border-stone-200 text-[#1769AA]'
+            }`}
           >
             <History className="w-4 h-4" />
+            <span className="max-sm:sr-only">{isArLocale ? 'الأرشيف' : L('Archive')}</span>
           </button>
       </div>
 
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <div className="flex-1">
+      <main className="flex-1">
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
-        className="px-[16px] py-2 shrink-0 flex items-center justify-start gap-2"
+        className={`px-3 sm:px-4 py-2 border-b shrink-0 flex items-center justify-start gap-2 ${
+          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-stone-100 border-stone-200'
+        }`}
       >
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full min-w-0 py-1">
           {[
@@ -468,15 +477,12 @@ export default function AccessibleBookStudioView({
                 type="button"
                 onClick={() => setActiveStep(item.step)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`px-3 py-1.5 rounded-[24px] text-xs font-bold transition-all flex items-center justify-center text-center leading-normal gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
-                  /* The step tiles are navigation, so they sit on the page itself the way
-                     the settings tabs do: fill only, no border, solid #1769AA when active
-                     (Esraa, 17 Dec). */
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center text-center leading-normal gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
                   isActive
-                    ? 'bg-[#1769AA] text-white font-black'
+                    ? 'bg-[#1769AA] text-white shadow-sm font-black'
                     : isDarkMode
-                    ? 'bg-[#112C4F] text-[#A9C4DD] hover:text-white font-bold'
-                    : 'bg-white text-stone-800 hover:text-stone-950 font-bold shadow-sm'
+                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-stone-700'
+                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 border border-stone-300 shadow-sm'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -493,9 +499,7 @@ export default function AccessibleBookStudioView({
           <span>{stats.questionsCount} {isArLocale ? 'سؤال مكتشف' : L('questions')}</span>
         </div>
       </nav>
-
-      {/* ── MAIN WORKSPACE CONTENT ── */}
-      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-[16px] py-[16px] sm:p-[16px] lg:p-[20px]">
+        <div className="px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] pb-6">
         <div className="max-w-5xl mx-auto space-y-4">
 
           {/* ═════════════════════════════════════════════════════════════════
@@ -511,9 +515,6 @@ export default function AccessibleBookStudioView({
             >
               {/* Top Action Import Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <p className="text-xs opacity-80" data-testid="book-upload-formats">
-                  {isArLocale ? 'DOCX أو TXT أو MD' : L('DOCX, TXT or MD')}
-                </p>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -670,7 +671,7 @@ export default function AccessibleBookStudioView({
               {/* Clear Warning About Unsupported Source Formatting */}
               <div
                 data-testid="unsupported-formatting-warning"
-                className="p-[20px] rounded-[24px] bg-sky-500/10 border-2 border-sky-400/70 text-sky-800 dark:text-sky-300 text-xs flex items-start gap-2.5"
+                className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-800 dark:text-sky-300 text-xs flex items-start gap-2.5"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
@@ -755,9 +756,7 @@ export default function AccessibleBookStudioView({
                       key={group.id}
                       className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 transition-all ${
                         isSelected
-                          /* Selected keeps the same grey as unselected: the check
-                             mark and the weight carry the state, not a fill. */
-                          ? (isDarkMode ? 'bg-rafiqi-surface-dark' : 'bg-white shadow-sm')
+                          ? 'border-[#1769AA] bg-[#EAF4FC] dark:bg-[#1769AA]/15 ring-2 ring-[#1769AA] shadow-md'
                           : isDarkMode
                           ? 'border-stone-800 bg-rafiqi-surface-dark'
                           : 'border-stone-200 bg-white shadow-sm'
@@ -798,10 +797,10 @@ export default function AccessibleBookStudioView({
                                 aria-pressed={vActive}
                                 className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                                   vActive
-                                    ? 'bg-transparent text-white font-black'
+                                    ? 'bg-[#1769AA] border-[#1769AA] text-white'
                                     : isDarkMode
-                                    ? 'bg-transparent text-stone-300 font-bold'
-                                    : 'bg-transparent text-stone-600 font-bold'
+                                    ? 'border-[#24476F] text-stone-200'
+                                    : 'border-[#B4C3D6] text-stone-700 bg-white'
                                 }`}
                               >
                                 {isArLocale ? vp.labelAr : L(vp.labelEn)}
@@ -1353,7 +1352,8 @@ export default function AccessibleBookStudioView({
           })()}
 
         </div>
-      </div>
+        </div>
+      </main>
 
       {/* ── SAVED DOCUMENT HISTORY MODAL ── */}
       {showHistoryModal && (
@@ -1418,7 +1418,6 @@ export default function AccessibleBookStudioView({
           </div>
         </div>
       )}
-      </div>
     </div>
   );
 }

@@ -4,8 +4,7 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
-import { loadPersonalizePreferences } from './lib/personalizeEngine';
+import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import BottomNav from "./components/BottomNav";
@@ -21,7 +20,7 @@ import { toast, ToastContainer } from "./components/Toast";
 import { takeSharedFiles, setPendingSharedFile, isDocumentFile, isImageFile } from "./lib/shareTarget";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
 
-import { isRTL, isArabicLocale, getTranslation, L, localize, setActiveUiLanguage, initialUiLanguage } from "./lib/translations";
+import { isRTL, isArabicLocale, getTranslation, localize, setActiveUiLanguage } from "./lib/translations";
 import { applySeoMetadata } from "./lib/seoEngine";
 import { canAccessSection } from "./lib/academics";
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from "./lib/access";
@@ -39,7 +38,6 @@ import {
   resetInAppNavigationCount,
 } from "./lib/navigation";
 import { RouteAnnouncer } from "./components/ui/RouteAnnouncer";
-import { LiveAnnouncer } from "./components/ui/LiveAnnouncer";
 import { isAdminUser } from "./lib/roles";
 import { subscribeToStudentMemory, clearStudentMemory, getCachedStudentMemory, DEFAULT_STUDENT_MEMORY } from "./lib/memory";
 import { StudentMemory, LanguagePreference } from "./types";
@@ -145,16 +143,6 @@ export default function App() {
   const [currentView, setCurrentView] = useState<AppView>(initialRouteRef.current.view);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
-  // A returning user's profile arrives a beat after the auth snapshot that says
-  // "no profile yet", which used to flash the setup wizard. Hold the wizard back
-  // for a moment and show the loading state instead; a genuinely new account just
-  // sees the spinner a little longer before the wizard opens.
-  const [onboardingGraceElapsed, setOnboardingGraceElapsed] = useState(false);
-  useEffect(() => {
-    if (!user || profile?.onboardingComplete) { setOnboardingGraceElapsed(false); return; }
-    const t = setTimeout(() => setOnboardingGraceElapsed(true), 3000);
-    return () => clearTimeout(t);
-  }, [user, profile]);
   // True once a profile snapshot has actually been applied for the current user.
   // Guards the "ignore our own pending writes" rule so it can only skip AFTER we
   // have real data — otherwise the very first snapshot can be skipped and the
@@ -436,17 +424,12 @@ export default function App() {
       root.classList.remove('font-scale-normal', 'font-scale-medium', 'font-scale-large', 'font-scale-extra-large');
       root.classList.add(`font-scale-${fontScale}`);
 
-      // High contrast mode. The stored flag wins over the passport when it exists:
-      // the settings screen writes it the moment the user flips the control, while
-      // the passport arrives later, and a stale `true` in the passport used to make
-      // the switch impossible to turn off (found in the Dec 15 pass).
-      const storedHighContrast = localStorage.getItem('rafiqi_high_contrast');
-      const isHighContrast = storedHighContrast !== null ? storedHighContrast === 'true' : Boolean(savedPassport?.highContrast);
+      // High contrast mode
+      const isHighContrast = Boolean(savedPassport?.highContrast || localStorage.getItem('rafiqi_high_contrast') === 'true');
       root.classList.toggle('high-contrast', isHighContrast);
 
-      // Reduce motion, same rule and the same reason.
-      const storedReduceMotion = localStorage.getItem('rafiqi_reduce_motion');
-      const isReduceMotion = storedReduceMotion !== null ? storedReduceMotion === 'true' : Boolean(savedPassport?.reduceMotion);
+      // Reduce motion
+      const isReduceMotion = Boolean(savedPassport?.reduceMotion || localStorage.getItem('rafiqi_reduce_motion') === 'true');
       root.classList.toggle('reduce-motion', isReduceMotion);
     } catch (e) {
       console.warn('Failed to apply global accessibility attributes:', e);
@@ -544,79 +527,6 @@ export default function App() {
     setCurrentSection(targetSection);
     setIsMobileMenuOpen(false);
   };
-
-  // The shortcut table in التخصيص والإعدادات is not decoration: one global
-  // listener runs the key combinations it lists, reading the same stored list the
-  // screen shows, so editing or restoring them there changes what the keys do.
-  useEffect(() => {
-    const describeCombo = (event: KeyboardEvent): string => {
-      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
-      const parts: string[] = [];
-      if (event.ctrlKey) parts.push('Ctrl');
-      if (event.altKey) parts.push('Alt');
-      if (event.shiftKey) parts.push('Shift');
-      if (event.metaKey) parts.push('Meta');
-      parts.push(key);
-      return parts.join('+');
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (event.defaultPrevented) return;
-
-      const shortcuts = loadPersonalizePreferences().shortcuts || [];
-      const combo = describeCombo(event).toLowerCase();
-      const match = shortcuts.find((sc) => (sc.keyCombo || '').toLowerCase() === combo);
-      if (!match) return;
-
-      switch (match.action) {
-        case 'open_vision_companion':
-          event.preventDefault();
-          navigateTo('disability', 'vision');
-          break;
-        case 'open_read_learn':
-          event.preventDefault();
-          navigateTo('read_learn');
-          break;
-        case 'open_work_create':
-          event.preventDefault();
-          navigateTo('work_create');
-          break;
-        case 'open_move_explore':
-          event.preventDefault();
-          navigateTo('move_explore');
-          break;
-        case 'open_communicate':
-          event.preventDefault();
-          navigateTo('communicate');
-          break;
-        case 'open_personalize':
-          event.preventDefault();
-          navigateTo('settings');
-          break;
-        case 'toggle_speech_playback':
-          event.preventDefault();
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
-            cancelSpeech();
-          } else if (!replayLastSpeech()) {
-            cancelSpeech();
-          }
-          break;
-        case 'emergency_kill_switch':
-          // Escape stays available to dialogs; it only silences speech here.
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
-            cancelSpeech();
-          }
-          break;
-        default:
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigateTo]);
 
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering
@@ -753,41 +663,14 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView, disabilityTab]);
 
-  // When the off-canvas menu opens, move focus into it, keep Tab inside it while it
-  // says aria-modal, and allow Escape to close. When it closes, focus goes back to
-  // the trigger element that opened it.
-  // Without the trap the eighth Tab landed on a header button behind the overlay:
-  // the drawer claimed to be modal but focus walked straight out of it.
+  // When the off-canvas menu opens, move focus into it and allow Escape to close.
+  // When it closes, restore focus to the trigger element that opened it.
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    const drawer = sidebarRef.current;
-    drawer?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
-    const focusables = (): HTMLElement[] => {
-      if (!drawer) return [];
-      return Array.from(
-        drawer.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
-    };
-    const onKey = (e: KeyboardEvent) => {
+    sidebarRef.current?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
+    const onKey = (e: KeyboardEvent) => { 
       if (e.key === 'Escape') {
         handleCloseMobileMenu();
-        return;
-      }
-      if (e.key !== 'Tab' || !drawer) return;
-      const items = focusables();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement as HTMLElement | null;
-      const inside = !!active && drawer.contains(active);
-      if (!e.shiftKey && (!inside || active === last)) {
-        e.preventDefault();
-        first.focus();
-      } else if (e.shiftKey && (!inside || active === first)) {
-        e.preventDefault();
-        last.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1009,8 +892,6 @@ export default function App() {
             organization: preLoginOrgCode || '',
             questionScore: 0,
             onboardingComplete: true,
-            // A new account opens in the language the visitor was already using.
-            language: initialUiLanguage(),
             lastActiveDate: new Date().toISOString(),
             country: visitorCountry,
           };
@@ -1244,26 +1125,17 @@ export default function App() {
     }
   };
 
-  // The header's language switch used to change React state only, so the choice was lost on
-  // the next reload for every account. Save it here, the same way the accessibility settings
-  // page does, and put it back if the write fails so the screen never shows an unsaved choice.
   const updateLanguage = async (language: UserProfile['language']) => {
     if (!user || !profile) return;
     const path = `users/${user.uid}`;
-    const previous = profile.language;
-    setProfile((prev) => (prev ? { ...prev, language } : prev));
     try {
       await setDoc(doc(db, path), cleanDataForFirestore({ language }), { merge: true });
     } catch (error) {
-      setProfile((prev) => (prev ? { ...prev, language: previous } : prev));
       handleFirestoreError(error, OperationType.UPDATE, path);
     }
   };
 
-  // Also wait for the first profile snapshot before rendering anything behind it.
-  // Without this a returning user sees the five-step setup wizard flash (and, before
-  // the language fix, in the wrong language) while the profile is still loading.
-  if (loading || profileLoading || (user && !profileAppliedRef.current && !profileSyncFailed) || (user && !profile?.onboardingComplete && !profileSyncFailed && !onboardingGraceElapsed)) {
+  if (loading || profileLoading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-4">
@@ -1285,10 +1157,9 @@ export default function App() {
       saveReturnDestination(currentRoute, rawHash);
     }
 
-    {/* Enforce authenticated access for protected views: <Login />. The hash goes in
-        as a prop so the screen names the page the visitor asked for, not a default. */}
+    {/* Enforce authenticated access for protected views: <Login /> */}
     return (
-      <Login pendingHash={rawHash} />
+      <Login />
     );
   }
 
@@ -1303,7 +1174,7 @@ export default function App() {
         <div className="flex flex-col items-center gap-4 text-center max-w-sm">
           <AlertCircle className="w-10 h-10 text-sky-400" />
           <p className="text-slate-300 text-sm leading-relaxed">
-            {L("Couldn't reach your profile. Check your connection and try again — your data is safe.")}
+            Couldn't reach your profile. Check your connection and try again — your data is safe.
             <span className="block mt-2 text-slate-500" dir="rtl">تعذّر الوصول لملفك. راجع الاتصال وحاول تاني — بياناتك في أمان.</span>
           </p>
           <button
@@ -1542,39 +1413,6 @@ export default function App() {
             toggleTheme={toggleTheme}
           />
         );
-      case 'privacy_security':
-      case 'privacy':
-        // The privacy screen sits on the page field like every other screen now:
-        // .rf-field-page removes its page colour and whitens the text that lands on
-        // the gradient. The security panel inside keeps its own surface and text.
-        return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'rf-field-page text-white' : 'rf-field-page text-white'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
-            <header className="flex items-center gap-3 mb-6">
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-              >
-                <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
-              </button>
-              <button 
-                type="button"
-                onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-                aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-            </header>
-            <PrivacySecurityCenter
-              currentStudent={activeProfile.studentState}
-              isArabic={isArabicLocale(activeProfile.language)}
-            />
-          </div>
-        );
       case 'admin':
         return (
           <DisabilityModeView
@@ -1676,23 +1514,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div
-        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'text-stone-100' : 'text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
+        className={`app-navy flex w-full h-[100dvh] ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} font-sans overflow-hidden selection:bg-[#1769AA]/25 transition-all duration-300 ${
           profile?.accessibilityMode === 'Visual' ? 'text-lg contrast-125' : ''
         }`}
         dir={direction}
       >
-        {/* Decorative page field for every screen: fixed, no pointer events, below
-            all content, hidden from assistive tech. See .rf-field in index.css.
-            الصوت والمستندات is the frozen reference and paints its own ground, so the
-            layer is not drawn there at all. */}
-        {currentView !== 'audio_document_intelligence' && (
-          <div className="rf-field" aria-hidden="true" />
-        )}
-
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />
-        {/* In-page changes (tabs, panels, form swaps) write into this same kind of region. */}
-        <LiveAnnouncer />
 
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
@@ -1707,10 +1535,7 @@ export default function App() {
         {/* Mobile menu backdrop */}
         {isMobileMenuOpen && (
           <div
-            /* The scrim follows the theme: a neutral grey veil over the light page, a
-               black wash over the dark one. A fixed black wash read as a navy haze
-               over the light field. */
-            className="fixed inset-0 bg-slate-500/25 dark:bg-black/50 z-40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm lg:hidden"
             onClick={handleCloseMobileMenu}
           />
         )}
@@ -1782,14 +1607,13 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(56px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}
             currentSection={currentSection}
             activeTab={disabilityTab}
             onMenuClick={handleOpenMobileMenu}
-            isMenuOpen={isMobileMenuOpen}
             onSelectSection={(sec) => navigateTo(sec)}
             onNavigate={(view, tab) => {
               if (view === 'disability') {
@@ -1810,7 +1634,6 @@ export default function App() {
             isDarkMode={isDarkMode}
             toggleTheme={toggleTheme}
             setProfile={setProfile}
-            onLanguageChange={(lang) => updateLanguage(lang as UserProfile['language'])}
             onLogout={handleLogout}
           />
 
@@ -1824,17 +1647,12 @@ export default function App() {
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
               live only as chips on the home hub section cards (HomeDashboard). */}
 
-          <main
-            id="main-content"
-            tabIndex={-1}
-            aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
-            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-          >
+          <main id="main-content" tabIndex={-1} className="relative flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
             <Suspense
               fallback={
-                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#17212B] text-teal-400">
+                <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">
                   <Loader2 className="w-8 h-8 text-teal-400 animate-spin" aria-hidden="true" />
-                  <span className="sr-only">{L('Loading view...')}</span>
+                  <span className="sr-only">Loading view...</span>
                 </div>
               }
             >

@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react";
-import { L } from "./lib/translations";
 
 /**
  * Thin application gate.
@@ -21,7 +20,7 @@ export default function AppGate() {
       fallback={
         <div
           role="status"
-          aria-label={L('Rafiqi is loading')}
+          aria-label="Rafiqi is loading"
           style={{
             position: "fixed",
             inset: 0,

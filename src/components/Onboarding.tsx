@@ -33,7 +33,7 @@ import {
   Check
 } from "lucide-react";
 import { auth, logout } from "../lib/firebase";
-import { getTranslation, isRTL, localize, isArabicLocale, frOf, L, initialUiLanguage } from "../lib/translations";
+import { getTranslation, isRTL, localize, isArabicLocale, frOf, L } from "../lib/translations";
 import { speak } from "../lib/tts";
 import { PRODUCT_SECTIONS, getSectionIconComponent } from "../lib/sections";
 import { ThemeSelector, ThemeMode } from "./ui/ThemeSelector";
@@ -48,8 +48,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Preference states
-  // Start from the language the visitor was already reading, not from Arabic.
-  const [language, setLanguage] = useState<LanguagePreference>(() => initialUiLanguage());
+  const [language, setLanguage] = useState<LanguagePreference>('Arabic');
   const [dialect, setDialect] = useState<'ar-EG' | 'ar-MSA' | 'en-US'>('ar-EG');
   const [themeMode, setThemeMode] = useState<ThemeMode>('system');
   const [highContrast, setHighContrast] = useState(false);
@@ -81,13 +80,6 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
     root.classList.toggle('high-contrast', highContrast);
     root.classList.toggle('reduce-motion', reduceMotion);
   }, [fontSizeScale, highContrast, reduceMotion]);
-
-  // The first screen after sign-up should already declare the right language and direction.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.lang = language === 'Arabic' || language === 'Egyptian Ammiya' ? 'ar' : language === 'French' ? 'fr' : 'en';
-    root.dir = isArabicLocale(language) ? 'rtl' : 'ltr';
-  }, [language]);
 
   const handleNextStep = () => {
     setStep((prev) => Math.min(5, prev + 1));
@@ -773,7 +765,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
   return (
     <div 
       dir={isRtl ? 'rtl' : 'ltr'} 
-      className="rf-field-page fixed inset-0 text-white z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
+      className="fixed inset-0 bg-slate-50 dark:bg-[#0A2342] text-slate-900 dark:text-[#F8FAFC] z-[100] flex flex-col items-center justify-start py-8 px-4 sm:px-6 overflow-y-auto custom-scrollbar relative transition-colors"
     >
       {/* Top Header: Skip Directly to Dashboard + Log Out */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6 z-50">

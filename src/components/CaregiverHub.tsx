@@ -465,7 +465,9 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
   const latestSensory = sensoryLogs[0];
 
   return (
-    <div className={`rf-field-page flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-6 transition-colors duration-300 text-white`} dir={isAr ? 'rtl' : 'ltr'}>
+    <div className={`flex-1 flex flex-col h-full overflow-y-auto p-4 sm:p-6 transition-colors duration-300 ${
+      isDarkMode ? 'bg-[#111622] text-white' : 'bg-[#FAF8F5] text-slate-900'
+    }`} dir={isAr ? 'rtl' : 'ltr'}>
       {/* Header */}
       <header className={`pb-4 border-b flex items-center justify-between gap-3 mb-6 flex-wrap transition-colors duration-300 ${
         isDarkMode ? 'border-[#4A1224]/60' : 'border-sky-200/80'
