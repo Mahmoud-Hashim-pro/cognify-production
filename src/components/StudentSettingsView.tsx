@@ -952,6 +952,19 @@ export default function StudentSettingsView({
                       </div>
                     </div>
 
+                  </div>
+                </div>
+              </div>
+
+              {/* Card A2 (Esraa, 17 Dec): motion and screen-reader toggles get their own
+                  card so no card on this tab runs past 900px. */}
+              <div className="card space-y-6 shadow-sm text-start">
+                <div className="border-b border-slate-200 dark:border-[#24476F] pb-4 mb-6">
+                  <h2 className="section-title">
+                    {localize(profile.language, 'Motion & Screen Reader', 'الحركة وقارئ الشاشة')}
+                  </h2>
+                </div>
+                <div className="space-y-6">
                     {/* Reduce Motion & Screen Reader Auto-Speak */}
                     <div className="card-row grid grid-cols-1 gap-3">
                       <label className="flex items-center gap-3 min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] cursor-pointer">
@@ -980,7 +993,6 @@ export default function StudentSettingsView({
                         </span>
                       </label>
                     </div>
-                  </div>
                 </div>
               </div>
 
