@@ -272,7 +272,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   return (
     <header 
       aria-label={t('Global Application Header', 'شريط العنوان والتحكم الرئيسي')}
-      className={`relative ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-16 md:flex-nowrap md:py-0' : 'h-16'} w-full shrink-0 border-b ${
+      className={`relative ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-16 md:flex-nowrap md:py-0' : 'h-16'} w-full shrink-0 border-b bg-gradient-to-b from-[#0E2745] to-[#0A2342] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
         isDarkMode 
           ? 'bg-[#0E2745]/95 border-[#1E2E44] text-slate-100' 
           : 'bg-white/95 border-slate-200 text-slate-900'
@@ -291,7 +291,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
             }`}
           >
-            <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronRight className="w-[22px] h-[22px] rtl:rotate-180" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
         {/* Mobile Hamburger Button (Only on < lg screens) */}
@@ -304,7 +304,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
             } flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
           >
-            <Menu className="w-5 h-5" aria-hidden="true" />
+            <Menu className="w-[22px] h-[22px]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
 
@@ -564,8 +564,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               <img src={profile.photoURL} alt="" className="w-7 h-7 rounded-xl object-cover shrink-0" />
             ) : (
               /* No frame around the initial (Esraa, Dec 2026): the letter sits straight on the header. */
-              <span className="w-7 h-7 flex items-center justify-center shrink-0 text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1]">
-                {userInitial}
+              <span className="w-8 h-8 rounded-full p-[1.5px] bg-gradient-to-br from-[#1769AA] to-[#7FB2E8] shrink-0 shadow-[0_0_0_1px_rgba(23,105,170,0.25)]">
+                <span className="w-full h-full rounded-full bg-[#0E2745] flex items-center justify-center text-xs font-bold text-white">
+                  {userInitial}
+                </span>
               </span>
             )}
             <span className="text-xs font-bold hidden sm:inline max-w-[100px] truncate text-slate-800 dark:text-slate-200">

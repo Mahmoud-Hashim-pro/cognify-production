@@ -27,7 +27,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
     <nav
       aria-label={isArabic ? 'التنقل السريع' : 'Quick navigation'}
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-[#0D2542] border-t border-[#24476F] flex items-stretch justify-around px-1"
+      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {items.map(({ id, ar, en, Icon }) => {
@@ -47,9 +47,11 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
               }`}
             >
               <Icon
-                className="w-[20px] h-[20px] shrink-0"
+                className={`w-[20px] h-[20px] shrink-0 ${isActive ? 'drop-shadow-[0_0_6px_rgba(23,105,170,0.4)]' : ''}`}
                 aria-hidden="true"
-                {...(isActive ? { fill: 'currentColor', strokeWidth: 1.5 } : { strokeWidth: 2 })}
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                {...(isActive ? { fill: 'currentColor' } : {})}
               />
               <span className={`text-[11px] font-bold leading-none ${isActive ? '' : 'text-[#94A3B8]'}`}>
                 {isArabic ? ar : en}
