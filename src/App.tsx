@@ -1594,7 +1594,7 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}
@@ -1628,7 +1628,7 @@ export default function App() {
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
               live only as chips on the home hub section cards (HomeDashboard). */}
 
-          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
+          <main id="main-content" tabIndex={-1} className="relative flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
             <Suspense
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">

@@ -417,7 +417,7 @@ export default function AccessibleBookStudioView({
   return (
     <div
       dir={metadata.language === 'ar' || metadata.language === 'mixed' ? 'rtl' : 'ltr'}
-      className={`flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar tool-blue transition-colors duration-300 ${
+      className={`flex-1 flex flex-col tool-blue transition-colors duration-300 ${
         isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-rafiqi-bg-light text-stone-900'
       }`}
     >

@@ -711,7 +711,7 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden h-full overflow-y-auto custom-scrollbar flex flex-col ${
+      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
         isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
