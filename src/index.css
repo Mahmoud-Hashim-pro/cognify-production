@@ -2348,10 +2348,13 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   border-color: transparent !important;
 }
 
-/* No drawn borders on cards and panels: a surface separates by its fill and its
-   shadow, not by an outline. Controls keep their own edges - they need them. */
+/* No drawn borders on bare panels: an unfilled surface separates by its fill and its
+   shadow, not by an outline. Anything that paints its own background keeps its edge -
+   her card is 2px #24476F and the frozen audio reference is measured against it -
+   and controls keep their own edges too, they need them. */
 .rf-field-page :is([class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-xl"]):not(
-  button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"]
+  button, a, input, select, textarea, [role="button"], [role="tab"], [role="menuitem"],
+  .card, [class*="card"], [class*="bg-"], [class^="bg-"], [class*="surface"], [class*="glass"]
 ) {
   border-color: transparent !important;
 }

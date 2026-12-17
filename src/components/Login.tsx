@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   signInWithGoogle, 
   signInWithGoogleRedirect, 
@@ -39,14 +39,14 @@ interface LoginProps {
  * The screen a signed-out visitor was trying to reach, in the order that can be
  * trusted: the hash App handed over, the destination App saved, then the live hash.
  */
-function resolvePendingRoute(hashFromApp?: string): RouteState | null {
+function resolvePendingRoute(hashFromApp?: string, liveHash?: string): RouteState | null {
   const named = (r: RouteState): RouteState | null =>
     r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
   try {
     // The live address is the truth: it is where the visitor is right now, and on a
     // hash-only move it is the only thing that changed. The hash App handed over and
     // the saved destination are fallbacks for the first load.
-    const live = typeof window !== 'undefined' ? window.location.hash || '' : '';
+    const live = liveHash ?? (typeof window !== 'undefined' ? window.location.hash || '' : '');
     const here = named(parseRoute(live));
     if (here) return here;
     if (hashFromApp) {
@@ -151,18 +151,22 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   // in. It follows the address, not just the first load: signing out and then moving
   // by hash alone (back/forward, an in-app link) used to leave the first route's name
   // on screen (Esraa, 17 Dec).
-  const [pendingRoute, setPendingRoute] = useState<RouteState | null>(() =>
-    resolvePendingRoute(pendingHash)
+  const [liveHash, setLiveHash] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.hash : ''
   );
   useEffect(() => {
-    const follow = () => setPendingRoute(resolvePendingRoute());
-    window.addEventListener('hashchange', follow);
-    window.addEventListener('popstate', follow);
+    const sync = () => setLiveHash(window.location.hash);
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
     return () => {
-      window.removeEventListener('hashchange', follow);
-      window.removeEventListener('popstate', follow);
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
     };
   }, []);
+  const pendingRoute = useMemo(
+    () => resolvePendingRoute(pendingHash, liveHash),
+    [pendingHash, liveHash]
+  );
 
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);
@@ -202,7 +206,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       )
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pendingTitle, lang]);
 
   // Swapping one form for another (sign in / create account / reset password)
   // replaces the whole screen. Announce the new screen and put focus on its
