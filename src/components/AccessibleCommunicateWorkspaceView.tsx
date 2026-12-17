@@ -375,49 +375,9 @@ ${incomingMessageText}`;
       </div>
 
       {/* ── HEADER ── */}
-      <header
-        role="banner"
-        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#0D2542] backdrop-blur-md border-b border-[#1769AA]/30 shadow-md"
-      >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onNavigateBack}
-            aria-label={localize(profile.language, 'Back to Move & Explore', 'الرجوع للقسم السابق')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={onMenuClick}
-            aria-label={localize(profile.language, 'Open navigation menu', 'فتح القائمة الرئيسية')}
-            className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="hidden text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40">
-                {localize(profile.language, 'Section 5 · Communication', 'القسم 5 · التواصل والتعبير')}
-              </span>
-              {session.state === 'connected' && (
-                <span className="flex items-center gap-1 text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-red-600/30 text-red-400 border border-red-500 animate-pulse">
-                  <span className="w-2 h-2 rounded-full bg-red-500" />
-                  {localize(profile.language, 'Live Stream Active', 'بث حي نشط')}
-                </span>
-              )}
-            </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
-              <span>{localize(profile.language, 'Communication', 'التواصل')}</span>
-              <span className="hidden">{localize(profile.language, 'Accessible Communication Assistant', 'مساعد التواصل الشامل')}</span>
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
+      {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+      <div className="px-3 sm:px-4 pt-2 pb-1 flex flex-wrap items-center gap-2">
+<div className="flex items-center gap-2 shrink-0">
           <ToolSwitcherSlot />
           <HeaderMenu
             ariaLabel={localize(profile.language, 'More actions', 'المزيد')}
@@ -445,7 +405,7 @@ ${incomingMessageText}`;
             ]}
           />
         </div>
-      </header>
+      </div>
 
       {/* ── EMERGENCY NOTICE BANNER ── */}
       <section

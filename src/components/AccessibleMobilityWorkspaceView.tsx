@@ -430,55 +430,9 @@ export default function AccessibleMobilityWorkspaceView({
       </div>
 
       {/* ── HEADER ── */}
-      <header
-        role="banner"
-        className="z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#0D2542] backdrop-blur-md border-b border-[#1769AA]/30 shadow-md"
-      >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onNavigateBack}
-            aria-label={localize(profile.language, 'Back to Move & Explore Section', 'الرجوع لقسم الحركة والاستكشاف')}
-            className="min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-          >
-            <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
-          </button>
-          {onMenuClick && (
-            <button
-              type="button"
-              onClick={onMenuClick}
-              aria-label={localize(profile.language, 'Open Main Menu', 'فتح القائمة الرئيسية')}
-              className="hidden min-h-[48px] min-w-[48px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          )}
-
-          <div className="min-w-0">
-            <div className="hidden items-center gap-2">
-              <span className="text-xs font-bold text-[#4B9FE1] uppercase tracking-wider">
-                {localize(profile.language, 'Section 4: Move & Explore', 'القسم 4: الحركة والاستكشاف')}
-              </span>
-              <span className="text-[#24476F]">•</span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-400/70">
-                <ShieldAlert className="w-3 h-3" />
-                {localize(profile.language, 'Safety Critical Zone', 'منطقة حساسة للأمان')}
-              </span>
-            </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
-              <span>{localize(profile.language, 'Mobility & Places', 'الحركة والأماكن')}</span>
-              <span className="hidden">
-                {localize(
-                  profile.language,
-                  'Mobility, Places & Public Transport Assistant',
-                  'مساعد الحركة واستكشاف الأماكن والنقل الميسر'
-                )}
-              </span>
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
+      {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+      <div className="px-3 sm:px-4 pt-2 pb-1 flex flex-wrap items-center gap-2">
+<div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => (isSpeaking ? stopSpeaking() : readAloud())}
@@ -526,7 +480,7 @@ export default function AccessibleMobilityWorkspaceView({
             ]}
           />
         </div>
-      </header>
+      </div>
 
       {/* ── PROMINENT SAFETY BANNER (MANDATORY INVARIANT) ── */}
       <aside

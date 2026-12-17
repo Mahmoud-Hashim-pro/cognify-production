@@ -1708,87 +1708,62 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar"
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
-          <header className="bg-[#0D2542] border-b border-[#1769AA]/30 text-[#F8FAFC] min-h-[48px] px-3 sm:px-6 py-2 flex justify-between items-center z-10 shrink-0 transition-colors">
-            <div className="flex items-center gap-3">
-              {/* Back to Hub Button */}
-              <button
-                type="button"
-                onClick={handleBackToHub}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#112C4F] hover:bg-[#1769AA]/20 border border-[#24476F] hover:border-[#1769AA] text-[#F8FAFC] text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus:outline-none cursor-pointer"
-                aria-label={localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}
-                title={localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}
-              >
-                <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-                <span className="hidden xs:inline">{localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}</span>
-              </button>
-
-              {/* AI Tutor Title & Short Description */}
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-bold text-sm sm:text-base text-[#F8FAFC] leading-none truncate">
-                    {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
-                  </h1>
+          {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+                <div className="w-full flex flex-wrap items-center justify-end gap-2 px-1 pb-1">
+                  {/* Header Right Actions */}
+                              <div className="flex items-center gap-2">
+                                <ToolSwitcherSlot />
+                                {/* Bookmarks Toggle */}
+                                <button
+                                  type="button"
+                                  onClick={() => setIsBookmarksOpen(true)}
+                                  className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  aria-label={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
+                                  title={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
+                                >
+                                  <Bookmark className="w-4 h-4" />
+                                  {bookmarkedInsights.length > 0 && (
+                                    <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center">
+                                      {bookmarkedInsights.length}
+                                    </span>
+                                  )}
+                                </button>
+                  
+                                {/* Speech Dictation Language Selector pill */}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const langs: Array<'fr-FR' | 'en-US' | 'ar-EG'> = ['fr-FR', 'en-US', 'ar-EG'];
+                                    const nextIdx = (langs.indexOf(dictationLang) + 1) % langs.length;
+                                    const next = langs[nextIdx];
+                                    setDictationLang(next);
+                                    if (isListening && recognitionRef.current) {
+                                      try { recognitionRef.current.lang = next; } catch {}
+                                    }
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  title={localize(profile.language, 'Click to switch dictation language (FR/EN/AR)', 'اضغط لتبديل لغة الاستماع')}
+                                >
+                                  {dictationLang === 'fr-FR' ? '🇫🇷 FR' : dictationLang === 'ar-EG' ? '🇪🇬 AR' : '🇬🇧 EN'}
+                                </button>
+                  
+                                {/* Accessibility mode pill (if mode !== 'None') */}
+                                {profile.accessibilityMode !== 'None' && (
+                                  <button
+                                    type="button"
+                                    onClick={handleDisableAccessibility}
+                                    title={localize(profile.language, 'Accessibility mode is on — click to turn it off', 'وضع الإتاحة شغّال — اضغط لإيقافه')}
+                                    aria-label={localize(profile.language, 'Turn off accessibility mode', 'إيقاف وضع الإتاحة')}
+                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                  >
+                                    <Accessibility className="w-3.5 h-3.5" />
+                                    <span>{profile.accessibilityMode}</span>
+                                    <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                                  </button>
+                                )}
+                  
+                              </div>
                 </div>
-                <p className="text-xs text-[#64748B] hidden sm:block truncate mt-0.5">
-                  {localize(profile.language, 'Calm, adaptive study copilot', 'رفيق دراسي ذكي ومخصص وبدون مشتتات')}
-                </p>
-              </div>
-            </div>
-
-            {/* Header Right Actions */}
-            <div className="flex items-center gap-2">
-              <ToolSwitcherSlot />
-              {/* Bookmarks Toggle */}
-              <button
-                type="button"
-                onClick={() => setIsBookmarksOpen(true)}
-                className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-                aria-label={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
-                title={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
-              >
-                <Bookmark className="w-4 h-4" />
-                {bookmarkedInsights.length > 0 && (
-                  <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center">
-                    {bookmarkedInsights.length}
-                  </span>
-                )}
-              </button>
-
-              {/* Speech Dictation Language Selector pill */}
-              <button
-                type="button"
-                onClick={() => {
-                  const langs: Array<'fr-FR' | 'en-US' | 'ar-EG'> = ['fr-FR', 'en-US', 'ar-EG'];
-                  const nextIdx = (langs.indexOf(dictationLang) + 1) % langs.length;
-                  const next = langs[nextIdx];
-                  setDictationLang(next);
-                  if (isListening && recognitionRef.current) {
-                    try { recognitionRef.current.lang = next; } catch {}
-                  }
-                }}
-                className="px-2.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-                title={localize(profile.language, 'Click to switch dictation language (FR/EN/AR)', 'اضغط لتبديل لغة الاستماع')}
-              >
-                {dictationLang === 'fr-FR' ? '🇫🇷 FR' : dictationLang === 'ar-EG' ? '🇪🇬 AR' : '🇬🇧 EN'}
-              </button>
-
-              {/* Accessibility mode pill (if mode !== 'None') */}
-              {profile.accessibilityMode !== 'None' && (
-                <button
-                  type="button"
-                  onClick={handleDisableAccessibility}
-                  title={localize(profile.language, 'Accessibility mode is on — click to turn it off', 'وضع الإتاحة شغّال — اضغط لإيقافه')}
-                  aria-label={localize(profile.language, 'Turn off accessibility mode', 'إيقاف وضع الإتاحة')}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  <Accessibility className="w-3.5 h-3.5" />
-                  <span>{profile.accessibilityMode}</span>
-                  <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-                </button>
-              )}
-
-            </div>
-          </header>
                 </div>
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center">
