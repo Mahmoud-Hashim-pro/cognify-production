@@ -3751,7 +3751,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="scene-history-panel"
           aria-label={t('Saved Memories and Locations', 'ذاكرة الأماكن والمقتنيات المحفوظة')}
-          className="p-5 sm:p-6 md:p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] shadow-xl space-y-4 text-start"
+          className="card shadow-xl space-y-4 text-start"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#24476F]">
             <div className="flex items-center gap-2 text-[#1769AA]">
