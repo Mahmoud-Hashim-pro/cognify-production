@@ -483,7 +483,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h1 className={`font-black text-sm sm:text-base leading-tight ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`font-black text-sm sm:text-base leading-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                 {t('Caregiver & Specialist Command Hub', 'لوحة تحكم المرافق والمختص الطبي', 'Centre Accompagnant & Spécialiste')}
               </h1>
               <p className={`hidden sm:block text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
@@ -497,7 +497,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           {onOpenPassport && (
             <button
               onClick={onOpenPassport}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-sky-950/40 active:scale-95 transition-all cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-white" />
               <span>{t('Accessibility Passport', 'جواز السفر الميسر', 'Passeport Accessibilité')}</span>
@@ -618,7 +618,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             </div>
             <div>
               <div className="text-xs text-slate-400 font-bold uppercase">{t('Sensory State', 'الحالة والضغط الحسي')}</div>
-              <div className="text-base font-black text-white flex items-center gap-1.5">
+              <div className="text-base font-black text-white flex items-center gap-2">
                 <span>{latestSensory ? `${latestSensory.intensity}/5` : 'هادئ'}</span>
                 <span className="text-xs text-purple-300 font-normal truncate">
                   ({latestSensory ? latestSensory.level : 'Calm'})
@@ -660,13 +660,13 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             </div>
 
             <div className="flex items-center gap-3 text-xs font-mono text-slate-400 flex-wrap">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-sky-400" />
                 <span>{t('Peak Overload Window:', 'ذروة نوبات الضغط:')} <strong className="text-sky-300 font-bold">{isAr ? patternAnalysis.peakTimeWindow : L(patternAnalysis.peakTimeWindowEn)}</strong></span>
               </div>
               <button
                 onClick={handlePrintWeeklyClinicalReport}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 hover:text-white border border-sky-500/40 text-xs font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 hover:text-white border border-sky-500/40 text-sm font-bold flex items-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
                 title={t('Print Clinical Summary for SLP / ABA Therapist', 'طباعة التقرير السريري لأخصائي التخاطب والسلوك')}
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -772,13 +772,13 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
             {contacts.map((c) => (
               <div key={c.id} className="p-3.5 rounded-2xl bg-[#111622] border border-[#4A1224]/60 flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-xs text-white flex items-center gap-1.5">
+                  <div className="font-bold text-xs text-white flex items-center gap-2">
                     <span>{isAr ? (c.nameAr || c.nameEn) : L(c.nameEn)}</span>
                     {c.isPrimaryEmergency && <span className="text-xs px-1.5 py-0.5 rounded-full bg-rose-900 text-rose-300 font-bold">{t('Primary', 'أساسي')}</span>}
                   </div>
                   <div className="text-xs text-slate-400 font-mono mt-0.5">{c.phone || t('No number', 'بدون رقم')}</div>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                 <button
                   onClick={() => openEditContact(c)}
                   className="min-w-[40px] min-h-[40px] p-2.5 rounded-xl bg-[#17355C] text-slate-300 hover:bg-[#24344D] transition-all flex items-center justify-center cursor-pointer"
@@ -818,14 +818,14 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
           <div className="flex flex-wrap gap-2.5">
             <button
               onClick={handleExportConfig}
-              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{t('Download JSON Backup', 'تحميل نسخة احتياطية (JSON)')}</span>
             </button>
             <button
               onClick={handlePrintWeeklyClinicalReport}
-              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-sm flex items-center gap-2 shadow-lg active:scale-95 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>{t('Print Weekly Clinical Report (ABA/SLP)', 'طباعة التقرير السريري الأسبوعي (ABA/SLP)')}</span>

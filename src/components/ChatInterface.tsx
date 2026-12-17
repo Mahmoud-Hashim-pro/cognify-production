@@ -1552,7 +1552,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <button 
                       onClick={() => readDocument(previewFile)} 
                       disabled={isReadingDocument}
-                      className="px-3 py-1.5 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
+                      className="px-3 py-1.5 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-2 shadow transition-all cursor-pointer"
                     >
                       {isReadingDocument ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Volume2 className="w-3.5 h-3.5" />}
                       <span>{localize(profile.language, 'Narrate PDF', 'قراءة الـ PDF')}</span>
@@ -1596,7 +1596,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                   <button 
                     onClick={() => readDocument(previewFile)} 
                     disabled={isReadingDocument}
-                    className="px-4 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
+                    className="px-4 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-2 shadow transition-all cursor-pointer"
                   >
                     {isReadingDocument ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
                     <span>{localize(profile.language, 'Hear Content', 'استماع للمحتوى')}</span>
@@ -1709,7 +1709,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-                <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+                <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
                                 <ToolSwitcherSlot />
@@ -1754,7 +1754,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                     onClick={handleDisableAccessibility}
                                     title={localize(profile.language, 'Accessibility mode is on — click to turn it off', 'وضع الإتاحة شغّال — اضغط لإيقافه')}
                                     aria-label={localize(profile.language, 'Turn off accessibility mode', 'إيقاف وضع الإتاحة')}
-                                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                    className="hidden sm:inline-flex items-center gap-2 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
                                   >
                                     <Accessibility className="w-3.5 h-3.5" />
                                     <span>{profile.accessibilityMode}</span>
@@ -1859,7 +1859,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-snug hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-normal hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
@@ -1993,7 +1993,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                     <div key={`${m.id}-gen-att-${idx}`} className="relative group">
                                       <button
                                         onClick={() => attSrc(file) && setPreviewFile(file)}
-                                        className={`flex flex-col items-center gap-1.5 p-2 bg-[#112C4F] border border-[#24476F] rounded-xl transition-all overflow-hidden ${attSrc(file) ? 'hover:border-[#1769AA] cursor-pointer' : 'opacity-80 cursor-default'}`}
+                                        className={`flex flex-col items-center gap-2 p-2 bg-[#112C4F] border border-[#24476F] rounded-xl transition-all overflow-hidden ${attSrc(file) ? 'hover:border-[#1769AA] cursor-pointer' : 'opacity-80 cursor-default'}`}
                                       >
                                         {file.type.startsWith('image/') && attSrc(file) ? (
                                           <div className="w-40 h-40 rounded-xl overflow-hidden bg-[#17355C]">
@@ -2011,7 +2011,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                               {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
                               {m.id !== 'welcome' && (
-                              <div className="flex items-center gap-1.5 flex-nowrap pt-1">
+                              <div className="flex items-center gap-2 flex-nowrap pt-1">
                                 {/* Listen (icon only): audio stays one tap away on every answer */}
                                 {'speechSynthesis' in window && (
                                   <button
@@ -2118,7 +2118,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           </div>
                         ) : (
                           <div className="flex items-center gap-3 p-4 bg-[#112C4F] rounded-2xl border border-[#24476F] text-[#94A3B8] text-xs font-semibold">
-                            <span className="flex items-center gap-1.5" aria-label="Assistant is typing">
+                            <span className="flex items-center gap-2" aria-label="Assistant is typing">
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.3s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.15s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce" />
@@ -2191,7 +2191,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                       {/* Lower Section: Compact Tools Bar Underneath the Input */}
                       <div className="flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                           {/* Step-by-Step / Pedagogy Mode Pill */}
                           <div className="relative">
                             <button
@@ -2247,7 +2247,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                           <span>{localize(profile.language, st.labelEn, st.labelAr)}</span>
                                           {isSelected && <span className="text-[#4B9FE1] text-xs">✓</span>}
                                         </div>
-                                        <span className="text-xs text-[#64748B] font-normal leading-tight">
+                                        <span className="text-xs text-[#64748B] font-normal leading-normal">
                                           {localize(profile.language, st.descriptionEn, st.descriptionAr)}
                                         </span>
                                       </button>
@@ -2368,7 +2368,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         </div>
 
                         {/* Right secondary actions */}
-                        <div className="flex items-center gap-1.5 ms-auto">
+                        <div className="flex items-center gap-2 ms-auto">
                           {/* France Guide Button */}
                           <button
                             type="button"
@@ -2385,7 +2385,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-2">
                         {/* Attachment Button (min 44x44px target) */}
                         <button
                           type="button"

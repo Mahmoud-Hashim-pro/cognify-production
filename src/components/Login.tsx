@@ -360,7 +360,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       </div>
 
       {/* ── TOP HEADER: Brand Identity + Language Switcher + Theme Selector ── */}
-      <header className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between z-10 py-2 gap-x-1.5 gap-y-2">
+      <header className="max-w-5xl mx-auto w-full flex flex-wrap items-center justify-between z-10 py-2 gap-x-2 gap-y-2">
         {/* Brand Logo & Exact Alef Maqsura Typography: رفيقى */}
         <div className="flex items-center gap-2">
           {onBackToWelcome ? (
@@ -396,7 +396,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                     A11y
                   </span>
                 </div>
-                <span className="text-xs sm:text-xs font-bold text-sky-200 dark:text-[#4B9FE1] leading-tight drop-shadow-sm">
+                <span className="text-xs sm:text-xs font-bold text-sky-200 dark:text-[#4B9FE1] leading-normal drop-shadow-sm">
                   {t('Your phone sees the world for you.', 'موبايلك يشوفلك الدنيا.')}
                 </span>
               </div>
@@ -458,7 +458,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       </header>
 
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
-      <main className="w-full max-w-md my-auto z-10 py-2 sm:py-8">
+      <main className="w-full max-w-md z-10 py-4 sm:py-6">
         {/* Solid, readable authentication card over the full-page artwork. */}
         <div className="w-full bg-white dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-3xl p-3.5 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
           
@@ -569,7 +569,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[48px] py-3 px-6 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#0D4778] text-white font-black text-xs sm:text-sm uppercase tracking-wider rounded-xl transition-all shadow-md shadow-[#1769AA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+                className="w-full min-h-[48px] py-3 px-6 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#0D4778] text-white font-black text-sm sm:text-sm uppercase tracking-wider rounded-xl transition-all shadow-md shadow-[#1769AA]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : t('Send Reset Link', 'إرسال رابط الاستعادة')}
               </button>
@@ -694,7 +694,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               {error && (
                 <div role="alert" className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-                  <span className="text-xs leading-tight line-clamp-2">{error}</span>
+                  <span className="text-xs leading-normal line-clamp-2">{error}</span>
                 </div>
               )}
 
@@ -702,7 +702,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[48px] py-3 px-5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#0D4778] text-white font-black text-xs sm:text-sm rounded-xl transition-all shadow-md shadow-[#1769AA]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="w-full min-h-[48px] py-3 px-5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#0D4778] text-white font-black text-sm sm:text-sm rounded-xl transition-all shadow-md shadow-[#1769AA]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 {loading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -727,7 +727,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                 type="button"
                 onClick={handleGoogleAuth}
                 disabled={loading}
-                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] hover:bg-slate-100 dark:hover:bg-[#17355C]/60 text-slate-800 dark:text-[#F8FAFC] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="w-full min-h-[48px] py-2.5 px-4 rounded-xl border border-slate-200 dark:border-[#24476F] bg-slate-50 dark:bg-[#0A2342] hover:bg-slate-100 dark:hover:bg-[#17355C]/60 text-slate-800 dark:text-[#F8FAFC] text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 <Chrome className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
                 <span>{t('Continue with Google', 'المتابعة باستخدام جوجل')}</span>
@@ -738,7 +738,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
                   type="button"
                   onClick={handleGoogleRedirectAuth}
                   disabled={loading}
-                  className="w-full py-1 text-center text-xs text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
+                  className="w-full py-1 text-center text-sm text-sky-600 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
                 >
                   {t('Direct Google Sign-In (No Pop-ups)', 'تسجيل جوجل المباشر (بدون نوافذ منبثقة)')}
                 </button>
@@ -753,7 +753,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               <button
                 type="button"
                 onClick={onBackToWelcome}
-                className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
+                className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-[#94A3B8] hover:text-[#1769AA] dark:hover:text-[#4B9FE1] font-bold transition-colors cursor-pointer outline-none focus-visible:underline"
               >
                 <ArrowLeft className={`w-3.5 h-3.5 ${isRtl ? 'rotate-180' : ''}`} />
                 <span>{t('Return to Welcome Screen', 'العودة لشاشة الترحيب')}</span>

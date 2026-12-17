@@ -252,7 +252,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
       <div className="absolute top-0 right-1/4 w-96 h-96 hidden rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-6xl mx-auto space-y-6 relative z-10">
         {/* Plain-language disclosure: who can see what */}
         <div className="bg-[#1A232E] border border-[#33404E] rounded-2xl p-4 sm:p-5 text-xs leading-relaxed text-slate-300 space-y-1.5">
           <p className="font-bold text-slate-100">
@@ -274,7 +274,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                   <Shield className="w-7 h-7" />
                 </div>
                 <div>
-                  <h1 className="text-lg sm:text-3xl font-bold tracking-tight text-white">
+                  <h1 className="text-[22px] leading-[32px] font-bold text-white">
                     {isArabic ? 'مركز ذكاء الخصوصية والأمان' : L('Privacy & Security Intelligence')}
                   </h1>
                   <p className="hidden sm:block text-sm text-slate-400 mt-1">
@@ -287,10 +287,10 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
             </div>
 
             <div className="hidden sm:flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Lock className="w-3.5 h-3.5" /> {isArabic ? 'متوافق مع FERPA / GDPR' : L('FERPA / GDPR Compliant')}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/30">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/30">
                 <Cpu className="w-3.5 h-3.5" /> {isArabic ? 'محمي بتوقيع SHA-256' : L('SHA-256 Guarded')}
               </span>
             </div>
@@ -309,7 +309,7 @@ export const PrivacySecurityCenter: React.FC<PrivacySecurityCenterProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-2xl text-sm text-start leading-snug font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-2 w-full sm:w-auto sm:shrink-0 min-h-[48px] px-4 py-2.5 rounded-2xl text-sm text-start leading-normal font-medium transition-all duration-200 ${
                     isActive
                       ? 'bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white font-bold shadow-lg shadow-[#1769AA]/20'
                       : 'bg-white text-slate-800 border border-slate-300 shadow-sm dark:bg-[#1A232E] dark:text-slate-300 dark:border-[#33404E] dark:hover:border-[#1769AA] dark:hover:text-white'

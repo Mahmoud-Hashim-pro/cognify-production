@@ -843,7 +843,7 @@ export default function AccessibilityOverlay({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => setTranscription((p) => p.slice(0, -1))}
                       disabled={!transcription}
@@ -865,7 +865,7 @@ export default function AccessibilityOverlay({
                       onClick={interpretWithAI}
                       disabled={!isVisionActive || isVisionAnalyzing}
                       title={localize(profile.language, "Interpret a full word/gesture with AI", "ترجمة كلمة/إشارة كاملة بالذكاء الاصطناعي")}
-                      className="px-2 py-1 bg-primary text-white text-xs font-black uppercase rounded-xl hover:bg-primary disabled:opacity-40 flex items-center gap-1"
+                      className="px-2 py-1 bg-primary text-white text-sm font-black uppercase rounded-xl hover:bg-primary disabled:opacity-40 flex items-center gap-1"
                     >
                       {isVisionAnalyzing ? (
                         <RefreshCw className="w-3 h-3 animate-spin" />

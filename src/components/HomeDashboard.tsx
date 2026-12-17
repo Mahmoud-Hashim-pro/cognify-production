@@ -330,7 +330,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={handleScrollToSections}
-              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-sm sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               aria-label={t('Explore Your Tools', 'استكشف أدواتك')}
             >
               <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -484,7 +484,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
                 {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
                     no hidden dropdowns - the home hub carries every page openly. */}
-                <div className="flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
                     {sectionToolButtons(sec.id).map((f) => {
                       const FIcon = getSectionIconComponent(f.iconName);
                       const short = FEATURE_SHORT_NAMES[f.id];
@@ -498,7 +498,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                             onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
                           }}
                           onKeyDown={(e) => e.stopPropagation()}
-                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
                             isDarkMode
                               ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
                               : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'
@@ -558,7 +558,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <button
                   type="button"
                   onClick={item.action}
-                  className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center justify-between pt-1 cursor-pointer outline-none focus-visible:underline"
+                  className="text-sm font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center justify-between pt-1 cursor-pointer outline-none focus-visible:underline"
                 >
                   <span>{item.actionLabel}</span>
                   <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
@@ -586,7 +586,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onSelectSection('read_learn')}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+              className="px-3.5 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
             >
               <span>{t('Explore Read & Learn', 'استكشف قسم القراءة والتعلّم')}</span>
               <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />

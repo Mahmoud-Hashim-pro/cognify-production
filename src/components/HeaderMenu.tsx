@@ -58,7 +58,7 @@ export default function HeaderMenu({ items, ariaLabel, label, isDarkMode = true,
         aria-label={ariaLabel}
         title={ariaLabel}
         onClick={() => setOpen((o) => !o)}
-        className={`min-h-[44px] ${label ? 'px-3.5' : 'min-w-[44px]'} rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+        className={`min-h-[44px] ${label ? 'px-3.5' : 'min-w-[44px]'} rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
           dark
             ? 'bg-[#17355C] border-[#24476F] text-slate-100 hover:border-[#1769AA]'
             : 'bg-white border-slate-200 text-slate-700 hover:border-[#1769AA]'

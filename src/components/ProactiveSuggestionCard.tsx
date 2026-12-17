@@ -191,7 +191,7 @@ export default function ProactiveSuggestionCard({
         </div>
 
         {/* Agency Controls Menu */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setShowSettings(!showSettings)}
             aria-label={localize(language, 'Proactive Settings', 'إعدادات الاقتراحات')}
@@ -226,7 +226,7 @@ export default function ProactiveSuggestionCard({
             </div>
             <button
               onClick={handleToggleGlobal}
-              className={`px-3 py-1 rounded-xl font-semibold text-xs transition-all border ${
+              className={`px-3 py-1 rounded-xl font-semibold text-sm transition-all border ${
                 proactiveEnabled
                   ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
                   : 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30'
@@ -267,7 +267,7 @@ export default function ProactiveSuggestionCard({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {/* Pillar 1: Evidence */}
               <div className="p-3 rounded-2xl bg-[#150917]/70 border border-[#4A1224]/60 space-y-1">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8]" />
                   {localize(language, '1. Empirical Evidence', '١. الدليل التجريبي')}
                 </div>
@@ -278,7 +278,7 @@ export default function ProactiveSuggestionCard({
 
               {/* Pillar 2: Interpretation */}
               <div className="p-3 rounded-2xl bg-[#150917]/70 border border-[#4A1224]/60 space-y-1">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                   {localize(language, '2. Pedagogical Meaning', '٢. التفسير التربوي')}
                 </div>
@@ -297,7 +297,7 @@ export default function ProactiveSuggestionCard({
           {/* Primary Action Button */}
           <button
             onClick={handleAcceptClick}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r ${themeStyles.actionBtn} text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r ${themeStyles.actionBtn} text-sm font-bold shadow-lg transition-all active:scale-95 cursor-pointer`}
           >
             <span>
               {opportunity
@@ -312,7 +312,7 @@ export default function ProactiveSuggestionCard({
           {/* Secondary "Not Now" Snooze Button */}
           <button
             onClick={handleSnoozeClick}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E0610]/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E0610]/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-sm font-semibold transition-all active:scale-95 cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>{localize(language, 'Not Now', 'ليس الآن')}</span>
@@ -322,7 +322,7 @@ export default function ProactiveSuggestionCard({
         {/* Tertiary "Dismiss" Button */}
         <button
           onClick={handleDismissClick}
-          className="text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors px-2 py-1 cursor-pointer"
+          className="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors px-2 py-1 cursor-pointer"
         >
           {localize(language, 'Dismiss', 'تجاهل')}
         </button>

@@ -251,7 +251,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
                 : 'Welcome to Rafiqi. Your accessibility companion is ready.';
               speak(testPhrase, language as any);
             }}
-            className="px-3 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+            className="px-3 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer flex items-center gap-2 shadow-xs"
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>{t('Test Voice', 'تجربة الصوت')}</span>
@@ -400,7 +400,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -524,7 +524,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -614,7 +614,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
               key={profileOpt.id}
               type="button"
               onClick={() => setOptionalAssistiveMode(profileOpt.id as any)}
-              className={`p-3.5 rounded-xl border-2 text-start transition-all cursor-pointer flex flex-col gap-1.5 ${
+              className={`p-3.5 rounded-xl border-2 text-start transition-all cursor-pointer flex flex-col gap-2 ${
                 isSelected
                   ? 'border-[#1769AA] bg-[#1769AA]/10 text-slate-900 dark:text-white ring-2 ring-[#1769AA]/20 shadow-xs'
                   : 'border-slate-200 dark:border-[#24476F] bg-white dark:bg-[#112C4F] text-slate-700 dark:text-slate-300 hover:border-[#1769AA]/40'
@@ -631,7 +631,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
                 </div>
                 {isSelected && <CheckCircle className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" />}
               </div>
-              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-tight ps-9">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-normal ps-9">
                 {t(profileOpt.descEn, profileOpt.descAr)}
               </p>
             </button>
@@ -644,7 +644,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -734,7 +734,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={handlePrevStep}
-          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-200 dark:border-[#24476F] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#17355C] font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
           <span>{t('Back', 'السابق')}</span>
@@ -773,7 +773,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
         <button
           type="button"
           onClick={finishOnboarding}
-          className="flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1] rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-[#1769AA] dark:text-[#4B9FE1] rounded-xl transition-all text-sm font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           title={t('Skip setup and go directly to Dashboard', 'تخطي الإعداد والدخول للرئيسية فوراً')}
         >
           <span>{t('Skip for now', 'تخطي الآن')}</span>
@@ -800,7 +800,7 @@ export default function Onboarding({ onComplete, user }: OnboardingProps) {
             window.location.hash = '';
             window.location.reload();
           }}
-          className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-rose-500 rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer"
+          className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-[#112C4F] hover:bg-slate-100 dark:hover:bg-[#17355C] text-slate-500 dark:text-[#94A3B8] hover:text-rose-500 rounded-xl transition-all text-xs font-bold border border-slate-200 dark:border-[#24476F] shadow-xs cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">{t('Log Out', 'تسجيل الخروج')}</span>

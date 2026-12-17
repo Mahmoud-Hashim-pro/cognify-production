@@ -90,7 +90,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
           <ShieldCheck className="w-3 h-3" />
           <span>{isAr ? 'عزل تام للمستخدم' : L('Isolated User State')}</span>
         </div>
@@ -163,7 +163,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
 
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all border border-[#4A1224]/50"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all border border-[#4A1224]/50"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{isAr ? 'تصحيح يدوي' : L('Correct Location')}</span>
@@ -202,7 +202,7 @@ export const SpatialMemoryTrajectoryView: React.FC<SpatialMemoryTrajectoryViewPr
                 <button
                   onClick={handleSaveCorrection}
                   disabled={!correctedRoom.trim() || !correctedSurface.trim()}
-                  className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#1769AA] text-white hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
+                  className="px-4 py-1.5 rounded-xl text-sm font-bold bg-[#1769AA] text-white hover:bg-[#38BDF8] disabled:opacity-50 transition-all"
                 >
                   {isAr ? 'حفظ التصحيح' : L('Save Correction')}
                 </button>

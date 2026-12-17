@@ -1625,3 +1625,11 @@ svg[class*="lucide"] {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ── Craft rhythm (Dec 2026) ──────────────────────────────────────────────
+   Arabic is the "medium" height class: it runs about 7% taller than Latin,
+   and below 1.45 the descenders and diacritics clip against the line box.
+   1.5 is the floor for every app surface, not a suggestion. */
+html { -webkit-text-size-adjust: 100%; }
+body { line-height: 1.5; }
+[dir="rtl"] { line-height: 1.5; }

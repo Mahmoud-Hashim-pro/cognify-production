@@ -1512,7 +1512,7 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-sm"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
@@ -1595,7 +1595,7 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+24px)] lg:pb-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}

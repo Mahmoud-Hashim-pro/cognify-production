@@ -60,7 +60,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
               <button
                 type="button"
                 onClick={handleManualRetry}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1769AA]/20 hover:bg-[#0D4778]/30 text-[#4B9FE1] border border-[#1769AA]/40 rounded-xl font-bold text-xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1769AA]/20 hover:bg-[#0D4778]/30 text-[#4B9FE1] border border-[#1769AA]/40 rounded-xl font-bold text-sm transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Retry Generation</span>
@@ -69,7 +69,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#4B9FE1] underline hover:text-[#4B9FE1] font-bold text-xs"
+                className="text-[#4B9FE1] underline hover:text-[#4B9FE1] font-bold text-sm"
               >
                 Open direct image link ↗
               </a>
@@ -96,7 +96,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
             href={src}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#4B9FE1] hover:text-[#4B9FE1] hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-sm font-bold text-[#4B9FE1] hover:text-[#4B9FE1] hover:underline shrink-0"
           >
             <span>Full Size</span>
             <ExternalLink className="w-3 h-3" />

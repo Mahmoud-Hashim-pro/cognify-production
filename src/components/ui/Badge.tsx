@@ -22,7 +22,7 @@ const variantStyles: Record<BadgeVariant, string> = {
 
 const sizeStyles: Record<BadgeSize, string> = {
   sm: 'text-xs font-semibold px-2 py-0.5 rounded-md gap-1',
-  md: 'text-xs font-bold px-2.5 py-1 rounded-lg gap-1.5',
+  md: 'text-xs font-bold px-2.5 py-1 rounded-lg gap-2',
 };
 
 export const Badge: React.FC<BadgeProps> = ({
@@ -36,7 +36,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center border font-sans select-none tracking-tight leading-none',
+        'inline-flex items-center justify-center border font-sans select-none tracking-tight leading-normal',
         variantStyles[variant],
         sizeStyles[size],
         className

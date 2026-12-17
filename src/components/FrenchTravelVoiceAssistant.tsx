@@ -616,7 +616,7 @@ Return STRICT JSON:
         <div className="flex flex-wrap items-center justify-center gap-1 w-full sm:w-auto bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('interpreter')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'interpreter'
                 ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
@@ -627,7 +627,7 @@ Return STRICT JSON:
           </button>
           <button
             onClick={() => setActiveTab('phrasebook')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'phrasebook'
                 ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
@@ -638,7 +638,7 @@ Return STRICT JSON:
           </button>
           <button
             onClick={() => setActiveTab('emergency')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'emergency'
                 ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20'
                 : 'text-slate-400 hover:text-white'
@@ -734,7 +734,7 @@ Return STRICT JSON:
                 {liveTranscript && (
                   <button
                     onClick={() => setLiveTranscript('')}
-                    className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition-colors font-bold"
+                    className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-2 transition-colors font-bold"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{localize(profile.language, 'Clear', 'مسح')}</span>
@@ -765,7 +765,7 @@ Return STRICT JSON:
                 />
 
                 {isListening && (
-                  <div className="absolute top-4 end-4 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-black animate-pulse border border-rose-500/30">
+                  <div className="absolute top-4 end-4 flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-black animate-pulse border border-rose-500/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                     <span>{localize(profile.language, 'LISTENING...', 'جاري الاستماع...')}</span>
                   </div>
@@ -839,7 +839,7 @@ Return STRICT JSON:
                     onClick={() => {
                       speakText("Pouvez-vous parler plus lentement s'il vous plaît ?", 'French');
                     }}
-                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
+                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-2 transition-all active:scale-95"
                     title="Ask them to speak slower"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
@@ -850,7 +850,7 @@ Return STRICT JSON:
                     onClick={() => {
                       speakText("Excusez-moi, je ne parle pas bien français", 'French');
                     }}
-                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
+                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-2 transition-all active:scale-95"
                     title="Say: I don't speak French well"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
@@ -888,7 +888,7 @@ Return STRICT JSON:
                           arPhonetic: translatedResult.phonetic
                         })
                       }
-                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#38BDF8] hover:border-[#4A1224]/50 transition-all flex items-center gap-1.5 text-xs font-bold active:scale-95 shadow-inner"
+                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#38BDF8] hover:border-[#4A1224]/50 transition-all flex items-center gap-2 text-xs font-bold active:scale-95 shadow-inner"
                       title="Show Giant Fullscreen Card to French person"
                     >
                       <Maximize2 className="w-4 h-4" />
@@ -989,11 +989,11 @@ Return STRICT JSON:
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="text-base font-black text-white leading-snug tracking-tight">
+                      <div className="text-base font-black text-white leading-normal tracking-tight">
                         {phrase.fr}
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleSpeakPhrase(phrase)}
                           className={`p-2.5 rounded-xl transition-all active:scale-95 ${
@@ -1119,7 +1119,7 @@ Return STRICT JSON:
 
                   <a
                     href={`tel:${srv.number}`}
-                    className="p-3.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-white shadow-md hover:border-[#4A1224]/50 hover:scale-105 active:scale-95 transition-all shrink-0 flex items-center gap-2 text-xs font-black"
+                    className="p-3.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-white shadow-md hover:border-[#4A1224]/50 hover:scale-105 active:scale-95 transition-all shrink-0 flex items-center gap-2 text-sm font-black"
                   >
                     <Phone className="w-4 h-4 text-emerald-400" />
                     <span>{localize(profile.language, 'Call', 'اتصال')}</span>
@@ -1166,8 +1166,8 @@ Return STRICT JSON:
             </button>
           </div>
 
-          <div className="my-auto max-w-4xl mx-auto w-full text-center space-y-8">
-            <div className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+          <div className="max-w-4xl mx-auto w-full text-center space-y-6">
+            <div className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-normal tracking-tight">
               {fullscreenCard.fr}
             </div>
 

@@ -289,7 +289,7 @@ export default function AdminSecurityTab({
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={handleShowAllActivities}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 ${
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 ${
               auditLimit > 50 && !securitySearchTerm && securityUserFilter === 'all' && securityTriggerFilter === 'all'
                 ? 'bg-[#1769AA] text-white shadow-[#4B9FE1]/20 ring-2 ring-[#4B9FE1] font-extrabold'
                 : 'bg-slate-800 hover:bg-slate-700 text-[#4B9FE1] border border-[#4B9FE1]/30'
@@ -303,7 +303,7 @@ export default function AdminSecurityTab({
           <button
             onClick={onClearAllAudits}
             disabled={isClearingAudits || securityAudits.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-sm font-black uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
           >
             {isClearingAudits ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
             {t('Clear Security Logs', 'مسح السجلات الأمنية')}
@@ -312,7 +312,7 @@ export default function AdminSecurityTab({
       </div>
 
       {/* Filter and Search Bar for Users and Activities */}
-      <div className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/70 shadow-xl rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+      <div className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/70 shadow-xl rounded-2xl px-4 py-4 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1 min-w-[240px]">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -379,7 +379,7 @@ export default function AdminSecurityTab({
         {(securitySearchTerm || securityUserFilter !== 'all' || securityTriggerFilter !== 'all') && (
           <button
             onClick={handleResetSecurityFilters}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-bold transition-all shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 rounded-xl text-sm font-bold transition-all shrink-0"
             title={t('Reset all active filters', 'إعادة تعيين الفلاتر النشطة')}
           >
             <X className="w-3.5 h-3.5" />
@@ -437,7 +437,7 @@ export default function AdminSecurityTab({
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-xl text-emerald-400">
+                      <span className="inline-flex items-center gap-2 font-mono text-xs font-black bg-[#0A2342] border border-[#16395E]/60 px-2.5 py-1 rounded-xl text-emerald-400">
                         {record.ip}
                         <button
                           onClick={() => copyToClipboard(record.ip, isArabic ? `تم نسخ IP ${record.ip}` : `IP ${record.ip} copied`)}
@@ -486,7 +486,7 @@ export default function AdminSecurityTab({
                         <p className="text-xs text-slate-400">{t('Try adjusting your search query, selected user, or trigger type.', 'جرّبي تعديل البحث أو المستخدم أو نوع المشغّل.')}</p>
                         <button
                           onClick={handleShowAllActivities}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#1769AA] text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#1769AA] text-white rounded-xl text-sm font-black uppercase tracking-wider transition-all shadow-md active:scale-95"
                         >
                           <Layers className="w-3.5 h-3.5" />
                           {t('Show All Activities', 'عرض كل الأنشطة')}

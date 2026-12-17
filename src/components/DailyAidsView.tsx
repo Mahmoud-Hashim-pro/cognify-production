@@ -94,7 +94,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
     <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-4 py-4 flex flex-col gap-4 pb-6">
         <header className="space-y-1">
-          <h1 className="text-3xl font-black">{isArabic ? 'التذكيرات والمساعدات اليومية' : L('Daily reminders and aids')}</h1>
+          <h1 className="text-[22px] leading-[32px] font-bold">{isArabic ? 'التذكيرات والمساعدات اليومية' : L('Daily reminders and aids')}</h1>
           <p className="text-base text-slate-700 dark:text-slate-300" role="note">
             {isArabic
               ? 'التذكيرات بتشتغل لما التطبيق مفتوح. المتصفح مش بيقدر يصحيك لو الشاشة مقفولة — للمنبه الأساسي استخدم منبه الموبايل.'
@@ -136,7 +136,7 @@ const DailyAidsView: React.FC<DailyAidsViewProps> = ({ isArabic, onNavigateBack 
                 role="radio"
                 aria-checked={kind === k.id}
                 onClick={() => setKind(k.id)}
-                className={`min-h-[72px] rounded-2xl text-base font-bold px-1 text-center leading-tight flex flex-col items-center justify-center gap-1 border-2 ${
+                className={`min-h-[72px] rounded-2xl text-base font-bold px-1 text-center leading-normal flex flex-col items-center justify-center gap-1 border-2 ${
                   kind === k.id ? 'bg-[#1769AA] border-[#4B9FE1] text-white' : 'bg-white border-slate-300 text-slate-900 dark:bg-slate-800 dark:border-slate-600 dark:text-white'
                 }`}
               >

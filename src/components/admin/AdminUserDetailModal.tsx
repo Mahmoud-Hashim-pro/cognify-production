@@ -170,7 +170,7 @@ export default function AdminUserDetailModal({
             <button
               key={id}
               onClick={() => setModalTab(id as any)}
-              className={`flex items-center gap-1.5 py-3.5 px-3.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
+              className={`flex items-center gap-2 py-3.5 px-3.5 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
                 modalTab === id ? 'border-[#4B9FE1] text-[#4B9FE1]' : 'border-transparent text-slate-400 hover:text-white'
               }`}
             >
@@ -208,7 +208,7 @@ export default function AdminUserDetailModal({
                 {user.photoURL && (
                   <button
                     onClick={() => onOpenPhotoLightbox(user.photoURL!, user)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#082344]/90 hover:bg-slate-800 text-[#4B9FE1] border border-[#4B9FE1]/30 rounded-xl text-xs font-bold transition-all shrink-0"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/90 hover:bg-slate-800 text-[#4B9FE1] border border-[#4B9FE1]/30 rounded-xl text-xs font-bold transition-all shrink-0"
                   >
                     <Eye className="w-3.5 h-3.5" /> {t('View Photo', 'عرض الصورة')}
                   </button>
@@ -316,7 +316,7 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onToggleSuperAdmin(user, false)}
                         disabled={busyUid === user.uid}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                       >
                         <UserMinus className="w-3.5 h-3.5" /> {t('Demote to Normal User', 'تخفيض لمستخدم عادي')}
                       </button>
@@ -324,7 +324,7 @@ export default function AdminUserDetailModal({
                       <button
                         onClick={() => onToggleSuperAdmin(user, true)}
                         disabled={busyUid === user.uid}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                       >
                         <Crown className="w-3.5 h-3.5" /> {t('Promote to Super Admin User', 'ترقية لمشرف عام')}
                       </button>
@@ -336,7 +336,7 @@ export default function AdminUserDetailModal({
                     <button
                       onClick={() => onOpenPasswordReset(user)}
                       disabled={busyUid === user.uid}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold rounded-xl transition-colors disabled:opacity-50"
                     >
                       <Key className="w-3.5 h-3.5" /> {t('Change / Reset Password', 'تغيير / إعادة تعيين كلمة السر')}
                     </button>
@@ -386,7 +386,7 @@ export default function AdminUserDetailModal({
                   </select>
                   <a
                     href={`mailto:${user.email}?subject=${isArabic ? 'رسالة من إدارة رفيقي' : 'Message from Rafiqi Admin'}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-xl hover:bg-slate-700 transition-colors border border-[#16395E]/50"
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-slate-800 text-white text-sm font-bold rounded-xl hover:bg-slate-700 transition-colors border border-[#16395E]/50"
                   >
                     <Mail className="w-3.5 h-3.5" /> {t('Send Email', 'إرسال إيميل')}
                   </a>
@@ -449,7 +449,7 @@ export default function AdminUserDetailModal({
                         </div>
 
                         <div className="mt-2.5 pt-2.5 border-t border-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                          <span className="flex items-center gap-1.5">
+                          <span className="flex items-center gap-2">
                             <Cpu className="w-3 h-3 text-slate-500" />
                             {record.device || t('Standard Web Client', 'متصفح ويب عادي')}
                           </span>
@@ -559,7 +559,7 @@ export default function AdminUserDetailModal({
                 <h4 className="font-black uppercase tracking-wider text-slate-400 text-xs">{t('Firestore Document JSON', 'مستند Firestore (JSON)')}</h4>
                 <button
                   onClick={() => copyToClipboard(JSON.stringify(user, null, 2), t('JSON copied to clipboard', 'تم نسخ JSON'))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl transition-colors border border-[#16395E]/50"
+                  className="inline-flex items-center gap-2 px-3 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl transition-colors border border-[#16395E]/50"
                 >
                   <Copy className="w-3 h-3" /> {t('Copy JSON', 'نسخ JSON')}
                 </button>

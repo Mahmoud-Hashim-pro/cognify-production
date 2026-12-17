@@ -753,7 +753,7 @@ export default function StudentSettingsView({
               <span
                 role="status"
                 title={isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}
-                className={`inline-flex items-center gap-1.5 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
+                className={`inline-flex items-center gap-2 text-xs font-bold ${isOnline ? 'text-emerald-500' : 'text-sky-500'}`}
               >
                 <span className={`w-2.5 h-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-sky-500'}`} aria-hidden="true" />
                 <span className="sr-only">{isOnline ? (isAr ? 'متصل بالإنترنت' : L('Online')) : (isAr ? 'وضع عدم الاتصال' : L('Offline Mode'))}</span>
@@ -763,7 +763,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(true)}
-                className="min-h-[44px] px-3 rounded-xl border-2 border-slate-200 dark:border-[#33404E] bg-white dark:bg-[#1A232E] text-xs font-bold text-slate-700 dark:text-[#A9C4DD] hover:border-[#1769AA] flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                className="min-h-[44px] px-3 rounded-xl border-2 border-slate-200 dark:border-[#33404E] bg-white dark:bg-[#1A232E] text-xs font-bold text-slate-700 dark:text-[#A9C4DD] hover:border-[#1769AA] flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span className="max-sm:sr-only">{localize(profile.language, 'Reset All Defaults', 'استعادة الافتراضي')}</span>
@@ -834,7 +834,7 @@ export default function StudentSettingsView({
                   }`}
                 >
                   <TabIcon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#1769AA] dark:text-[#4B9FE1]'}`} />
-                  <span className="min-w-0 leading-snug">{isAr ? t.labelAr : L(t.labelEn)}</span>
+                  <span className="min-w-0 leading-normal">{isAr ? t.labelAr : L(t.labelEn)}</span>
                 </button>
               );
             })}
@@ -1102,12 +1102,12 @@ export default function StudentSettingsView({
 
                     <div className="flex items-center gap-2">
                       {savedApiKey ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
                           <Check className="w-3.5 h-3.5" />
                           <span>{localize(profile.language, 'Personal Key Configured', 'مفتاح خاص مفعّل')}</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-slate-600 dark:text-[#A9C4DD]">
                           <span>{localize(profile.language, 'Using Server Key', 'استخدام مفتاح السيرفر')}</span>
                         </span>
                       )}
@@ -1153,7 +1153,7 @@ export default function StudentSettingsView({
                         type="button"
                         onClick={handleSaveApiKey}
                         disabled={isSavingKey}
-                        className="px-6 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-slate-900 dark:text-[#F4F7FB] hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-slate-900 dark:text-[#F4F7FB] hover:text-white font-bold text-sm sm:text-sm flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
                       >
                         {isSavingKey ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                         <span>{localize(profile.language, 'Save Key', 'حفظ المفتاح')}</span>
@@ -1164,7 +1164,7 @@ export default function StudentSettingsView({
                           type="button"
                           onClick={handleClearApiKey}
                           disabled={isSavingKey}
-                          className="px-5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                          className="px-5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 hover:text-white font-bold text-sm sm:text-sm transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                         >
                           {localize(profile.language, 'Remove Key', 'إزالة المفتاح')}
                         </button>
@@ -1209,7 +1209,7 @@ export default function StudentSettingsView({
                 <button
                   type="button"
                   onClick={handleVoicePreview}
-                  className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md self-start sm:self-auto"
+                  className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold text-sm flex items-center gap-2 transition-all cursor-pointer shadow-md self-start sm:self-auto"
                 >
                   {isPlayingPreview ? <VolumeX className="w-4 h-4 text-sky-300 animate-pulse" /> : <Play className="w-4 h-4" />}
                   <span>{isPlayingPreview ? (isAr ? 'إيقاف الاختبار' : L('Stop Preview')) : (isAr ? 'تجربة الصوت' : L('Preview Voice'))}</span>
@@ -1507,7 +1507,7 @@ export default function StudentSettingsView({
                 <button
                   type="button"
                   onClick={handleRestoreDefaultShortcuts}
-                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-xs font-bold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A232E] hover:bg-white hover:dark:bg-[#1A232E] border border-slate-200 dark:border-[#33404E] text-sm font-bold text-slate-600 dark:text-[#A9C4DD] hover:text-white transition-all cursor-pointer flex items-center gap-2 self-start sm:self-auto"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{localize(profile.language, 'Restore Default Shortcuts', 'استعادة الاختصارات الافتراضية')}</span>
@@ -1875,7 +1875,7 @@ export default function StudentSettingsView({
                       type="button"
                       onClick={handleAddMemoryEntry}
                       disabled={!newMemoryInput.trim()}
-                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                     >
                       <Plus className="w-4 h-4" />
                       <span>{localize(profile.language, 'Add Note', 'إضافة الملاحظة')}</span>
@@ -1992,7 +1992,7 @@ export default function StudentSettingsView({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                  <span className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold ${
                     isOnline ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400' : 'bg-sky-500/15 border border-sky-400/70 text-sky-400'
                   }`}>
                     <Wifi className="w-4 h-4" />
@@ -2121,7 +2121,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={handleResetDefaults}
-                className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-xs font-bold text-white transition-all cursor-pointer shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-sm font-bold text-white transition-all cursor-pointer shadow-md"
               >
                 {localize(profile.language, 'Yes, Restore Defaults', 'نعم، استعادة الافتراضي')}
               </button>
@@ -2160,7 +2160,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={handleClearAllMemory}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-bold text-white shadow-md"
               >
                 {localize(profile.language, 'Erase Permanently', 'مسح نهائي')}
               </button>
@@ -2199,7 +2199,7 @@ export default function StudentSettingsView({
               <button
                 type="button"
                 onClick={handleClearAllHistory}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold text-white shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-bold text-white shadow-md"
               >
                 {localize(profile.language, 'Clear History', 'مسح السجل')}
               </button>

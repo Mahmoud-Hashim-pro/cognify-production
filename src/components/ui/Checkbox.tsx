@@ -92,7 +92,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
         {(label || description) && (
           <div className="space-y-0.5 min-w-0">
             {label && (
-              <span className="block text-sm font-semibold text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary leading-tight">
+              <span className="block text-sm font-semibold text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary leading-normal">
                 {label}
               </span>
             )}

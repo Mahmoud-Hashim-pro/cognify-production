@@ -100,7 +100,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
             <Building2 className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-black text-text-main leading-none">
+            <h2 className="text-lg font-black text-text-main leading-normal">
               {L("Organization Dashboard", "لوحة متابعة الجهة")}
               <span className="ms-2 text-xs font-black text-primary bg-primary-soft px-2 py-0.5 rounded-xl align-middle">{org}</span>
             </h2>
@@ -120,7 +120,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
             <div key={label} className="bg-[#0E0610]/95 border border-[#4A1224]/60 shadow-lg backdrop-blur-md rounded-2xl p-4 flex items-center gap-3">
               <div className={`p-2.5 rounded-xl ${cls}`}><Icon className="w-5 h-5" /></div>
               <div>
-                <div className="text-2xl font-black text-slate-900 dark:text-white leading-none tabular-nums">{value}</div>
+                <div className="text-2xl font-black text-slate-900 dark:text-white leading-normal tabular-nums">{value}</div>
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">{label}</div>
               </div>
             </div>
@@ -154,14 +154,14 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                       <tr key={u.uid} className={(idle ? "bg-sky-500/5 hover:bg-white/[0.02]" : "hover:bg-white/[0.02]") + " max-md:block max-md:border-b max-md:border-[#4A1224]/60"}>
                         <td className="p-4 font-bold text-slate-900 dark:text-white max-md:block max-md:!py-2">{u.name || u.email?.split('@')[0] || L("Unnamed", "بدون اسم")}</td>
                         <td className="p-4 max-md:block max-md:!py-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-[#150917]/80 text-slate-200 border border-[#4A1224]/50/50">
+                          <span className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-[#150917]/80 text-slate-200 border border-[#4A1224]/50/50">
                             <Eye className="w-3.5 h-3.5 text-[#38BDF8]" /> {L("Visual", "بصري")}
                           </span>
                         </td>
                         <td className="p-4 text-xs font-bold text-slate-400 max-md:block max-md:!py-2">{u.accessibilityMode ? L("Visual", "بصري") : '—'}</td>
                         <td className="p-4 max-md:block max-md:!py-2">
                           {d <= 7 ? (
-                            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-emerald-400">
+                            <span className="inline-flex items-center gap-2 text-xs font-black uppercase text-emerald-400">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> {L("Active", "نشط")}
                             </span>
                           ) : d === Infinity ? (
@@ -176,7 +176,7 @@ export default function OrgDashboard({ profile, onNavigateBack }: OrgDashboardPr
                         <td className="p-4 text-end max-md:block max-md:!py-2">
                           <a
                             href={`mailto:${u.email}`}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-colors border border-[#4A1224]/50"
+                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold uppercase tracking-widest rounded-xl transition-colors border border-[#4A1224]/50"
                           >
                             <Mail className="w-3 h-3" /> {L("Email", "إيميل")}
                           </a>

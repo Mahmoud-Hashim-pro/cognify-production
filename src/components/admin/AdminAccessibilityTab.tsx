@@ -233,7 +233,7 @@ export default function AdminAccessibilityTab({
               <a
                 key={u.uid}
                 href={`mailto:${u.email}?subject=Rafiqi Accessibility Check-in`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-xs font-bold text-slate-200 hover:border-sky-400 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-sm font-bold text-slate-200 hover:border-sky-400 transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-sky-400" />
                 {u.name || u.email?.split('@')[0]}
@@ -300,19 +300,19 @@ export default function AdminAccessibilityTab({
         </div>
         <button
           onClick={copyA11yEmails}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-sm font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
         >
           <Copy className="w-4 h-4" /> {t('Copy All Emails', 'نسخ كل الإيميلات')}
         </button>
         <button
           onClick={exportA11yCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
           <Download className="w-4 h-4" /> {t('Export CSV', 'تصدير CSV')}
         </button>
         <button
           onClick={openMonthlyReport}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
           <Printer className="w-4 h-4" /> {t('Print Monthly Report', 'طباعة التقرير الشهري')}
         </button>

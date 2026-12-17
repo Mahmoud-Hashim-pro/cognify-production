@@ -164,7 +164,7 @@ export default function ChatWorkspacePanel({
               <FolderGit2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
                 {localize(profile.language, 'Workspace', 'مساحة العمل')}
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0A96A5] animate-pulse" />
               </h3>
@@ -217,7 +217,7 @@ export default function ChatWorkspacePanel({
               <button
                 type="submit"
                 disabled={!newSubjectName.trim()}
-                className="px-3 py-1 bg-[#1769AA] text-white font-bold rounded-xl text-xs disabled:opacity-40 transition-all shadow-md shadow-[#16395E]/20"
+                className="px-3 py-1 bg-[#1769AA] text-white font-bold rounded-xl text-sm disabled:opacity-40 transition-all shadow-md shadow-[#16395E]/20"
               >
                 {localize(profile.language, 'Add', 'إضافة')}
               </button>
@@ -259,7 +259,7 @@ export default function ChatWorkspacePanel({
                       {sub.name}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs font-mono font-bold text-[#0A96A5]">
                       {progress}%
                     </span>
@@ -293,7 +293,7 @@ export default function ChatWorkspacePanel({
       <div className="mt-4 pt-4 border-t border-[#16395E]/50">
         <div className="bg-[#0A203A]/90 border border-[#16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
               <Clock className="w-3.5 h-3.5 text-[#0A96A5]" />
               {localize(profile.language, 'Current Study Session', 'جلسة المذاكرة الحالية')}
             </span>

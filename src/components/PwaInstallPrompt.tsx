@@ -138,7 +138,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
         <div className="flex-1 text-start">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black text-white flex items-center gap-1.5">
+            <h3 className="text-sm font-black text-white flex items-center gap-2">
               <span>{L('Install Rafiqi on Phone', 'تثبيت رفيقي على هاتفك')}</span>
               <Sparkles className="w-3.5 h-3.5 text-sky-400" />
             </h3>
@@ -175,7 +175,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
               </div>
               <button
                 onClick={handleDismiss}
-                className="w-full mt-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all"
+                className="w-full mt-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition-all"
               >
                 {L('Got it', 'فهمت ذلك')}
               </button>
@@ -186,7 +186,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
               <button
                 onClick={handleInstall}
                 disabled={isInstalling}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white text-xs font-black shadow-lg shadow-[#1769AA]/30 hover:opacity-95 active:scale-95 transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1769AA] to-[#1769AA] text-white text-sm font-black shadow-lg shadow-[#1769AA]/30 hover:opacity-95 active:scale-95 transition-all"
               >
                 <Download className="w-4 h-4" />
                 <span>{L('Install Rafiqi App', 'تثبيت تطبيق رفيقي')}</span>
@@ -194,7 +194,7 @@ export default function PwaInstallPrompt({ language }: PwaInstallPromptProps) {
 
               <button
                 onClick={handleDismiss}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all"
+                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-bold transition-all"
               >
                 {L('Not now', 'ليس الآن')}
               </button>

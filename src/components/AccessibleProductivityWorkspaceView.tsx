@@ -718,7 +718,7 @@ export default function AccessibleProductivityWorkspaceView({
     >
       {/* ── HEADER & NAVIGATION ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+      <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
 <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -794,7 +794,7 @@ export default function AccessibleProductivityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
+                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
                   isActive
                     ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
                     : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
@@ -805,8 +805,8 @@ export default function AccessibleProductivityWorkspaceView({
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className="text-xs font-bold leading-normal">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-xs leading-normal ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>
@@ -816,7 +816,7 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:p-4 lg:p-5 space-y-4 pb-6">
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}
@@ -965,7 +965,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
 
               {voiceDoc.blocks.length === 0 ? (
-                <div className="text-center py-12 text-[#94A3B8] space-y-2">
+                <div className="text-center py-6 text-[#94A3B8] space-y-2">
                   <FileText className="w-10 h-10 mx-auto text-[#24476F]" />
                   <p className="font-semibold text-sm">
                     {localize(profile.language, 'Document is empty. Dictate or type above.', 'المستند فارغ حالياً. أملِ أو اكتب أعلاه لبدء العمل.')}
@@ -1471,7 +1471,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <ul className="space-y-2 py-2">
                     {presentationModel.slides[currentSlideIndex].bulletPoints.map((pt, pIdx) => (
                       <li key={pIdx} className="text-sm sm:text-base text-[#CBD5E1] flex items-start gap-2.5 leading-relaxed">
-                        <span className="text-[#1769AA] font-bold text-lg leading-none mt-1">•</span>
+                        <span className="text-[#1769AA] font-bold text-lg leading-normal mt-1">•</span>
                         <span>{pt}</span>
                       </li>
                     ))}

@@ -376,7 +376,7 @@ ${incomingMessageText}`;
 
       {/* ── HEADER ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+      <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
 <div className="flex items-center gap-2 shrink-0">
           <ToolSwitcherSlot />
           <HeaderMenu
@@ -456,7 +456,7 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1.5 p-3.5 text-center rounded-3xl border-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-2 p-3.5 text-center rounded-3xl border-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
                   ? 'bg-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)] border-[#1769AA]'
                   : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
@@ -467,8 +467,8 @@ ${incomingMessageText}`;
                   <IconComponent className="w-4 h-4" aria-hidden="true" />
                 </span>
               </span>
-              <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
-              <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+              <span className="text-xs font-bold leading-normal">{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className={`text-xs leading-normal ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                 {isAr ? t.descAr : L(t.descEn)}
               </span>
             </button>
@@ -478,7 +478,7 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-4 sm:p-4 lg:p-5 space-y-4 pb-6">
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -901,7 +901,7 @@ ${incomingMessageText}`;
 
                   {voiceSummary && (
                     <div className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1.5">
-                      <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
+                      <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>{localize(profile.language, 'Summary of the note', 'ملخص الرسالة')}</span>
                       </h5>
@@ -939,7 +939,7 @@ ${incomingMessageText}`;
                   <ImageIcon className="w-6 h-6" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-snug">
+                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-normal">
                     {localize(profile.language, 'Social Image Describer & Reply Drafter', 'واصف صور المحادثات ومساعد الصياغة')}
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -966,7 +966,7 @@ ${incomingMessageText}`;
 
               {/* Image picker + real description */}
               <div className="pt-4 border-t border-[#24476F]/60 space-y-3">
-                <h4 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-2">
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
                 </h4>
@@ -989,7 +989,7 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8]">
                       {localize(profile.language, 'AI descriptions can be wrong. Do not rely on this for anything important.', 'وصف الذكاء الاصطناعي ممكن يغلط. ماتعتمدش عليه في حاجة مهمة.')}
                     </p>
-                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
+                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
                   <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
@@ -997,7 +997,7 @@ ${incomingMessageText}`;
 
               {/* Reply Drafter */}
               <div className="pt-4 border-t border-[#24476F]/60 space-y-4">
-                <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-2">
                   <Send className="w-4 h-4 text-[#4B9FE1]" />
                   <span>{localize(profile.language, 'Draft a reply', 'صياغة رد')}</span>
                 </h4>

@@ -197,7 +197,7 @@ export default function AccessibilityPassportModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md" dir={isAr ? 'rtl' : 'ltr'}>
+    <div className="fixed inset-0 z-[120] flex items-center justify-center px-4 py-4 sm:p-4 bg-black/80 backdrop-blur-md" dir={isAr ? 'rtl' : 'ltr'}>
       <motion.div
         ref={modalRef}
         role="dialog"
@@ -261,7 +261,7 @@ export default function AccessibilityPassportModal({
                   }`}
                 >
                   <item.Icon className="w-5 h-5 text-teal-400 shrink-0" aria-hidden="true" />
-                  <span className="text-xs leading-tight font-medium">{item.label}</span>
+                  <span className="text-xs leading-normal font-medium">{item.label}</span>
                 </button>
               ))}
             </div>
@@ -276,7 +276,7 @@ export default function AccessibilityPassportModal({
 
             {/* Font Size Scaling */}
             <div className="space-y-1.5">
-              <span id="font-scale-group-label" className="text-xs text-slate-300 font-bold flex items-center gap-1.5">
+              <span id="font-scale-group-label" className="text-xs text-slate-300 font-bold flex items-center gap-2">
                 <Type className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
                 <span>{t('System-Wide Font Size Scale:', 'حجم الخط العام لجميع الشاشات:')}</span>
               </span>

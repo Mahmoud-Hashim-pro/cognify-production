@@ -848,7 +848,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
               <Brain className="w-5 h-5 text-white" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-black tracking-tight text-slate-900 dark:text-[#F8FAFC] leading-none group-hover:text-[#1769AA] group-hover:dark:text-[#4B9FE1] transition-colors">
+              <span className="text-lg font-black tracking-tight text-slate-900 dark:text-[#F8FAFC] leading-normal group-hover:text-[#1769AA] group-hover:dark:text-[#4B9FE1] transition-colors">
                 Rafiqi
               </span>
               <span className="px-1.5 py-0.5 rounded-md text-xs font-extrabold bg-[#1769AA]/30 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/50 uppercase tracking-wider">
@@ -859,7 +859,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
         </div>
 
         {/* Center: Suite Switcher Tabs */}
-        <div className="hidden md:flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F]">
+        <div className="hidden md:flex items-center gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-[#17355C] border border-slate-200 dark:border-[#24476F]">
           {[
             { id: 'hub' as const, labelEn: 'All Tools', labelAr: 'جميع الأدوات', Icon: Grid },
             { id: 'vision' as const, labelEn: 'Visual Assistant', labelAr: 'المساعد البصري', Icon: Eye },
@@ -882,7 +882,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                     handleSelectTab(suite.id);
                   }
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                   isSelected
                     ? 'bg-[#1769AA] text-white shadow-md font-black'
                     : 'text-slate-500 dark:text-[#94A3B8] hover:text-white hover:bg-white hover:dark:bg-[#112C4F]'
@@ -1297,7 +1297,7 @@ const DisabilityModeView = React.forwardRef<ChatInterfaceRef, DisabilityModeView
                       if (onLogout) onLogout();
                       else await logout();
                     }}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rose-400 shrink-0"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-rose-400 shrink-0"
                     title={localize(profile.language, 'Log Out', 'تسجيل الخروج')}
                     aria-label={localize(profile.language, 'Log Out', 'تسجيل الخروج')}
                   >

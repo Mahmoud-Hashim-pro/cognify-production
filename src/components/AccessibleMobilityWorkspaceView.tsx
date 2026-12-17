@@ -431,7 +431,7 @@ export default function AccessibleMobilityWorkspaceView({
 
       {/* ── HEADER ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
+      <div className="self-start mx-4 my-4 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
 <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -501,7 +501,7 @@ export default function AccessibleMobilityWorkspaceView({
             onClick={() => setShowSafetyModal(true)}
             aria-label={localize(profile.language, 'Open safety rules', 'افتح تعليمات الأمان')}
             title={localize(profile.language, 'Safety rules', 'تعليمات الأمان')}
-            className="shrink-0 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2342]"
+            className="shrink-0 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-xl border border-sky-400/70 bg-sky-500/10 text-sky-100 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2342]"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             <span className="max-sm:sr-only">{localize(profile.language, 'Safety rules', 'تعليمات الأمان')}</span>
@@ -529,7 +529,7 @@ export default function AccessibleMobilityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
+                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
                   isActive
                     ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
                     : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
@@ -540,8 +540,8 @@ export default function AccessibleMobilityWorkspaceView({
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className="text-xs font-bold leading-normal">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-xs leading-normal ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>
@@ -551,7 +551,7 @@ export default function AccessibleMobilityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 space-y-4 pb-6">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:p-4 lg:p-5 space-y-4 pb-6">
         {activeTool === 'environment' && (
           <div className="p-4">
             <AdaptiveEnvironmentPanel
@@ -725,7 +725,7 @@ export default function AccessibleMobilityWorkspaceView({
               <ul className="space-y-2.5 text-xs text-[#CBD5E1] leading-relaxed">
                 {(isAr ? safetyAdvisory.pointsAr : safetyAdvisory.pointsEn).map((pt, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-sky-400 font-bold text-sm leading-none mt-0.5">•</span>
+                    <span className="text-sky-400 font-bold text-sm leading-normal mt-0.5">•</span>
                     <span>{pt}</span>
                   </li>
                 ))}

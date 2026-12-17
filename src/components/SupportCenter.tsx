@@ -72,7 +72,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
           </button>
         )}
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+          <h1 className="font-display text-[22px] leading-[32px] font-bold text-white flex items-center gap-3">
             <span className="p-2 rounded-2xl bg-rafiqi-surface-elevated/30 border border-rafiqi-focus/20 text-rafiqi-focus">
               <LifeBuoy className="w-6 h-6" />
             </span>
@@ -91,7 +91,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
           </div>
           <a
             href={SUPPORT_MAILTO}
-            className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl hover:bg-slate-100 shadow-xl shadow-black/20 active:scale-95 transition-all shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-bold text-sm uppercase tracking-wider px-6 py-3.5 rounded-2xl hover:bg-slate-100 shadow-xl shadow-black/20 active:scale-95 transition-all shrink-0"
           >
             <Mail className="w-4 h-4 text-rafiqi-focus" /> {t('Email our team', 'ابعتلنا إيميل')}
           </a>

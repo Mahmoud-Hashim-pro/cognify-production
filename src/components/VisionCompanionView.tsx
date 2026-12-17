@@ -2056,7 +2056,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   ? t('Listening for commands...', 'جاري الاستماع للأوامر الصوتية...')
                   : t('Voice commands', 'أوامر صوتية')
               }
-              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 isVoiceCommandsActive
                   ? 'bg-red-500/20 border-red-500 text-red-400 animate-pulse'
                   : 'bg-[#092747] border-[#07558A] text-[#B9CDE3] hover:text-white'
@@ -2080,7 +2080,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               aria-expanded={showSettingsMenu}
               aria-haspopup="true"
               aria-label={t('Settings', 'الإعدادات')}
-              className="min-h-[48px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-3 rounded-xl bg-[#092747] border border-[#07558A] text-[#B9CDE3] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
             >
               <Settings2 className="w-4 h-4 text-[#1769AA]" aria-hidden="true" />
               <span>{t('Settings', 'الإعدادات')}</span>
@@ -2104,7 +2104,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   ? t('Switch to Advanced Mode', 'التبديل إلى الوضع المتقدم')
                   : t('Switch to Beginner Mode', 'التبديل إلى الوضع المبسط')
               }
-              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[48px] rounded-xl border text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 userMode === 'beginner'
                   ? 'bg-sky-500/15 border-sky-400/70 text-sky-300'
                   : 'bg-[#1769AA]/15 border-[#1769AA]/40 text-[#1769AA]'
@@ -2296,7 +2296,7 @@ Examine what is visible in front of the camera right now with utmost precision:
           <div
             role="tablist"
             aria-label={t('Visual Tools', 'أدوات الرؤية')}
-            className="grid grid-cols-7 gap-1.5 sm:gap-2"
+            className="grid grid-cols-7 gap-2 sm:gap-2"
           >
             {VISUAL_TOOLS.map((tool) => {
               const isSelected = activeTool === tool.id;
@@ -2330,7 +2330,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-[10px] sm:text-xs font-bold leading-tight line-clamp-2 break-words">{(companionLang === 'ar' ? SHORT_TOOL[tool.id]?.[1] : companionLang === 'fr' ? (SHORT_TOOL[tool.id] ? frOf(SHORT_TOOL[tool.id][0]) : undefined) : SHORT_TOOL[tool.id]?.[0]) || title}</h3>
+                    <h3 className="text-xs sm:text-xs font-bold leading-normal line-clamp-2 break-words">{(companionLang === 'ar' ? SHORT_TOOL[tool.id]?.[1] : companionLang === 'fr' ? (SHORT_TOOL[tool.id] ? frOf(SHORT_TOOL[tool.id][0]) : undefined) : SHORT_TOOL[tool.id]?.[0]) || title}</h3>
                     <p className="hidden text-xs text-[#B9CDE3]/70 truncate">{badge}</p>
                   </div>
                 </button>
@@ -2368,7 +2368,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-bold leading-snug">{open ? close : label}</span>
+                <span className="text-xs font-bold leading-normal">{open ? close : label}</span>
               </button>
               );
             })}
@@ -2564,7 +2564,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             const ToolIcon = activeToolConfig.Icon;
             return (
               <div className="absolute top-3 start-3 z-20 pointer-events-none">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0A2342]/85 border border-[#1769AA] text-[#F5F8FF] backdrop-blur-md shadow-md">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0A2342]/85 border border-[#1769AA] text-[#F5F8FF] backdrop-blur-md shadow-md">
                   <ToolIcon className="w-3.5 h-3.5 text-[#1769AA]" />
                   <span>
                     {companionLang === 'ar'
@@ -2597,7 +2597,7 @@ Examine what is visible in front of the camera right now with utmost precision:
           {/* Top Overlays when stream is active */}
           {status === 'ready' && streamRef.current && (
             <div className="absolute top-6 end-6 z-20 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0A2342]/80 border border-[#07558A] text-[#1769AA] backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0A2342]/80 border border-[#07558A] text-[#1769AA] backdrop-blur-md">
                 <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-pulse" />
                 <span>{t('Live Camera', 'بث مباشر')}</span>
               </span>
@@ -3128,7 +3128,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               {lastDescription && (
                 <span
                   data-testid="observation-source-badge"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                  className={`inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                     observationType === 'live'
                       ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                       : observationType === 'uploaded'
@@ -3222,7 +3222,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         ? t('Stop speech readout', 'إيقاف الصوت')
                         : t('Listen to description aloud', 'استمع للوصف')
                     }
-                    className="px-5 py-2.5 rounded-full bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] font-bold text-xs sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+                    className="px-5 py-2.5 rounded-full bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] font-bold text-sm sm:text-sm flex items-center gap-2.5 transition-all shadow-md active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                   >
                     <div className="w-7 h-7 rounded-full bg-[#1769AA] text-white flex items-center justify-center font-bold">
                       {isSpeaking ? (
@@ -3252,7 +3252,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   type="button"
                   onClick={compareWithPreviousScene}
                   disabled={isComparingScene || !lastSnapshot}
-                  className="px-4 py-2 rounded-xl bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] hover:text-[#1769AA] text-sm font-bold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isComparingScene ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1769AA]" />
@@ -3293,7 +3293,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         const msg = companionLang === 'ar' ? 'تم نسخ النص إلى الحافظة.' : L('Text copied to clipboard.');
                         setAnnounce(msg);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-xs font-bold text-[#F5F8FF] flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#082344] border border-[#07558A] hover:border-[#1769AA] text-xs font-bold text-[#F5F8FF] flex items-center gap-2 transition-all cursor-pointer"
                     >
                       {copiedText ? (
                         <>
@@ -3443,7 +3443,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </span>
                   </div>
                   {currentColorPatternResult.dominantColors.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="text-[#B9CDE3] text-xs me-1">
                         {t('Dominant Shades:', 'الألوان السائدة:')}
                       </span>
@@ -3584,7 +3584,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                     </div>
                   )}
                   {currentDocumentResult.headings.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="text-[#B9CDE3] text-xs block me-1">
                         {t('Headings Detected:', 'العناوين المكتشفة:')}
                       </span>
@@ -3642,7 +3642,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         rate: speechRate,
                       })
                     }
-                    className="px-3.5 py-1.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#1769AA] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#1769AA] hover:text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>{t('Listen to Comparison', 'استمع للمقارنة')}</span>
@@ -3731,7 +3731,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       type="button"
                       onClick={() => handleAskFollowUp()}
                       disabled={isAnsweringFollowUp || !followUpQuestion.trim()}
-                      className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                      className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
                     >
                       {isAnsweringFollowUp ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -3782,7 +3782,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => setShowSpatialMemory(true)}
                 data-testid="open-spatial-memory-btn"
-                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5 text-[#1769AA]" />
                 <span>{t('Spatial Map', 'المسار المكاني')}</span>
@@ -3813,7 +3813,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={clearAllMemories}
                 aria-label={t('Delete all camera memories', 'امسح كل ذاكرة الكاميرا')}
-                className="min-h-[48px] px-4 py-1.5 rounded-xl bg-rose-600/15 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 text-xs font-bold transition-all cursor-pointer"
+                className="min-h-[48px] px-4 py-1.5 rounded-xl bg-rose-600/15 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 text-sm font-bold transition-all cursor-pointer"
               >
                 {t('Delete all camera memory', 'امسح كل ذاكرة الكاميرا')}
               </button>
@@ -3861,7 +3861,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         })
                       }
                       aria-label={`${t('Listen to', 'استمع إلى')} ${mem.label}`}
-                      className="px-3 py-1 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#1769AA] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-3 py-1 rounded-xl bg-[#0A2342] border border-[#07558A] text-[#1769AA] hover:text-white hover:border-[#1769AA] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
                     >
                       <Volume2 className="w-3 h-3" />
                       <span>{t('Listen', 'استمع')}</span>
@@ -4049,7 +4049,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         <span className="text-[#F5F8FF] font-medium">{rec.objectName}</span>
                         <span className="text-xs text-[#B9CDE3]/60 text-end">
                           {rec.relativePosition?.distance ? `${rec.relativePosition.distance}` : (rec.room || 'Detected')}
-                          <span className="block text-[10px] text-[#B9CDE3]/45">
+                          <span className="block text-xs text-[#B9CDE3]/45">
                             {t('Last seen:', 'آخر رصد:')} {formatTimeElapsed(rec.lastSeenTimestamp, companionLang === 'ar' ? 'ar' : companionLang === 'fr' ? 'fr' : 'en')}
                           </span>
                         </span>
@@ -4133,7 +4133,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={saveMemory}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-[#1769AA] text-white hover:bg-[#0878BD] hover:text-white transition-colors"
+                className="px-5 py-2 rounded-xl text-sm font-bold bg-[#1769AA] text-white hover:bg-[#0878BD] hover:text-white transition-colors"
               >
                 {t('Save', 'حفظ')}
               </button>

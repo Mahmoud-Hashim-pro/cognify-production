@@ -441,7 +441,7 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={onNavigateBack}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-xs font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-sm font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180 text-[#4B9FE1]" />
                 <span>{localize(profile.language, 'Back to Hub', 'العودة للمركز الرئيسي')}</span>
@@ -493,7 +493,7 @@ export default function ProfilePage({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-sm uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} 
                   <span>{saving ? localize(profile.language, 'Saving...', 'جاري الحفظ...') : localize(profile.language, 'Save Changes', 'حفظ التعديلات')}</span>
@@ -506,7 +506,7 @@ export default function ProfilePage({
         {/* ── HEADER TITLE & BADGE ── */}
         <div className="space-y-1">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-black text-[#F4F7FB] tracking-tight">
+            <h1 className="text-[22px] leading-[32px] font-bold text-[#F4F7FB]">
               {localize(profile.language, 'Academic Profile', 'الملف الأكاديمي')}
             </h1>
           </div>
@@ -871,7 +871,7 @@ export default function ProfilePage({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(true)}
-                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{localize(profile.language, 'Clear history', 'مسح السجل')}</span>
@@ -902,7 +902,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={handleClearActivity}
                       disabled={clearingActivity}
-                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       {clearingActivity ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

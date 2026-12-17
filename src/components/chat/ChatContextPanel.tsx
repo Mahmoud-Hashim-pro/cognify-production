@@ -135,7 +135,7 @@ export default function ChatContextPanel({
               <Compass className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
                 {localize(profile.language, 'Context & Citations', 'السياق والمصادر')}
               </h3>
               <p className="text-xs text-[#0A96A5]/80 font-semibold">
@@ -179,7 +179,7 @@ export default function ChatContextPanel({
                   {source.tag}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 leading-snug line-clamp-2 ps-7">
+              <p className="text-xs text-slate-400 leading-normal line-clamp-2 ps-7">
                 {source.description}
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function ChatContextPanel({
       <div className="mt-4 pt-4 border-t border-[#16395E]/50">
         <div className="bg-[#0A203A]/90 border border-[#16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-[#0A96A5]" />
               {localize(profile.language, 'Knowledge Map Progress', 'تقدم خارطة المعرفة')}
             </span>

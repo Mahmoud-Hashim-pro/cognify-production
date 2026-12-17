@@ -93,7 +93,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
     <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-5 py-8 flex flex-col gap-6 min-h-full">
         <header className="text-center space-y-2">
-          <h1 className="text-4xl font-black tracking-tight">
+          <h1 className="text-[22px] leading-[32px] font-bold">
             {isArabic ? 'رفيقي معاك' : L('Rafiqi is with you')}
           </h1>
           <p className="text-xl text-slate-300" aria-live="polite">
@@ -114,7 +114,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
             >
               {b.icon}
               <span className="flex flex-col items-start text-start">
-                <span className="text-3xl font-black leading-tight">{isArabic ? b.labelAr : L(b.labelEn)}</span>
+                <span className="text-3xl font-black leading-normal">{isArabic ? b.labelAr : L(b.labelEn)}</span>
                 <span className="text-lg text-white/85">{isArabic ? b.hintAr : L(b.hintEn)}</span>
               </span>
             </button>

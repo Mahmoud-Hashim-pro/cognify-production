@@ -165,7 +165,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
           type="button"
           onClick={addSubject}
           disabled={busy || !newName.trim()}
-          className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] disabled:opacity-50 text-white text-sm font-bold transition-colors cursor-pointer"
         >
           {isArabic ? 'أضف المادة' : L('Add subject')}
         </button>
@@ -220,7 +220,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
                 </span>
               </div>
 
-              <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold ${subCls}`}>
+              <div className={`flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold ${subCls}`}>
                 <span>
                   {isArabic ? `حضرت: ${s.attended}` : `Attended: ${s.attended}`}
                 </span>
@@ -244,7 +244,7 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
               </div>
 
               {deprived && (
-                <p className="text-[11px] font-bold text-rose-400 flex items-center gap-1.5" role="alert">
+                <p className="text-xs font-bold text-rose-400 flex items-center gap-2" role="alert">
                   <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                   {isArabic
                     ? 'تجاوزت حد الغياب المسموح لهذه المادة (الحرمان). راجع إدارة الكلية.'

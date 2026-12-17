@@ -51,7 +51,7 @@ export default function ChatErgonomicsBar({
   };
 
   return (
-    <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#0D2542] border border-[#24476F] shadow-md backdrop-blur-md">
+    <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#0D2542] border border-[#24476F] shadow-md backdrop-blur-md">
       {/* Font Scaler Controls */}
       <div className="flex items-center bg-[#0A203A] border border-[#24476F] rounded-xl p-0.5">
         <button
@@ -62,7 +62,7 @@ export default function ChatErgonomicsBar({
           title={localize(language, 'Decrease font size (A-)', 'تصغير حجم الخط (A-)')}
           aria-label="Decrease font size"
         >
-          <span className="text-xs font-black leading-none px-1">A-</span>
+          <span className="text-xs font-black leading-normal px-1">A-</span>
         </button>
 
         <span
@@ -80,7 +80,7 @@ export default function ChatErgonomicsBar({
           title={localize(language, 'Increase font size (A+)', 'تكبير حجم الخط (A+)')}
           aria-label="Increase font size"
         >
-          <span className="text-xs font-black leading-none px-1">A+</span>
+          <span className="text-xs font-black leading-normal px-1">A+</span>
         </button>
       </div>
 
@@ -88,7 +88,7 @@ export default function ChatErgonomicsBar({
       <button
         type="button"
         onClick={onToggleEyeComfort}
-        className={`flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-bold transition-all border ${
+        className={`flex items-center gap-1 px-2 py-1 rounded-xl text-sm font-bold transition-all border ${
           isEyeComfort
             ? 'bg-[#17355C]/60 border-[#38BDF8]/60 text-[#4B9FE1] shadow-md shadow-[#17355C]/20'
             : 'bg-[#112C4F] border-[#24476F]/50 text-slate-400 hover:text-[#4B9FE1] hover:border-[#38BDF8]/40'
@@ -122,7 +122,7 @@ export default function ChatErgonomicsBar({
       <button
         type="button"
         onClick={onOpenBookmarks}
-        className={`flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-bold transition-all border ${
+        className={`flex items-center gap-1 px-2 py-1 rounded-xl text-sm font-bold transition-all border ${
           bookmarksCount > 0
             ? 'bg-[#17355C]/40 border-[#38BDF8]/40 text-[#4B9FE1] hover:bg-[#17355C]/60'
             : 'bg-[#112C4F] border-[#24476F]/50 text-slate-400 hover:text-[#4B9FE1]'

@@ -136,7 +136,7 @@ export default function SectionLandingView({
         <button
           type="button"
           onClick={onNavigateBack}
-          className="px-5 py-2.5 bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white rounded-xl text-xs font-bold transition-all shadow-md"
+          className="px-5 py-2.5 bg-rafiqi-primary hover:bg-rafiqi-primary-dark text-white rounded-xl text-sm font-bold transition-all shadow-md"
         >
           {isAr ? 'الرجوع إلى لوحة التحكم' : L('Return to Dashboard Hub')}
         </button>
@@ -378,7 +378,7 @@ export default function SectionLandingView({
 
   return (
     <div
-      className={`min-h-full flex flex-col p-3 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
+      className={`min-h-full flex flex-col px-4 py-4 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
         isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'bg-[#F5F9FD] text-slate-900'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
@@ -392,7 +392,7 @@ export default function SectionLandingView({
           <button
             type="button"
             onClick={onNavigateBack}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-colors cursor-pointer ${
+            className={`flex items-center gap-2 px-2.5 py-1 rounded-xl transition-colors cursor-pointer ${
               isDarkMode
                 ? 'hover:text-white hover:bg-[#17355C]'
                 : 'hover:text-slate-900 hover:bg-slate-200'
@@ -417,7 +417,7 @@ export default function SectionLandingView({
         <button
           type="button"
           onClick={() => setActiveHelpModal(!activeHelpModal)}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
+          className={`flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold border transition-all ${
             isDarkMode
               ? 'bg-[#112C4F] border-[#24476F] text-slate-300 hover:text-white hover:border-rafiqi-primary'
               : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-rafiqi-primary'
@@ -450,7 +450,7 @@ export default function SectionLandingView({
           <div className="space-y-1 flex-1 min-w-0 text-start">
             {/* Top Order Badge */}
             <div className="hidden items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black tracking-wide bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] border border-rafiqi-primary/30">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black tracking-wide bg-rafiqi-primary/15 text-rafiqi-primary dark:text-[#4B9FE1] border border-rafiqi-primary/30">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
                   {isAr
@@ -474,7 +474,7 @@ export default function SectionLandingView({
             </h1>
 
             {/* Short Explanation */}
-            <p className={`hidden text-sm sm:text-base leading-snug font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+            <p className={`hidden text-sm sm:text-base leading-normal font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
               {isAr ? section.shortExplanationAr : L(section.shortExplanationEn)}
             </p>
 
@@ -499,7 +499,7 @@ export default function SectionLandingView({
 
           {/* Primary Quick Start Action (now the blue first card in the grid) */}
           {primaryFeature && (
-            <div className="hidden w-full lg:w-72 xl:w-80 max-w-full min-w-0 lg:shrink-0 flex flex-col items-stretch gap-1.5">
+            <div className="hidden w-full lg:w-72 xl:w-80 max-w-full min-w-0 lg:shrink-0 flex flex-col items-stretch gap-2">
               <button
                 type="button"
                 onClick={() => onSelectFeature(primaryFeature)}
@@ -551,7 +551,7 @@ export default function SectionLandingView({
             <h2 className="text-xs sm:text-sm font-bold">
               {isAr ? 'المساعد البصري الذكي: توجيه فوري للمشهد بدون هلوسة' : L('AI Visual Companion: Real-Time Hallucination-Free Vision')}
             </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90 line-clamp-2">
               {isAr
                 ? 'يعتمد النظام على تحليل الإطارات الحية للكاميرا بنظام ساعة الاتجاهات لتحديد العوائق والمقتنيات بدقة وأمانة، مع الاعتراف الفوري عند عدم وضوح الرؤية.'
                 : L('Operates on live camera frame analysis with directional clock coordinates. Unambiguously reports optical ambiguity and low certainty without fabricating surroundings.')}
@@ -650,7 +650,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'ضمان أمانة النص الأصلي والتنسيق الحرفي' : L('Source Text Preservation Guarantee')}
             </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90 line-clamp-2">
               {isAr
                 ? 'في استوديو تنسيق الكتب والمستندات: عند طلب التنسيق فقط، يلتزم رفيقي بالحفاظ على النص الأصلي حرفياً دون أي تعديل أو إعادة صياغة أو حذف.'
                 : L('In Word Book Formatting Studio: when formatting only is requested, Rafiqi guarantees the exact source text is preserved verbatim without alteration or omission.')}
@@ -675,7 +675,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'تنبيه أمان وإخلاء مسؤولية الحركة في الطرقات' : L('Road Safety Notice: Does Not Replace Mobility Aids')}
             </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90 line-clamp-2">
               {isAr
                 ? 'أدوات الاستكشاف تقدم توجيهاً نوعياً للمحيط والمداخل والمعالم، ولكنها لا تضمن السلامة المطلقة في الطرقات ولا تحل بديلاً عن العصا البيضاء أو كلب الإرشاد أو الانتباه الشخصي.'
                 : L('Rafiqi orientation tools provide qualitative spatial cues and entrance descriptions, but never guarantee road safety or replace a white cane, guide dog, or physical mobility aids.')}
@@ -700,7 +700,7 @@ export default function SectionLandingView({
             <h2 className="text-sm font-bold">
               {isAr ? 'إتاحة شاملة ومفتوحة لجميع المستخدمين بدون إفصاح طبي' : L('Universal Accessibility: No Disability Disclosure Required')}
             </h2>
-            <p className="text-xs leading-snug opacity-90 line-clamp-2">
+            <p className="text-xs leading-normal opacity-90 line-clamp-2">
               {isAr
                 ? 'جميع أدوات التيسير وجواز الإتاحة متاحة لك بحرية تامة دون اشتراط تقديم أي تقارير طبية أو تصنيف إعاقة مسبق.'
                 : L('All accessibility tools and customization features are freely accessible to every user without requiring any medical disclosure or disability categorization.')}
@@ -833,7 +833,7 @@ export default function SectionLandingView({
 
                         {/* Title */}
                         <h3
-                          className={`text-sm font-bold transition-colors leading-snug line-clamp-2 break-words ${
+                          className={`text-sm font-bold transition-colors leading-normal line-clamp-2 break-words ${
                             feature.id === primaryFeature?.id
                               ? '!text-white'
                               : isDarkMode
@@ -846,7 +846,7 @@ export default function SectionLandingView({
 
                         {/* Description */}
                         <p
-                          className={`hidden text-xs leading-snug ${
+                          className={`hidden text-xs leading-normal ${
                             isDarkMode ? 'text-slate-400' : 'text-slate-600'
                           }`}
                         >
@@ -854,7 +854,7 @@ export default function SectionLandingView({
                         </p>
 
                         {/* Tags */}
-                        <div className="hidden flex-wrap gap-1.5 pt-0.5">
+                        <div className="hidden flex-wrap gap-2 pt-0.5">
                           {(isAr ? feature.tagsAr : feature.tagsEn).map((tag, tIdx) => (
                             <span
                               key={tIdx}

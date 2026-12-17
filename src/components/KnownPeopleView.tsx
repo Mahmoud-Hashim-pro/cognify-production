@@ -175,7 +175,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
       <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
         <div className="mx-auto w-full max-w-xl px-4 py-4 flex flex-col gap-4 pb-6">
           <ShieldCheck className="w-16 h-16 text-[#4B9FE1]" aria-hidden="true" />
-          <h1 className="text-3xl font-black">{isArabic ? 'التعرف على الأشخاص المعروفين' : L('Known people recognition')}</h1>
+          <h1 className="text-[22px] leading-[32px] font-bold">{isArabic ? 'التعرف على الأشخاص المعروفين' : L('Known people recognition')}</h1>
           <p className="text-xl leading-relaxed" role="note">
             {isArabic
               ? 'الميزة دي اختيارية تماما. صور أصحابك بتتسجل على جهازك بس، ومش بتتخزن عندنا. لما تسأل "مين ده؟" الصور بتتبعت لخدمة الذكاء الاصطناعي للمقارنة لحظيا. تقدر تمسح كل حاجة في أي وقت بزرار واحد. لازم توافقة كل شخص تسجل صورته.'
@@ -204,7 +204,7 @@ const KnownPeopleView: React.FC<KnownPeopleViewProps> = ({ profile, isArabic, on
     <div className="flex-1 w-full h-full overflow-y-auto bg-white text-slate-900 dark:bg-slate-950 dark:text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-4 py-4 flex flex-col gap-4 pb-6">
         <header>
-          <h1 className="text-3xl font-black flex items-center gap-2">
+          <h1 className="text-[22px] leading-[32px] font-bold flex items-center gap-2">
             <Users className="w-8 h-8" aria-hidden="true" />
             {isArabic ? 'الأشخاص المعروفين' : L('Known people')}
           </h1>

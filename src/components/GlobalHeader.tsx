@@ -303,8 +303,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           <div className="w-8 h-8 max-sm:w-7 max-sm:h-7 rounded-xl bg-gradient-to-tr from-[#0D4778] to-[#1769AA] flex items-center justify-center text-white shadow-xs shrink-0">
             <span className="font-black text-sm tracking-tighter">R</span>
           </div>
-          <div className="hidden sm:flex items-center gap-1.5">
-            <span className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-none">
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="text-base font-black tracking-tight text-slate-900 dark:text-white leading-normal">
               Rafiqi
             </span>
             <span className="px-1.5 py-0.5 rounded-md text-xs font-extrabold bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/30 uppercase">
@@ -317,7 +317,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         <div className="hidden sm:block h-5 w-[1px] bg-slate-200 dark:bg-[#1E2E44] shrink-0" aria-hidden="true" />
 
         {/* Dynamic Breadcrumbs */}
-        <nav aria-label={t('Breadcrumbs', 'مسار الصفحة')} className="max-sm:hidden flex items-center gap-1.5 text-xs sm:text-sm font-bold min-w-0 overflow-hidden">
+        <nav aria-label={t('Breadcrumbs', 'مسار الصفحة')} className="max-sm:hidden flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0 overflow-hidden">
           <button
             type="button"
             onClick={() => onNavigate?.('disability', 'hub')}
@@ -353,7 +353,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           aria-expanded={isSectionsOpen}
           aria-haspopup="true"
           data-testid="header-sections-menu"
-          className={`min-h-[48px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+          className={`min-h-[48px] px-3 rounded-xl border text-xs font-bold flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
             isDarkMode ? 'border-[#24476F] text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-800 hover:bg-slate-100'
           }`}
         >
@@ -458,7 +458,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                       isDarkMode ? 'hover:bg-[#17355C]' : 'hover:bg-slate-100'
                     }`}
                   >
-                    <span className="text-xs font-bold leading-tight">{r.title}</span>
+                    <span className="text-xs font-bold leading-normal">{r.title}</span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">{r.section}</span>
                   </button>
                 ))
