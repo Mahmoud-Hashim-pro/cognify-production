@@ -1709,7 +1709,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-                <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+                <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
                   <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
@@ -2386,7 +2386,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {/* Attachment Button (min 44x44px target) */}
                         <button
                           type="button"
@@ -2419,7 +2419,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="order-1 flex-1 min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-2 outline-none resize-none min-h-[40px] max-h-[3.25rem] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="order-1 basis-full w-full bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2 py-2 outline-none resize-none min-h-[40px] max-h-[3.25rem] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}

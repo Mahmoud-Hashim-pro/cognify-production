@@ -452,11 +452,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     onSelectSection(sec.id);
                   }
                 }}
-                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
-                  isDarkMode 
-                    ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
-                    : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
-                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
+                className="card group text-start transition-all cursor-pointer flex flex-col gap-3 hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
                 <div className="flex items-center gap-2.5">

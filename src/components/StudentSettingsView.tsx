@@ -874,7 +874,7 @@ export default function StudentSettingsView({
 
                   <div className="space-y-6">
                     {/* Font Scaling */}
-                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                    <div className="card-row space-y-3">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Font Size Scale', 'حجم الخط في الواجهة')}
                       </label>
@@ -900,7 +900,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Word highlighting follows what the voice reports; shown honestly per voice */}
-                    <div className="space-y-2 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                    <div className="card-row space-y-2">
                       <p className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB]">
                         {isAr ? 'تمييز الكلمة أثناء القراءة بصوت عالٍ' : L('Word highlight while reading aloud')}
                       </p>
@@ -924,7 +924,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* High Contrast Mode */}
-                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                    <div className="card-row space-y-3">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Display Theme & Contrast', 'السمة وتباين الألوان')}
                       </label>
@@ -953,7 +953,7 @@ export default function StudentSettingsView({
                     </div>
 
                     {/* Reduce Motion & Screen Reader Auto-Speak */}
-                    <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                    <div className="card-row grid grid-cols-1 gap-3">
                       <label className="flex items-center gap-3 min-h-[48px] p-3 rounded-xl bg-white dark:bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] cursor-pointer">
                         <input
                           type="checkbox"
@@ -1005,7 +1005,7 @@ export default function StudentSettingsView({
 
                   <div className="space-y-6">
                     {/* Interface Language */}
-                    <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                    <div className="card-row space-y-3">
                       <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                         {localize(profile.language, 'Interface Language', 'لغة واجهة الاستخدام')}
                       </label>
@@ -1229,7 +1229,7 @@ export default function StudentSettingsView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Speech Language */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Speech Language', 'لغة النطق الصوتي')}
                   </label>
@@ -1247,7 +1247,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Available System Voices */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'System Voice Selection', 'اختيار الصوت المثبت على جهازك')}
                   </label>
@@ -1335,7 +1335,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Numeral Pronunciation */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Numeral Pronunciation Mode', 'طريقة نطق الأرقام والأعداد')}
                   </label>
@@ -1384,7 +1384,7 @@ export default function StudentSettingsView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Visual Detail Level */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Visual Scene Detail Level', 'مستوى تفصيل وصف المشهد بالكاميرا')}
                   </label>
@@ -1413,7 +1413,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Preferred Currency */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Preferred Currency for Banknote & Price Detection', 'العملة المفضلة لكشف الفئات والأسعار')}
                   </label>
@@ -1437,7 +1437,7 @@ export default function StudentSettingsView({
                 </div>
 
                 {/* Measurement Units */}
-                <div className="space-y-3 rounded-2xl border border-slate-300 dark:border-[#24476F] p-4">
+                <div className="card-row space-y-3">
                   <label className="text-xs font-bold text-slate-900 dark:text-[#F4F7FB] block">
                     {localize(profile.language, 'Measurement Units for Distances & Objects', 'وحدات قياس المسافات والأبعاد')}
                   </label>
@@ -1486,7 +1486,8 @@ export default function StudentSettingsView({
             aria-labelledby="tab-general"
             className="space-y-6"
           >
-            <div className="card space-y-6 text-start">
+            <div className="space-y-6 text-start">
+            <div className="card space-y-6">
               <div className="border-b border-slate-200 dark:border-[#24476F] pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 text-[#1769AA] dark:text-[#4B9FE1]">
@@ -1537,46 +1538,59 @@ export default function StudentSettingsView({
                 </p>
               </div>
 
-              {/* Shortcuts Matrix Table */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F4F7FB]">
-                  {localize(profile.language, 'System Navigation & Control Shortcuts', 'جدول الاختصارات والتنقل السريع')}
-                </h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-start text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-slate-100 dark:bg-[#112C4F] border-b border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
-                        <th className="p-3 text-start">{isAr ? 'المفتاح' : L('Key')}</th>
-                        <th className="p-3 text-start">{isAr ? 'الإجراء' : L('Action')}</th>
-                        <th className="p-3 text-start">{isAr ? 'الوصف' : L('Description')}</th>
-                        <th className="p-3 text-start">{isAr ? 'الفئة' : L('Category')}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-[#16395E]/50">
-                      {shortcutsList.map((sc) => (
-                        <tr key={sc.id} className="hover:bg-slate-100/50 dark:hover:bg-[#16395E]/50 transition-colors">
-                          <td className="p-3 font-mono font-bold text-[#1769AA] dark:text-[#4B9FE1] whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F]">
-                              {sc.keyCombo}
-                            </span>
-                          </td>
-                          <td className="p-3 font-bold text-slate-900 dark:text-[#F4F7FB]">
-                            {isAr ? sc.labelAr : L(sc.labelEn)}
-                          </td>
-                          <td className="p-3 text-slate-600 dark:text-[#A9C4DD] leading-relaxed">
-                            {isAr ? sc.descriptionAr : L(sc.descriptionEn)}
-                          </td>
-                          <td className="p-3">
-                            <span className="px-2 py-0.5 rounded text-xs font-bold uppercase bg-[#1769AA]/15 border border-[#1769AA]/30 text-[#1769AA] dark:text-[#4B9FE1]">
-                              {sc.category}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+            </div>
+              {/* Three cards, not one 1,900px slab (Esraa, 17 Dec): the shortcut
+                  list is chunked by category groups so the tab breathes. */}
+              {(() => {
+                const groups: string[] = [];
+                for (const sc of shortcutsList) {
+                  if (!groups.includes(sc.category)) groups.push(sc.category);
+                }
+                const perCard = Math.ceil(groups.length / 3);
+                const buckets: string[][] = [0, 1, 2]
+                  .map((i) => groups.slice(i * perCard, (i + 1) * perCard))
+                  .filter((g) => g.length > 0);
+                return buckets.map((bucket, bi) => {
+                  const rows = shortcutsList.filter((sc) => bucket.includes(sc.category));
+                  return (
+                    <div key={bi} className="card space-y-3">
+                      <h3 className="card-title">
+                        {bi === 0
+                          ? localize(profile.language, 'System Navigation & Control Shortcuts', 'جدول الاختصارات والتنقل السريع')
+                          : bucket.join(' · ')}
+                      </h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-start text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
+                              <th className="p-3 text-start">{isAr ? 'المفتاح' : L('Key')}</th>
+                              <th className="p-3 text-start">{isAr ? 'الإجراء' : L('Action')}</th>
+                              <th className="p-3 text-start">{isAr ? 'الوصف' : L('Description')}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200 dark:divide-[#16395E]/50">
+                            {rows.map((sc) => (
+                              <tr key={sc.id} className="hover:bg-slate-100/50 dark:hover:bg-[#16395E]/50 transition-colors">
+                                <td className="p-3 font-mono font-bold text-[#1769AA] dark:text-[#4B9FE1] whitespace-nowrap">
+                                  <span className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F]">
+                                    {sc.keyCombo}
+                                  </span>
+                                </td>
+                                <td className="p-3 font-bold text-slate-900 dark:text-[#F4F7FB]">
+                                  {isAr ? sc.labelAr : L(sc.labelEn)}
+                                </td>
+                                <td className="p-3 text-slate-600 dark:text-[#A9C4DD]">
+                                  {isAr ? sc.descriptionAr : L(sc.descriptionEn)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
             </div>
           </div>
         )}

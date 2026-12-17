@@ -376,7 +376,7 @@ ${incomingMessageText}`;
 
       {/* ── HEADER ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
         <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Communication', 'التواصل')}</h1>
 <div className="flex items-center gap-2 shrink-0">
           <ToolSwitcherSlot />
@@ -479,7 +479,7 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-4 sm:p-4 lg:p-5 space-y-4 pb-6">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6">
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
         {/* ═══════════════════════════════════════════════════════════════════ */}

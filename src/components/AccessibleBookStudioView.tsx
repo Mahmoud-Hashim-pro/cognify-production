@@ -422,7 +422,7 @@ export default function AccessibleBookStudioView({
       }`}
     >
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
         <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Book Studio', 'استوديو الكتب')}</h1>
 {/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
           {rawSourceHistory.length > 0 && (
@@ -499,7 +499,7 @@ export default function AccessibleBookStudioView({
           <span>{stats.questionsCount} {isArLocale ? 'سؤال مكتشف' : L('questions')}</span>
         </div>
       </nav>
-        <div className="px-4 py-4 sm:p-4 lg:p-5 pb-6">
+        <div className="px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] pb-6">
         <div className="max-w-5xl mx-auto space-y-4">
 
           {/* ═════════════════════════════════════════════════════════════════
@@ -529,11 +529,7 @@ export default function AccessibleBookStudioView({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isProcessingFile}
-                  className={`p-4 rounded-xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    isDarkMode
-                      ? 'bg-rafiqi-surface-dark border-stone-800 hover:border-[#1769AA]/60 text-stone-200'
-                      : 'bg-white border-stone-200 hover:border-[#1769AA]/50 text-stone-800 shadow-sm'
-                  }`}
+                  className="card text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1] flex items-center justify-center shrink-0">
                     <FileUp className="w-5 h-5" />
@@ -551,11 +547,7 @@ export default function AccessibleBookStudioView({
                 <button
                   type="button"
                   onClick={handleImportFromFileReader}
-                  className={`p-4 rounded-xl border text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                    isDarkMode
-                      ? 'bg-rafiqi-surface-dark border-stone-800 hover:border-indigo-700 text-stone-200'
-                      : 'bg-white border-stone-200 hover:border-indigo-600 text-stone-800 shadow-sm'
-                  }`}
+                  className="card text-start flex items-center gap-3 transition-all active:scale-95 cursor-pointer"
                 >
                   <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                     <FileText className="w-5 h-5" />

@@ -511,21 +511,21 @@ html.high-contrast button:focus-visible {
 /* Backgrounds */
 .dark .bg-slate-50,
 .dark .bg-bg-main {
-  background-color: #09090B !important;
+  background-color: #0A2342 !important;
   color: #ECECEF !important;
 }
 
 .dark .bg-white,
 .dark .bg-bg-card {
-  background-color: #111114 !important;
-  border-color: #232328 !important;
+  background-color: #112C4F !important;
+  border-color: #24476F !important;
   color: #ECECEF !important;
 }
 
 .dark .bg-slate-100,
 .dark .bg-\[\#f1f5f9\] {
-  background-color: #17171C !important;
-  border-color: #2A2A31 !important;
+  background-color: #16395E !important;
+  border-color: #24476F !important;
   color: #ECECEF !important;
 }
 
@@ -560,7 +560,7 @@ html.high-contrast button:focus-visible {
 }
 
 /* Design tokens — v2 dark values. */
-.dark .bg-surface-2 { background-color: #17171C !important; }
+.dark .bg-surface-2 { background-color: #16395E !important; }
 .dark .bg-surface-3 { background-color: #1C1C22 !important; }
 .dark .text-faint { color: #9A9AA6 !important; }
 .dark .border-border-2 { border-color: #2E2E35 !important; }
@@ -582,7 +582,7 @@ html.high-contrast button:focus-visible {
 /* Dark CTA tiles → keep them dark; primary-on-dark buttons go violet. */
 .dark .bg-slate-900,
 .dark .bg-slate-950 {
-  background-color: #17171C !important;
+  background-color: #16395E !important;
 }
 .dark .bg-slate-900.text-white {
   background-color: #0F766E !important;
@@ -1656,3 +1656,11 @@ body { line-height: 1.5; }
 .card-body { font-size: 14px; line-height: 22px; color: #E2E8F0; }
 .caption { font-size: 12px; line-height: 20px; color: #94A3B8; }
 .btn-label { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* ── Arabic line-height floor on the type utilities (Esraa, 17 Dec) ────────
+   Tailwind's text-xs ships 12/16 = 1.33 and text-sm 14/20 = 1.43, both under
+   the 1.45 Arabic floor. These overrides lift every row, chip and table cell in
+   the app at once: 12/20 (1.67) and 14/22 (1.57). */
+.text-xs { font-size: 12px; line-height: 20px; }
+.text-sm { font-size: 14px; line-height: 22px; }
+.text-base { font-size: 16px; line-height: 24px; }

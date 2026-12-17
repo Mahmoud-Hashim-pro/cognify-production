@@ -718,7 +718,7 @@ export default function AccessibleProductivityWorkspaceView({
     >
       {/* ── HEADER & NAVIGATION ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="flex items-center gap-2 mx-4 mt-4 min-h-[44px]">
+      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
         <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Productivity Workspace', 'مساحة الإنتاجية')}</h1>
 <div className="flex items-center gap-2 shrink-0">
           <button
@@ -817,7 +817,7 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-4 py-4 sm:p-4 lg:p-5 space-y-4 pb-6">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6">
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}

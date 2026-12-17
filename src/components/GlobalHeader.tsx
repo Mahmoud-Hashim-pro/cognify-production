@@ -227,6 +227,27 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       };
     }
 
+    // Each workspace names itself (Esraa, 17 Dec): these five used to fall through to
+    // "الرئيسية", so the header said Home on الإنتاجية and الحركة.
+    if (currentView === 'productivity') {
+      return { sectionTitle: t('Productivity', 'الإنتاجية'), subTab: null };
+    }
+    if (currentView === 'mobility') {
+      return { sectionTitle: t('Mobility & Places', 'الحركة والأماكن'), subTab: null };
+    }
+    if (currentView === 'communication' || currentView === 'communicate') {
+      return { sectionTitle: t('Communication', 'التواصل'), subTab: null };
+    }
+    if (currentView === 'book_studio') {
+      return { sectionTitle: t('Book Studio', 'استوديو الكتب'), subTab: null };
+    }
+    if (currentView === 'chat') {
+      return { sectionTitle: t('Conversation', 'المحادثة'), subTab: null };
+    }
+    if (currentView === 'audio_document_intelligence') {
+      return { sectionTitle: t('Audio & Documents', 'الصوت والمستندات'), subTab: null };
+    }
+
     return {
       sectionTitle: t('Home Dashboard', 'الرئيسية'),
       subTab: null,

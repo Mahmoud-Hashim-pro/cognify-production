@@ -1719,7 +1719,7 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Empty State when no transcript is generated yet */}
               {!transcript && !isTranscribing && (
-                <div data-testid="lecture-empty-state" className="p-8 text-center rounded-2xl bg-[#0D2542]/40 border border-dashed border-[#1769AA]/30 space-y-2">
+                <div data-testid="lecture-empty-state" className="px-4 py-6 text-center rounded-2xl bg-[#0D2542]/40 border border-dashed border-[#1769AA]/30 space-y-2">
                   <Headphones className="w-8 h-8 text-[#4B9FE1] mx-auto opacity-70" />
                   <h3 className="text-sm font-bold text-white">
                     {isAr ? 'لا توجد محاضرة مفرغة حالياً' : L('No lecture transcribed yet')}

@@ -460,7 +460,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       {/* ── MAIN UNIFIED COMPOSITION: Natural, Centered Authentication Card (No Split-Screen) ── */}
       <main className="w-full max-w-md z-10 py-4 sm:py-6">
         {/* Solid, readable authentication card over the full-page artwork. */}
-        <div className="w-full bg-white dark:bg-[#112C4F] border-2 border-slate-200 dark:border-[#24476F] rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
+        <div className="w-full card shadow-xl shadow-slate-900/5 dark:shadow-black/40 text-start transition-colors">
           
           {/* Segmented Mode Selector: Sign In vs Create Account */}
           {mode !== 'reset-password' && (
@@ -537,8 +537,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             </div>
           ) : mode === 'reset-password' ? (
             /* Password Reset Form */
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <div className="space-y-2">
+            <form onSubmit={handleResetPassword} className="space-y-[16px]">
+              <div className="space-y-[8px]">
                 <label htmlFor="reset-email" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Email Address', 'البريد الإلكتروني')}
                 </label>
@@ -587,10 +587,10 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
             <form 
               id={mode === 'email-login' ? 'panel-login' : 'panel-register'} 
               onSubmit={handleManualAuth} 
-              className="space-y-4"
+              className="space-y-[16px]"
             >
               {/* Email Field */}
-              <div className="space-y-2">
+              <div className="space-y-[8px]">
                 <label htmlFor="auth-email" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Email Address', 'البريد الإلكتروني')}
                 </label>
@@ -612,7 +612,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
               </div>
 
               {/* Password Field */}
-              <div className="space-y-2">
+              <div className="space-y-[8px]">
                 <label htmlFor="auth-password" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                   {t('Password', 'كلمة المرور')}
                 </label>
@@ -644,7 +644,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
               {/* Confirm Password (when registering) */}
               {mode === 'email-register' && (
-                <div className="space-y-2">
+                <div className="space-y-[8px]">
                   <label htmlFor="auth-confirm-password" className="text-xs font-bold text-slate-700 dark:text-[#F8FAFC]">
                     {t('Confirm Password', 'تأكيد كلمة المرور')}
                   </label>

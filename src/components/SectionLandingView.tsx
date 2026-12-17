@@ -378,7 +378,7 @@ export default function SectionLandingView({
 
   return (
     <div
-      className={`min-h-full flex flex-col px-4 py-4 sm:p-4 lg:p-5 space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
+      className={`min-h-full flex flex-col px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-3 sm:space-y-4 select-none transition-colors duration-200 ${
         isDarkMode ? 'bg-[#0A2342] text-slate-100' : 'bg-[#F5F9FD] text-slate-900'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
