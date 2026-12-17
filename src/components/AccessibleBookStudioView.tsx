@@ -421,101 +421,14 @@ export default function AccessibleBookStudioView({
         isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-rafiqi-bg-light text-stone-900'
       }`}
     >
-      {/* ── TOP HEADER ── */}
-      <header
-        className={`px-4 py-2.5 sm:px-6 sm:py-3 border-b backdrop-blur-xl flex items-center justify-between gap-3 shrink-0 z-20 transition-colors duration-300 ${
-          isDarkMode
-            ? 'border-stone-800 bg-[#0E2745]/95 text-white'
-            : 'border-stone-200/90 bg-white/95 text-stone-900 shadow-sm'
-        }`}
-      >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="hidden">
-            <Breadcrumbs
-              items={getRouteBreadcrumbs({ view: 'book_studio' }, profile?.language)}
-              onNavigate={(v) => {
-                if (v === 'disability' && onNavigateBack) onNavigateBack();
-              }}
-              onNavigateBack={onNavigateBack}
-              backLabel={isArLocale ? 'لوحة الميزات' : 'Hub'}
-              isDarkMode={isDarkMode}
-            />
-          </div>
-          {onNavigateBack && (
-            <button
-              type="button"
-              onClick={onNavigateBack}
-              aria-label={isArLocale ? 'الرجوع للوحة الميزات' : L('Back')}
-              className={`min-h-[44px] min-w-[44px] p-2.5 rounded-xl border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-                isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-[#4B9FE1]' : 'bg-stone-100 border-stone-200 text-[#1769AA]'
-              }`}
-            >
-              <ArrowLeft className={`w-5 h-5 ${isArLocale ? 'rotate-180' : ''}`} />
-            </button>
-          )}
-          <h1 className="font-black text-base leading-tight truncate">
-            <span>{localize(profile?.language, 'Book Studio', 'استوديو الكتب')}</span>
-            <span className="hidden">
-              {localize(profile?.language, 'Accessible Book & Document Studio', 'استوديو الكتب والمستندات التعليمية الميسرة')}
-            </span>
-          </h1>
-          <p className="hidden">
-            {localize(
-              profile?.language,
-              'Transform rough educational notes into structured Word (.docx) & PDF documents',
-              'تحويل المذكرات والملازم إلى كتب وامتحانات رسمية منسقة بملفات Word وPDF'
-            )}
-          </p>
-        </div>
-
-        {/* Header Actions: switcher and one "..." menu */}
-        <div className="flex items-center gap-2 shrink-0">
-          <ToolSwitcherSlot />
-          <HeaderMenu
-            ariaLabel={isArLocale ? 'المزيد' : L('More actions')}
-            isDarkMode={isDarkMode}
-            items={[
-              ...(rawSourceHistory.length > 0
-                ? [{
-                    key: 'undo',
-                    label: isArLocale ? 'تراجع / إلغاء' : L('Undo / Cancel'),
-                    ariaLabel: isArLocale ? 'تراجع عن التنسيق وإلغاء التغييرات واسترجاع النص الأصلي' : L('Undo changes / Cancel'),
-                    icon: <Undo2 className="w-4 h-4" />,
-                    onSelect: handleRevertToOriginal,
-                  }]
-                : []),
-              {
-                key: 'history',
-                label: isArLocale ? 'أرشيف الكتب المحفوظة' : L('Document History'),
-                icon: <History className="w-4 h-4" />,
-                onSelect: () => setShowHistoryModal(true),
-              },
-              ...(toggleTheme
-                ? [{
-                    key: 'theme',
-                    label: isDarkMode ? (isArLocale ? 'الوضع النهاري' : L('Light mode')) : (isArLocale ? 'الوضع الليلي' : L('Dark mode')),
-                    ariaLabel: 'Toggle theme',
-                    icon: isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />,
-                    onSelect: toggleTheme,
-                  }]
-                : []),
-              ...(onMenuClick
-                ? [{
-                    key: 'menu',
-                    label: isArLocale ? 'القائمة' : L('Menu'),
-                    ariaLabel: 'Toggle menu',
-                    icon: <Menu className="w-4 h-4" />,
-                    onSelect: onMenuClick,
-                  }]
-                : []),
-            ]}
-          />
-          {/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
+      {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+      <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-2">
+{/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
           {rawSourceHistory.length > 0 && (
             <button
               type="button"
               onClick={handleRevertToOriginal}
-              aria-label={isArLocale ? 'تراجع عن التنسيق واسترجاع النص الأصلي' : L('Undo formatting and restore the original text')}
+              aria-label={isArLocale ? 'تراجع عن التنسيق وإلغاء التغييرات واسترجاع النص الأصلي' : L('Undo formatting, cancel the changes and restore the original text')}
               className={`min-h-[44px] px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                 isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800 text-stone-200' : 'bg-stone-100 border-stone-200 text-stone-700'
               }`}
@@ -536,8 +449,7 @@ export default function AccessibleBookStudioView({
             <History className="w-4 h-4" />
             <span className="max-sm:sr-only">{isArLocale ? 'الأرشيف' : L('Archive')}</span>
           </button>
-        </div>
-      </header>
+      </div>
 
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
