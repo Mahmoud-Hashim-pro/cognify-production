@@ -2235,11 +2235,13 @@ a.text-xs,
    2. Stray hues in tool views resolve to the app's accent; a tinted variant
       stays a tint instead of becoming a solid brand fill. States differ by
       weight, not by hue.
+   #112C4F and #0D2542 are not in this list on purpose: they are her card and her
+   page, and the frozen audio reference is measured against both (Esraa, 17 Dec).
    ═══════════════════════════════════════════════════════════════════════════ */
 html.dark .rf-field-page :is(
     [class*="bg-[#0E1416]"], [class*="bg-[#0B0F14]"], [class*="bg-[#0B131E]"],
-    [class*="bg-[#0A2342]"], [class*="bg-[#082344]"], [class*="bg-[#0D2542]"],
-    [class*="bg-[#092747]"], [class*="bg-[#112C4F]"], [class*="bg-[#16395E]"],
+    [class*="bg-[#0A2342]"], [class*="bg-[#082344]"],
+    [class*="bg-[#092747]"], [class*="bg-[#16395E]"],
     [class*="bg-[#17355C]"], [class*="bg-[#102C4D]"], [class*="bg-[#0E1621]"],
     [class*="bg-[#071B33]"], [class*="bg-[#0A203A]"],
     [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-stone-900"],

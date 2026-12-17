@@ -43,6 +43,12 @@ function resolvePendingRoute(hashFromApp?: string): RouteState | null {
   const named = (r: RouteState): RouteState | null =>
     r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
   try {
+    // The live address is the truth: it is where the visitor is right now, and on a
+    // hash-only move it is the only thing that changed. The hash App handed over and
+    // the saved destination are fallbacks for the first load.
+    const live = typeof window !== 'undefined' ? window.location.hash || '' : '';
+    const here = named(parseRoute(live));
+    if (here) return here;
     if (hashFromApp) {
       const fromProp = named(parseRoute(hashFromApp));
       if (fromProp) return fromProp;
@@ -52,8 +58,6 @@ function resolvePendingRoute(hashFromApp?: string): RouteState | null {
       const fromSavedHash = named(parseRoute(saved.hash));
       if (fromSavedHash) return fromSavedHash;
     }
-    const here = named(parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : ''));
-    if (here) return here;
     if (!saved) return null;
     return named({ view: saved.view, tab: saved.tab });
   } catch {
@@ -151,9 +155,13 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
     resolvePendingRoute(pendingHash)
   );
   useEffect(() => {
-    const onHashChange = () => setPendingRoute(resolvePendingRoute());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const follow = () => setPendingRoute(resolvePendingRoute());
+    window.addEventListener('hashchange', follow);
+    window.addEventListener('popstate', follow);
+    return () => {
+      window.removeEventListener('hashchange', follow);
+      window.removeEventListener('popstate', follow);
+    };
   }, []);
 
   const isRtl = lang === 'ar';
