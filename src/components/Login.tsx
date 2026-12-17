@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { ThemeSelector } from './ui/ThemeSelector';
 import { LiveAnnouncer, announcePolite, focusRegionById } from './ui/LiveAnnouncer';
-import { getReturnDestination, getRouteTitle } from '../lib/navigation';
+import { getReturnDestination, getRouteTitle, parseRoute } from '../lib/navigation';
 import type { RouteState } from '../lib/navigation';
 import { speak } from '../lib/tts';
 import { frOf, L, setActiveUiLanguage } from '../lib/translations';
@@ -44,11 +44,8 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
       const saved = localStorage.getItem(LOGIN_LANGUAGE_KEY);
       if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
     } catch {}
-    if (typeof navigator !== 'undefined') {
-      const device = (navigator.language || '').toLowerCase();
-      if (device.startsWith('fr')) return 'fr';
-      if (device.startsWith('en')) return 'en';
-    }
+    // Arabic is the app's default, whatever the device language says (Esraa, 17 Dec:
+    // the sign-in screen opened in English on an English browser).
     return 'ar';
   });
 
@@ -121,8 +118,18 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   // Where a deep link was sending this visitor before the app asked them to sign
   // in. Read once, on mount, from the destination the app saved for them.
   const [pendingRoute] = useState<RouteState | null>(() => {
+    // The live address wins: it is the screen the visitor actually asked for.
+    // The saved destination is only a fallback, and the bare hub route is not a
+    // screen worth naming (it used to announce "System Settings" everywhere).
+    try {
+      const here = parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : '');
+      const named = here.section || (here.view && here.view !== 'disability') || here.tab;
+      if (named) return here;
+    } catch {}
     const saved = getReturnDestination();
-    return saved ? { view: saved.view, tab: saved.tab } : null;
+    if (!saved) return null;
+    if (saved.view === 'disability' && (!saved.tab || saved.tab === 'hub')) return null;
+    return { view: saved.view, tab: saved.tab };
   });
 
   const isRtl = lang === 'ar';

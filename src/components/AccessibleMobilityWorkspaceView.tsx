@@ -615,7 +615,7 @@ export default function AccessibleMobilityWorkspaceView({
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
-        className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] pb-[24px] space-y-4"
+        className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] pb-4 space-y-4"
       >
         {activeTool === 'environment' && (
           <div className="p-4">

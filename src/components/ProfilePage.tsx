@@ -427,7 +427,7 @@ export default function ProfilePage({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'} 
-      className="rf-field-page flex-1 w-full min-h-full text-white px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="rf-field-page flex-1 w-full min-h-0 text-white px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       {/* Ambient Deep Navy Glowing Backdrops */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
@@ -435,7 +435,7 @@ export default function ProfilePage({
         <div className="absolute top-1/2 -right-32 w-[520px] h-[520px] bg-[#1769B0]/10 rounded-full blur-[140px]" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-6 pb-6">
+      <div className="max-w-7xl mx-auto space-y-6 pb-0">
 
         {/* ── TOP ACTION BAR (Exact Reference Match) ── */}
         <div className="flex flex-row items-center justify-between gap-2">

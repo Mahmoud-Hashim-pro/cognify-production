@@ -319,6 +319,19 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
       <div className="flex items-center gap-1 shrink-0">
+        {/* The drawer's only opener (Esraa, 17 Dec): the merge left the menu with no
+            button to open it, so the control was dead. This one is it. */}
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label={t('Open main menu', 'فتح القائمة الرئيسية')}
+            title={t('Main menu', 'القائمة الرئيسية')}
+            className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          >
+            <Menu className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
         {/* Back: a bare chevron, no box. Hidden on the hub (home). */}
         {currentView !== 'disability' && currentView !== 'hub' && (
           <button

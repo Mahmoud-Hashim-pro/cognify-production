@@ -1776,7 +1776,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           </div>
 
           {/* B. Main Conversation Surface Card */}
-          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-[16px] overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-[16px] pb-0 overflow-hidden">
             <div className="card flex-1 min-h-0 flex flex-col overflow-hidden relative">
 
               {/* Scroll Container */}
@@ -1789,7 +1789,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
                 <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
-                  <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
+                  <h1 className="page-title flex-1 min-w-0 truncate max-sm:text-[18px] max-sm:leading-tight">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
                                 <ToolSwitcherSlot />
@@ -2596,8 +2596,10 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                     <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
-                      {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
-                      <div className="flex items-end gap-1.5 sm:gap-2">
+                      {/* Two rows (Esraa, 17 Dec): the field takes the full width of the
+                          composer on its own line - beside four buttons it was squeezed to
+                          57px. The controls wrap under it on one 48px line. */}
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         {/* Tools button: opens the panel that holds attach, listen to the
                             last answer, teaching style, quick tools and the workspace
                             (min 44x44px target) */}
@@ -2645,7 +2647,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                             }
                           }}
                           disabled={isLoading}
-                          className="order-1 flex-1 basis-0 w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2.5 py-1.5 outline-none resize-none min-h-[40px] max-h-[112px] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
+                          className="order-1 basis-full w-full min-w-0 bg-transparent text-[#F8FAFC] placeholder-[#64748B] border-0 px-2.5 py-2.5 outline-none resize-none min-h-[48px] max-h-[112px] text-sm leading-relaxed custom-scrollbar disabled:opacity-50"
                         />
 
                         {/* Microphone Button (min 44x44px target) */}

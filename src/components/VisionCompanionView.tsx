@@ -2093,7 +2093,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto w-full space-y-3 sm:space-y-4 pb-6">
+      <div className="max-w-6xl mx-auto w-full space-y-3 sm:space-y-4 pb-0">
         {/* ── TOP ACCESSIBILITY & PREFERENCES TOOLBAR ── */}
         <div className="flex items-center justify-between gap-2 px-[16px] pt-[16px] min-h-[44px]">
           {/* The back chevron lives in the top bar only (Esraa, 17 Dec): the in-page

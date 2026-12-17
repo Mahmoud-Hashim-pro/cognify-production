@@ -31,6 +31,30 @@ const AR_MONTHS = [
   'ديسمبر',
 ];
 
+/**
+ * The user's own day, in Cairo, whatever timezone the device is set to.
+ *
+ * Esraa, 17 Dec: the home header read «الخميس ١٧ ديسمبر · New York City» on a
+ * machine sitting in another timezone. The app is hers, in Cairo: the header
+ * names the Cairo day and no city at all.
+ */
+export function cairoDay(now: Date = new Date()): Date {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    const y = get('year');
+    const m = get('month');
+    const d = get('day');
+    if (y && m && d) return new Date(y, m - 1, d, 12, 0, 0);
+  } catch {}
+  return now;
+}
+
 /** "الثلاثاء ١٥ ديسمبر" */
 export function arabicDateLabel(date: Date): string {
   return `${AR_WEEKDAYS[date.getDay()]} ${toArabicIndic(date.getDate())} ${AR_MONTHS[date.getMonth()]}`;

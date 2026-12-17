@@ -488,7 +488,7 @@ ${incomingMessageText}`;
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
-        className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] pb-[24px] space-y-4"
+        className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] pb-4 space-y-4"
       >
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}

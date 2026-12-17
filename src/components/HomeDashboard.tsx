@@ -12,6 +12,7 @@ import { FEATURE_SHORT_NAMES } from '../lib/sectionShortNames';
 import {
   toArabicIndic,
   arabicDateLabel,
+  cairoDay,
   arabicRecentLabel,
 } from '../lib/arabicNumerals';
 import {
@@ -90,7 +91,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   }, [profile.name, profile.email, isAr]);
 
   const todayLabel = useMemo(() => {
-    const today = new Date();
+    // Her day in Cairo, and no city name: a device set to another timezone was
+    // showing another city next to another day (Esraa, 17 Dec).
+    const today = cairoDay();
     if (!isAr) {
       return today.toLocaleDateString(isFrenchActive() ? 'fr-FR' : 'en-GB', {
         weekday: 'long',
@@ -98,9 +101,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         month: 'long',
       });
     }
-    const date = arabicDateLabel(today);
-    return profile.city ? `${date} · ${profile.city}` : date;
-  }, [isAr, profile.city]);
+    return arabicDateLabel(today);
+  }, [isAr]);
 
   // ── Search: every tool in every section, plus the sections themselves ──
   const searchHits = useMemo<SearchHit[]>(() => {
@@ -538,7 +540,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </button>
           </div>
         ) : (
-          <div className={`p-4 sm:p-5 text-center space-y-2 ${cardSurface}`}>
+          <div className={`p-[20px] text-center space-y-2 ${cardSurface}`}>
             <Clock className={`w-5 h-5 mx-auto ${bodyColor}`} aria-hidden="true" />
             <h3 className={`text-sm font-bold ${titleColor}`}>
               {t('No conversations yet', 'لا توجد محادثات مسجلة بعد')}
