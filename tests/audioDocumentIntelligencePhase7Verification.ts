@@ -548,7 +548,16 @@ export async function runAudioDocumentIntelligencePhase7Verification(): Promise<
     );
 
     // Semantic landmarks
-    assert(viewContent.includes('<header') && viewContent.includes('<nav') && viewContent.includes('<main'), 'Contains semantic HTML5 landmarks (header, nav, main)');
+    // Dec 15 accessibility pass: this view renders inside the app shell's
+    // <main id="main-content">, so its own <main> was a second, unnamed main
+    // landmark. The invariant is "header and nav here, and no nested main".
+    assert(
+      viewContent.includes('<header') &&
+        viewContent.includes('<nav') &&
+        viewContent.includes('role="region"') &&
+        !viewContent.includes('<main'),
+      'Contains semantic landmarks (header, nav) and no nested <main> inside the app shell'
+    );
 
     // Keyboard shortcuts
     assert(

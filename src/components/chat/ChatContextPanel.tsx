@@ -111,7 +111,7 @@ export default function ChatContextPanel({
 
   return (
     <aside 
-      aria-label="Context & Research Citations"
+      aria-label={localize(profile.language, 'Context & Research Citations', 'السياق والاستشهادات البحثية')}
       className="w-72 lg:w-80 shrink-0 h-full bg-[#0D2542] border-l border-[rgba(72,139,190,0.22)] backdrop-blur-2xl flex flex-col justify-between p-4 z-20 transition-all select-none overflow-y-auto custom-scrollbar relative"
     >
       {/* Collapsible Edge Arrow Button Pinned to Border */}
@@ -119,7 +119,7 @@ export default function ChatContextPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Collapse Context"
+          aria-label={localize(profile.language, 'Collapse Context', 'طي لوحة المصادر')}
           title={localize(profile.language, 'Collapse Context Panel', 'طي لوحة المصادر')}
           className="hidden xl:flex absolute -start-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-12 bg-[#0A203A] border border-[#16395E]/70 hover:border-[#0A96A5]/50 rounded-s-xl items-center justify-center text-slate-400 hover:text-[#0A96A5] shadow-xl transition-all active:scale-95 group cursor-pointer"
         >
@@ -146,7 +146,7 @@ export default function ChatContextPanel({
           {onClose && (
             <button
               onClick={onClose}
-              aria-label="Close Context"
+              aria-label={localize(profile.language, 'Close Context', 'إغلاق لوحة المصادر')}
               title={localize(profile.language, 'Collapse Context Panel', 'طي لوحة المصادر')}
               className="p-1.5 text-slate-400 hover:text-[#0A96A5] hover:bg-[#16395E]/30 rounded-xl transition-all"
             >

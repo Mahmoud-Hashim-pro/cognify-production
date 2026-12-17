@@ -51,7 +51,7 @@ import {
   Info,
 } from 'lucide-react';
 import { UserProfile } from '../types';
-import { localize, isArabicLocale, L } from '../lib/translations';
+import { localize, isArabicLocale, L, uiLangOf } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { toast } from './Toast';
 import HandwritingReader from './HandwritingReader';
@@ -72,6 +72,7 @@ import {
   PaymentGuidanceResult,
 } from '../lib/communicateEngine';
 import { downscaleImageFile, readImageWithPrompt, askTextWithPrompt } from '../lib/visionRead';
+import { findPlaceholderBlanks } from '../lib/userFacingText';
 import { transcribeAudioLecture, generateLectureSummary } from '../lib/audioTranscriptionEngine';
 
 export type CommunicateToolId =
@@ -92,7 +93,6 @@ export type CommunicateToolId =
 // live (no real connection exists), so the tab was removed at the user's request.
 // Its engine and screen stay in place, unreachable, so nothing that shared them breaks.
 const VALID_COMMUNICATE_TOOLS: readonly CommunicateToolId[] = ['handwriting', 'voice_notes', 'social_assistant'];
-
 
 interface AccessibleCommunicateWorkspaceViewProps {
   profile: UserProfile;
@@ -199,12 +199,15 @@ export default function AccessibleCommunicateWorkspaceView({
     if (!incomingMessageText.trim()) return;
     setReplyStatus('working');
     const toneAr = tone === 'polite' ? 'مهذبة' : tone === 'casual' ? 'ودية' : 'رسمية';
+    // The button promises a reply, so ask for a complete message the user can send.
+    // A detail the incoming message does not give is written around, not left as a
+    // [..] blank for her to fill in (Esraa, Dec 2026).
     const prompt = isAr
-      ? `اكتب مسودة رد قصير ${toneAr} بالعربية على الرسالة التالية. لا تضف وعوداً أو مواعيد أو معلومات لم ترد في الرسالة، واترك [..] مكان أي معلومة ينقصها المستخدم. اكتب نص الرد فقط.
+      ? `اكتب رد ${toneAr} كامل وجاهز للإرسال على الرسالة التالية. استخدم فقط ما ورد في الرسالة: لا تضف وعوداً أو مواعيد أو أسماء أو مبالغ أو معلومات ليست فيها. إذا كان الرد يحتاج معلومة غير موجودة في الرسالة، فصِغ الجملة بحيث تستغني عنها بدلاً من ترك فراغ. لا تكتب أي أقواس مربعة ولا علامات مكان. اكتب نص الرد فقط.
 
 الرسالة:
 ${incomingMessageText}`
-      : `Write a short ${tone} draft reply to the message below. Do not add promises, times or facts that are not in the message; put [..] where the user must fill something in. Output the reply text only.
+      : `Write a complete ${tone} reply to the message below, ready to send as it stands. Use only what the message says: do not add promises, times, names, amounts or facts that are not in it. If the reply would normally mention something the message does not give you, word the sentence so it does not need it instead of leaving a blank. Do not write square-bracket placeholders. Output the reply text only.
 
 Message:
 ${incomingMessageText}`;
@@ -363,15 +366,15 @@ ${incomingMessageText}`;
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
-        isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
+      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
+        isDarkMode ? 'text-white' : 'tool-light text-white'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Screen reader live announcements */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isSpeaking ? (isAr ? 'جاري القراءة الصوتية للإرشادات...' : L('Speaking communication guidance...')) : ''}
-        {session.sharingNoticeAr}
+        {localize(profile.language, session.sharingNoticeEn, session.sharingNoticeAr)}
       </div>
 
       {/* ── HEADER ── */}
@@ -412,7 +415,7 @@ ${incomingMessageText}`;
       <section
         role="region"
         aria-label={localize(profile.language, 'Privacy and Assistance Boundary Notice', 'تنبيه الخصوصية وحدود المساعدة')}
-        className="px-4 sm:px-6 py-2.5 bg-[#0D2542] border-b border-[#24476F] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs"
+        className="px-4 sm:px-6 py-2 bg-[#0D2542] border-b border-[#24476F] flex flex-row items-center justify-between gap-2 sm:gap-3 text-xs"
       >
         <div className="flex items-center gap-2.5 text-[#94A3B8]">
           <ShieldCheck className="w-4 h-4 text-[#4B9FE1] shrink-0" />
@@ -443,7 +446,7 @@ ${incomingMessageText}`;
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Communication Tools', 'أدوات التواصل')}
-        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 bg-[#0D2542] border-b border-[#24476F] items-stretch"
+        className="z-20 shrink-0 grid grid-cols-1 gap-2 px-3 sm:px-6 py-3 sm:py-2 items-stretch"
       >
         {tools.map((t, idx) => {
           const IconComponent = t.icon;
@@ -452,6 +455,8 @@ ${incomingMessageText}`;
             <button
               key={t.id}
               role="tab"
+              id={`tool-tab-${t.id}`}
+              aria-controls="tool-panel"
               aria-selected={isSelected}
               onClick={() => {
                 setActiveTool(t.id);
@@ -464,7 +469,7 @@ ${incomingMessageText}`;
               }`}
             >
               <span className="relative shrink-0">
-                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSelected ? 'text-[#1769AA] dark:text-[#64B5EF]' : 'text-slate-500 dark:text-[#94A3B8]'}`}>
                   <IconComponent className="w-4 h-4" aria-hidden="true" />
                 </span>
               </span>
@@ -479,7 +484,12 @@ ${incomingMessageText}`;
       )}
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6">
+      <div
+        role="tabpanel"
+        aria-labelledby={`tool-tab-${activeTool}`}
+        tabIndex={-1}
+        className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] pb-[24px] space-y-4"
+      >
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
@@ -547,7 +557,7 @@ ${incomingMessageText}`;
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 text-red-400 font-bold text-sm">
                       <Camera className="w-5 h-5 animate-pulse" />
-                      <span>{session.sharingNoticeAr}</span>
+                      <span>{localize(profile.language, session.sharingNoticeEn, session.sharingNoticeAr)}</span>
                     </div>
                     <button
                       type="button"
@@ -647,7 +657,7 @@ ${incomingMessageText}`;
                 </div>
               </div>
 
-              <HandwritingReader isAr={isAr} />
+              <HandwritingReader lang={uiLangOf(profile.language)} />
             </div>
           </div>
         )}
@@ -1052,6 +1062,15 @@ ${incomingMessageText}`;
                       aria-label={localize(profile.language, 'Draft reply, you can edit it', 'مسودة الرد، تقدر تعدلها')}
                       className="w-full p-4 rounded-xl bg-[#112C4F] border border-[#24476F] text-sm text-[#F8FAFC] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                     />
+                    {findPlaceholderBlanks(replyText).length > 0 && (
+                      <p role="status" className="p-3 rounded-xl bg-amber-950/30 border border-amber-400/70 text-amber-200 text-xs leading-relaxed">
+                        {localize(
+                          profile.language,
+                          `Still a template in ${findPlaceholderBlanks(replyText).length} place(s): ${findPlaceholderBlanks(replyText).join(' ')}. Fill those in before you send it.`,
+                          `لسه فيه ${findPlaceholderBlanks(replyText).length} مكان فاضي: ${findPlaceholderBlanks(replyText).join(' ')}. املأهم قبل ما تبعت.`
+                        )}
+                      </p>
+                    )}
                     <div className="p-3.5 rounded-xl bg-sky-950/20 border border-sky-400/70 text-sky-300 text-xs flex items-center gap-2.5">
                       <ShieldCheck className="w-4 h-4 shrink-0 text-sky-400" />
                       <span>{localize(profile.language, 'This is only a draft. Read it, edit it, then copy and send it yourself. Rafiqi never sends anything.', 'ده مجرد مسودة. اقرأها وعدلها وبعدين انسخها وابعتها انت. رفيقي مابيبعتش أي حاجة.')}</span>
@@ -1181,7 +1200,7 @@ ${incomingMessageText}`;
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* ── SAFETY & PRIVACY NOTICE MODAL ── */}
       {showPrivacyModal && (

@@ -197,29 +197,32 @@ async function benchmarkPillar1VisionCompanion() {
 
   const visionCompanionSource = fs.readFileSync(path.resolve('src/components/VisionCompanionView.tsx'), 'utf-8');
 
-  // English prompt hazard check
-  const hasEnHazardInstruction = visionCompanionSource.includes('If there are no hazards, start directly with reassuring words') || visionCompanionSource.includes('begin with a brief reassuring note');
-  const enHazardPos = visionCompanionSource.indexOf('If there are no hazards') !== -1 ? visionCompanionSource.indexOf('If there are no hazards') : visionCompanionSource.indexOf('begin with a brief reassuring note');
-  const enScenePos = visionCompanionSource.indexOf('Describe people, objects') !== -1 ? visionCompanionSource.indexOf('Describe people, objects') : visionCompanionSource.indexOf('Identify the primary objects');
-  const enHazardBeforeScene = enHazardPos < enScenePos;
-  assert(hasEnHazardInstruction, 'English prompt explicitly commands hazard evaluation first');
-  assert(enHazardBeforeScene, 'English prompt orders hazard reassurance BEFORE general scene description');
-
-  // Arabic prompt hazard check
-  const hasArHazardInstruction = visionCompanionSource.includes('ابدأ مباشرة بجملة تطمينية سلسة إذا لم تكن هناك مخاطر') || visionCompanionSource.includes('ابدأ بجملة تطمينية سلسة');
-  const arHazardPos = visionCompanionSource.indexOf('ابدأ مباشرة بجملة تطمينية') !== -1 ? visionCompanionSource.indexOf('ابدأ مباشرة بجملة تطمينية') : visionCompanionSource.indexOf('ابدأ بجملة تطمينية سلسة');
-  const arScenePos = visionCompanionSource.indexOf('ثم صف الأشخاص والأشياء') !== -1 ? visionCompanionSource.indexOf('ثم صف الأشخاص والأشياء') : visionCompanionSource.indexOf('اذكر الأجسام أو الأشخاص');
-  const arHazardBeforeScene = arHazardPos < arScenePos;
-  assert(hasArHazardInstruction, 'Arabic prompt explicitly commands hazard reassurance first in friendly colloquial Arabic');
-  assert(arHazardBeforeScene, 'Arabic prompt orders hazard reassurance BEFORE general object description');
-
-  // French prompt hazard check
-  const hasFrHazardInstruction = visionCompanionSource.includes("S'il n'y a aucun danger, commencez directement par rassurer la personne") || visionCompanionSource.includes("commencez par rassurer la personne");
-  const frHazardPos = visionCompanionSource.indexOf("S'il n'y a aucun danger") !== -1 ? visionCompanionSource.indexOf("S'il n'y a aucun danger") : visionCompanionSource.indexOf("commencez par rassurer la personne");
-  const frScenePos = visionCompanionSource.indexOf('Décrivez les personnes, objets');
-  const frHazardBeforeScene = frHazardPos < frScenePos;
-  assert(hasFrHazardInstruction, 'French prompt explicitly commands hazard reassurance first');
-  assert(frHazardBeforeScene, 'French prompt orders hazard reassurance BEFORE general object description');
+  // A vision answer must never tell the user the way is safe: the prompt has to
+  // forbid the claim and require saying when the frame does not show the ground.
+  assert(
+    visionCompanionSource.includes('never say the path, area or way ahead is safe'),
+    'English prompt forbids claiming the way is safe'
+  );
+  assert(
+    visionCompanionSource.includes('does not show the ground'),
+    'English prompt requires saying when the frame does not show the ground or path'
+  );
+  assert(
+    visionCompanionSource.includes('ممنوع تماماً تقول إن المسار'),
+    'Arabic prompt forbids claiming the way is safe'
+  );
+  assert(
+    visionCompanionSource.includes('مش بيوضح الأرض'),
+    'Arabic prompt requires saying when the frame does not show the ground'
+  );
+  assert(
+    visionCompanionSource.includes('ne dites jamais que le passage'),
+    'French prompt forbids claiming the way is safe'
+  );
+  assert(
+    !visionCompanionSource.includes('start directly with reassuring words'),
+    'No prompt asks the model to open with reassurance'
+  );
 
   // 1.4: Natural spoken reassurance ('Hazards: None' -> friendly speech)
   console.log('\n--- 1.4: Natural Spoken Reassurance ("Hazards: None" -> Friendly Speech) ---');
@@ -227,27 +230,27 @@ async function benchmarkPillar1VisionCompanion() {
   // Test English conversions
   const rawEn1 = '**Hazards:** None detected in the room.\n**Scene Description:** A laptop on a wooden desk with a white coffee mug.';
   const cleanedEn1 = cleanVisionDescription(rawEn1, 'en');
-  assert(cleanedEn1.includes('No hazards around you.'), 'Converts "**Hazards:** None detected" to friendly "No hazards around you."');
+  assert(!/no hazards/i.test(cleanedEn1), 'Drops "**Hazards:** None detected" instead of claiming no hazards');
   assert(!cleanedEn1.includes('Hazards:'), 'Strips robotic label "Hazards:"');
   assert(!cleanedEn1.includes('Scene Description:'), 'Strips robotic label "Scene Description:"');
   assert(!cleanedEn1.includes('**'), 'Strips all markdown bolding asterisks');
 
   const rawEn2 = 'Hazards: None.\nVisible Text: None.\nA clean pathway ahead.';
   const cleanedEn2 = cleanVisionDescription(rawEn2, 'en');
-  assert(cleanedEn2.startsWith('No hazards around you.'), 'Converts plain "Hazards: None" to "No hazards around you."');
+  assert(!/no hazards/i.test(cleanedEn2), 'Drops plain "Hazards: None" instead of claiming no hazards');
   assert(!cleanedEn2.includes('Visible Text: None'), 'Strips "Visible Text: None"');
 
   // Test Arabic conversions
   const rawAr1 = '**المخاطر:** لا توجد أخطار.\n**وصف المشهد:** مكتب خشبي عليه لابتوب وكوب شاي.';
   const cleanedAr1 = cleanVisionDescription(rawAr1, 'ar');
-  assert(cleanedAr1.includes('مفيش أخطار حواليك.'), 'Converts "**المخاطر:** لا توجد" to friendly Egyptian colloquial "مفيش أخطار حواليك."');
+  assert(!cleanedAr1.includes('أخطار'), 'Drops "**المخاطر:** لا توجد" instead of claiming no hazards');
   assert(!cleanedAr1.includes('المخاطر:'), 'Strips Arabic robotic header "المخاطر:"');
   assert(!cleanedAr1.includes('وصف المشهد:'), 'Strips Arabic robotic header "وصف المشهد:"');
 
   // Test French conversions
   const rawFr1 = '**Dangers:** Aucun.\n**Description de la scène:** Un livre ouvert sur la table.';
   const cleanedFr1 = cleanVisionDescription(rawFr1, 'fr');
-  assert(cleanedFr1.includes('Aucun danger autour de vous.'), 'Converts "**Dangers:** Aucun" to friendly "Aucun danger autour de vous."');
+  assert(!cleanedFr1.includes('Aucun danger'), 'Drops "**Dangers:** Aucun" instead of claiming no danger');
   assert(!cleanedFr1.includes('Dangers:'), 'Strips French robotic label "Dangers:"');
 
   // Test stripping of spoken symbol artifacts (asterisk, star, استريك, نجمة, بوليت)

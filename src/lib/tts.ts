@@ -7,6 +7,7 @@
  */
 
 import { isFrenchActive } from "./translations.js";
+import { formatNumeralSpoken } from './personalizeEngine';
 import { extractTtsSignals } from '../accessibility/accessibilitySignals.js';
 
 export type TtsSignalListener = (signal: any) => void;
@@ -47,22 +48,22 @@ export function cleanForSpeech(text: string): string {
     .replace(/\bC\+\+/gi, "C plus plus")
     .replace(/\bC#/gi, "C sharp")
     // Clean robotic boilerplate headers in English
-    .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, "No hazards around you.")
-    .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, "No hazards around you.")
+    .replace(/\*\*Hazards:\*\*\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, "")
+    .replace(/Hazards:\s*(None detected[^\n.]*|None[^\n.]*)[.]?/gi, "")
     .replace(/\*\*Visible Text:\*\*\s*(None[^\n.]*|N\/A[^\n.]*)[.]?/gi, "")
     .replace(/Visible Text:\s*(None[^\n.]*|N\/A[^\n.]*)[.]?/gi, "")
     .replace(/\*\*(Scene Description|Description):\*\*/gi, "")
     .replace(/(Scene Description|Description):/gi, "")
     // Clean robotic boilerplate headers in Arabic
-    .replace(/\*\*المخاطر:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "مفيش أخطار حواليك.")
-    .replace(/المخاطر:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "مفيش أخطار حواليك.")
+    .replace(/\*\*المخاطر:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "")
+    .replace(/المخاطر:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "")
     .replace(/\*\*النصوص( المكتوبة)?:\*\*\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "")
     .replace(/النصوص( المكتوبة)?:\s*(لا توجد[^\n.]*|لا يوجد[^\n.]*)[.]?/gi, "")
     .replace(/\*\*(وصف المشهد|الوصف):\*\*/gi, "")
     .replace(/(وصف المشهد|الوصف):/gi, "")
     // Clean robotic boilerplate headers in French
-    .replace(/\*\*Dangers?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, "Aucun danger autour de vous.")
-    .replace(/Dangers?:\s*(Aucun[^\n.]*)[.]?/gi, "Aucun danger autour de vous.")
+    .replace(/\*\*Dangers?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, "")
+    .replace(/Dangers?:\s*(Aucun[^\n.]*)[.]?/gi, "")
     .replace(/\*\*Textes?( visibles?)?:\*\*\s*(Aucun[^\n.]*)[.]?/gi, "")
     .replace(/Textes?( visibles?)?:\s*(Aucun[^\n.]*)[.]?/gi, "")
     .replace(/\*\*(Description de la scène|Description):\*\*/gi, "")
@@ -242,12 +243,40 @@ export interface VoicePreferences {
   rate?: number;
   pitch?: number;
   voiceName?: string;
+  /** The speech dialect chosen in settings (ar-SA, ar-EG, en-US, fr-FR). */
+  lang?: string;
+  /** Pronounce the Arabic tashkeel marks instead of dropping them. */
+  tashkeel?: boolean;
+  /** How digits are spoken (Arabic words, separate digits, or as written). */
+  numeralPronunciation?: 'individual_digits' | 'full_number' | 'arabic_words';
 }
 
 let voicePreferences: VoicePreferences = {};
 
 export function setVoicePreferences(prefs: VoicePreferences): void {
   voicePreferences = { ...voicePreferences, ...prefs };
+}
+
+const ARABIC_DIACRITICS = /[\u064B-\u0652\u0670\u0640]/g;
+
+/**
+ * The tashkeel and numeral choices from التخصيص والإعدادات shape what is spoken:
+ * without tashkeel the marks are dropped, and digits are spoken the way the
+ * person asked for instead of always as written.
+ */
+function applyArabicSpeechPreferences(text: string): string {
+  let out = text;
+  if (voicePreferences.tashkeel !== true) {
+    out = out.replace(ARABIC_DIACRITICS, '');
+  }
+  const style = voicePreferences.numeralPronunciation;
+  if (style === 'arabic_words' || style === 'individual_digits') {
+    out = out.replace(/[0-9\u0660-\u0669]+/g, (match) => {
+      const western = match.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
+      return formatNumeralSpoken(western, style, 'Arabic');
+    });
+  }
+  return out;
 }
 
 export function getVoicePreferences(): VoicePreferences {
@@ -307,7 +336,7 @@ export function buildUtterance(
     // Egyptian voice first for all Arabic: it sounds closer to everyday speech than the Saudi one.
     const defaultLang = "ar-EG";
     void isEgyptian;
-    utterance.text = prepareArabicForSpeech(clean);
+    utterance.text = applyArabicSpeechPreferences(prepareArabicForSpeech(clean));
     utterance.lang = defaultLang;
     const voice = pickVoice(defaultLang) || pickVoice("ar-SA") || pickVoice("ar-EG") || pickVoice("ar");
     if (voice) {
@@ -334,6 +363,19 @@ export function buildUtterance(
   }
   if (typeof voicePreferences.pitch === 'number' && isFinite(voicePreferences.pitch)) {
     utterance.pitch = voicePreferences.pitch;
+  }
+  // The dialect chosen in settings re-targets the voice only when it matches the
+  // language actually being spoken, so an Arabic preference never mangles an
+  // English sentence.
+  const preferredLang = voicePreferences.lang;
+  if (typeof preferredLang === 'string' && /^[a-z]{2}-[A-Z]{2}$/.test(preferredLang)) {
+    const wantsArabic = preferredLang.startsWith('ar');
+    const speakingArabic = /[\u0600-\u06FF]/.test(clean);
+    if (wantsArabic === speakingArabic) {
+      utterance.lang = preferredLang;
+      const dialectVoice = pickVoice(preferredLang);
+      if (dialectVoice) applyVoice(utterance, dialectVoice);
+    }
   }
 
   return utterance;

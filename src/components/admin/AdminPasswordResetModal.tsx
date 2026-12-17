@@ -1,4 +1,5 @@
 import { UserProfile } from "../../types";
+import { frOf, isFrenchActive } from '../../lib/translations';
 import { Key, X, Crown, User as UserIcon, Lock, Loader2 } from "lucide-react";
 import { isSuperAdminUser } from "../../lib/roles";
 
@@ -23,7 +24,7 @@ export default function AdminPasswordResetModal({
   onSendReset,
   isArabic = false,
 }: AdminPasswordResetModalProps) {
-  const t = (en: string, ar: string) => (isArabic ? ar : en);
+  const t = (en: string, ar: string, fr?: string) => (isArabic ? ar : isFrenchActive() ? (fr || frOf(en)) : en);
   return (
     <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
       <div

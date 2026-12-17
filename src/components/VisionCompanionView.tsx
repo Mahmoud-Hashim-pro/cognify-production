@@ -59,6 +59,14 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db, cleanDataForFirestore } from '../lib/firebase';
 import { UserProfile, VisionMemory, SpatialObjectRecord } from '../types';
 import { localize, isArabicLocale, frOf } from '../lib/translations';
+import {
+  stripInventedDistances,
+  formatObservationTime,
+  deriveAnswerConfidence,
+  confidenceSentence,
+  splitFirstSentence,
+  type AnswerConfidence,
+} from '../lib/visionDistanceGuard';
 import { generateAdaptiveResponse } from '../services/gemini';
 import { WordTracker, type WordRange } from '../lib/wordHighlight';
 import { speak, cancelSpeech, unlockSpeechSynthesis, TTS_FAILURE_EVENT } from '../lib/tts';
@@ -286,9 +294,9 @@ export const VISUAL_TOOLS: VisualToolConfig[] = [
     waitingEn: 'Scanning room landmarks and detecting personal objects...',
     waitingAr: 'جاري البحث عن الأشياء ومعالم المكان...',
     waitingFr: 'Recherche des objets et repères spatiaux...',
-    demoSampleEn: 'Item located: Your key ring is at 2 o\'clock, approximately 40 centimeters away on the table next to the laptop. The space ahead is clear.',
-    demoSampleAr: 'تم العثور على الغرض: ميدالية مفاتيحك موجودة عند اتجاه الساعة 2 على بعد حوالي 40 سم على الطاولة بجوار اللابتوب، والمسار أمام يدك سالك.',
-    demoSampleFr: 'Objet localisé : votre trousseau de clés se trouve à deux heures, à environ quarante centimètres sur la table à côté de l\'ordinateur.',
+    demoSampleEn: 'Item located: Your key ring is at 2 o\'clock on the table next to the laptop, close to you. The space ahead is clear.',
+    demoSampleAr: 'تم العثور على الغرض: ميدالية مفاتيحك عند اتجاه الساعة 2 على الطاولة بجوار اللابتوب، قريبة منك، والمسار أمام يدك سالك.',
+    demoSampleFr: 'Objet localisé : votre trousseau de clés se trouve à deux heures, près de vous sur la table à côté de l\'ordinateur.',
   },
   {
     id: 'face',
@@ -316,9 +324,9 @@ export const VISUAL_TOOLS: VisualToolConfig[] = [
     waitingEn: 'Detecting people and matching recognized faces...',
     waitingAr: 'جاري التعرف على الشخص والوجوه الظاهرة...',
     waitingFr: 'Détection des personnes et visages...',
-    demoSampleEn: 'A person is standing directly in front of you at about two meters distance, smiling and greeting you, wearing a dark green jacket.',
-    demoSampleAr: 'يقف شخص أمامك مباشرة على مسافة مترين تقريباً، يبتسم ويرحب بك، ويرتدي سترة بلون زيتي داكن.',
-    demoSampleFr: 'Une personne se tient directement devant vous à environ deux mètres, souriante et portant une veste vert foncé.',
+    demoSampleEn: 'A person is standing directly in front of you, close to you, smiling and greeting you, wearing a dark green jacket.',
+    demoSampleAr: 'يقف شخص أمامك مباشرة، قريب منك، يبتسم ويرحب بك، ويرتدي سترة بلون زيتي داكن.',
+    demoSampleFr: 'Une personne se tient directement devant vous, près de vous, souriante et portant une veste vert foncé.',
   },
   {
     id: 'product',
@@ -364,7 +372,6 @@ type Status = 'idle' | 'starting-camera' | 'ready' | 'analyzing' | 'camera-denie
 
 const isArabicLang = (lang?: string) => isArabicLocale(lang);
 
-const COMPANION_LANG_STORAGE_KEY = 'rafiqi_vision_companion_lang';
 
 export { cleanVisionDescription } from '../lib/visionCleaner';
 import { cleanVisionDescription } from '../lib/visionCleaner';
@@ -477,6 +484,8 @@ export default function VisionCompanionView({
   });
 
   const [status, setStatus] = useState<Status>('starting-camera');
+  // 1 read the frame, 2 the assistant reads it, 3 the answer is ready. Shown while it waits.
+
   const [lastDescription, setLastDescription] = useState<string>(() => {
     try {
       const raw = sessionStorage.getItem('rafiqi_vision_last_observation');
@@ -488,7 +497,16 @@ export default function VisionCompanionView({
     return '';
   });
   const [lastSnapshot, setLastSnapshot] = useState<string | null>(null);
+  // Seen or guessed, in words, on every answer. A restored observation is a guess.
+  const [answerConfidence, setAnswerConfidence] = useState<AnswerConfidence | null>(() => {
+    try {
+      return sessionStorage.getItem('rafiqi_vision_last_observation') ? 'guessed' : null;
+    } catch {}
+    return null;
+  });
+  const [analysisStep, setAnalysisStep] = useState<number>(0);
   const [announce, setAnnounce] = useState('');
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [isSavingPerson, setIsSavingPerson] = useState(false);
   const [labelInput, setLabelInput] = useState('');
@@ -509,19 +527,38 @@ export default function VisionCompanionView({
 
   // Supported languages: Arabic, English, French (Declared early for child callbacks)
   const [pageReaderOpen, setPageReaderOpen] = useState(false);
-  const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem(COMPANION_LANG_STORAGE_KEY);
-      if (saved === 'ar' || saved === 'en' || saved === 'fr') return saved;
-    }
-    if (isArabicLang(profile?.language)) return 'ar';
-    if (profile?.language === 'French' || (profile?.language as unknown as string) === 'fr') return 'fr';
-    return 'ar';
-  });
+  // The section speaks the app's own language. One source, the profile, with Arabic as
+  // the default. It used to read a separate storage key first and fall back to French, so a
+  // non-Arabic browser rendered this section in French while the rest of the app stayed Arabic.
+  const appLanguage: 'ar' | 'en' | 'fr' =
+    profile?.language === 'French' || (profile?.language as unknown as string) === 'fr'
+      ? 'fr'
+      : profile?.language === 'English' || (profile?.language as unknown as string) === 'en'
+        ? 'en'
+        : 'ar';
+  const [companionLang, setCompanionLang] = useState<'ar' | 'en' | 'fr'>(appLanguage);
+  useEffect(() => {
+    setCompanionLang(appLanguage);
+  }, [appLanguage]);
 
   const isAr = companionLang === 'ar';
 
   // The assistant speaks with the phone's own voice only. When that gives no sound, say so on screen.
+  // The answer is announced and focused when it arrives, so a screen-reader user does not
+  // have to hunt for a result that landed in a region below the camera.
+  useEffect(() => {
+    if (!lastDescription) return;
+    setAnnounce(
+      `${confidenceSentence(answerConfidence ?? 'guessed', companionLang)} ${stripInventedDistances(lastDescription, companionLang)}`
+    );
+    const node = resultHeadingRef.current;
+    if (node) {
+      try {
+        node.focus({ preventScroll: false });
+      } catch {}
+    }
+  }, [lastDescription, companionLang, answerConfidence]);
+
   const [voiceFailure, setVoiceFailure] = useState<string | null>(null);
   useEffect(() => {
     const onFail = (e: Event) => {
@@ -573,10 +610,10 @@ export default function VisionCompanionView({
     return 'beginner';
   });
 
-  const [detailLevel, setDetailLevel] = useState<'concise' | 'standard' | 'detailed'>(() => {
+  const [detailLevel, setDetailLevel] = useState<'standard' | 'detailed'>(() => {
     if (typeof window !== 'undefined') {
       const saved = window.localStorage.getItem('rafiqi_vision_detail_level');
-      if (saved === 'concise' || saved === 'standard' || saved === 'detailed') return saved;
+      if (saved === 'standard' || saved === 'detailed') return saved;
     }
     return 'standard';
   });
@@ -944,7 +981,16 @@ export default function VisionCompanionView({
     if (tool) {
       const toolName = companionLang === 'ar' ? tool.titleAr : companionLang === 'fr' ? tool.titleFr : L(tool.titleEn);
       const msg = companionLang === 'ar' ? `تم تفعيل أداة: ${toolName}` : `Activated ${toolName}`;
-      setAnnounce(msg);
+      // Clear first: setting the same sentence again is silence, and switching back
+      // and forth between two tools used to announce only the first switch.
+      setAnnounce('');
+      window.setTimeout(() => setAnnounce(msg), 60);
+      // Move focus into the panel that just changed, the way a route change moves
+      // focus to the new page.
+      window.setTimeout(() => {
+        const panel = document.getElementById('vision-tool-panel');
+        if (panel) panel.focus({ preventScroll: true });
+      }, 80);
     }
 
     if (!streamRef.current || !streamRef.current.active || status === 'idle') {
@@ -1163,10 +1209,9 @@ export default function VisionCompanionView({
   };
 
   const handleSelectLang = (lang: 'ar' | 'en' | 'fr') => {
+    // An in-session choice only: the app language stays the one source, so a reload
+    // follows the app again instead of a second, hidden preference.
     setCompanionLang(lang);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(COMPANION_LANG_STORAGE_KEY, lang);
-    }
     const msg = lang === 'ar' ? 'تم ضبط اللغة على العربية.' : lang === 'fr' ? 'Langue définie sur le français.' : 'Language set to English.';
     setAnnounce(msg);
   };
@@ -1181,13 +1226,36 @@ export default function VisionCompanionView({
     speak(msg, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: newRate });
   };
 
-  const handleDetailLevelChange = (newLevel: 'concise' | 'standard' | 'detailed') => {
+  /** A bad capture is recovered by taking a new photo, not by re-reading the same one. */
+  const retakePhoto = useCallback(() => {
+    setLastDescription('');
+    setLastSnapshot(null);
+    setObservationTimestamp(null);
+    setObservationType(null);
+    try {
+      sessionStorage.removeItem('rafiqi_vision_last_observation');
+    } catch {}
+    const msg = companionLang === 'ar'
+      ? 'الكاميرا اتفتحت تاني. وجّهها على اللي عايز تعرفه.'
+      : L('Camera reopened. Point it at what you want described.');
+    setAnnounce(msg);
+    void startCamera();
+  }, [companionLang, startCamera]);
+
+  const cancelAnalysis = useCallback(() => {
+    activeAbortControllerRef.current?.abort();
+    setStatus('ready');
+    setAnalysisStep(0);
+    setAnnounce(companionLang === 'ar' ? 'اتلغى. مفيش حاجة اتقالت.' : L('Cancelled. Nothing was spoken.'));
+  }, [companionLang]);
+
+  const handleDetailLevelChange = (newLevel: 'standard' | 'detailed') => {
     setDetailLevel(newLevel);
     if (typeof window !== 'undefined') {
       window.localStorage.setItem('rafiqi_vision_detail_level', newLevel);
     }
     const msg = companionLang === 'ar'
-      ? (newLevel === 'concise' ? 'تم ضبط الوصف على الموجز.' : newLevel === 'detailed' ? 'تم ضبط الوصف على المفصل.' : 'تم ضبط الوصف على القياسي.')
+      ? (newLevel === 'detailed' ? 'تم ضبط الوصف على المفصل.' : 'تم ضبط الوصف على القياسي.')
       : `Detail level set to ${newLevel}.`;
     setAnnounce(msg);
   };
@@ -1284,7 +1352,7 @@ export default function VisionCompanionView({
       setFollowUpHistory((prev) => [...prev, { role: 'assistant', text: cleaned, timestamp: Date.now() }]);
       setAnnounce(cleaned);
       const voiceLang = companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English';
-      speak(cleaned, voiceLang, { rate: speechRate, onStart: () => setIsSpeaking(true), onEnd: () => setIsSpeaking(false) });
+      speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, { rate: speechRate, onStart: () => setIsSpeaking(true), onEnd: () => setIsSpeaking(false) });
     } catch (err) {
       const errMsg = companionLang === 'ar' ? 'تعذر الإجابة على السؤال حالياً، يرجى المحاولة ثانية.' : L('Could not answer follow-up question right now.');
       setFollowUpHistory((prev) => [...prev, { role: 'assistant', text: errMsg, timestamp: Date.now() }]);
@@ -1491,6 +1559,7 @@ export default function VisionCompanionView({
       return;
     }
     lastCaptureAttemptRef.current = now;
+    setAnalysisStep(1);
 
     const targetLang = choiceLang || companionLang;
     setCompanionLang(targetLang);
@@ -1626,17 +1695,17 @@ Deliver 2 clear, conversational sentences without markdown asterisks (**).`;
       if (targetLang === 'ar') {
         prompt = `${langMandate}أنت رفيق ذكي متخصص في الذاكرة المكانية والبحث عن الأشياء والمقتنيات الشخصية لشخص كفيف عبر الكاميرا.
 ابحث في الصورة بدقة عن الأغراض الأساسية (مفاتيح، محفظة، هاتف، كوب، نظارة، حقيبة، قلم، شاحن):
-1. الأشياء المكتشفة وموقعها: سمّ كل غرض ومكانه التوجيهي الدقيق بنظام عقارب الساعة والمسافة التقريبية (مثلاً: المفاتيح عند الساعة 2 على بعد 40 سم على الطاولة).
+1. الأشياء المكتشفة وموقعها: سمّ كل غرض ومكانه التوجيهي بنظام عقارب الساعة بس. ممنوع تماماً أي مسافة رقمية (سنتيمتر أو متر أو سم) لأن الصورة الواحدة ما تقدرش تقيس المسافة؛ قول «قريب منك» أو «بعيد عنك» (مثلاً: المفاتيح عند الساعة 2 على الطاولة، قريبة منك).
 2. العوائق: نبه لأي عائق أمام حركة اليد.
 تحدث بلغة عربية عامية واضحة ومباشرة بدون نجوم ماركداون (**).`;
       } else if (targetLang === 'fr') {
         prompt = `${langMandate}Vous êtes un assistant expert en localisation spatiale d'objets pour une personne aveugle ou malvoyante.
-1. Objets et repères : Identifiez les objets personnels clés (clés, portefeuille, téléphone, tasse, lunettes) avec leur position relative en heures d'horloge et distance (ex. : clés à 2 heures, à 40 cm sur la table).
+1. Objets et repères : Identifiez les objets personnels clés (clés, portefeuille, téléphone, tasse, lunettes) avec leur position relative en heures d'horloge uniquement. Jamais de distance chiffrée : une seule photo ne peut pas la mesurer, dites « près de vous » ou « loin de vous » (ex. : clés à 2 heures sur la table, près de vous).
 2. Dégagement : Précisez si l'accès est libre sans astérisques markdown (**).`;
       } else {
         prompt = `${langMandate}You are an expert spatial object finder speaking aloud to a blind or low-vision user through their camera.
 Locate personal items (keys, wallet, phone, mug, glasses, bag):
-1. Detected Items & Position: Name each item with clock-face direction and approximate distance (e.g., keys at 2 o'clock, 40 cm away on the desk).
+1. Detected Items & Position: Name each item with clock-face direction only. Never state a measured distance: a single photo cannot measure it, so say "close to you" or "far from you" (e.g., keys at 2 o'clock on the desk, close to you).
 2. Clearance: Note any obstacles before reaching.
 Deliver 2 crisp sentences without markdown asterisks (**).`;
       }
@@ -1644,18 +1713,18 @@ Deliver 2 crisp sentences without markdown asterisks (**).`;
       if (targetLang === 'ar') {
         prompt = `${langMandate}أنت رفيق ذكي متخصص في التعرف على الأشخاص والوجوه لمساعدة شخص كفيف عبر الكاميرا.
 افحص ما إذا كان هناك شخص أمام الكاميرا:
-1. وجود الأشخاص وموقعهم: هل يوجد شخص أمامك مباشرة، على اليمين، أو على اليسار، وعلى بعد كم تقريباً.
+1. وجود الأشخاص وموقعهم: هل يوجد شخص أمامك مباشرة، على اليمين، أو على اليسار. ممنوع تقدير المسافة بالسنتيمتر أو المتر؛ قول «قريب» أو «بعيد» بس.
 2. المظهر والتعبير: تعبير الوجه (مبتسم، يتحدث)، والملابس البارزة للمساعدة على تمييزه.
 3. لا تحاول أبدًا تعرّف مين الشخص ولا تخمّن اسمه أو هويته. لو المستخدم سأل "مين ده؟" قول: "مقدرش أعرف الناس، بس أقدر أوصفلك مكانهم وتعبيرهم".
 4. تحدث بلغة عربية ودودة وسلسة بدون نجوم ماركداون (**).`;
       } else if (targetLang === 'fr') {
         prompt = `${langMandate}Vous êtes un assistant expert en reconnaissance faciale et présence humaine pour une personne aveugle ou malvoyante.
-1. Présence et distance : Indiquez la présence de personnes, leur position (en face, à droite, à gauche) et la distance approximative.
+1. Présence : Indiquez la présence de personnes et leur position (en face, à droite, à gauche). Jamais de distance chiffrée, dites « proche » ou « loin ».
 2. Expression et tenue : Notez l'expression (souriant, attentif) et la couleur principale des vêtements.
 3. N'identifiez jamais la personne : si on vous demande qui c'est, répondez : "Je ne peux pas identifier les personnes, mais je peux décrire leur position et leur expression." Sans astérisques markdown (**).`;
       } else {
         prompt = `${langMandate}You are an expert person and face recognition assistant speaking aloud to a blind or low-vision user through their camera.
-1. Person Presence & Distance: Note if someone is standing directly ahead, left, or right, and approximate distance.
+1. Person Presence: Note if someone is standing directly ahead, left, or right. Never give a measured distance, say "close" or "far".
 2. Expression & Appearance: Note facial expression (smiling, speaking) and clothing color cues.
 3. Never identify who the person is: if asked, say "I can't recognize people, but I can describe where they are and their expression."
 Deliver 2 warm, natural sentences without markdown asterisks (**).`;
@@ -1717,31 +1786,27 @@ If no clear text is visible, say "No clear text detected, try moving closer". Do
       if (targetLang === 'ar') {
         prompt = `${langMandate}أنت رفيق ومساعد بصري ذكي يتحدث بصوته لشخص كفيف أو ضعيف البصر عبر الكاميرا.
 انظر بدقة متناهية إلى ما يظهر أمام الكاميرا الآن، وقدم وصفاً مكانياً دقيقاً ومفيداً عملياً بالترتيب التالي:
-1. الأمان والمخاطر: ابدأ مباشرة بجملة تطمينية سلسة إذا لم تكن هناك مخاطر ("المسار مفتوح وآمن أمامك").
+1. الوصف فقط: صف اللي ظاهر فعلاً في الصورة. ممنوع تماماً تقول إن المسار أو الطريق أو المكان آمن، أو إن مفيش مخاطر أو عوائق حواليك. لو فيه عائق واضح في الإطار اذكره في مكانه، ولو الإطار مش بيوضح الأرض أو الطريق أو اللي حواليك قول كده بصراحة.
 2. العناصر الأساسية: ثم صف الأشخاص والأشياء البارزة ومواقعها النسبية.
 3. قراءة النصوص واللافتات: اقرأ أي نصوص أو عناوين ظاهرة بدقة.
 4. الإيجاز والوضوح: تحدث بلغة عربية عامية سهلة وطبيعية وودودة، بدون أي نجوم ماركداون (**) أو شرطات أو عناوين روبوتية لكي يُنطق الشرح صوتياً بسلاسة.`;
       } else if (targetLang === 'fr') {
         prompt = `${langMandate}Vous êtes un assistant visuel expert parlant à voix haute pour une personne aveugle ou malvoyante via sa caméra.
-1. Sécurité et dangers : S'il n'y a aucun danger, commencez directement par rassurer la personne ("Aucun danger devant vous").
+1. Décrivez uniquement ce qui est visible : ne dites jamais que le passage, la zone ou la voie est sûre, dégagée ou sans danger. Si un danger est clairement visible sur l'image, nommez-le et situez-le. Si l'image ne montre pas le sol, le passage ou les alentours, dites-le clairement.
 2. Objets et agencement : Décrivez les personnes, objets clés et leurs positions relatives.
 3. Texte visible : Lisez fidèlement les panneaux, étiquettes ou textes visibles.
 4. Concision et ton : Fournissez 2 à 3 phrases claires, naturelles et fluides, sans astérisques markdown (**) ni titres robotiques pour une synthèse vocale limpide.`;
       } else {
         prompt = `${langMandate}You are an expert visual companion speaking aloud to a blind or low-vision user through their camera.
 Examine what is visible in front of the camera right now with utmost precision:
-1. Safety & Hazards: If there are no hazards, start directly with reassuring words ("Area in front of you is clear").
+1. Describe only what is visible: never say the path, area or way ahead is safe, clear or free of hazards. If a hazard is clearly visible in the frame, name it and where it is. If the frame does not show the ground, the path or the surroundings, say so plainly.
 2. Main Objects & Layout: Describe people, objects, and their relative positions.
 3. Visible Text: Read any signs, labels, or visible text word-for-word.
 4. Brevity & Tone: Deliver 2-3 crisp, natural, conversational sentences without markdown asterisks (**) or robotic headings so speech is smooth.`;
       }
     }
 
-    if (detailLevel === 'concise') {
-      prompt += targetLang === 'ar'
-        ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة تركز على السلامة وخلو المسار.'
-        : L('\nDetail level: Summarize in 1 concise sentence focusing on safety and clear pathway.');
-    } else if (detailLevel === 'detailed') {
+    if (detailLevel === 'detailed') {
       prompt += targetLang === 'ar'
         ? '\nمستوى التفصيل: قدم وصفاً دقيقاً في 3 إلى 4 جمل تشمل توزيع المكان والألوان والإضاءة والمواقع النسبية بالساعة.'
         : L('\nDetail level: Provide a thorough 3-4 sentence description detailing space, colors, lighting, and relative clock positions.');
@@ -1749,12 +1814,13 @@ Examine what is visible in front of the camera right now with utmost precision:
 
     if (effectiveTool === 'object' && targetItemQuery.trim()) {
       prompt += targetLang === 'ar'
-        ? `\nالمستخدم يبحث بشكل خاص عن الغرض التالي: "${targetItemQuery.trim()}". هل تراه في الصورة؟ حدد مكانه بدقة بنظام الساعة والمسافة، وإن لم تره قل ذلك واقترح توجيه الكاميرا.`
-        : `\nThe user is specifically searching for: "${targetItemQuery.trim()}". State if visible with clock-face direction and distance. If not visible, explicitly state so.`;
+        ? `\nالمستخدم يبحث بشكل خاص عن الغرض التالي: "${targetItemQuery.trim()}". هل تراه في الصورة؟ حدد مكانه بنظام الساعة بس وممنوع أي مسافة رقمية، وإن لم تره قل ذلك واقترح توجيه الكاميرا.`
+        : `\nThe user is specifically searching for: "${targetItemQuery.trim()}". State if visible with clock-face direction only, with no measured distance. If not visible, explicitly state so.`;
     }
 
     try {
       const cleanData = frame.replace(/^data:[^;]+;base64,/, '');
+      setAnalysisStep(2);
       const result = await generateAdaptiveResponse(
         prompt,
         {
@@ -1773,15 +1839,19 @@ Examine what is visible in front of the camera right now with utmost precision:
 
       if (result.startsWith('⚠️')) {
         setStatus('ready');
+        setAnalysisStep(3);
+        setAnswerConfidence('guessed');
         setLastDescription(result);
         setAnnounce(result);
         const spoken = cleanVisionDescription(result, targetLang).replace(/[*_`~⚠️]/g, '').trim();
-        speak(spoken, targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English', { rate: speechRate });
+        speak(stripInventedDistances(spoken, companionLang), targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English', { rate: speechRate });
         return;
       }
 
       const cleaned = cleanVisionDescription(result, targetLang);
       previousDescriptionRef.current = lastDescription;
+      setAnswerConfidence(deriveAnswerConfidence(cleaned, Boolean(forcedFrame)));
+      setAnalysisStep(3);
       setLastDescription(cleaned);
       setStatus('ready');
       setAnnounce(cleaned);
@@ -1840,7 +1910,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
       // Read aloud automatically
       const voiceLang = targetLang === 'ar' ? 'Arabic' : targetLang === 'fr' ? 'French' : 'English';
-      speak(cleaned, voiceLang, {
+      speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, {
         rate: speechRate,
         onStart: () => setIsSpeaking(true),
         onEnd: () => setIsSpeaking(false),
@@ -1911,7 +1981,7 @@ Examine what is visible in front of the camera right now with utmost precision:
     // here: back-to-back cancel()+speak() is what goes silent on Android.
     wordTrackerRef.current = new WordTracker(lastDescription);
     setSpokenWord(null);
-    speak(cleaned, voiceLang, {
+    speak(`${confidenceSentence(deriveAnswerConfidence(cleaned), companionLang)} ${stripInventedDistances(cleaned, companionLang)}`, voiceLang, {
       rate: speechRate,
       onStart: () => setIsSpeaking(true),
       onEnd: () => { setIsSpeaking(false); setSpokenWord(null); },
@@ -1987,10 +2057,13 @@ Examine what is visible in front of the camera right now with utmost precision:
     }
   };
 
+  const sanitizedAnswer = stripInventedDistances(lastDescription, companionLang);
+  const [firstAnswerSentence, restOfAnswer] = splitFirstSentence(sanitizedAnswer);
+
   return (
     <div
       ref={containerRef}
-      className={`vision-ref flex-1 flex flex-col h-full w-full bg-[#0A2342] text-[#F5F8FF] overflow-y-auto custom-scrollbar px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] select-none transition-colors ${
+      className={`rf-field-page vision-ref flex-1 flex flex-col h-full w-full text-white overflow-y-auto custom-scrollbar px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] select-none transition-colors ${
         isFullscreen ? 'fixed inset-0 z-[99999] p-4 bg-[#0A2342]' : ''
       }`}
       dir={isAppRtl ? 'rtl' : 'ltr'}
@@ -2114,17 +2187,8 @@ Examine what is visible in front of the camera right now with utmost precision:
             >
               <button
                 type="button"
-                onClick={() => handleDetailLevelChange('concise')}
-                className={`px-2 py-1 rounded-xl font-bold transition-all ${
-                  detailLevel === 'concise' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
-                }`}
-                title={t('Concise descriptions', 'أوصاف موجزة')}
-              >
-                {t('Concise', 'موجز')}
-              </button>
-              <button
-                type="button"
                 onClick={() => handleDetailLevelChange('standard')}
+                aria-pressed={detailLevel === 'standard'}
                 className={`px-2 py-1 rounded-xl font-bold transition-all ${
                   detailLevel === 'standard' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
@@ -2135,6 +2199,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 onClick={() => handleDetailLevelChange('detailed')}
+                aria-pressed={detailLevel === 'detailed'}
                 className={`px-2 py-1 rounded-xl font-bold transition-all ${
                   detailLevel === 'detailed' ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                 }`}
@@ -2160,6 +2225,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={rate}
                   type="button"
                   onClick={() => handleSpeechRateChange(rate)}
+                  aria-pressed={speechRate === rate}
+                  aria-label={`${rate}x`}
                   className={`px-1.5 py-1 rounded-xl font-bold transition-all ${
                     speechRate === rate ? 'bg-[#0878BD] text-white' : 'text-[#B9CDE3] hover:text-white'
                   }`}
@@ -2185,6 +2252,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={lang}
                   type="button"
                   onClick={() => handleSelectLang(lang)}
+                  aria-pressed={companionLang === lang}
+                  aria-label={lang === 'ar' ? t('Arabic', 'العربية') : lang === 'fr' ? t('French', 'الفرنسية') : t('English', 'الإنجليزية')}
                   className={`px-2 py-1 rounded-xl font-bold uppercase transition-all ${
                     companionLang === lang ? 'bg-[#1769AA] text-white' : 'text-[#B9CDE3] hover:text-white'
                   }`}
@@ -2283,7 +2352,7 @@ Examine what is visible in front of the camera right now with utmost precision:
           <div
             role="tablist"
             aria-label={t('Visual Tools', 'أدوات الرؤية')}
-            className="grid grid-cols-7 gap-2 sm:gap-2"
+            className="flex items-stretch gap-2 overflow-x-auto custom-scrollbar pb-1 snap-x"
           >
             {VISUAL_TOOLS.map((tool) => {
               const isSelected = activeTool === tool.id;
@@ -2298,7 +2367,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSwitchTool(tool.id)}
-                  className={`min-h-[56px] min-w-0 p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
                     isSelected
                       ? 'bg-[#1769AA] border-[#1769AA] text-[#F5F8FF] shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
                       : 'bg-[#112C4F] border-[#24476F] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#112C4F]'
@@ -2323,52 +2392,52 @@ Examine what is visible in front of the camera right now with utmost precision:
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
-        <section
-          aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
-          className="p-4 card space-y-3 text-start"
-        >
-          <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
-          <div className="grid grid-cols-2 gap-3">
             {([
-              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة'), close: t('Close handwriting reader', 'إغلاق قارئ الخط اليدوي') },
-              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء'), close: t('Close label reader', 'إغلاق قارئ الملصقات') },
-              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)'), close: t('Close live text reading', 'إغلاق القراءة المباشرة') },
-              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
-            ] as const).map(({ key, Icon, label, close }) => {
+              { key: 'hand' as const, Icon: FileText, label: t('Handwriting or prescription', 'خط يدوي أو روشتة') },
+              { key: 'label' as const, Icon: ShoppingBag, label: t('Food or medicine label', 'ملصق أكل أو دواء') },
+              { key: 'live' as const, Icon: Eye, label: t('Live text (camera)', 'نص مباشر (كاميرا)') },
+              { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج') },
+            ] as const).map(({ key, Icon, label }) => {
               const open = openQuickReader === key;
-              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
               return (
-              <button
-                key={key}
-                type="button"
-                aria-expanded={open}
-                aria-label={open ? close : label}
-                onClick={toggle}
-                className={`p-3.5 rounded-3xl border-2 shadow-sm text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
-                  open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
-                }`}
-              >
-                <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <span className="text-xs font-bold leading-normal">{open ? close : label}</span>
-              </button>
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={open}
+                  aria-label={label}
+                  onClick={() => setOpenQuickReader((v) => (v === key ? null : key))}
+                  className={`shrink-0 w-[92px] min-h-[56px] p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 snap-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+                    open
+                      ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-lg shadow-[#1769AA]/20 ring-1 ring-[#1769AA]'
+                      : 'bg-[#112C4F] border-[#24476F] text-[#B9CDE3] hover:text-white hover:border-[#1769AA]/60 hover:bg-[#112C4F]'
+                  }`}
+                >
+                  <span className={`w-7 h-7 rounded-xl flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#112C4F] text-[#1769AA]'}`}>
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] sm:text-xs font-bold leading-tight line-clamp-2 break-words">{label}</span>
+                </button>
               );
             })}
           </div>
-          {openQuickReader === 'hand' && <HandwritingReader isAr={companionLang === 'ar'} />}
-          {openQuickReader === 'label' && <LabelReader isAr={companionLang === 'ar'} />}
+        </section>
+
+        {/* ── The opened quick reader shows below the one rail ── */}
+        <section
+          id="vision-tool-panel"
+          tabIndex={-1}
+          aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
+          className="space-y-3 text-start"
+        >
+          {openQuickReader === 'hand' && <HandwritingReader lang={companionLang} />}
+          {openQuickReader === 'label' && <LabelReader lang={companionLang} />}
           {openQuickReader === 'live' && (
             <LiveTextCamera
-              isAr={companionLang === 'ar'}
+              lang={companionLang}
               ensureConsent={(go) => (hasMediaConsent(profile) ? go() : setMediaConsentAction(() => go))}
             />
           )}
-          {openQuickReader === 'barcode' && <BarcodeReader isAr={companionLang === 'ar'} />}
+          {openQuickReader === 'barcode' && <BarcodeReader lang={companionLang} />}
         </section>
 
         {/* ── 1.75 TARGET OBJECT FINDER QUERY BAR (When Object Finder tool is active) ── */}
@@ -2543,7 +2612,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── 2. CAMERA PREVIEW VIEW FINDER ── */}
         <section
           aria-label={t('Camera Viewfinder', 'شاشة الكاميرا')}
-          className="relative card overflow-hidden min-h-[300px] md:min-h-[300px] lg:min-h-[320px] flex items-center justify-center group"
+          className="relative rounded-3xl bg-[#112C4F] border border-[#24476F] overflow-hidden shadow-2xl min-h-[44vh] md:min-h-[48vh] lg:min-h-[52vh] flex items-center justify-center group"
         >
           {/* Active Tool Badge at Viewfinder Corner */}
           {(() => {
@@ -2719,12 +2788,12 @@ Examine what is visible in front of the camera right now with utmost precision:
                       <CameraOff className="w-7 h-7" />
                     </div>
                     <p className="text-[#F5F8FF] font-bold text-sm sm:text-base">
-                      {t('No camera detected on this device', 'لم يتم العثور على كاميرا في هذا الجهاز')}
+                      {t('No camera found on this device', 'مفيش كاميرا على الجهاز ده')}
                     </p>
                     <p className="text-xs text-[#B9CDE3] leading-relaxed max-w-xs">
                       {t(
-                        'Connect a webcam or use the image upload option below to analyze photos from your files.',
-                        'يرجى توصيل كاميرا خارجية أو استخدام خيار رفع صورة من ملفات جهازك.'
+                        'Next step: tap Upload image and pick a photo from your files. You can also connect a webcam and try again.',
+                        'الخطوة اللي بعدها: اضغط «ارفع صورة» واختار صورة من ملفاتك. أو وصّل كاميرا خارجية وجرّب تاني.'
                       )}
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -2930,11 +2999,20 @@ Examine what is visible in front of the camera right now with utmost precision:
 
           {/* Analyzing Overlay Spinner */}
           {status === 'analyzing' && (
-            <div className="absolute inset-0 bg-[#0A2342]/85 backdrop-blur-xs flex flex-col items-center justify-center z-30 space-y-3 p-4">
-              <Loader2 className="w-12 h-12 text-[#1769AA] animate-spin" />
-              <p className="text-[#F5F8FF] font-bold text-sm sm:text-base animate-pulse">
-                {announce || t('Analyzing scene in front of you...', 'بحلل اللي قدامك في الكاميرا...')}
+            <div className="absolute inset-0 bg-[#0A2342]/90 backdrop-blur-xs flex flex-col items-center justify-center z-30 gap-3 p-4">
+              <Loader2 className="w-10 h-10 text-[#1769AA] animate-spin" aria-hidden="true" />
+              <p role="status" aria-live="polite" className="text-[#F5F8FF] font-bold text-base sm:text-lg text-center">
+                {`${t('Reading the photo', 'بقرأ الصورة')} (${analysisStep || 1} ${t('of', 'من')} 3)`}
               </p>
+              {announce && <p className="text-[#B9CDE3] text-xs text-center max-w-xs">{announce}</p>}
+              <button
+                type="button"
+                onClick={cancelAnalysis}
+                className="min-h-[48px] px-5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#F5F8FF] font-bold text-sm flex items-center gap-2 cursor-pointer hover:border-[#1769AA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+                <span>{t('Cancel', 'إلغاء')}</span>
+              </button>
             </div>
           )}
         </section>
@@ -3143,10 +3221,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
             {observationTimestamp && (
               <span className="text-xs text-[#B9CDE3]/70 font-medium">
-                {new Date(observationTimestamp).toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {formatObservationTime(observationTimestamp, isAr ? 'ar-EG' : 'en-US')}
               </span>
             )}
           </div>
@@ -3170,7 +3245,7 @@ Examine what is visible in front of the camera right now with utmost precision:
 
                 {/* Description text */}
                 <div className="flex-1 min-w-0 space-y-1.5">
-                  <h3 className="text-base sm:text-lg font-bold text-[#F5F8FF]">
+                  <h3 ref={resultHeadingRef} tabIndex={-1} className="text-base sm:text-lg font-bold text-[#F5F8FF] outline-none">
                     {(() => {
                       const activeToolConfig = VISUAL_TOOLS.find((t) => t.id === activeTool) || VISUAL_TOOLS[0];
                       return companionLang === 'ar'
@@ -3180,9 +3255,26 @@ Examine what is visible in front of the camera right now with utmost precision:
                         : activeToolConfig.titleEn;
                     })()}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
-                    {renderWithSpokenWord(lastDescription, spokenWord)}
+                  <span
+                    data-testid="answer-confidence"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                      answerConfidence === 'guessed'
+                        ? 'bg-amber-400/15 border-amber-300/60 text-amber-800 dark:text-amber-200'
+                        : 'bg-emerald-400/15 border-emerald-300/60 text-emerald-800 dark:text-emerald-200'
+                    }`}
+                  >
+                    {answerConfidence === 'guessed'
+                      ? t('Guessed: not from a clear photo', 'تقريبي: تخمين مش من صورة واضحة')
+                      : t('Seen: from the photo I just read', 'متأكد: من صورة قريتها دلوقتي')}
+                  </span>
+                  <p className="text-[26px] leading-snug font-bold text-[#F5F8FF] select-text">
+                    {renderWithSpokenWord(firstAnswerSentence, spokenWord)}
                   </p>
+                  {restOfAnswer && (
+                    <p className="text-xs sm:text-sm text-[#B9CDE3] leading-relaxed font-normal select-text">
+                      {restOfAnswer}
+                    </p>
+                  )}
                 </div>
 
                 {/* Primary result action controls */}
@@ -3190,13 +3282,12 @@ Examine what is visible in front of the camera right now with utmost precision:
                   {lastSnapshot && (
                     <button
                       type="button"
-                      onClick={() => describeScene(companionLang, lastSnapshot)}
-                      disabled={status === 'analyzing'}
-                      aria-label={t('Retry analysis on this image', 'إعادة فحص هذه اللقطة')}
+                      onClick={retakePhoto}
+                      aria-label={t('Take another photo with the camera', 'صوّر تاني بالكاميرا')}
                       className="px-4 py-2.5 rounded-full bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#1769AA] hover:text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>{t('Retry Analysis', 'إعادة الفحص')}</span>
+                      <span>{t('Not accurate? Take another photo', 'مش دقيق؟ صوّر تاني')}</span>
                     </button>
                   )}
 
@@ -3218,7 +3309,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                         <Play className="w-3.5 h-3.5 fill-current" />
                       )}
                     </div>
-                    <span>{isSpeaking ? t('Stop Voice', 'إيقاف الصوت') : t('Listen to Description', 'استمع للوصف')}</span>
+                    <span>{isSpeaking ? t('Stop Voice', 'إيقاف الصوت') : t('Listen again', 'اسمع تاني')}</span>
                   </button>
 
                   <button
@@ -3295,8 +3386,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       )}
                     </button>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#112C4F] border border-[#24476F] text-xs sm:text-sm text-[#F5F8FF] font-mono leading-relaxed select-text whitespace-pre-wrap">
-                    {renderWithSpokenWord(lastDescription, spokenWord)}
+                  <div className="p-3 rounded-xl bg-[#112C4F]/80 border border-[#24476F]/50 text-xs sm:text-sm text-[#F5F8FF] font-mono leading-relaxed select-text whitespace-pre-wrap">
+                    {renderWithSpokenWord(stripInventedDistances(lastDescription, companionLang), spokenWord)}
                   </div>
                 </div>
               )}
@@ -3993,7 +4084,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       const res = querySpatialMemory(profile.uid, spatialQueryInput, companionLang === 'ar' ? 'ar' : 'en');
                       setSpatialQueryResult(res.message);
                       if (res.message)
-                        speak(res.message, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
+                        speak(stripInventedDistances(res.message, companionLang), companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
                     }
                   }}
                 />
@@ -4004,7 +4095,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                       const res = querySpatialMemory(profile.uid, spatialQueryInput, companionLang === 'ar' ? 'ar' : 'en');
                       setSpatialQueryResult(res.message);
                       if (res.message)
-                        speak(res.message, companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
+                        speak(stripInventedDistances(res.message, companionLang), companionLang === 'ar' ? 'Arabic' : companionLang === 'fr' ? 'French' : 'English', { rate: speechRate });
                     }
                   }}
                   className="px-4 py-2 rounded-xl bg-[#1769AA] text-white font-bold text-xs hover:bg-[#0878BD] hover:text-white transition-all cursor-pointer"
@@ -4035,8 +4126,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                       >
                         <span className="text-[#F5F8FF] font-medium">{rec.objectName}</span>
                         <span className="text-xs text-[#B9CDE3]/60 text-end">
-                          {rec.relativePosition?.distance ? `${rec.relativePosition.distance}` : (rec.room || 'Detected')}
-                          <span className="block text-xs text-[#B9CDE3]/45">
+                          {rec.room || t('Remembered place', 'مكان محفوظ')}
+                          <span className="block text-[10px] text-[#B9CDE3]/45">
                             {t('Last seen:', 'آخر رصد:')} {formatTimeElapsed(rec.lastSeenTimestamp, companionLang === 'ar' ? 'ar' : companionLang === 'fr' ? 'fr' : 'en')}
                           </span>
                         </span>

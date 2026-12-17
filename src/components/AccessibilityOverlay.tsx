@@ -3,7 +3,7 @@ import { prepareArabicForSpeech } from "../lib/tts";
 import { createPortal } from "react-dom";
 import { AccessibilityMode, UserProfile } from "../types";
 import { toast } from "./Toast";
-import { localize } from "../lib/translations";
+import { L, localize } from "../lib/translations";
 import {
   Mic,
   MicOff,
@@ -56,7 +56,6 @@ export default function AccessibilityOverlay({
   aiResponse = "",
   onTranscription,
   isListening = false,
-  onToggleListening,
 }: AccessibilityOverlayProps) {
   const [isVisionActive, setIsVisionActive] = useState(false);
   const [isVisionAnalyzing, setIsVisionAnalyzing] = useState(false);
@@ -362,7 +361,7 @@ export default function AccessibilityOverlay({
       setVisionStatus("Camera not supported");
       toast.error(
         "Camera isn't available on this browser/connection. A modern browser over HTTPS is required.",
-        "Camera unavailable",
+        localize(profile.language, "Camera unavailable", "الكاميرا غير متاحة"),
       );
       return;
     }
@@ -423,7 +422,7 @@ export default function AccessibilityOverlay({
       else if (name === "NotFoundError" || name === "DevicesNotFoundError") msg = "No camera was found on this device.";
       else if (name === "NotReadableError" || name === "TrackStartError") msg = "The camera is in use by another app. Close it and try again.";
       else if (err?.message === "model-timeout") msg = "The sign recognizer took too long to load — check the internet connection and try again.";
-      if (err?.message !== "no-video-el") { setVisionStatus("Camera Error"); toast.error(msg, "Camera"); }
+      if (err?.message !== "no-video-el") { setVisionStatus("Camera Error"); toast.error(msg, localize(profile.language, "Camera", "الكاميرا")); }
       // Full teardown so nothing leaks (camera light off, WASM freed).
       try { cameraRef.current?.stop(); } catch { /* ignore */ }
       cameraRef.current = null;
@@ -707,8 +706,8 @@ export default function AccessibilityOverlay({
     return (
       <button
         onClick={() => toggleControlsHidden(false)}
-        title="Show accessibility controls"
-        aria-label="Show accessibility controls"
+        title={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
+        aria-label={localize(profile.language, "Show accessibility controls", "إظهار أدوات الإتاحة")}
         className="fixed bottom-3 start-3 md:bottom-20 md:start-24 z-50 w-12 h-12 rounded-full bg-white/95 dark:bg-[#112C4F]/90 text-[#1769AA] dark:text-[#4B9FE1] shadow-md border border-[#CBD5E1] dark:border-[#24476F] backdrop-blur-md flex items-center justify-center hover:bg-[#EAF1FA] dark:hover:bg-[#24476F] active:scale-95 pointer-events-auto transition-all"
       >
         <Eye className="w-5 h-5" />
@@ -734,8 +733,8 @@ export default function AccessibilityOverlay({
       {/* Hide all accessibility controls */}
       <button
         onClick={() => toggleControlsHidden(true)}
-        title="Hide accessibility controls"
-        aria-label="Hide accessibility controls"
+        title={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
+        aria-label={localize(profile.language, "Hide accessibility controls", "إخفاء أدوات الإتاحة")}
         className="self-start pointer-events-auto w-9 h-9 rounded-full bg-[#112C4F]/90 backdrop-blur border border-[#24476F] text-slate-300 shadow flex items-center justify-center hover:text-white active:scale-95"
       >
         <EyeOff className="w-4 h-4" />
@@ -767,13 +766,13 @@ export default function AccessibilityOverlay({
                   }`}
                   title={
                     autoSpeak
-                      ? "Auto-Speak AI Response (ON)"
-                      : "Auto-Speak AI Response (OFF)"
+                      ? localize(profile.language, "Auto-speak AI replies (on)", "النطق التلقائي لردود المساعد (مفعّل)")
+                      : localize(profile.language, "Auto-speak AI replies (off)", "النطق التلقائي لردود المساعد (متوقف)")
                   }
                   aria-label={
                     autoSpeak
-                      ? "Auto-Speak AI Response (ON)"
-                      : "Auto-Speak AI Response (OFF)"
+                      ? localize(profile.language, "Auto-speak AI replies (on)", "النطق التلقائي لردود المساعد (مفعّل)")
+                      : localize(profile.language, "Auto-speak AI replies (off)", "النطق التلقائي لردود المساعد (متوقف)")
                   }
                 >
                   {autoSpeak ? (
@@ -792,29 +791,10 @@ export default function AccessibilityOverlay({
                     setIsSpeaking(false);
                   }}
                   className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 bg-danger-soft border-danger/20 text-danger hover:bg-danger-soft"
-                  title="Stop AI Voice"
-                  aria-label="Stop AI Voice"
+                  title={L('Stop AI Voice')}
+                  aria-label={L('Stop AI Voice')}
                 >
                   <VolumeX className="w-6 h-6" />
-                </button>
-              )}
-              {onToggleListening && (
-                <button
-                  onClick={onToggleListening}
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 border-2 ${
-                    isListening
-                      ? "bg-rose-500 border-rose-400 text-white animate-pulse"
-                      : "bg-[#112C4F] border-[#24476F] text-white hover:bg-[#17355C]"
-                  }`}
-                  aria-pressed={isListening}
-                  title={isListening ? "Stop listening" : "Start listening"}
-                  aria-label={isListening ? "Stop listening" : "Start listening"}
-                >
-                  {isListening ? (
-                    <MicOff className="w-6 h-6" />
-                  ) : (
-                    <Mic className="w-6 h-6" />
-                  )}
                 </button>
               )}
             </div>

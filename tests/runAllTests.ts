@@ -911,11 +911,11 @@ async function run() {
     // AI persona incorporates configured user language
     const profileSpanish = { level: 'Advanced', language: 'Spanish', accessibilityMode: 'None' };
     const personaSpanish = buildPersona(profileSpanish as any);
-    assert(personaSpanish.includes('Configured Language: Spanish'), 'Persona includes Configured Language for Spanish');
+    assert(personaSpanish.includes('Interface Language: Spanish'), 'Persona includes Configured Language for Spanish');
 
     const profileFrench = { level: 'Advanced', language: 'French', accessibilityMode: 'None' };
     const personaFrench = buildPersona(profileFrench as any);
-    assert(personaFrench.includes('Configured Language: French'), 'Persona includes Configured Language for French');
+    assert(personaFrench.includes('Interface Language: French'), 'Persona includes Configured Language for French');
   }
 
   // 15. Super Admin Database Hub & Security Inspect Tracker
@@ -1030,7 +1030,7 @@ async function run() {
     assert(!cleanedEnglish.includes('Hazards:'), 'Strips robotic Hazards: header');
     assert(!cleanedEnglish.includes('Visible Text:'), 'Strips robotic Visible Text: header');
     assert(!cleanedEnglish.includes('Scene Description:'), 'Strips robotic Scene Description: header');
-    assert(cleanedEnglish.startsWith('No hazards around you.'), 'Replaces Hazards: None with natural reassuring sentence');
+    assert(!/no hazards/i.test(cleanedEnglish), 'Drops Hazards: None instead of claiming the area is free of hazards');
     assert(cleanedEnglish.includes('A man in a blue polo shirt'), 'Preserves actual scene description');
 
     const rawArabic = '**المخاطر:** لا توجد أخطار واضحة في محيطك. **النصوص المكتوبة:** لا توجد. **وصف المشهد:** - شخص جالس يرتدي قميصاً أزرق.';
@@ -1039,7 +1039,7 @@ async function run() {
     assert(!cleanedArabic.includes('المخاطر:'), 'Strips Arabic المخاطر: header');
     assert(!cleanedArabic.includes('النصوص'), 'Strips Arabic النصوص header');
     assert(!cleanedArabic.includes('وصف المشهد'), 'Strips Arabic وصف المشهد header');
-    assert(cleanedArabic.startsWith('مفيش أخطار حواليك.'), 'Replaces Arabic hazards none with friendly Egyptian greeting');
+    assert(!cleanedArabic.includes('أخطار'), 'Drops the Arabic no-hazards line instead of claiming safety');
     assert(cleanedArabic.includes('شخص جالس'), 'Preserves actual Arabic content');
 
     const symbolArtifacts = 'Notice * this word and asterisk symbol نجمة and استريك';
@@ -1854,7 +1854,7 @@ Keep practicing closures with higher-order functions!
     assert(isImageGenerationRequest('yes naruto uzumaki just give me an image of it'), 'Request detection matches user Naruto prompt');
     assert(extractImageSubject('yes naruto uzumaki just give me an image of it').includes('naruto uzumaki'), 'Subject extraction captures Naruto Uzumaki');
     const res = ensureImageInResponse('yes naruto uzumaki just give me an image of it', 'Okay, Mahmoud! Here is an image of Naruto Uzumaki for you:', []);
-    assert(res.text.includes('![naruto uzumaki]('), 'Markdown image injected into promised output');
+    assert(!res.text.includes('http'), 'No image URL is injected into the answer text');
     assert(res.attachment !== undefined && res.attachment.type === 'image/jpeg', 'Image attachment generated cleanly');
   }
 

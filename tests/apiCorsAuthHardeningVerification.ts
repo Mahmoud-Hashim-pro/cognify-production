@@ -21,6 +21,7 @@ import generateAdaptiveResponseHandler from '../api/gemini/generateAdaptiveRespo
 import generateAdaptiveResponseStreamHandler from '../api/gemini/generateAdaptiveResponseStream.js';
 import emergencyDispatchHandler from '../api/emergency/dispatch.js';
 import deleteUserHandler from '../api/admin/deleteUser.js';
+import pageReaderHandler from '../api/_lib/proxy/page.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -960,6 +961,51 @@ export async function runApiCorsAuthHardeningVerification(): Promise<{ passed: n
 
     // 8. Security Invariant: Ensure all Firestore calls pass Authorization headers
     assert(deleteUserCode.includes("'Authorization': `Bearer ${bearerToken}`"), 'api/admin/deleteUser.ts attaches Authorization header to Firestore REST calls');
+  }
+
+  // --------------------------------------------------------------------------
+  // Group 9: Web page reader answers every request (api/_lib/proxy/page.ts)
+  // --------------------------------------------------------------------------
+  console.log('\nGroup 9: Web page reader answers every request (api/_lib/proxy/page.ts)');
+  {
+    const makeRes = () => {
+      let code = 0;
+      let body: any = null;
+      const res = {
+        setHeader: () => {},
+        status: (c: number) => {
+          code = c;
+          return {
+            json: (b: any) => { body = b; return b; },
+            end: () => {},
+          };
+        },
+        json: (b: any) => { body = b; return b; },
+      };
+      return { res, getCode: () => code, getBody: () => body };
+    };
+
+    // applyCorsHeaders returns TRUE when a request may proceed. Calling it the
+    // other way round made the handler return before writing any response, so
+    // the serverless function never answered and the reader gave up after the
+    // platform's 60s timeout. Every path below must write a response.
+    const noAuth = makeRes();
+    await pageReaderHandler(
+      { method: 'POST', headers: {}, body: { url: 'https://example.com' }, query: { action: 'page' } },
+      noAuth.res,
+    );
+    assert(noAuth.getCode() === 401, 'page reader answers an unauthenticated request with 401 instead of returning with no response');
+
+    const badOrigin = makeRes();
+    await pageReaderHandler(
+      { method: 'POST', headers: { origin: 'https://attacker.example' }, body: { url: 'https://example.com' }, query: { action: 'page' } },
+      badOrigin.res,
+    );
+    assert(badOrigin.getCode() === 403, 'page reader rejects a foreign origin with 403');
+
+    const preflight = makeRes();
+    await pageReaderHandler({ method: 'OPTIONS', headers: {}, query: { action: 'page' } }, preflight.res);
+    assert(preflight.getCode() === 204, 'page reader answers a preflight request with 204');
   }
 
   console.log(`\n====================================================================`);

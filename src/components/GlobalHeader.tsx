@@ -34,6 +34,8 @@ export interface GlobalHeaderProps {
   isDarkMode: boolean;
   toggleTheme: () => void;
   setProfile: (p: UserProfile) => void;
+  /** Saves the chosen UI language on the account, so it survives a reload. */
+  onLanguageChange?: (lang: string) => void;
   onLogout?: () => void;
 }
 
@@ -49,11 +51,18 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   isDarkMode,
   toggleTheme,
   setProfile,
+  onLanguageChange,
   onLogout,
 }) => {
   const isAr = isArabicLocale(profile.language);
   const isFr = profile.language === 'French';
   const t = (en: string, ar: string) => (isAr ? ar : L(en));
+
+  // The home page owns its own search field, and its six section cards ARE the
+  // section index (Esraa, Dec 2026). While home is open the header drops its
+  // breadcrumb, its sections menu and its search box, so the six sections and
+  // the search field are not announced twice on one screen.
+  const isHome = currentView === 'disability' && !currentSection && (activeTab === 'hub' || !activeTab);
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSectionsOpen, setIsSectionsOpen] = useState(false);
@@ -102,9 +111,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         searchInputRef.current?.focus();
       }
     };
+    if (isHome) return;
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [isHome]);
 
   // Close the results dropdown on outside click / escape
   useEffect(() => {
@@ -159,7 +169,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       const secDef = getProductSection(currentSection);
       if (secDef) {
         return {
-          sectionTitle: isAr ? `${secDef.numericOrder}. ${secDef.titleAr}` : `${secDef.numericOrder}. ${secDef.titleEn}`,
+          sectionTitle: isAr ? `${secDef.numericOrder}. ${secDef.titleAr}` : `${secDef.numericOrder}. ${L(secDef.titleEn)}`,
           subTab: null,
         };
       }
@@ -274,8 +284,16 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     return pair ? t(pair[0], pair[1]) : mode;
   })();
 
+  // Removed (Esraa, Dec 2026): the header bell and its panel. It carried two notices
+  // derived from this same profile (passport active, onboarding unfinished) that the
+  // page already tells her, and it opened over half the screen to do it. Nothing else
+  // fed that list: it was computed inline from profile state, with no store behind it.
+  // The unfinished-onboarding nudge now has no home; the setup flow itself is unchanged.
+
   const handleLanguageChange = (newLang: string) => {
-    setProfile({ ...profile, language: newLang as any });
+    // Through the app when it can save the choice; local state alone was lost on reload.
+    if (onLanguageChange) onLanguageChange(newLang);
+    else setProfile({ ...profile, language: newLang as any });
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -293,10 +311,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   return (
     <header 
       aria-label={t('Global Application Header', 'شريط العنوان والتحكم الرئيسي')}
-      className={`sticky top-0 ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-[56px] md:flex-nowrap md:py-0' : 'h-[56px]'} w-full shrink-0 border-b bg-gradient-to-b from-[#0E2745] to-[#0A2342] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
+      className={`rf-chrome rf-chrome-glass sticky top-0 ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-[56px] md:flex-nowrap md:py-0' : 'h-[56px]'} w-full shrink-0 border-b ${
         isDarkMode 
           ? 'bg-[#0E2745]/95 border-[#1E2E44] text-slate-100' 
-          : 'bg-white/95 border-slate-200 text-slate-900'
+          : 'bg-white/95 border-[#D6E1EC] text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
       } backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-1 sm:gap-3 z-30 transition-colors select-none`}
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
@@ -337,7 +355,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         {/* Separator */}
         <div className="hidden sm:block h-5 w-[1px] bg-slate-200 dark:bg-[#1E2E44] shrink-0" aria-hidden="true" />
 
-        {/* Dynamic Breadcrumbs */}
+        {/* Dynamic Breadcrumbs — not on the home page: it would repeat the section
+            name the cards already carry. */}
+        {!isHome && (
         <nav aria-label={t('Breadcrumbs', 'مسار الصفحة')} className="max-sm:hidden flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0 overflow-hidden">
           <button
             type="button"
@@ -364,9 +384,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             </>
           )}
         </nav>
+        )}
       </div>
 
-      {/* ── SECTIONS MENU (desktop): the six sections in one place ── */}
+      {/* ── SECTIONS MENU (desktop): the six sections in one place.
+             Not on the home page, where the cards are the only index. ── */}
+      {!isHome && (
       <div className="hidden lg:block relative shrink-0" ref={sectionsRef}>
         <button
           type="button"
@@ -411,8 +434,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           </div>
         )}
       </div>
+      )}
 
-      {/* ── CENTER ZONE: SEARCH INPUT ── */}
+      {/* ── CENTER ZONE: SEARCH INPUT — hidden on home, which has its own ── */}
+      {!isHome && (
       <div
         className={`${
           mobileSearchOpen
@@ -488,11 +513,29 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           )}
         </form>
       </div>
+      )}
 
       {/* ── RIGHT ZONE: LANGUAGE, THEME, NOTIFICATIONS & PROFILE MENU ── */}
-      <div className="flex items-center gap-1 shrink-0">
-        {/* Removed (Esraa, Dec 2026): the header search button was taken out of the DOM.
-            The search field is still on the home dashboard. */}
+      <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
+        {/* Phone: search icon opens the search box (the home page has its own field) */}
+        {!isHome && (
+        <button
+          type="button"
+          onClick={() => {
+            const next = !mobileSearchOpen;
+            setMobileSearchOpen(next);
+            if (next) setTimeout(() => searchInputRef.current?.focus(), 50);
+          }}
+          data-testid="header-search-toggle"
+          aria-expanded={mobileSearchOpen}
+          aria-label={t('Search tools', 'ابحث عن أداة')}
+          className={`md:hidden min-h-[44px] min-w-[44px] rounded-full border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            isDarkMode ? 'border-[#24476F] text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-800 hover:bg-slate-100'
+          }`}
+        >
+          <Search className="w-5 h-5" aria-hidden="true" />
+        </button>
+        )}
 
         {/* Removed (Esraa, Dec 2026): the header eye was a fifth door to the vision camera and
             collided with the floating accessibility-panel eye. The camera stays reachable from the
@@ -502,16 +545,17 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         <div
           role="group"
           aria-label={t('Language Selector', 'اختيار اللغة')}
-          className="hidden sm:flex items-center gap-0.5 p-0.5 bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] rounded-full"
+          className="hidden sm:flex items-center gap-0.5 p-0.5 bg-transparent rounded-full"
         >
           <button
             type="button"
             onClick={() => handleLanguageChange('Arabic')}
             aria-pressed={isAr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="ar"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isAr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-white/80 hover:text-white'
             }`}
           >
             عربي
@@ -520,10 +564,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={() => handleLanguageChange('English')}
             aria-pressed={!isAr && !isFr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="en"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               !isAr && !isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-white/80 hover:text-white'
             }`}
           >
             EN
@@ -532,10 +577,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={() => handleLanguageChange('French')}
             aria-pressed={isFr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="fr"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-white/80 hover:text-white'
             }`}
           >
             FR
@@ -561,20 +607,6 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             : <Sun className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
         </button>
 
-        {/* Removed (Esraa, Dec 2026): the notifications bell and its panel were taken out of the DOM. */}
-
-        {/* Mobile Hamburger Button (Only on < lg screens) */}
-        {onMenuClick && (
-          <button
-            type="button"
-            onClick={onMenuClick}
-            aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
-            className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
-          >
-            <Menu className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-          </button>
-        )}
-
         {/* User Profile Menu Dropdown */}
         <div className="relative" ref={profileMenuRef}>
           <button
@@ -583,18 +615,18 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-expanded={isProfileMenuOpen}
             aria-haspopup="true"
             aria-label={t('Open user profile menu', 'فتح قائمة المستخدم')}
-            className={`flex items-center gap-2 p-0 min-h-[48px] min-w-[48px] justify-center rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all`}
+            /* The control is box-less; its glass comes from the chrome, so the ink
+               has to come from the theme too: dark on the light glass, light on
+               the dark one. The ring follows the same rule, or it disappears. */
+            className="rf-account-control flex items-center gap-2 p-1.5 min-h-[48px] rounded-xl bg-transparent border-0 text-[#0B1220] dark:text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] dark:focus-visible:ring-white/70 hover:bg-white/10 transition-all" 
           >
-            {profile.photoURL ? (
-              <img src={profile.photoURL} alt="" className="w-7 h-7 rounded-xl object-cover shrink-0" />
-            ) : (
-              /* No frame around the initial (Esraa, Dec 2026): the letter sits straight on the header. */
-              <span className="w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-br from-[#1769AA] to-[#7FB2E8] shrink-0 shadow-[0_0_0_1px_rgba(23,105,170,0.25)]">
-                <span className="w-full h-full rounded-full bg-[#0E2745] flex items-center justify-center text-xs font-bold text-white">
-                  {userInitial}
-                </span>
-              </span>
-            )}
+            <div className="w-7 h-7 rounded-xl bg-transparent text-[#0B1220] dark:text-white text-xs font-bold flex items-center justify-center shrink-0">
+              {profile.photoURL ? (
+                <img src={profile.photoURL} alt="" className="w-full h-full object-cover rounded-xl" />
+              ) : (
+                userInitial
+              )}
+            </div>
             <span className="text-xs font-bold hidden sm:inline max-w-[100px] truncate text-slate-800 dark:text-slate-200">
               {profile.name || profile.email?.split('@')[0] || 'User'}
             </span>
@@ -609,13 +641,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 isDarkMode ? 'bg-[#112C4F] border-[#24476F] text-white' : 'bg-white border-slate-200 text-slate-900'
               } shadow-xl p-2 z-50 text-start space-y-1 animate-in fade-in duration-150`}
             >
-              {/* User info chip: only what her account really has */}
+              {/* User info chip: only what her account really has. The access-mode pill
+                  is gone (Esraa, Dec 15): she asked for that label under her name to be
+                  deleted, not reworded, and it was the same label in another place. */}
               <div className="p-2.5 pb-2 border-b border-slate-200 dark:border-[#24476F] mb-1">
                 {profile.name && <p className="text-xs font-black truncate">{profile.name}</p>}
                 {profile.email && <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{profile.email}</p>}
-                <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-[#1769AA]/15 text-[#1769AA] dark:text-[#4B9FE1]">
-                  {accessModeLabel}
-                </span>
               </div>
 
               {/* Language (phone: the header switcher is hidden) */}
@@ -628,7 +659,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                       type="button"
                       onClick={() => { handleLanguageChange(code); setIsProfileMenuOpen(false); }}
                       aria-pressed={active}
-                      className={`flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer ${active ? 'bg-[#1769AA] text-white' : 'text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#24476F]'}`}
+                      lang={code === 'Arabic' ? 'ar' : code === 'French' ? 'fr' : 'en'}
+                      className={`flex-1 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${active ? 'bg-[#1769AA] text-white' : 'text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#24476F]'}`}
                     >
                       {label}
                     </button>

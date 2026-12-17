@@ -336,7 +336,7 @@ trailer << /Root 1 0 R >>
     // 3.3 Persona and prompt injection defense accessibility
     const persona = buildPersona({ uid: 'student-qa', language: 'Arabic', accessibilityMode: 'Visual' }, '', undefined, 'test');
     assert(persona.includes('USER IS BLIND'), 'Configures blind user practical description rules');
-    assert(persona.includes('Say FIRST if anything looks like a hazard'), 'Prioritizes hazards for visually impaired students');
+    assert(persona.includes('NEVER say or imply that a way, path or area is safe'), 'Forbids claiming the way is safe for visually impaired students');
   }
 
   // =========================================================================

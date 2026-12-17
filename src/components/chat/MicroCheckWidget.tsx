@@ -6,6 +6,7 @@
  * student state, and triggers prerequisite diagnosis upon incorrect answers.
  */
 import { L } from '../../lib/translations';
+import { conceptBadgeText } from '../../lib/userFacingText';
 
 import React, { useState, useMemo } from 'react';
 import { CheckCircle2, XCircle, AlertCircle, ArrowRight, ArrowLeft, Sparkles, Brain } from 'lucide-react';
@@ -85,10 +86,7 @@ export default function MicroCheckWidget({
     }
   };
 
-  const currentConcept = data.conceptId ? getConcept(data.conceptId) : null;
-  const conceptDisplayName = currentConcept
-    ? (isAr ? currentConcept.nameAr : isFr ? currentConcept.nameEn : L(currentConcept.nameEn))
-    : data.conceptId.replace(/_/g, ' ');
+  const badgeText = conceptBadgeText(data.conceptId, isAr, isFr);
 
   return (
     <div
@@ -106,9 +104,9 @@ export default function MicroCheckWidget({
             {isAr ? 'فحص سريع للفهم (1-Click Check)' : isFr ? 'Vérification Rapide (1-Clic)' : 'Quick Comprehension Check (1-Click)'}
           </span>
         </div>
-        {conceptDisplayName && (
+        {badgeText && (
           <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-[#0D2542]/40 border border-[#0A96A5]/30 text-[#0A96A5]">
-            {conceptDisplayName}
+            {badgeText}
           </span>
         )}
       </div>

@@ -185,6 +185,10 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
       ) : (
         subjects.map((s) => {
           const pct = attendancePct(s);
+          // attendancePct() answers 100 when nothing has been held yet. Printing
+          // "100%" on a brand new subject reads as a perfect record the student
+          // does not have, so a subject with no sessions says so instead.
+          const hasSessions = s.attended + s.absent > 0;
           const remaining = absencesRemaining(s);
           const deprived = isDeprived(s);
           return (
@@ -206,17 +210,21 @@ export const AttendanceTrackerPanel: React.FC<AttendanceTrackerPanelProps> = ({
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-2.5 rounded-full bg-stone-700/40 overflow-hidden">
                   <div
-                    className={`h-full transition-all ${pct >= s.threshold ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                    style={{ width: `${pct}%` }}
+                    className={`h-full transition-all ${!hasSessions ? 'bg-stone-500' : pct >= s.threshold ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                    style={{ width: `${hasSessions ? pct : 0}%` }}
                     role="progressbar"
-                    aria-valuenow={pct}
+                    aria-valuenow={hasSessions ? pct : 0}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={isArabic ? `نسبة الحضور ${pct}%` : `Attendance ${pct}%`}
+                    aria-label={
+                      hasSessions
+                        ? (isArabic ? `نسبة الحضور ${pct}%` : `Attendance ${pct}%`)
+                        : (isArabic ? 'نسبة الحضور: لا توجد جلسات بعد' : 'Attendance: no sessions yet')
+                    }
                   />
                 </div>
-                <span className={`text-xs font-black shrink-0 ${pct >= s.threshold ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {pct}%
+                <span className={`text-xs font-black shrink-0 ${!hasSessions ? subCls : pct >= s.threshold ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {hasSessions ? `${pct}%` : (isArabic ? 'لا جلسات بعد' : 'No sessions yet')}
                 </span>
               </div>
 

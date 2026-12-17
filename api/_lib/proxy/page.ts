@@ -65,6 +65,9 @@ export function htmlToText(html: string): string {
     .replace(/<head[\s\S]*?<\/head>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|noscript|svg|iframe|template)[\s\S]*?<\/\1>/gi, ' ')
+    // Site chrome is not the page. A screen-reader user used to hear the whole
+    // menu, the site header and the footer read aloud before the article began.
+    .replace(/<(nav|header|footer|aside|form|menu)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<(br|hr)\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|section|article|li|h[1-6]|tr|blockquote)>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n• ')
@@ -87,7 +90,7 @@ function extractTitle(html: string): string {
 }
 
 export default async function handler(req: any, res: any) {
-  if (applyCorsHeaders(req, res)) return;
+  if (!applyCorsHeaders(req, res)) return;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;

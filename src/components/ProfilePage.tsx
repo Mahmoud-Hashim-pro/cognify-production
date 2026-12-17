@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { formatDate } from '../lib/utils';
 import { doc, setDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, cleanDataForFirestore } from '../lib/firebase';
+import { auth, db, handleFirestoreError, OperationType, cleanDataForFirestore } from '../lib/firebase';
 import ParentalConsentModal from './ParentalConsentModal';
 import AccessibilityPassportModal from './AccessibilityPassportModal';
 import { toast } from './Toast';
@@ -218,6 +218,11 @@ export default function ProfilePage({
   toggleTheme
 }: ProfilePageProps) {
   const isAr = isArabicLocale(profile.language);
+  // Member since: the Firestore profile has no createdAt field, so every account
+  // fell back to "Not available" even with months of activity. Firebase Auth keeps
+  // the real account creation time for every account, guest included (Esraa 74947853).
+  const memberSince: string | null =
+    (profile as any).createdAt || auth.currentUser?.metadata?.creationTime || null;
   const [isEditing, setIsEditing] = useState(false);
   const [editedProfile, setEditedProfile] = useState<UserProfile>(profile);
   const [saving, setSaving] = useState(false);
@@ -422,7 +427,7 @@ export default function ProfilePage({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'} 
-      className="flex-1 w-full min-h-full bg-[#071B33] text-[#F4F7FB] px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="rf-field-page flex-1 w-full min-h-full text-white px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       {/* Ambient Deep Navy Glowing Backdrops */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
@@ -761,7 +766,7 @@ export default function ProfilePage({
                       {localize(profile.language, 'Member Since', 'تاريخ الانضمام')}
                     </p>
                     <p className="text-xs font-bold text-[#F4F7FB] mt-0.5 truncate">
-                      {(profile as any).createdAt ? formatActivityDate((profile as any).createdAt, isAr) : localize(profile.language, 'Not available', 'غير متاح')}
+                      {memberSince ? formatActivityDate(memberSince, isAr) : localize(profile.language, 'Not available', 'غير متاح')}
                     </p>
                   </div>
                 </div>

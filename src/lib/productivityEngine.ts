@@ -383,20 +383,20 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   } else if (isAr) {
     switch (input.tone) {
       case 'formal':
-        salutation = `سعادة الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة وبعد،،`;
+        salutation = `سعادة الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة وبعد،`;
         break;
       case 'academic':
-        salutation = `سعادة الدكتور / ${input.recipient || 'الفاضل'}، الأستاذ الموقر،\nالسلام عليكم ورحمة الله وبركاته،،`;
+        salutation = `سعادة الدكتور / ${input.recipient || 'الفاضل'}، الأستاذ الموقر،\nالسلام عليكم ورحمة الله وبركاته،`;
         break;
       case 'friendly':
-        salutation = `أخي الكريم / ${input.recipient || 'العزيز'}،\nأتمنى أن تصلك رسالتي وأنت بأتم الصحة والعافية،،`;
+        salutation = `أخي الكريم / ${input.recipient || 'العزيز'}،\nأتمنى أن تصلك رسالتي وأنت بأتم الصحة والعافية،`;
         break;
       case 'empathetic':
-        salutation = `عزيزي / ${input.recipient || 'المحترم'}،\nتقبل خالص تقديري ومودتي، وأتمنى لك دوام التوفيق والسكينة،،`;
+        salutation = `عزيزي / ${input.recipient || 'المحترم'}،\nتقبل خالص تقديري ومودتي، وأتمنى لك دوام التوفيق والسكينة،`;
         break;
       case 'concise':
       default:
-        salutation = `الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة،،`;
+        salutation = `الأستاذ / ${input.recipient || 'المحترم'}،\nتحية طيبة،`;
         break;
     }
   } else {
@@ -424,13 +424,12 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   // 2. Subject Line
   let subject = '';
   if (isAr) {
-    subject = input.purpose
-      ? `${input.tone === 'formal' ? 'بشأن: ' : ''}${input.purpose}`
-      : 'بخصوص المتابعة والتنسيق المشترك';
+    // The draft header already prints "الموضوع:", so a tone prefix here produced
+    // "الموضوع: بشأن: ..." (Esraa 74947853).
+    subject = input.purpose ? input.purpose : 'بخصوص المتابعة والتنسيق المشترك';
   } else {
-    subject = input.purpose
-      ? `${input.tone === 'formal' ? 'Regarding: ' : ''}${input.purpose}`
-      : 'Regarding Follow-up and Coordination';
+    // Same reason as the Arabic branch: the header already prints "Subject:".
+    subject = input.purpose ? input.purpose : 'Regarding Follow-up and Coordination';
   }
 
   // 3. Body paragraphs
@@ -490,7 +489,7 @@ export function generateEmailDraft(input: EmailAssistantInput): GeneratedEmailDr
   if (isEgyptian) {
     signOff = 'مع خالص الود والشكر لحضرتك،\nفريق العمل';
   } else if (isAr) {
-    signOff = 'وتفضلوا بقبول فائق الاحترام والتقدير،،\nالمرسل';
+    signOff = 'وتفضلوا بقبول فائق الاحترام والتقدير،\nالمرسل';
   } else {
     signOff = input.tone === 'formal' || input.tone === 'academic' ? 'Sincerely,\nSender' : 'Best regards,\nSender';
   }
@@ -1514,6 +1513,35 @@ export interface ChartAnalysisResult {
   tabularEquivalent: Array<{ label: string; value: number; percentage: string }>;
 }
 
+/** Arabic words for the unit labels a chart model usually returns in English. */
+const CHART_UNIT_WORDS_AR: Record<string, string> = {
+  thousand: 'ألف',
+  thousands: 'ألف',
+  k: 'ألف',
+  million: 'مليون',
+  millions: 'مليون',
+  mn: 'مليون',
+  billion: 'مليار',
+  billions: 'مليار',
+  bn: 'مليار',
+  percent: '٪',
+  percentage: '٪',
+};
+
+/** A chart unit label as the interface language writes it. */
+export function localizeChartUnits(units: string | undefined, isAr: boolean): string {
+  const raw = (units || '').trim();
+  if (!raw || !isAr) return raw;
+  return CHART_UNIT_WORDS_AR[raw.toLowerCase()] || raw;
+}
+
+/** A chart number with its unit, written the way the interface language writes numbers. */
+export function formatChartValue(value: number, units: string | undefined, isAr: boolean): string {
+  const number = new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-US', { maximumFractionDigits: 2 }).format(value);
+  const unit = localizeChartUnits(units, isAr);
+  return unit ? `${number} ${unit}` : number;
+}
+
 /**
  * Analyzes and generates honest, verifiable, non-hallucinated chart descriptions for blind users
  */
@@ -1578,17 +1606,17 @@ export function describeChartData(chart: ChartModel): ChartAnalysisResult {
   }
 
   if (strictlyIncreasing) {
-    keyTrendsAr.push(`يسجل المخطط اتجاهاً تصاعدياً مستمراً من النقطة الأولى (${points[0].label}: ${points[0].value}) حتى الأخيرة (${points[points.length - 1].label}: ${points[points.length - 1].value}).`);
+    keyTrendsAr.push(`يسجل المخطط اتجاهاً تصاعدياً مستمراً من النقطة الأولى (${points[0].label}: ${formatChartValue(points[0].value, chart.units, true)}) حتى الأخيرة (${points[points.length - 1].label}: ${formatChartValue(points[points.length - 1].value, chart.units, true)}).`);
     keyTrendsEn.push(`The chart demonstrates a strictly upward trend from the first point (${points[0].label}: ${points[0].value}) to the last (${points[points.length - 1].label}: ${points[points.length - 1].value}).`);
   } else if (strictlyDecreasing) {
-    keyTrendsAr.push(`يسجل المخطط اتجاهاً تنازلياً مستمراً من النقطة الأولى (${points[0].label}: ${points[0].value}) حتى الأخيرة (${points[points.length - 1].label}: ${points[points.length - 1].value}).`);
+    keyTrendsAr.push(`يسجل المخطط اتجاهاً تنازلياً مستمراً من النقطة الأولى (${points[0].label}: ${formatChartValue(points[0].value, chart.units, true)}) حتى الأخيرة (${points[points.length - 1].label}: ${formatChartValue(points[points.length - 1].value, chart.units, true)}).`);
     keyTrendsEn.push(`The chart demonstrates a strictly downward trend from the first point (${points[0].label}: ${points[0].value}) to the last (${points[points.length - 1].label}: ${points[points.length - 1].value}).`);
   } else {
     keyTrendsAr.push(`القيم تظهر تذبذباً بين الصعود والهبوط عبر الفئات المختلفة.`);
     keyTrendsEn.push(`Values show periodic fluctuations across categories without uniform monotonic trajectory.`);
   }
 
-  keyTrendsAr.push(`أعلى قيمة مسجلة هي "${highest.label}" بقيمة ${highest.value}، في حين أن أدنى قيمة هي "${lowest.label}" بقيمة ${lowest.value}.`);
+  keyTrendsAr.push(`أعلى قيمة مسجلة هي "${highest.label}" بقيمة ${formatChartValue(highest.value, chart.units, true)}، في حين أن أدنى قيمة هي "${lowest.label}" بقيمة ${formatChartValue(lowest.value, chart.units, true)}.`);
   keyTrendsEn.push(`Peak observation is "${highest.label}" at ${highest.value}, while the lowest is "${lowest.label}" at ${lowest.value}.`);
 
   // Chart type description
@@ -1614,7 +1642,8 @@ export function describeChartData(chart: ChartModel): ChartAnalysisResult {
 
   // Axes summary
   const unitsStr = chart.units ? ` (${chart.units})` : '';
-  const axesSummaryAr = `المحور الأفقي يمثل: "${chart.xAxisTitle || 'الفئات'}"، والمحور الرأسي يقيس: "${chart.yAxisTitle || 'القيم'}"${unitsStr}.`;
+  const unitsStrAr = chart.units ? ` (${localizeChartUnits(chart.units, true)})` : '';
+  const axesSummaryAr = `المحور الأفقي يمثل: "${chart.xAxisTitle || 'الفئات'}"، والمحور الرأسي يقيس: "${chart.yAxisTitle || 'القيم'}"${unitsStrAr}.`;
   const axesSummaryEn = `Horizontal axis represents: "${chart.xAxisTitle || 'Categories'}", and vertical axis measures: "${chart.yAxisTitle || 'Values'}"${unitsStr}.`;
 
   // Limitations
@@ -1632,10 +1661,10 @@ export function describeChartData(chart: ChartModel): ChartAnalysisResult {
     `عنوان المخطط: ${chart.title || 'رسم بياني'}.`,
     `نوع المخطط: ${chartTypeDescriptionAr}.`,
     axesSummaryAr,
-    `الملخص الإحصائي: المجموع الكلي = ${total}، المتوسط = ${average}، الفارق بين الأعلى والأدنى = ${range}.`,
+    `الملخص الإحصائي: المجموع الكلي = ${formatChartValue(total, chart.units, true)}، المتوسط = ${formatChartValue(average, chart.units, true)}، الفارق بين الأعلى والأدنى = ${formatChartValue(range, chart.units, true)}.`,
     `أبرز الاتجاهات: ${keyTrendsAr.join(' ')}`,
     `الجدول البديل للبيانات:`,
-    ...tabularEquivalent.map((t) => `• ${t.label}: ${t.value}${unitsStr} (تمثل ${t.percentage} من الإجمالي)`),
+    ...tabularEquivalent.map((t) => `• ${t.label}: ${formatChartValue(t.value, chart.units, true)} (تمثل ${t.percentage} من الإجمالي)`),
     `القيود والملاحظات: ${limitationsAr.join(' ')}`,
   ].join('\n');
 

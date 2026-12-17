@@ -100,8 +100,17 @@ export async function runUnifiedBlueThemeVerification(): Promise<{ passed: numbe
   // 5. Views Adherence
   const appPath = path.resolve(process.cwd(), 'src', 'App.tsx');
   const appContent = fs.readFileSync(appPath, 'utf8');
-  assert(appContent.includes('bg-[#F5F9FD]'), 'App.tsx uses #F5F9FD as light background');
-  assert(appContent.includes('bg-[#0A2342]'), 'App.tsx uses #0A2342 (navy) as dark background');
+  // Dec 15 field pass (Esraa): the page is no longer a colour on the app root.
+  // Every screen sits on the fixed .rf-field gradient layer, so the root paints no
+  // page background at all. The invariant is "the field is mounted and the root
+  // paints no page colour", not one hex value.
+  assert(
+    appContent.includes('rf-field') && !appContent.includes('bg-[#F1F5F9]'),
+    'App.tsx mounts the .rf-field page layer and paints no light page colour'
+  );
+  // Dec 15 Telegram dark palette: the dark page moved from #0A2342 to #17212B
+  // (she asked for Telegram's colours). The invariant is a dark page background.
+  assert(appContent.includes('bg-[#17212B]'), 'App.tsx uses #17212B as the dark page background');
 
   const sidebarPath = path.resolve(process.cwd(), 'src', 'components', 'Sidebar.tsx');
   const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');

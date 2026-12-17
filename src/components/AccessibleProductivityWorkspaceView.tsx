@@ -94,6 +94,7 @@ import {
   ChartDataPoint,
   ChartModel,
   describeChartData,
+  formatChartValue,
   ChartAnalysisResult,
   FormFieldDefinition,
   FormSchema,
@@ -102,6 +103,17 @@ import {
   FORM_SECURITY_DISCLAIMER_AR,
   FORM_SECURITY_DISCLAIMER_EN,
 } from '../lib/productivityEngine';
+
+// The block badge names what the block is. The stored value is an internal key
+// ("heading1", "numbered"), so it is mapped to a readable label instead of being
+// printed at the user (Esraa, Dec 2026).
+const BLOCK_TYPE_LABELS: Record<VoiceBlockType, { en: string; ar: string }> = {
+  heading1: { en: 'Heading 1', ar: 'عنوان 1' },
+  heading2: { en: 'Heading 2', ar: 'عنوان 2' },
+  paragraph: { en: 'Paragraph', ar: 'فقرة' },
+  bullet: { en: 'Bullet', ar: 'نقطة' },
+  numbered: { en: 'Numbered list', ar: 'قائمة مرقمة' },
+};
 
 export type ProductivityToolId =
   | 'voice_doc'
@@ -352,7 +364,7 @@ export default function AccessibleProductivityWorkspaceView({
       .map((line) => line.trim())
       .filter(Boolean)
       .map((line) => {
-        const parts = line.split(/[,;\t]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
+        const parts = line.split(/[,;\t،]|:\s|\s-\s/).map((p) => p.trim()).filter(Boolean);
         const value = Number((parts[parts.length - 1] || '').replace(/[^0-9.\-]/g, ''));
         return { label: parts.slice(0, -1).join(' ') || parts[0] || '', value };
       })
@@ -393,6 +405,9 @@ export default function AccessibleProductivityWorkspaceView({
           'Read the chart in this image.',
           'Reply with JSON only, in this exact shape:',
           '{"title":string,"chartType":"column|bar|line|pie|other","xAxisTitle":string,"yAxisTitle":string,"units":string,"dataPoints":[{"label":string,"value":number}],"description":string}',
+          isAr
+            ? 'اكتب قيم title و xAxisTitle و yAxisTitle و units و description بالعربي، وخلي units كلمة عربية بسيطة زي "ألف" أو "مليون" أو "جنيه".'
+            : 'Write the values of title, xAxisTitle, yAxisTitle, units and description in English.',
           'Rules: include only data points you can actually read from the image.',
           'If you cannot read the chart, reply exactly {"error":"cannot_read"}.',
           'Never invent numbers, labels or titles.',
@@ -599,7 +614,20 @@ export default function AccessibleProductivityWorkspaceView({
       recognition.continuous = false;
       recognition.interimResults = false;
 
+      let started = false;
+      // If the microphone never opens, say so. Silence here reads as "working".
+      const watchdog = window.setTimeout(() => {
+        if (started) return;
+        try { recognition.abort(); } catch { /* noop */ }
+        recognitionRef.current = null;
+        setIsListening(false);
+        toast.error(localize(profile.language, 'No microphone available on this device', 'مفيش ميكروفون متاح على الجهاز ده'));
+        speakText(isAr ? 'مفيش ميكروفون متاح على الجهاز ده.' : L('No microphone is available on this device.'));
+      }, 6000);
+
       recognition.onstart = () => {
+        started = true;
+        window.clearTimeout(watchdog);
         setIsListening(true);
         toast.info(localize(profile.language, 'Listening...', 'جارٍ الاستماع لإملائك الصوتي...'));
       };
@@ -611,11 +639,31 @@ export default function AccessibleProductivityWorkspaceView({
         }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event: any) => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
+        const code = event?.error || '';
+        if (code === 'aborted') return;
+        const msgAr = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'الميكروفون محتاج إذن من إعدادات المتصفح.'
+          : code === 'audio-capture'
+            ? 'مفيش ميكروفون متاح على الجهاز ده.'
+            : code === 'no-speech'
+              ? 'مسمعتش حاجة، اتكلم بوضوح وجرب تاني.'
+              : 'حصل خطأ في الإملاء الصوتي، جرب تاني.';
+        const msgEn = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'The microphone needs permission from the browser settings.'
+          : code === 'audio-capture'
+            ? 'No microphone is available on this device.'
+            : code === 'no-speech'
+              ? 'I heard nothing. Please speak clearly and try again.'
+              : 'Dictation failed, please try again.';
+        toast.error(localize(profile.language, msgEn, msgAr));
+        speakText(isAr ? msgAr : L(msgEn));
       };
 
       recognition.onend = () => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
       };
 
@@ -711,8 +759,8 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
-        isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
+      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
+        isDarkMode ? 'text-white' : 'tool-light text-white'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -778,7 +826,7 @@ export default function AccessibleProductivityWorkspaceView({
       <nav
         role="tablist"
         aria-label={localize(profile.language, 'Productivity Workspace Tools', 'أدوات مساحة الإنتاجية')}
-        className="bg-[#0D2542] border-b border-[#24476F] px-3 sm:px-6 py-2"
+        className="px-3 sm:px-6 py-2"
       >
         {/* Tool cards: uniform size, numbered, with a short description (same organization as the home hub) */}
         <div role="presentation" className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-1 items-stretch">
@@ -790,6 +838,8 @@ export default function AccessibleProductivityWorkspaceView({
                 key={t.id}
                 type="button"
                 role="tab"
+                id={`tool-tab-${t.id}`}
+                aria-controls="tool-panel"
                 aria-selected={isActive}
                 onClick={() => {
                   setActiveTool(t.id);
@@ -802,7 +852,7 @@ export default function AccessibleProductivityWorkspaceView({
                 }`}
               >
                 <span className="relative shrink-0">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'bg-white/20 text-white' : 'bg-[#1769AA]/15 text-[#4B9FE1]'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${isActive ? 'text-[#1769AA] dark:text-[#64B5EF]' : 'text-slate-500 dark:text-[#94A3B8]'}`}>
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
@@ -817,7 +867,13 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6">
+      <div
+        
+        role="tabpanel"
+        aria-labelledby={`tool-tab-${activeTool}`}
+        tabIndex={-1}
+        className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] pb-[24px] space-y-4"
+      >
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}
@@ -982,7 +1038,7 @@ export default function AccessibleProductivityWorkspaceView({
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[#17355C] text-[#4B9FE1] border border-[#24476F]">
-                            {block.type}
+                            {localize(profile.language, BLOCK_TYPE_LABELS[block.type]?.en ?? '', BLOCK_TYPE_LABELS[block.type]?.ar ?? '')}
                           </span>
                           <span className="text-xs text-[#64748B]">#{idx + 1}</span>
                         </div>
@@ -1129,7 +1185,6 @@ export default function AccessibleProductivityWorkspaceView({
                     >
                       <option value="short">{isAr ? 'قصير' : L('Short')}</option>
                       <option value="medium">{isAr ? 'متوسط' : L('Medium')}</option>
-                      <option value="detailed">{isAr ? 'مفصل' : L('Detailed')}</option>
                     </select>
                   </div>
                 </div>
@@ -1140,6 +1195,7 @@ export default function AccessibleProductivityWorkspaceView({
                   </label>
                   <textarea
                     rows={4}
+                    aria-label={localize(profile.language, 'Key Talking Points (1 per line)', 'النقاط الرئيسية (نقطة لكل سطر)')}
                     value={emailInput.keyPoints.join('\n')}
                     onChange={(e) =>
                       setEmailInput({
@@ -1374,7 +1430,19 @@ export default function AccessibleProductivityWorkspaceView({
                     )}
                   </span>
                   <span className="text-xs text-[#94A3B8]">
-                    ({presentationModel.slides[currentSlideIndex]?.layout || 'content'})
+                    {localize(
+                      profile.language,
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'Title slide'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'Summary slide'
+                          : 'Content slide',
+                      presentationModel.slides[currentSlideIndex]?.layout === 'title'
+                        ? 'شريحة عنوان'
+                        : presentationModel.slides[currentSlideIndex]?.layout === 'summary'
+                          ? 'شريحة ملخص'
+                          : 'شريحة محتوى'
+                    )}
                   </span>
                 </div>
 
@@ -1548,6 +1616,14 @@ export default function AccessibleProductivityWorkspaceView({
                     <Upload className="w-4 h-4" />
                     <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
                   </button>
+                  {/* Said before the picker opens: formats and the enforced limit. */}
+                  <p className="col-span-2 text-xs text-[#94A3B8]" data-testid="sheet-upload-limits">
+                    {localize(
+                      profile.language,
+                      'CSV, TSV or TXT, up to 5 MB. Excel files must be saved as CSV first.',
+                      'CSV أو TSV أو TXT، بحد أقصى 5 ميجا. ملفات إكسل لازم تتحفظ CSV الأول.'
+                    )}
+                  </p>
                   <button
                     type="button"
                     onClick={handleAddRow}
@@ -1594,12 +1670,12 @@ export default function AccessibleProductivityWorkspaceView({
                       a.click();
                       document.body.removeChild(a);
                       URL.revokeObjectURL(url);
-                      toast.success(localize(profile.language, 'Downloaded Excel XML file', 'تم تحميل ملف Excel XML'));
+                      toast.success(localize(profile.language, 'Downloaded Excel XML file', 'تم تحميل ملف Excel بصيغة XML'));
                     }}
                     className="col-span-2 min-h-[48px] px-4.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <FileDown className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Excel XML', 'ملف Excel')}</span>
+                    <span>{localize(profile.language, 'Excel XML', 'ملف Excel (XML)')}</span>
                   </button>
                 </div>
               </div>
@@ -1835,7 +1911,7 @@ export default function AccessibleProductivityWorkspaceView({
                     rows={3}
                     value={chartNumbersInput}
                     onChange={(e) => setChartNumbersInput(e.target.value)}
-                    placeholder={'Fall 2024, 74\nSpring 2025, 82'}
+                    placeholder={isAr ? 'خريف 2024، 74\nربيع 2025، 82' : 'Fall 2024, 74\nSpring 2025, 82'}
                     aria-label={localize(profile.language, 'Chart numbers, one point per line', 'أرقام الرسم البياني، نقطة في كل سطر')}
                     className="w-full p-3 rounded-xl bg-[#0A2342] border border-[#24476F] text-xs text-[#F8FAFC] font-mono"
                   />
@@ -1916,7 +1992,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Total Sum', 'المجموع الكلي')}
                   </span>
                   <span className="text-lg font-black text-[#F8FAFC]">
-                    {chartAnalysis.comparisons.total} {chartModel.units || ''}
+                    {formatChartValue(chartAnalysis.comparisons.total, chartModel.units, isAr)}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1924,7 +2000,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Arithmetic Average', 'المتوسط الحسابي')}
                   </span>
                   <span className="text-lg font-black text-[#4B9FE1]">
-                    {chartAnalysis.comparisons.average} {chartModel.units || ''}
+                    {formatChartValue(chartAnalysis.comparisons.average, chartModel.units, isAr)}
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1932,7 +2008,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Peak Observation', 'أعلى قيمة مسجلة')}
                   </span>
                   <span className="text-lg font-black text-emerald-400">
-                    {chartAnalysis.comparisons.highest.value} ({chartAnalysis.comparisons.highest.label})
+                    {formatChartValue(chartAnalysis.comparisons.highest.value, chartModel.units, isAr)} ({chartAnalysis.comparisons.highest.label})
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#0A2342] border border-[#24476F]">
@@ -1940,7 +2016,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {localize(profile.language, 'Lowest Observation', 'أدنى قيمة مسجلة')}
                   </span>
                   <span className="text-lg font-black text-sky-400">
-                    {chartAnalysis.comparisons.lowest.value} ({chartAnalysis.comparisons.lowest.label})
+                    {formatChartValue(chartAnalysis.comparisons.lowest.value, chartModel.units, isAr)} ({chartAnalysis.comparisons.lowest.label})
                   </span>
                 </div>
               </div>
@@ -1971,7 +2047,7 @@ export default function AccessibleProductivityWorkspaceView({
                     <tr key={idx} className="border-b border-[#24476F]/40 hover:bg-[#17355C]/50">
                       <td className="p-3 font-semibold text-[#F8FAFC]">{row.label}</td>
                       <td className="p-3 font-mono font-bold text-[#4B9FE1]">
-                        {row.value} {chartModel.units || ''}
+                        {formatChartValue(row.value, chartModel.units, isAr)}
                       </td>
                       <td className="p-3 font-mono text-emerald-400">{row.percentage}</td>
                     </tr>
@@ -2206,7 +2282,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
           </section>
         )}
-      </main>
+      </div>
 
       {/* ── MODAL: DOCUMENT REPLACEMENT CONFIRMATION GUARD ── */}
       <AnimatePresence>

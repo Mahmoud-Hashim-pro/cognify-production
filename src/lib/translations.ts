@@ -1657,6 +1657,13 @@ export function localize(language: string | undefined, en: string, ar?: string):
 }
 
 Object.assign(EXTRA.French ?? (EXTRA.French = {}), FR_UI);
+// Some FR_UI entries are written with an escaped "\n" while the call site passes a real
+// newline, so an exact lookup never matched them and French fell back to English. Register
+// the real-newline form too; an entry already keyed by a real newline is left alone.
+for (const [frKey, frValue] of Object.entries(FR_UI)) {
+  const realNewlineKey = frKey.split('\\n').join('\n');
+  if (realNewlineKey !== frKey && !EXTRA.French[realNewlineKey]) EXTRA.French[realNewlineKey] = frValue.split('\\n').join('\n');
+}
 
 // ── Active UI language (module-level) so plain "isAr ? ar : en" call sites can ──
 // show French without every component being rewritten. App sets it on render.
@@ -1667,11 +1674,18 @@ export function setActiveUiLanguage(lang: string | undefined | null): void {
 export const isFrenchLocale = (lang: string | undefined | null): boolean =>
   lang === 'French' || lang === 'fr' || lang === 'fr-FR';
 export const isFrenchActive = (): boolean => isFrenchLocale(activeUiLanguage);
+/** True when the active UI language is Arabic — for call sites outside React (lib, bootstrap). */
+export const isArabicActive = (): boolean => isArabicLocale(activeUiLanguage);
 /** English fallback text -> French when the UI is French (EXTRA.French lookup). Arabic is chosen by the caller. */
 export function L(en: string): string {
   if (!isFrenchLocale(activeUiLanguage)) return en;
   return EXTRA.French?.[en] || en;
 }
+/** Dictionary lookup for sentences that carry a name or a number: {placeholder} tokens are filled in. */
+export function LF(en: string, vars: Record<string, string | number>): string {
+  return L(en).replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+}
+
 /** Which strings still have no French translation (used by the coverage test). */
 export function hasFrench(en: string): boolean {
   return !!EXTRA.French?.[en];
@@ -1679,3 +1693,46 @@ export function hasFrench(en: string): boolean {
 
 /** French lookup that does not depend on the active UI language (for tools with their own language switch). */
 export const frOf = (en: string): string => EXTRA.French?.[en] || en;
+
+/**
+ * The language a brand-new account should open in, before anyone has chosen one.
+ * Order: the login screen's saved choice, then the device/browser language, then Arabic.
+ * Regional forms are mapped by their base language, so fr-CA and fr-FR both give French
+ * and an Arabic device never overrides a French or English one.
+ */
+export function initialUiLanguage(): 'Arabic' | 'English' | 'French' {
+  try {
+    const saved = localStorage.getItem('rafiqi_language');
+    if (saved === 'ar') return 'Arabic';
+    if (saved === 'fr') return 'French';
+    if (saved === 'en') return 'English';
+  } catch {}
+  const tags: string[] = [];
+  try {
+    if (typeof navigator !== 'undefined') {
+      if (Array.isArray(navigator.languages)) tags.push(...navigator.languages);
+      if (navigator.language) tags.push(navigator.language);
+    }
+  } catch {}
+  for (const tag of tags) {
+    const base = String(tag).toLowerCase().split('-')[0];
+    if (base === 'ar') return 'Arabic';
+    if (base === 'fr') return 'French';
+    if (base === 'en') return 'English';
+  }
+  return 'Arabic';
+}
+
+/** The app's UI language as a plain code, for components that take a language value. */
+export type UiLang = 'ar' | 'en' | 'fr';
+
+export function uiLangOf(language: string | undefined | null): UiLang {
+  if (isArabicLocale(language)) return 'ar';
+  if (isFrenchLocale(language)) return 'fr';
+  return 'en';
+}
+
+/** The locale to hand the speech engine for a UI language. */
+export function speechLocaleOf(lang: UiLang): string {
+  return lang === 'ar' ? 'ar-SA' : lang === 'fr' ? 'fr-FR' : 'en-US';
+}

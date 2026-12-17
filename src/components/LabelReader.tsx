@@ -6,13 +6,15 @@ import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
 import FollowUpAsk from './FollowUpAsk';
+import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 /**
  * Food / medicine label reader. Starts empty. Photo goes to the shared vision
  * function. Always carries a not-medical-advice caveat.
  */
-export default function LabelReader({ isAr }: { isAr: boolean }) {
-  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+export default function LabelReader({ lang }: { lang: UiLang }) {
+  const loc = (en: string, ar: string, fr?: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr || frOf(en) : en);
+  const isAr = lang === 'ar';
   const [preview, setPreview] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
@@ -34,6 +36,8 @@ export default function LabelReader({ isAr }: { isAr: boolean }) {
       setPreview(dataUrl);
       const prompt = isAr
         ? 'ده ملصق منتج غذاء أو دواء. اقرأ المكتوب كما هو بالضبط: اسم المنتج، المكونات، الجرعة أو الكمية، تاريخ الإنتاج وتاريخ الانتهاء، تحذيرات مثل مسببات الحساسية. اذكر كل جزء بعنوانه. الكلمات غير المؤكدة بين أقواس [كلمة؟]. أي جزء مش ظاهر قل "مش ظاهر". ماتديش نصيحة طبية، ماتقولش إن المنتج آمن أو غير آمن، وماتخمنش تاريخ.'
+        : lang === 'fr'
+        ? "Ceci est une étiquette d'aliment ou de médicament. Lisez exactement ce qui est écrit : nom du produit, ingrédients, dose ou quantité, dates de fabrication et de péremption, avertissements comme les allergènes. Donnez chaque partie sous son titre. Mettez les mots incertains entre crochets [mot ?]. Pour toute partie que vous ne voyez pas, dites « non visible ». Ne donnez aucun conseil médical, ne dites pas que le produit est sûr ou dangereux, et ne devinez pas les dates."
         : 'This is a food or medicine label. Read what is written exactly: product name, ingredients, dose or amount, production and expiry dates, warnings such as allergens. Give each part under its heading. Put uncertain words in [brackets?]. For any part you cannot see, say "not visible". Give no medical advice, do not say the product is safe or unsafe, and do not guess dates.';
       const res = await readImageWithPrompt(dataUrl, prompt);
       if (res.ok && res.text) {
@@ -83,8 +87,8 @@ export default function LabelReader({ isAr }: { isAr: boolean }) {
       {text && (
         <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
           <p className="text-sm text-[#F8FAFC] leading-relaxed whitespace-pre-wrap">{text}</p>
-          <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(text, isAr ? 'ar-SA' : 'en-US'); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع')} />
-          <FollowUpAsk key={preview || 'x'} isAr={isAr} imageDataUrl={preview} contextText={text} />
+          <ListenButton isAr={isAr} onSpeak={() => { stopSpeaking(); speak(text, speechLocaleOf(lang)); }} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen', 'استمع', 'Écouter')} />
+          <FollowUpAsk key={preview || 'x'} isAr={isAr} lang={lang} imageDataUrl={preview} contextText={text} />
         </div>
       )}
     </div>

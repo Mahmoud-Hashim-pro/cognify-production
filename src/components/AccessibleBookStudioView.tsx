@@ -417,9 +417,7 @@ export default function AccessibleBookStudioView({
   return (
     <div
       dir={metadata.language === 'ar' || metadata.language === 'mixed' ? 'rtl' : 'ltr'}
-      className={`flex-1 flex flex-col tool-blue transition-colors duration-300 ${
-        isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-rafiqi-bg-light text-stone-900'
-      }`}
+      className={`rf-field-page flex-1 flex flex-col h-full overflow-hidden tool-blue transition-colors duration-300 text-white`}
     >
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
       <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
@@ -454,7 +452,7 @@ export default function AccessibleBookStudioView({
 
 
       {/* ── MAIN WORKSPACE CONTENT ── */}
-      <main className="flex-1">
+      <div className="flex-1">
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
@@ -478,11 +476,15 @@ export default function AccessibleBookStudioView({
                 onClick={() => setActiveStep(item.step)}
                 aria-current={isActive ? 'step' : undefined}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center text-center leading-normal gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
+                  /* Selection by weight, not by hue: the active step is the same
+                     surface, heavier, with its number and label at full strength. */
                   isActive
-                    ? 'bg-[#1769AA] text-white shadow-sm font-black'
+                    ? isDarkMode
+                      ? 'bg-white/12 text-white font-black'
+                      : 'bg-white text-stone-950 font-black shadow-sm'
                     : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-stone-700'
-                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 border border-stone-300 shadow-sm'
+                    ? 'text-stone-400 hover:text-stone-200 hover:bg-white/5 font-bold'
+                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60 font-bold'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -499,8 +501,10 @@ export default function AccessibleBookStudioView({
           <span>{stats.questionsCount} {isArLocale ? 'سؤال مكتشف' : L('questions')}</span>
         </div>
       </nav>
-        <div className="px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] pb-6">
-        <div className="max-w-5xl mx-auto space-y-4">
+
+      {/* ── MAIN WORKSPACE CONTENT ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-[16px] py-[16px] sm:p-[16px] lg:p-[20px]">
+        <div className="max-w-5xl mx-auto space-y-4 pb-24">
 
           {/* ═════════════════════════════════════════════════════════════════
               STEP 1: INPUT, IMPORT & EDUCATIONAL METADATA
@@ -515,6 +519,9 @@ export default function AccessibleBookStudioView({
             >
               {/* Top Action Import Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p className="text-xs opacity-80" data-testid="book-upload-formats">
+                  {isArLocale ? 'DOCX أو TXT أو MD' : L('DOCX, TXT or MD')}
+                </p>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -756,7 +763,9 @@ export default function AccessibleBookStudioView({
                       key={group.id}
                       className={`p-4 rounded-xl border text-start flex flex-col justify-between gap-3 transition-all ${
                         isSelected
-                          ? 'border-[#1769AA] bg-[#EAF4FC] dark:bg-[#1769AA]/15 ring-2 ring-[#1769AA] shadow-md'
+                          /* Selected keeps the same grey as unselected: the check
+                             mark and the weight carry the state, not a fill. */
+                          ? (isDarkMode ? 'bg-rafiqi-surface-dark' : 'bg-white shadow-sm')
                           : isDarkMode
                           ? 'border-stone-800 bg-rafiqi-surface-dark'
                           : 'border-stone-200 bg-white shadow-sm'
@@ -797,10 +806,10 @@ export default function AccessibleBookStudioView({
                                 aria-pressed={vActive}
                                 className={`min-h-[48px] px-2 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                                   vActive
-                                    ? 'bg-[#1769AA] border-[#1769AA] text-white'
+                                    ? 'bg-transparent text-white font-black'
                                     : isDarkMode
-                                    ? 'border-[#24476F] text-stone-200'
-                                    : 'border-[#B4C3D6] text-stone-700 bg-white'
+                                    ? 'bg-transparent text-stone-300 font-bold'
+                                    : 'bg-transparent text-stone-600 font-bold'
                                 }`}
                               >
                                 {isArLocale ? vp.labelAr : L(vp.labelEn)}
@@ -1352,8 +1361,7 @@ export default function AccessibleBookStudioView({
           })()}
 
         </div>
-        </div>
-      </main>
+      </div>
 
       {/* ── SAVED DOCUMENT HISTORY MODAL ── */}
       {showHistoryModal && (
@@ -1418,6 +1426,7 @@ export default function AccessibleBookStudioView({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

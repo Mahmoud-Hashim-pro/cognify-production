@@ -6,18 +6,20 @@ import { L } from '../lib/translations';
 import { speak, stopSpeaking } from '../lib/tts';
 import FollowUpAsk from './FollowUpAsk';
 import { downscaleImageFile, readImageWithPrompt } from '../lib/visionRead';
+import { frOf, speechLocaleOf, type UiLang } from '../lib/translations';
 
 /**
  * Handwriting / prescription reader. One shared component, used in both
  * Communication and Visual. Starts empty, no canned text. Photo goes to the
  * shared vision function; uncertain words are marked; strong medical caveat.
  */
-export default function HandwritingReader({ isAr }: { isAr: boolean }) {
-  const loc = (en: string, ar: string) => (isAr ? ar : L(en));
+export default function HandwritingReader({ lang }: { lang: UiLang }) {
+  const loc = (en: string, ar: string, fr?: string) => (lang === 'ar' ? ar : lang === 'fr' ? fr || frOf(en) : en);
+  const isAr = lang === 'ar';
   const speakText = (text: string) => {
     if (!text) return;
     stopSpeaking();
-    speak(text, isAr ? 'ar-SA' : 'en-US');
+    speak(text, speechLocaleOf(lang));
   };
   const [hwPreview, setHwPreview] = useState<string | null>(null);
   const [hwText, setHwText] = useState<string | null>(null);
@@ -40,6 +42,8 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
       setHwPreview(dataUrl);
       const prompt = isAr
         ? 'اقرأ النص المكتوب بخط اليد في الصورة كما هو بالضبط، سطر بسطر. أي كلمة مش متأكد منها اكتبها بين أقواس مربعة وعلامة استفهام هكذا [كلمة؟]. أي كلمة مش مقروءة خالص اكتب مكانها [غير مقروء]. لا تخمن ولا تكمل ولا تصحح الجرعات أو الأسماء. لو مفيش خط يد قل: لا يوجد نص مقروء.'
+        : lang === 'fr'
+        ? "Transcrivez l'écriture manuscrite de l'image exactement comme elle est écrite, ligne par ligne. Mettez chaque mot dont vous n'êtes pas sûr entre crochets avec un point d'interrogation, par exemple [mot ?]. Écrivez [illisible] pour tout mot que vous ne pouvez pas lire. Ne devinez pas, ne complétez pas et ne corrigez pas les doses ni les noms. S'il n'y a pas d'écriture manuscrite, dites : Aucun texte lisible."
         : 'Transcribe the handwriting in the image exactly as written, line by line. Put any word you are not sure about in square brackets with a question mark, like [word?]. Write [cannot read] for any word you cannot read at all. Do not guess, complete or correct doses or names. If there is no handwriting, say: No readable text.';
       const res = await readImageWithPrompt(dataUrl, prompt);
       if (res.ok && res.text) {
@@ -102,7 +106,7 @@ export default function HandwritingReader({ isAr }: { isAr: boolean }) {
                     )}
                   </p>
                   <ListenButton isAr={isAr} onSpeak={() => speakText(hwText)} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-all" iconClassName="w-4 h-4" label={loc('Listen to Transcript', 'استمع للنص كاملاً')} />
-                  <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} imageDataUrl={hwPreview} contextText={hwText} />
+                  <FollowUpAsk key={hwPreview || 'x'} isAr={isAr} lang={lang} imageDataUrl={hwPreview} contextText={hwText} />
                 </div>
               )}
     </div>

@@ -3,6 +3,7 @@ export type UserRole = 'Student' | 'Professional';
 export type EducationLevel = 'Primary' | 'Secondary' | 'University' | 'Professional';
 export type Field = 'Medicine' | 'Engineering' | 'Business' | 'General' | 'Other';
 import type { StudentState } from './types/studentState';
+import type { PersonalizePreferencesProfile } from './lib/personalizeEngine';
 export type AccessibilityMode = 'None' | 'Speech' | 'Visual' | 'Vocal-Deaf' | 'Sign-Only';
 export type LanguagePreference = 'English' | 'Arabic' | 'Egyptian Ammiya' | 'French' | 'Spanish' | 'German' | 'Italian' | 'Portuguese' | 'Russian' | 'Chinese' | 'Japanese';
 export type AccountPath = 'Graduation Project' | 'Special Needs' | 'Normal';
@@ -172,6 +173,12 @@ export interface UserProfile {
   parentalConsent?: ParentalConsentRecord;
   /** Canonical learning/cognitive state snapshot, used by institution & parent dashboards. */
   studentState?: StudentState;
+  /**
+   * The choices made on the settings screen (voice, dialect, currency, units,
+   * tashkeel, wake phrase, memory, contrast). Stored with the profile so a
+   * reload or another device restores exactly what the person picked.
+   */
+  personalizePreferences?: PersonalizePreferencesProfile;
   /** UID of the student this parent/guardian account is linked to. */
   linkedChildUid?: string;
   city?: string | null;
