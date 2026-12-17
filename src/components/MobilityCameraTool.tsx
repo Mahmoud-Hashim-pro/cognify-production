@@ -117,7 +117,7 @@ export default function MobilityCameraTool({
   return (
     <section
       aria-label={loc(c.en, c.ar)}
-      className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-5 shadow-lg space-y-3 text-start"
+      className="card shadow-lg space-y-3 text-start"
     >
       <h2 className="text-base font-bold text-[#F8FAFC]">{loc(c.en, c.ar)}</h2>
       <p className="text-xs text-[#A9C4DD]">
