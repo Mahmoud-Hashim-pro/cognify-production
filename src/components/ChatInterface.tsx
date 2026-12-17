@@ -1709,7 +1709,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-                <div className="w-full flex flex-wrap items-center justify-end gap-2 px-1 pb-1">
+                <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
                                 <ToolSwitcherSlot />

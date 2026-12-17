@@ -718,7 +718,7 @@ export default function AccessibleProductivityWorkspaceView({
     >
       {/* ── HEADER & NAVIGATION ── */}
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="px-3 sm:px-4 pt-2 pb-1 flex flex-wrap items-center gap-2">
+      <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
 <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"

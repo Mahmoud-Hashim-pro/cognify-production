@@ -422,7 +422,7 @@ export default function AccessibleBookStudioView({
       }`}
     >
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-2">
+      <div className="self-start mx-3 my-3 inline-flex flex-wrap items-center gap-2 w-fit max-w-[calc(100%-1.5rem)]">
 {/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
           {rawSourceHistory.length > 0 && (
             <button

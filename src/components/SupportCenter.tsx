@@ -65,16 +65,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
       </div>
 
       <header className="flex items-start gap-4">
-        {onNavigateBack && (
-          <button
-            onClick={onNavigateBack}
-            className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 transition-all flex items-center gap-2 shrink-0"
-            title={t('Back to Assistant', 'العودة للمساعد')}
-          >
-            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-            <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع')}</span>
-          </button>
-        )}
+        {/* Back lives in the single app bar now (Esraa, Dec 2026). */}
         {onMenuClick && (
           <button onClick={onMenuClick} aria-label={t('Open menu', 'افتح القائمة')} title={t('Open Menu', 'فتح القائمة')} className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 shrink-0 transition-all">
             <Menu className="w-5 h-5" />

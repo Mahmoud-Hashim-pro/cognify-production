@@ -473,19 +473,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
         isDarkMode ? 'border-[#4A1224]/60' : 'border-sky-200/80'
       }`}>
         <div className="flex items-center gap-2.5">
-          {onNavigateBack && (
-            <button
-              onClick={onNavigateBack}
-              aria-label={t('Back', 'رجوع', 'Retour')}
-              className={`min-w-[44px] min-h-[44px] p-2.5 rounded-xl border transition-all flex items-center justify-center cursor-pointer ${
-                isDarkMode
-                  ? 'bg-[#150917] hover:bg-slate-800 text-slate-200 hover:text-white border-[#4A1224]/50'
-                  : 'bg-sky-50 hover:bg-sky-100 text-slate-700 hover:text-slate-950 border-sky-200'
-              }`}
-            >
-              <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
-            </button>
-          )}
+          {/* Back lives in the single app bar now (Esraa, Dec 2026). */}
           <div className="flex items-center gap-2">
             <div className={`w-10 h-10 rounded-2xl border flex items-center justify-center shadow-lg ${
               isDarkMode

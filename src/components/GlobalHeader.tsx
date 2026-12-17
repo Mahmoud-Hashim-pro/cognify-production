@@ -279,7 +279,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       } backdrop-blur-md px-1 lg:px-6 flex items-center justify-between gap-0.5 sm:gap-3 z-30 transition-colors select-none`}
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
-      <div className="flex items-center gap-3.5 shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {/* Back: a bare chevron, no box. Hidden on the hub (home). */}
         {currentView !== 'disability' && currentView !== 'hub' && (
           <button
@@ -289,9 +289,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             title={t('Back', 'رجوع')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
-              <ChevronRight className="w-5 h-5 rtl:rotate-180 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-            </span>
+            <ChevronRight className="w-5 h-5 rtl:rotate-180 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
         {/* Brand Mark and Name */}
@@ -471,7 +469,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       </div>
 
       {/* ── RIGHT ZONE: LANGUAGE, THEME, NOTIFICATIONS & PROFILE MENU ── */}
-      <div className="flex items-center gap-3.5 shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {/* Removed (Esraa, Dec 2026): the header search button was taken out of the DOM.
             The search field is still on the home dashboard. */}
 
@@ -537,11 +535,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           title={isDarkMode ? t('Light mode', 'الوضع النهاري') : t('Dark mode', 'الوضع الليلي')}
           className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
         >
-          <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
-            {isDarkMode
-              ? <Moon className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-              : <Sun className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
-          </span>
+          {isDarkMode
+            ? <Moon className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            : <Sun className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
         </button>
 
         {/* Removed (Esraa, Dec 2026): the notifications bell and its panel were taken out of the DOM. */}
@@ -554,9 +550,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
-              <Menu className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-            </span>
+            <Menu className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
 
