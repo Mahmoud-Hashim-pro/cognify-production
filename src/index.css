@@ -1624,11 +1624,16 @@ body { line-height: 1.5; }
    on purpose: the font-size control scales type (rem), and it must not stretch
    the card's radius or padding along with it. Inner blocks are rows, never
    cards: no radius, no border box, one 1px divider between them. */
+:root {
+  --radius-card: 24px;
+  --pad-card: 20px;
+  --card-border: 2px solid #24476F;
+}
 .card {
   background: #112C4F;
-  border: 2px solid #24476F;
-  border-radius: 24px;
-  padding: 20px;
+  border: var(--card-border);
+  border-radius: var(--radius-card);
+  padding: var(--pad-card);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 :root:not(.dark) .card {

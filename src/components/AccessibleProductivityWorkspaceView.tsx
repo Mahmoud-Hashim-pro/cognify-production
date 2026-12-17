@@ -918,7 +918,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Document Blocks Transcript */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
                 <span className="text-sm font-bold text-[#94A3B8] uppercase">
                   {localize(
@@ -1050,7 +1050,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="grid grid-cols-1 lg:grid-cols-12 gap-6"
           >
             {/* Form Inputs (Left / Top) */}
-            <div className="lg:col-span-5 bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="lg:col-span-5 card space-y-4">
               <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                 <Mail className="w-5 h-5 text-[#1769AA]" />
                 <span>{localize(profile.language, 'Draft Parameters & Controls', 'إعدادات الصياغة وضبط النبرة')}</span>
@@ -1182,7 +1182,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Generated Review Area (Right / Bottom) */}
-            <div className="lg:col-span-7 bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-7 card flex flex-col justify-between space-y-4">
               <div className="space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[#24476F]">
                   <div>
@@ -1262,7 +1262,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* Topic Input & Generation Bar */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -1363,7 +1363,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Screen Reader Sequential Slide Navigator */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#24476F]">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-[#4B9FE1]">
@@ -1506,7 +1506,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* Summary Cards */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -1678,7 +1678,7 @@ export default function AccessibleProductivityWorkspaceView({
             )}
 
             {/* Accessible Interactive Table */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg overflow-x-auto custom-scrollbar">
+            <div className="card overflow-x-auto custom-scrollbar">
               <table
                 className="w-full text-start border-collapse text-xs"
                 aria-label={spreadsheetModel.name}
@@ -1777,7 +1777,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* What the tool needs from the user first */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <p className="text-xs text-[#94A3B8] leading-relaxed">
                 {localize(
                   profile.language,
@@ -1863,7 +1863,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {chartModel.dataPoints.length === 0 ? (
-              <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg text-center space-y-2">
+              <div className="card text-center space-y-2">
                 <BarChart3 className="w-10 h-10 mx-auto text-[#24476F]" />
                 <p className="text-sm font-semibold text-[#94A3B8]">
                   {localize(profile.language, 'No chart yet. Add a picture or its numbers above.', 'مفيش رسم بياني لسه. ارفع صورة أو اكتب الأرقام فوق.')}
@@ -1871,7 +1871,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
             ) : (
             <>
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -1947,7 +1947,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Structured Text Equivalent Table */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <h3 className="text-sm font-bold text-[#F8FAFC] pb-2 border-b border-[#24476F]">
                 {localize(profile.language, 'Structured Tabular Equivalent', 'الجدول البديل الكامل للمخطط البياني')}
               </h3>
@@ -2002,7 +2002,7 @@ export default function AccessibleProductivityWorkspaceView({
             aria-label={localize(profile.language, 'Smart Form Assistant', 'مساعد النماذج والاستمارات الذكي')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -2190,7 +2190,7 @@ export default function AccessibleProductivityWorkspaceView({
             aria-label={localize(profile.language, 'Attendance Tracker', 'متتبع الحضور والغياب')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                 <CalendarCheck className="w-5 h-5 text-[#1769AA]" />
                 <span>{localize(profile.language, 'Attendance & Absence Tracker', 'متتبع الحضور والغياب')}</span>

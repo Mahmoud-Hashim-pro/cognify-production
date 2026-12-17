@@ -2329,7 +2329,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
         <section
           aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
-          className="p-4 rounded-3xl bg-[#112C4F] border border-[#24476F] shadow-lg space-y-3 text-start"
+          className="p-4 card space-y-3 text-start"
         >
           <h2 className="text-sm font-bold text-[#F5F8FF]">{t('Quick reading', 'قراءة سريعة')}</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -2375,7 +2375,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {activeTool === 'object' && (
           <section
             aria-label={t('Item Finder Search', 'البحث عن غرض محدد')}
-            className="p-4 sm:p-5 rounded-3xl bg-[#112C4F] border border-[#24476F] shadow-lg space-y-2 text-start"
+            className="p-4 sm:p-5 card space-y-2 text-start"
           >
             <label htmlFor="target-item-input" className="block text-xs sm:text-sm font-bold text-[#1769AA]">
               {t('What item are you looking for?', 'ما هو الغرض أو الشيء الذي تبحث عنه الآن؟')}
@@ -2543,7 +2543,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         {/* ── 2. CAMERA PREVIEW VIEW FINDER ── */}
         <section
           aria-label={t('Camera Viewfinder', 'شاشة الكاميرا')}
-          className="relative rounded-3xl bg-[#112C4F] border border-[#24476F] overflow-hidden shadow-2xl min-h-[300px] md:min-h-[300px] lg:min-h-[320px] flex items-center justify-center group"
+          className="relative card overflow-hidden min-h-[300px] md:min-h-[300px] lg:min-h-[320px] flex items-center justify-center group"
         >
           {/* Active Tool Badge at Viewfinder Corner */}
           {(() => {
@@ -3102,7 +3102,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="live-description-panel"
           aria-label={t('Latest Analysis Result', 'آخر نتيجة')}
-          className="p-5 sm:p-6 md:p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] shadow-xl space-y-5 text-start"
+          className="p-5 sm:p-6 md:p-6 card space-y-5 text-start"
         >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#24476F]">
