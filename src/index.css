@@ -1969,20 +1969,22 @@ a.text-xs,
    The class is repeated in the selector on purpose: these rules have to outrank
    the light/tool adapters further up this file, which also use !important.
    ═══════════════════════════════════════════════════════════════════════════ */
-.rf-field-page.rf-field-page.rf-field-page.rf-field-page {
+.rf-field-page.rf-field-page.rf-field-page.rf-field-page:not(.audio-page-ground) {
   background-color: transparent !important;
   background-image: none !important;
   color: #FFFFFF;
 }
 
-/* الصوت والمستندات is the frozen reference: it keeps the ground it was approved on
-   (#0D2542), whatever the shared page layer paints behind it (Esraa, 17 Dec). */
-.rf-field-page.audio-page-ground.rf-field-page.rf-field-page.rf-field-page {
-  background-color: #0D2542 !important;
-  background-image: none !important;
+/* الصوت والمستندات is the frozen reference, so it paints its own approved ground
+   (#0D2542) and the shared field layer is not drawn behind it at all - no override,
+   the layer simply does not exist on this route (Esraa, 17 Dec). */
+.rf-field-page.audio-page-ground {
+  background-color: #0D2542;
+  background-image: none;
+  color: #FFFFFF;
 }
-:root:not(.dark) .rf-field-page.audio-page-ground.rf-field-page.rf-field-page.rf-field-page {
-  background-color: #F5F9FD !important;
+:root:not(.dark) .rf-field-page.audio-page-ground {
+  background-color: #F5F9FD;
 }
 
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page

@@ -1285,9 +1285,10 @@ export default function App() {
       saveReturnDestination(currentRoute, rawHash);
     }
 
-    {/* Enforce authenticated access for protected views: <Login /> */}
+    {/* Enforce authenticated access for protected views: <Login />. The hash goes in
+        as a prop so the screen names the page the visitor asked for, not a default. */}
     return (
-      <Login />
+      <Login pendingHash={rawHash} />
     );
   }
 
@@ -1681,8 +1682,12 @@ export default function App() {
         dir={direction}
       >
         {/* Decorative page field for every screen: fixed, no pointer events, below
-            all content, hidden from assistive tech. See .rf-field in index.css. */}
-        <div className="rf-field" aria-hidden="true" />
+            all content, hidden from assistive tech. See .rf-field in index.css.
+            الصوت والمستندات is the frozen reference and paints its own ground, so the
+            layer is not drawn there at all. */}
+        {currentView !== 'audio_document_intelligence' && (
+          <div className="rf-field" aria-hidden="true" />
+        )}
 
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />

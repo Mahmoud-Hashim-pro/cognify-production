@@ -31,12 +31,14 @@ interface LoginProps {
   onLoginSuccess?: () => void;
   onBackToWelcome?: () => void;
   initialMode?: 'email-login' | 'email-register' | 'reset-password';
+  /** The hash the visitor arrived on, read by App at the moment it showed this screen. */
+  pendingHash?: string;
 }
 
 /** Signed-out language choice, kept across reloads. */
 const LOGIN_LANGUAGE_KEY = 'rafiqi_language';
 
-export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login' }: LoginProps = {}) {
+export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = 'email-login', pendingHash }: LoginProps = {}) {
   const [lang, setLangState] = useState<'en' | 'ar' | 'fr'>(() => {
     // Remember the language the visitor picked last time. With nothing stored,
     // follow the device language, then fall back to Arabic as the brand locale.
@@ -121,10 +123,13 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
     const named = (r: RouteState): RouteState | null =>
       r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
     try {
-      // The destination App saved when it turned the visitor away carries the hash
-      // they actually arrived on, so it beats the live address: by the time this
-      // screen mounts, the live address has already been rewritten to the default
-      // screen, which is why every route announced "System Settings".
+      // App hands over the hash it saw at the moment it showed this screen: that is
+      // the one address that cannot have been rewritten yet, so it comes first.
+      if (pendingHash) {
+        const fromProp = named(parseRoute(pendingHash));
+        if (fromProp) return fromProp;
+      }
+      // Then the destination App saved when it turned the visitor away.
       const saved = getReturnDestination();
       if (saved?.hash) {
         const fromSavedHash = named(parseRoute(saved.hash));
