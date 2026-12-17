@@ -2596,7 +2596,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         )}
                       </AnimatePresence>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Two rows (Esraa, 17 Dec): the field takes the full width of the
                           composer on its own line - beside four buttons it was squeezed to

@@ -35,6 +35,32 @@ interface LoginProps {
   pendingHash?: string;
 }
 
+/**
+ * The screen a signed-out visitor was trying to reach, in the order that can be
+ * trusted: the hash App handed over, the destination App saved, then the live hash.
+ */
+function resolvePendingRoute(hashFromApp?: string): RouteState | null {
+  const named = (r: RouteState): RouteState | null =>
+    r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
+  try {
+    if (hashFromApp) {
+      const fromProp = named(parseRoute(hashFromApp));
+      if (fromProp) return fromProp;
+    }
+    const saved = getReturnDestination();
+    if (saved?.hash) {
+      const fromSavedHash = named(parseRoute(saved.hash));
+      if (fromSavedHash) return fromSavedHash;
+    }
+    const here = named(parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : ''));
+    if (here) return here;
+    if (!saved) return null;
+    return named({ view: saved.view, tab: saved.tab });
+  } catch {
+    return null;
+  }
+}
+
 /** Signed-out language choice, kept across reloads. */
 const LOGIN_LANGUAGE_KEY = 'rafiqi_language';
 
@@ -118,31 +144,17 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   const errorRef = useRef<HTMLDivElement>(null);
 
   // Where a deep link was sending this visitor before the app asked them to sign
-  // in. Read once, on mount, from the destination the app saved for them.
-  const [pendingRoute] = useState<RouteState | null>(() => {
-    const named = (r: RouteState): RouteState | null =>
-      r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
-    try {
-      // App hands over the hash it saw at the moment it showed this screen: that is
-      // the one address that cannot have been rewritten yet, so it comes first.
-      if (pendingHash) {
-        const fromProp = named(parseRoute(pendingHash));
-        if (fromProp) return fromProp;
-      }
-      // Then the destination App saved when it turned the visitor away.
-      const saved = getReturnDestination();
-      if (saved?.hash) {
-        const fromSavedHash = named(parseRoute(saved.hash));
-        if (fromSavedHash) return fromSavedHash;
-      }
-      const here = named(parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : ''));
-      if (here) return here;
-      if (!saved) return null;
-      return named({ view: saved.view, tab: saved.tab });
-    } catch {
-      return null;
-    }
-  });
+  // in. It follows the address, not just the first load: signing out and then moving
+  // by hash alone (back/forward, an in-app link) used to leave the first route's name
+  // on screen (Esraa, 17 Dec).
+  const [pendingRoute, setPendingRoute] = useState<RouteState | null>(() =>
+    resolvePendingRoute(pendingHash)
+  );
+  useEffect(() => {
+    const onHashChange = () => setPendingRoute(resolvePendingRoute());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const isRtl = lang === 'ar';
   const t = (en: string, ar: string) => (lang === 'ar' ? ar : lang === 'fr' ? frOf(en) : en);

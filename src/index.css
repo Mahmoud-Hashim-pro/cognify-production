@@ -1806,13 +1806,11 @@ a.text-xs,
   background-color: var(--rf-tg-page) !important;
 }
 
-/* raised surfaces -> card */
-.dark .bg-\[\#112C4F\],
-.dark .bg-\[\#112C4F\]\/95,
-.dark .bg-\[\#112C4F\]\/60,
-.dark .bg-\[\#1A232E\],
-.dark .bg-\[\#0D2542\],
-.dark .bg-\[\#082344\] {
+/* Raised surfaces. Her own navy is NOT remapped: #112C4F is the card, #0D2542 the
+   page and the header, and the frozen audio reference is measured against both, so
+   these classes render their own value (Esraa, 17 Dec). Only the old charcoal that
+   is not part of her palette goes to the raised tone. */
+.dark .bg-\[\#1A232E\] {
   background-color: var(--rf-tg-raised) !important;
 }
 
@@ -1828,9 +1826,8 @@ a.text-xs,
   background-color: var(--rf-tg-inset) !important;
 }
 
-.dark .border-\[\#24476F\],
-.dark .border-\[\#24476F\]\/50,
-.dark .border-\[\#24476F\]\/40,
+/* Her hairline is her hairline: #24476F is the border token the whole app is
+   measured against (2px #24476F), so it renders itself. */
 .dark .border-\[\#1E2E44\],
 .dark .border-\[\#33404E\] {
   border-color: var(--rf-tg-border) !important;
@@ -2009,7 +2006,7 @@ a.text-xs,
 
 /* Page-level rules and dividers, same test: only when nothing filled is behind them. */
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
-  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*=" bg-"] *, [class^="bg-"] *, [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
+  :where(hr, [class*="border-b"], [class*="border-t"], [class*="border-s"], [class*="border-e"]):not([class*=" bg-"], [class^="bg-"], [class*=" bg-"] *, [class^="bg-"] *, [class*="card"], [class*="card"] *, [class*="surface"] *, [class*="glass"] *) {
   border-color: rgba(255, 255, 255, 0.25) !important;
 }
 

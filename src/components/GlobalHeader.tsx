@@ -28,6 +28,8 @@ export interface GlobalHeaderProps {
   currentSection?: ProductSectionId | null;
   activeTab?: string;
   onMenuClick?: () => void;
+  /** Whether the drawer this button opens is currently open. */
+  isMenuOpen?: boolean;
   onNavigate?: (view: string, tab?: string) => void;
   onSelectSection?: (section: ProductSectionId) => void;
   onSearch?: (query: string) => void;
@@ -45,6 +47,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   currentSection,
   activeTab,
   onMenuClick,
+  isMenuOpen = false,
   onNavigate,
   onSelectSection,
   onSearch,
@@ -326,6 +329,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={onMenuClick}
             aria-label={t('Open main menu', 'فتح القائمة الرئيسية')}
+            aria-haspopup="dialog"
+            aria-expanded={isMenuOpen}
             title={t('Main menu', 'القائمة الرئيسية')}
             className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >

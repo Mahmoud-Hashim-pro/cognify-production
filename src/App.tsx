@@ -1789,6 +1789,7 @@ export default function App() {
             currentSection={currentSection}
             activeTab={disabilityTab}
             onMenuClick={handleOpenMobileMenu}
+            isMenuOpen={isMobileMenuOpen}
             onSelectSection={(sec) => navigateTo(sec)}
             onNavigate={(view, tab) => {
               if (view === 'disability') {
