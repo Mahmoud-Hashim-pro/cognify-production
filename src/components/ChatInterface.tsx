@@ -1774,7 +1774,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                     {/* Empty Conversation / Welcome State */}
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
-                      <div className="flex flex-col items-center justify-center text-center py-5 sm:py-8 space-y-4 w-full animate-fadeIn select-none">
+                      <div className="flex flex-col items-center justify-center text-center py-4 sm:py-8 space-y-4 w-full animate-fadeIn select-none">
                         {/* Calm Bot Avatar */}
                         <div className="w-14 h-14 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center text-[#4B9FE1] shadow-lg">
                           <Bot className="w-7 h-7 text-[#4B9FE1]" />

@@ -84,7 +84,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
       <div className="max-w-3xl w-full space-y-6 pb-10">
         {/* Contact card */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#1769AA] via-[#1769AA] to-[#0D4778] border border-rafiqi-focus/30 text-white rounded-[28px] p-6 md:p-8 shadow-2xl shadow-[#1769AA]/10 flex flex-col md:flex-row md:items-center gap-5">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#1769AA] via-[#1769AA] to-[#0D4778] border border-rafiqi-focus/30 text-white rounded-[28px] p-6 md:p-8 shadow-2xl shadow-[#1769AA]/10 flex flex-col md:flex-row md:items-center gap-4">
           <div className="flex-1">
             <h2 className="font-display text-xl font-bold tracking-tight">{t('Need a hand?', 'محتاج مساعدة؟')}</h2>
             <p className="text-sm text-white/90 mt-1 font-medium">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
@@ -118,7 +118,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                   <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-rafiqi-focus' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 ps-16 pt-1 text-[13.5px] leading-relaxed text-slate-400 animate-in fade-in duration-200">
+                  <div className="px-6 pb-4 ps-16 pt-1 text-[13.5px] leading-relaxed text-slate-400 animate-in fade-in duration-200">
                     {f.a}
                   </div>
                 )}

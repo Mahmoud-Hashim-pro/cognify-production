@@ -292,7 +292,7 @@ export default function ProactiveSuggestionCard({
       </div>
 
       {/* Action Agency Bar (Accept / Snooze / Dismiss) */}
-      <div className="mt-5 pt-3.5 border-t border-[#4A1224]/50 flex flex-wrap items-center justify-between gap-3 relative z-10">
+      <div className="mt-4 pt-3.5 border-t border-[#4A1224]/50 flex flex-wrap items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-2">
           {/* Primary Action Button */}
           <button

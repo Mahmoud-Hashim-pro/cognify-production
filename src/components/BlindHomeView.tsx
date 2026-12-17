@@ -103,14 +103,14 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-5 flex-1">
+        <div className="grid grid-cols-1 gap-4 flex-1">
           {buttons.map((b) => (
             <button
               key={b.key}
               type="button"
               onClick={b.onClick}
               aria-label={`${isArabic ? b.labelAr : L(b.labelEn)}. ${isArabic ? b.hintAr : L(b.hintEn)}`}
-              className={`${b.className} w-full min-h-[120px] rounded-3xl text-white flex items-center gap-5 px-6 py-5 shadow-xl active:scale-[0.98] transition focus:outline-none focus-visible:ring-8`}
+              className={`${b.className} w-full min-h-[120px] rounded-3xl text-white flex items-center gap-4 px-6 py-4 shadow-xl active:scale-[0.98] transition focus:outline-none focus-visible:ring-8`}
             >
               {b.icon}
               <span className="flex flex-col items-start text-start">

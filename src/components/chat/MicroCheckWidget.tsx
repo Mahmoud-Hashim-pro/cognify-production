@@ -93,7 +93,7 @@ export default function MicroCheckWidget({
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="my-5 p-5 rounded-3xl bg-[#0A203A]/95 border border-[#0D2542]/70 ring-1 ring-[#0A96A5]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-slate-100"
+      className="my-4 p-5 rounded-3xl bg-[#0A203A]/95 border border-[#0D2542]/70 ring-1 ring-[#0A96A5]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-slate-100"
     >
       {/* Decorative ambient gradient */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-[#0D2542]/30 rounded-full blur-2xl pointer-events-none -z-0" />

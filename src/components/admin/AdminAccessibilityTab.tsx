@@ -280,7 +280,7 @@ export default function AdminAccessibilityTab({
               </span>
             ))}
           </div>
-          <p className="text-xs text-slate-400 font-medium mt-5 leading-relaxed">
+          <p className="text-xs text-slate-400 font-medium mt-4 leading-relaxed">
             {t('The active operational mode represents how the learner interacts with Rafiqi in real-time (for example screen-reader and voice-first mode).', 'وضع التشغيل المفعّل يوضح إزاي المتعلم بيتفاعل مع رفيقى فعلياً (مثل قارئ الشاشة والوضع الصوتي الأول).')}
           </p>
         </section>
@@ -295,7 +295,7 @@ export default function AdminAccessibilityTab({
             placeholder={t('Search accessibility users...', 'ابحثي في مستخدمي إمكانية الوصول...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
+            className="min-h-[48px] w-full pl-12 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
           />
         </div>
         <button

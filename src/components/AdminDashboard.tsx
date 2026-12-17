@@ -874,7 +874,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
               )}
               {/* Super Admin Team Section */}
               <section className="backdrop-blur-xl bg-[#082344]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6">
-                <div className="flex items-center justify-between gap-3 mb-5">
+                <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 bg-sky-500/15 text-sky-400 border border-sky-400/70 rounded-2xl">
                       <Crown className="w-5 h-5" />
@@ -994,7 +994,7 @@ export default function AdminDashboard({ profile, onMenuClick, onNavigateBack }:
                       placeholder={t('Search by name, email, UID, faculty, disability...', 'ابحثي بالاسم أو الإيميل أو UID أو الكلية أو نوع الإعاقة...')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all px-4 py-2.5"
+                      className="min-h-[48px] w-full pl-12 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-[#1769AA]/30 focus:border-[#1769AA] outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-all px-4 py-2.5"
                     />
                   </div>
                   <div className="flex items-center gap-2 p-1 bg-[#082344]/95 border border-[#16395E]/60 rounded-2xl flex-wrap max-w-full">

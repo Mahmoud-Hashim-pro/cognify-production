@@ -2654,7 +2654,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                   disabled={(status as string) === 'analyzing'}
                   data-testid="floating-capture-shutter-btn"
                   aria-label={primaryBtnLabel}
-                  className="pointer-events-auto px-7 sm:px-9 py-3.5 min-h-[58px] rounded-full bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-black text-sm sm:text-base shadow-2xl shadow-[#1769AA]/50 flex items-center justify-center gap-2.5 transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
+                  className="pointer-events-auto px-6 sm:px-8 py-3.5 min-h-[58px] rounded-full bg-[#1769AA] hover:bg-[#0878BD] text-[#0A2342] hover:text-white font-black text-sm sm:text-base shadow-2xl shadow-[#1769AA]/50 flex items-center justify-center gap-2.5 transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
                 >
                   <ToolIcon className="w-5 h-5 fill-current" />
                   <span>{primaryBtnLabel}</span>
@@ -2699,7 +2699,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 : activeToolConfig.titleEn;
 
             return (
-              <div className="relative z-10 flex flex-col items-center justify-center p-6 pt-14 text-center space-y-4 max-w-lg">
+              <div className="relative z-10 flex flex-col items-center justify-center p-6 pt-12 text-center space-y-4 max-w-lg">
                 {status === 'starting-camera' ? (
                   <>
                     <Loader2 className="w-12 h-12 text-[#1769AA] animate-spin" />
@@ -3115,7 +3115,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="live-description-panel"
           aria-label={t('Latest Analysis Result', 'آخر نتيجة')}
-          className="p-5 sm:p-6 md:p-7 rounded-3xl bg-[#092747] border border-[#07558A] shadow-xl space-y-5 text-start"
+          className="p-5 sm:p-6 md:p-6 rounded-3xl bg-[#092747] border border-[#07558A] shadow-xl space-y-5 text-start"
         >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#07558A]/50">
@@ -3167,7 +3167,7 @@ Examine what is visible in front of the camera right now with utmost precision:
           {/* Content */}
           {lastDescription ? (
             <div className="space-y-4">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 {/* Thumbnail */}
                 <div className="w-full sm:w-44 h-28 sm:h-32 rounded-2xl overflow-hidden border border-[#07558A] bg-[#082344] shrink-0 relative flex items-center justify-center">
                   {lastSnapshot ? (
@@ -3764,7 +3764,7 @@ Examine what is visible in front of the camera right now with utmost precision:
         <section
           data-testid="scene-history-panel"
           aria-label={t('Saved Memories and Locations', 'ذاكرة الأماكن والمقتنيات المحفوظة')}
-          className="p-5 sm:p-6 md:p-7 rounded-3xl bg-[#082344] border border-[#07558A] shadow-xl space-y-4 text-start"
+          className="p-5 sm:p-6 md:p-6 rounded-3xl bg-[#082344] border border-[#07558A] shadow-xl space-y-4 text-start"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#07558A]/50">
             <div className="flex items-center gap-2 text-[#1769AA]">

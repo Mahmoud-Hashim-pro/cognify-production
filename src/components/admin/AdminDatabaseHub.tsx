@@ -307,7 +307,7 @@ export default function AdminDatabaseHub({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Header & Control Ribbon (Nagm Replication) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5">
             <span>{t('Admin', 'الإدارة')}</span>
@@ -421,7 +421,7 @@ export default function AdminDatabaseHub({
 
       {/* 4. DevTools & Intrusion Sentinel (Nagm Image 1 & 4) */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-rose-500/30 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
               <ShieldAlert className="w-6 h-6" />
@@ -565,7 +565,7 @@ export default function AdminDatabaseHub({
 
       {/* 5. Resource Quotas & Max Limit Headroom (Nagm Image 2) */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
               <Sliders className="w-6 h-6" />
@@ -1085,7 +1085,7 @@ export default function AdminDatabaseHub({
 
       {/* Firebase Spark Plan (Free Tier) & Live HTTPS Limits Monitor */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/70">
@@ -1390,7 +1390,7 @@ export default function AdminDatabaseHub({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
           {/* User Selection List */}
           <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-2 max-h-[560px] overflow-y-auto custom-scrollbar divide-y divide-slate-800/40 space-y-1">
             <div className="px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500 flex items-center justify-between">

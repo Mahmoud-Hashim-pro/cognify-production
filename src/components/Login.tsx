@@ -503,7 +503,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
           )}
 
           {/* Form Card Header */}
-          <div className="space-y-1 mb-4 sm:mb-5">
+          <div className="space-y-1 mb-4 sm:mb-4">
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
               {mode === 'email-login'
                 ? t('Welcome Back', 'أهلاً بك مجدداً')
@@ -749,7 +749,7 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
 
           {/* Return to Welcome Page Link */}
           {onBackToWelcome && (
-            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#24476F] text-center">
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-[#24476F] text-center">
               <button
                 type="button"
                 onClick={onBackToWelcome}

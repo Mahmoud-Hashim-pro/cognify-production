@@ -43,7 +43,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
   };
 
   return (
-    <div className="my-5 max-w-2xl rounded-3xl overflow-hidden border border-[rgba(72,139,190,0.22)] bg-[#0A203A] shadow-xl group transition-all hover:border-[#1685B5]">
+    <div className="my-4 max-w-2xl rounded-3xl overflow-hidden border border-[rgba(72,139,190,0.22)] bg-[#0A203A] shadow-xl group transition-all hover:border-[#1685B5]">
       <div className="relative min-h-[220px] flex items-center justify-center bg-[#071B33] overflow-hidden">
         {!loaded && !error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[#4B9FE1] bg-[#0A203A]/90 backdrop-blur-md">

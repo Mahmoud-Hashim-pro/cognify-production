@@ -573,7 +573,7 @@ export default function ProfilePage({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-start">
               <div>
                 <label htmlFor="profile-full-name" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
                   {localize(profile.language, 'Full Name', 'الاسم الكامل')}
