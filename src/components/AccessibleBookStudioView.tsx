@@ -566,9 +566,7 @@ export default function AccessibleBookStudioView({
 
               {/* Educational Metadata Form Card */}
               <div
-                className={`p-5 sm:p-6 rounded-3xl border space-y-4 ${
-                  isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-white border-stone-200 shadow-sm'
-                }`}
+                className="card space-y-4"
               >
                 <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold text-xs sm:text-sm">
                   <Bookmark className="w-4 h-4" />
@@ -685,9 +683,7 @@ export default function AccessibleBookStudioView({
 
               {/* Rough Content Editor Textarea */}
               <div
-                className={`p-5 sm:p-6 rounded-3xl border space-y-3 ${
-                  isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-white border-stone-200 shadow-sm'
-                }`}
+                className="card space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold text-xs sm:text-sm">
@@ -827,9 +823,7 @@ export default function AccessibleBookStudioView({
               {/* Formatting & Layout Customizer Card */}
               <div
                 data-testid="formatting-options"
-                className={`p-5 sm:p-6 rounded-3xl border space-y-5 ${
-                  isDarkMode ? 'bg-rafiqi-surface-dark border-stone-800' : 'bg-white border-stone-200 shadow-sm'
-                }`}
+                className="card space-y-5"
               >
                 <div className="flex items-center gap-2 text-[#1769AA] dark:text-[#4B9FE1] font-bold text-xs sm:text-sm">
                   <Settings2 className="w-4 h-4" />

@@ -488,7 +488,7 @@ ${incomingMessageText}`;
             {/* Persistent honesty notice: this service is not live yet */}
             <div
               role="status"
-              className="p-4 rounded-2xl bg-[#0B2A4A] border border-sky-400/80 text-sky-100 text-sm font-bold flex items-start gap-3"
+              className="p-4 card border-sky-400/80 text-sky-100 text-sm font-bold flex items-start gap-3"
             >
               <AlertTriangle className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
               <ClampedNotice isAr={isAr}>

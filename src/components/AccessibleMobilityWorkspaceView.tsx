@@ -608,7 +608,7 @@ export default function AccessibleMobilityWorkspaceView({
 
               {/* Current position: one clear line */}
               {userCoords && gpsAccuracyMeters !== null && (
-                <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-2" role="status" aria-live="polite">
+                <div className="p-4 card space-y-2" role="status" aria-live="polite">
                   <p className="text-base font-bold text-[#F8FAFC]" data-testid="gps-place-name">
                     {gpsPlaceName
                       ? `${localize(profile.language, 'You are in:', 'أنت في:')} ${gpsPlaceName}`
@@ -638,7 +638,7 @@ export default function AccessibleMobilityWorkspaceView({
               )}
 
               {/* Provider Selection & Launch */}
-              <div className="p-4 rounded-2xl bg-[#0A2342] border border-[#24476F] space-y-3">
+              <div className="p-4 card space-y-3">
                 <h3 className="text-xs font-bold text-[#F8FAFC]">
                   {localize(profile.language, 'Choose your maps app:', 'اختار تطبيق الخرائط:')}
                 </h3>

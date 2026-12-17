@@ -1698,7 +1698,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
           {/* B. Main Conversation Surface Card */}
           <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-4 overflow-hidden">
-            <div className="flex-1 min-h-0 flex flex-col bg-[#17355C] border border-[#24476F] rounded-2xl shadow-xl overflow-hidden relative">
+            <div className="card flex-1 min-h-0 flex flex-col overflow-hidden relative">
 
               {/* Scroll Container */}
               <div 
@@ -2383,7 +2383,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         </div>
                       </div>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-[24px] bg-[#112C4F] border-2 border-[#24476F] transition-all p-[12px] flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
                       <div className="flex flex-wrap items-center gap-2">

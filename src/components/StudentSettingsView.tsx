@@ -2027,41 +2027,34 @@ export default function StudentSettingsView({
                 </div>
               </div>
 
-              {/* Capability Matrix Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-start text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-100 dark:bg-[#112C4F] border-b border-slate-200 dark:border-[#24476F] text-[#1769AA] dark:text-[#4B9FE1] font-bold">
-                      <th className="p-3 text-start">{isAr ? 'الميزة والخدمة' : L('Feature')}</th>
-                      <th className="p-3 text-start">{isAr ? 'العمل دون إنترنت' : L('Offline Status')}</th>
-                      <th className="p-3 text-start">{isAr ? 'التوضيح الفني والحقيقة' : L('Technical Truth')}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 dark:divide-[#16395E]/50">
-                    {OFFLINE_CAPABILITY_MATRIX.map((cap) => (
-                      <tr key={cap.featureId} className="hover:bg-slate-100/50 dark:hover:bg-[#16395E]/50 transition-colors">
-                        <td className="p-3 font-bold text-slate-900 dark:text-[#F4F7FB]">
-                          {isAr ? cap.nameAr : L(cap.nameEn)}
-                        </td>
-                        <td className="p-3">
-                          {cap.worksOffline ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                              <Check className="w-3 h-3" />
-                              <span>{isAr ? 'يعمل دون إنترنت' : L('Works Offline')}</span>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#112C4F] border border-slate-200 dark:border-[#24476F] text-slate-600 dark:text-[#A9C4DD]">
-                              <span>{isAr ? 'يتطلب اتصال سحابي' : L('Requires Cloud')}</span>
-                            </span>
-                          )}
-                        </td>
-                        <td className="p-3 text-slate-600 dark:text-[#A9C4DD] leading-relaxed">
-                          {isAr ? cap.explanationAr : L(cap.explanationEn)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {/* Stacked rows, not a 369px table inside a 314px box (Esraa, 17 Dec):
+                  a horizontally scrolling table is not usable on a phone. */}
+              <div className="space-y-0">
+                {OFFLINE_CAPABILITY_MATRIX.map((cap, i) => (
+                  <div
+                    key={cap.featureId}
+                    className={`card-row space-y-1 ${i > 0 ? 'border-t border-[#24476F]' : ''}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-slate-900 dark:text-[#F4F7FB]">
+                        {isAr ? cap.nameAr : L(cap.nameEn)}
+                      </span>
+                      {cap.worksOffline ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
+                          <Check className="w-3 h-3" />
+                          <span>{isAr ? 'يعمل دون إنترنت' : L('Works Offline')}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#16395E] border border-slate-200 dark:border-[#24476F] text-slate-600 dark:text-[#A9C4DD] shrink-0">
+                          <span>{isAr ? 'يتطلب اتصال سحابي' : L('Requires Cloud')}</span>
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-[#A9C4DD]">
+                      {isAr ? cap.explanationAr : L(cap.explanationEn)}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

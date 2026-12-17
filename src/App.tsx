@@ -1637,9 +1637,11 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          {/* The install banner sits in the page flow under the title bar (Esraa, 17 Dec):
-              it used to float over the tool cards and cover them until dismissed. */}
-          <PwaInstallPrompt language={profile?.language} />
+          {/* The install banner sits in the page flow under the title bar, on the home
+              hub only (Esraa, 17 Dec): it used to float over the tool cards on every page. */}
+          {(currentView === 'disability' && (!disabilityTab || disabilityTab === 'hub')) ? (
+            <PwaInstallPrompt language={profile?.language} />
+          ) : null}
 
           {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages

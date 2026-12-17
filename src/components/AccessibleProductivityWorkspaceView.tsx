@@ -1422,7 +1422,7 @@ export default function AccessibleProductivityWorkspaceView({
                     `Slide Content: ${presentationModel.slides[currentSlideIndex].title}`,
                     `محتوى الشريحة: ${presentationModel.slides[currentSlideIndex].title}`
                   )}
-                  className="p-6 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/60 space-y-4 shadow-xl"
+                  className="p-6 card border-[#1769AA]/60 space-y-4"
                 >
                   <button
                     type="button"
