@@ -2361,7 +2361,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 aria-expanded={open}
                 aria-label={open ? close : label}
                 onClick={toggle}
-                className={`min-h-[96px] p-3 rounded-2xl border-2 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
+                className={`p-3.5 rounded-3xl border-2 shadow-sm text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
                   open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
                 }`}
               >

@@ -496,7 +496,7 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1.5 p-3.5 text-center rounded-3xl border-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
                   ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
                   : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'

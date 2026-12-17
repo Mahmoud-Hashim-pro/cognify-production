@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { scoreFeature } from '../lib/featureSearch';
 import { 
   Menu, 
+  ArrowLeft,
   Search, 
   Sun, 
   Moon, 
@@ -278,17 +279,29 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
       } backdrop-blur-md px-1 sm:px-6 flex items-center justify-between gap-0.5 sm:gap-3 z-30 transition-colors select-none`}
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
-      <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+        {/* Back: a bare chevron, no box. Hidden on the hub (home). */}
+        {currentView !== 'disability' && currentView !== 'hub' && (
+          <button
+            type="button"
+            onClick={() => onNavigate?.('disability', 'hub')}
+            aria-label={t('Back', 'رجوع')}
+            title={t('Back', 'رجوع')}
+            className={`shrink-0 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+              isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
+            }`}
+          >
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
+        )}
         {/* Mobile Hamburger Button (Only on < lg screens) */}
         {onMenuClick && (
           <button
             type="button"
             onClick={onMenuClick}
             aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
-            className={`lg:hidden shrink-0 p-2 min-h-[44px] min-w-[44px] rounded-xl border ${
-              isDarkMode 
-                ? 'border-[#24476F] text-slate-300 hover:text-white hover:bg-slate-800' 
-                : 'border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100'
+            className={`lg:hidden shrink-0 min-h-[44px] min-w-[44px] rounded-xl ${
+              isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
             } flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
           >
             <Menu className="w-5 h-5" aria-hidden="true" />
@@ -333,7 +346,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
           <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 ${isAr ? 'rotate-180' : ''}`} aria-hidden="true" />
 
-          <span className="text-slate-900 dark:text-white font-extrabold truncate min-w-0 max-w-[38vw] sm:max-w-none" title={breadcrumbs.sectionTitle}>
+          <span className="text-slate-900 dark:text-white text-lg sm:text-xl font-black truncate min-w-0 max-w-[52vw] sm:max-w-none" title={breadcrumbs.sectionTitle}>
             {breadcrumbs.sectionTitle}
           </span>
 
