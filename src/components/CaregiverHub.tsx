@@ -483,7 +483,7 @@ export default function CaregiverHub({ profile, onNavigateBack, setProfile, onOp
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h1 className={`font-black text-sm sm:text-base leading-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+              <h1 className={`page-title ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                 {t('Caregiver & Specialist Command Hub', 'لوحة تحكم المرافق والمختص الطبي', 'Centre Accompagnant & Spécialiste')}
               </h1>
               <p className={`hidden sm:block text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>

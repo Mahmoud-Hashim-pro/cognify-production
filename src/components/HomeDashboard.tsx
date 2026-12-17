@@ -310,7 +310,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Concise Greeting + 1 Supporting Sentence */}
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="page-title text-slate-900 dark:text-white">
               {greeting}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-[#94A3B8] font-normal leading-relaxed max-w-2xl">
