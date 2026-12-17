@@ -451,9 +451,7 @@ export default function AccessibleBookStudioView({
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
-        className={`px-3 sm:px-4 py-2 border-b shrink-0 flex items-center justify-start gap-2 ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-stone-100 border-stone-200'
-        }`}
+        className="px-[16px] py-2 shrink-0 flex items-center justify-start gap-2"
       >
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full min-w-0 py-1">
           {[
@@ -470,16 +468,15 @@ export default function AccessibleBookStudioView({
                 type="button"
                 onClick={() => setActiveStep(item.step)}
                 aria-current={isActive ? 'step' : undefined}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center text-center leading-normal gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
-                  /* Selection by weight, not by hue: the active step is the same
-                     surface, heavier, with its number and label at full strength. */
+                className={`px-3 py-1.5 rounded-[24px] text-xs font-bold transition-all flex items-center justify-center text-center leading-normal gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] min-w-0 sm:shrink-0 min-h-[48px] ${
+                  /* The step tiles are navigation, so they sit on the page itself the way
+                     the settings tabs do: fill only, no border, solid #1769AA when active
+                     (Esraa, 17 Dec). */
                   isActive
-                    ? isDarkMode
-                      ? 'bg-white/12 text-white font-black'
-                      : 'bg-white text-stone-950 font-black shadow-sm'
+                    ? 'bg-[#1769AA] text-white font-black'
                     : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-white/5 font-bold'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-white/60 font-bold'
+                    ? 'bg-[#112C4F] text-[#A9C4DD] hover:text-white font-bold'
+                    : 'bg-white text-stone-800 hover:text-stone-950 font-bold shadow-sm'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />

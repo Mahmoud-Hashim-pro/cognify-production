@@ -423,7 +423,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 id={`section-card-${sec.id}`}
                 className={`overflow-hidden flex flex-col ${cardSurface}`}
               >
-                <div className="p-4 sm:p-5">
+                <div className="p-[20px]">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <h3 className="text-base sm:text-lg font-black leading-tight">

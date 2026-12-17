@@ -1651,7 +1651,7 @@ export default function AudioDocumentIntelligenceView({
 
   return (
     <div
-      className={`rf-field-page w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
+      className={`rf-field-page audio-page-ground w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
         isDarkMode ? 'text-white' : 'tool-light text-white'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
@@ -1780,7 +1780,7 @@ export default function AudioDocumentIntelligenceView({
                   onClick={isRecordingLecture ? stopLectureRecording : startLectureRecording}
                   aria-live="polite"
                   className={`w-full min-h-[48px] px-4 py-2 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer ${
-                    isRecordingLecture ? 'bg-[#C43D4D] hover:bg-[#A93240]' : 'bg-[#1769AA] hover:bg-[#0D4778]'
+                    isRecordingLecture ? 'bg-[#C43D4D] hover:bg-[#A93240]' : 'bg-[#16845B] hover:bg-[#126B49]'
                   }`}
                 >
                   {isRecordingLecture ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}

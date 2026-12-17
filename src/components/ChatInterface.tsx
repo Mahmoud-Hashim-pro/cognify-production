@@ -1790,8 +1790,9 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
                 <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
                   <h1 className="page-title flex-1 min-w-0 truncate max-sm:text-[18px] max-sm:leading-tight">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
-                  {/* Header Right Actions */}
-                              <div className="flex items-center gap-2">
+                  {/* Header Right Actions. The dictation pill is its flag only and the
+                      cluster is tighter: «المحادثة» needs 75px and had 62 (Esraa, 17 Dec). */}
+                              <div className="flex items-center gap-1.5">
                                 <ToolSwitcherSlot />
                                 {/* Search inside the conversation: the merged header held this
                                     toggle, so it comes back here rather than losing the panel. */}
@@ -1833,10 +1834,11 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                       try { recognitionRef.current.lang = next; } catch {}
                                     }
                                   }}
-                                  className="px-2.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  className="px-2 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold leading-none transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  aria-label={localize(profile.language, 'Dictation language', 'لغة الاستماع')}
                                   title={localize(profile.language, 'Click to switch dictation language (FR/EN/AR)', 'اضغط لتبديل لغة الاستماع')}
                                 >
-                                  {dictationLang === 'fr-FR' ? '🇫🇷 FR' : dictationLang === 'ar-EG' ? '🇪🇬 AR' : '🇬🇧 EN'}
+                                  {dictationLang === 'fr-FR' ? '🇫🇷' : dictationLang === 'ar-EG' ? '🇪🇬' : '🇬🇧'}
                                 </button>
                   
                                 {/* Accessibility mode pill (if mode !== 'None') */}

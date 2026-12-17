@@ -1975,6 +1975,16 @@ a.text-xs,
   color: #FFFFFF;
 }
 
+/* الصوت والمستندات is the frozen reference: it keeps the ground it was approved on
+   (#0D2542), whatever the shared page layer paints behind it (Esraa, 17 Dec). */
+.rf-field-page.audio-page-ground.rf-field-page.rf-field-page.rf-field-page {
+  background-color: #0D2542 !important;
+  background-image: none !important;
+}
+:root:not(.dark) .rf-field-page.audio-page-ground.rf-field-page.rf-field-page.rf-field-page {
+  background-color: #F5F9FD !important;
+}
+
 .rf-field-page.rf-field-page.rf-field-page.rf-field-page
   :where(h1, h2, h3, h4, h5, h6, p, span, label, li, dt, dd, small, strong, em, b, i, a, th, td, time, figcaption, blockquote, legend):not(
     /* Token boundary, not substring: "selection:bg-[#1769AA]/25" sits on both app
@@ -2297,11 +2307,14 @@ html.dark .rf-field-page :is([class*="text-teal-500"], [class*="text-teal-600"],
   overflow-x: hidden !important;
 }
 
-/* The Voice control pill floats over the bottom of the viewport, so a screen that
-   now scrolls must end above it: 56px pill + 12px inset + safe area, plus room. */
+/* A scrolling screen ends above the bottom bar, not under it: the bar is 56px, so
+   the last block keeps 16px of air and nothing more (Esraa, 17 Dec - the 104px this
+   rule used to reserve was written before the bar existed and left 48px of dead
+   space above it on every page). The voice pill sits above the bar, so it is clear
+   too. */
 @media (max-width: 767px) {
   .rf-field-page:not([class*=" overflow-hidden"], [class^="overflow-hidden"]) {
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 

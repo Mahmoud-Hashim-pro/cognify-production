@@ -118,18 +118,25 @@ export default function Login({ onLoginSuccess, onBackToWelcome, initialMode = '
   // Where a deep link was sending this visitor before the app asked them to sign
   // in. Read once, on mount, from the destination the app saved for them.
   const [pendingRoute] = useState<RouteState | null>(() => {
-    // The live address wins: it is the screen the visitor actually asked for.
-    // The saved destination is only a fallback, and the bare hub route is not a
-    // screen worth naming (it used to announce "System Settings" everywhere).
+    const named = (r: RouteState): RouteState | null =>
+      r.section || (r.view && r.view !== 'disability') || r.tab ? r : null;
     try {
-      const here = parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : '');
-      const named = here.section || (here.view && here.view !== 'disability') || here.tab;
-      if (named) return here;
-    } catch {}
-    const saved = getReturnDestination();
-    if (!saved) return null;
-    if (saved.view === 'disability' && (!saved.tab || saved.tab === 'hub')) return null;
-    return { view: saved.view, tab: saved.tab };
+      // The destination App saved when it turned the visitor away carries the hash
+      // they actually arrived on, so it beats the live address: by the time this
+      // screen mounts, the live address has already been rewritten to the default
+      // screen, which is why every route announced "System Settings".
+      const saved = getReturnDestination();
+      if (saved?.hash) {
+        const fromSavedHash = named(parseRoute(saved.hash));
+        if (fromSavedHash) return fromSavedHash;
+      }
+      const here = named(parseRoute(typeof window !== 'undefined' ? window.location.hash || '' : ''));
+      if (here) return here;
+      if (!saved) return null;
+      return named({ view: saved.view, tab: saved.tab });
+    } catch {
+      return null;
+    }
   });
 
   const isRtl = lang === 'ar';

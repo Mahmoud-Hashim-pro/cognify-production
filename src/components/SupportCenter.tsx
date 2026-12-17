@@ -7,6 +7,12 @@ interface SupportCenterProps {
   profile: UserProfile;
   onMenuClick?: () => void;
   onNavigateBack?: () => void;
+  /**
+   * True when this page is rendered inside another page (the settings Support tab).
+   * Then it must not add its own page inset and height again: that doubled the
+   * 16px inset and made every card here 326 wide instead of 358 (Esraa, 17 Dec).
+   */
+  embedded?: boolean;
 }
 
 // Support goes to the core team.
@@ -17,7 +23,7 @@ const SUPPORT_EMAILS = [
 ];
 const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAILS.join(',')}`;
 
-export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: SupportCenterProps) {
+export default function SupportCenter({ profile, onMenuClick, onNavigateBack, embedded = false }: SupportCenterProps) {
   const isAr = isArabicLocale(profile.language);
   const t = (en: string, ar: string) => localize(profile.language, en, ar);
   const [open, setOpen] = useState<number | null>(0);
@@ -56,7 +62,9 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
   ];
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="rf-field-page tool-auto flex-1 h-screen overflow-y-auto text-white relative selection:bg-rafiqi-focus/30 selection:text-rafiqi-focus overflow-x-hidden font-sans flex flex-col custom-scrollbar px-[16px] py-[16px] gap-6">
+    <div dir={isAr ? 'rtl' : 'ltr'} className={`rf-field-page tool-auto flex-1 text-white relative selection:bg-rafiqi-focus/30 selection:text-rafiqi-focus overflow-x-hidden font-sans flex flex-col custom-scrollbar gap-6 ${
+      embedded ? 'py-[16px]' : 'h-screen overflow-y-auto px-[16px] py-[16px]'
+    }`}>
       {/* Ambient Lighting Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[140px]" />

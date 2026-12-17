@@ -1969,7 +1969,7 @@ export default function StudentSettingsView({
 
         {activeTab === 'support' && (
           <section aria-label={localize(profile.language, 'Support & Assistance', 'الدعم والمساعدة')} className="space-y-4">
-            <SupportCenter profile={profile} />
+            <SupportCenter profile={profile} embedded />
           </section>
         )}
 
