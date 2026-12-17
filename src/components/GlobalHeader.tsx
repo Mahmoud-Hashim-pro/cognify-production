@@ -287,27 +287,13 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             onClick={() => onNavigate?.('disability', 'hub')}
             aria-label={t('Back', 'رجوع')}
             title={t('Back', 'رجوع')}
-            className={`shrink-0 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
-              isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
-            }`}
+            className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <ChevronRight className="w-[22px] h-[22px] rtl:rotate-180" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            <span className="w-9 h-9 rounded-[12px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+              <ChevronRight className="w-[22px] h-[22px] rtl:rotate-180 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            </span>
           </button>
         )}
-        {/* Mobile Hamburger Button (Only on < lg screens) */}
-        {onMenuClick && (
-          <button
-            type="button"
-            onClick={onMenuClick}
-            aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
-            className={`lg:hidden shrink-0 min-h-[44px] min-w-[44px] rounded-xl ${
-              isDarkMode ? 'text-slate-200 hover:text-white' : 'text-slate-700 hover:text-slate-950'
-            } flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-          >
-            <Menu className="w-[22px] h-[22px]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-          </button>
-        )}
-
         {/* Brand Mark and Name */}
         <button
           type="button"
@@ -541,10 +527,38 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
         <ThemeSelector
           variant="compact"
           language={isAr ? 'Arabic' : 'English'}
-          className="shadow-xs"
+          className="shadow-xs hidden lg:inline-flex"
         />
+        {/* Phones: one compact theme square showing the current mode (Esraa, Dec 2026). */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDarkMode ? t('Switch to light mode', 'التبديل للوضع النهاري') : t('Switch to dark mode', 'التبديل للوضع الليلي')}
+          title={isDarkMode ? t('Light mode', 'الوضع النهاري') : t('Dark mode', 'الوضع الليلي')}
+          className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+        >
+          <span className="w-9 h-9 rounded-[12px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+            {isDarkMode
+              ? <Moon className="w-[22px] h-[22px] text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+              : <Sun className="w-[22px] h-[22px] text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
+          </span>
+        </button>
 
         {/* Removed (Esraa, Dec 2026): the notifications bell and its panel were taken out of the DOM. */}
+
+        {/* Mobile Hamburger Button (Only on < lg screens) */}
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
+            className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          >
+            <span className="w-9 h-9 rounded-[12px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+              <Menu className="w-[22px] h-[22px] text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            </span>
+          </button>
+        )}
 
         {/* User Profile Menu Dropdown */}
         <div className="relative" ref={profileMenuRef}>
