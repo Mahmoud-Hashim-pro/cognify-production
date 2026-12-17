@@ -1614,3 +1614,14 @@ textarea:not(.vision-ref *):focus {
   border: 0 !important; background: transparent !important; outline: none !important; box-shadow: none !important;
 }
 :root:not(.dark) #chat-composer { color: #0F172A !important; }
+
+/* ── One icon stroke language (Esraa, Dec 2026) ─────────────────────────────
+   Lucide icons default to a 2px stroke, which read heavier than the bar icons
+   we settled on. Setting it once here keeps every icon in the app on the same
+   1.5px rounded-stroke language without touching 400+ call sites. */
+svg.lucide,
+svg[class*="lucide"] {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

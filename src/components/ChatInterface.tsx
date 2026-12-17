@@ -1776,7 +1776,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
                       <div className="flex flex-col items-center justify-center text-center py-5 sm:py-8 space-y-4 w-full animate-fadeIn select-none">
                         {/* Calm Bot Avatar */}
-                        <div className="w-14 h-14 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-sm flex items-center justify-center text-[#4B9FE1] shadow-lg">
+                        <div className="w-14 h-14 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center text-[#4B9FE1] shadow-lg">
                           <Bot className="w-7 h-7 text-[#4B9FE1]" />
                         </div>
 
@@ -1962,7 +1962,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                           ) : (
                             <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
                               {/* Assistant Message Bubble */}
-                              <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-sm text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
+                              <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
                                 <MarkdownMessage 
                                   content={m.id === 'decrypt_error'
                                     ? localize(
@@ -2113,7 +2113,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {isLoading && (
                       <div className="space-y-3 w-full animate-fadeIn">
                         {streamingText ? (
-                          <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-sm text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
+                          <div className="p-5 sm:p-6 rounded-3xl bg-[#112C4F] border-2 border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
                             <MarkdownMessage content={streamingText} />
                           </div>
                         ) : (
@@ -2382,7 +2382,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         </div>
                       </div>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-sm focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] focus-within:border-[#1769AA] transition-all p-2 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
                       {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">

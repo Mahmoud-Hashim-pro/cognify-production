@@ -531,7 +531,7 @@ export default function AccessibleMobilityWorkspaceView({
                 }}
                 className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border-2 shadow-sm ${
                   isActive
-                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md'
+                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
                     : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
                 }`}
               >
