@@ -1697,7 +1697,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           </div>
 
           {/* B. Main Conversation Surface Card */}
-          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-4 overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-[16px] overflow-hidden">
             <div className="card flex-1 min-h-0 flex flex-col overflow-hidden relative">
 
               {/* Scroll Container */}
