@@ -42,15 +42,16 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
             className={`flex-1 min-h-[64px] min-w-[44px] flex flex-col items-center justify-center gap-1 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] transition-colors motion-reduce:transition-none`}
           >
             <span
-              className={`w-9 h-9 rounded-[12px] flex items-center justify-center transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${
-                isActive ? 'bg-[#1769AA] text-white' : 'bg-[rgba(23,105,170,0.15)] text-[#7FB2E8]'
+              className={`flex items-center justify-center gap-1.5 px-3 py-1 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${
+                isActive ? 'bg-[#1769AA] text-white' : 'bg-transparent text-[#94A3B8]'
               }`}
             >
               <Icon
-                className="w-[20px] h-[20px] shrink-0"
+                className={`w-[20px] h-[20px] shrink-0 ${isActive ? 'drop-shadow-[0_0_6px_rgba(23,105,170,0.4)]' : ''}`}
                 aria-hidden="true"
                 strokeWidth={1.5}
                 strokeLinecap="round"
+                {...(isActive ? { fill: 'currentColor' } : {})}
               />
               <span className={`text-[11px] font-bold leading-none ${isActive ? '' : 'text-[#94A3B8]'}`}>
                 {isArabic ? ar : en}
