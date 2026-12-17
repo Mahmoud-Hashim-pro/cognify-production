@@ -289,7 +289,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             title={t('Back', 'رجوع')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
               <ChevronRight className="w-5 h-5 rtl:rotate-180 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
             </span>
           </button>
@@ -537,7 +537,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           title={isDarkMode ? t('Light mode', 'الوضع النهاري') : t('Dark mode', 'الوضع الليلي')}
           className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
         >
-          <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
             {isDarkMode
               ? <Moon className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
               : <Sun className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
@@ -554,7 +554,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-[10px] bg-[rgba(23,105,170,0.15)] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] flex items-center justify-center">
               <Menu className="w-5 h-5 text-[#7FB2E8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
             </span>
           </button>
