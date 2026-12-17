@@ -1793,6 +1793,18 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                   {/* Header Right Actions */}
                               <div className="flex items-center gap-2">
                                 <ToolSwitcherSlot />
+                                {/* Search inside the conversation: the merged header held this
+                                    toggle, so it comes back here rather than losing the panel. */}
+                                <button
+                                  type="button"
+                                  onClick={() => setIsSearchOpen(!isSearchOpen)}
+                                  aria-label={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
+                                  title={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
+                                  className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                >
+                                  <Search className="w-4 h-4" />
+                                </button>
+
                                 {/* Bookmarks Toggle */}
                                 <button
                                   type="button"
