@@ -86,13 +86,13 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
         {/* One line, on the same card surface as the rest of the page (Esraa, 17 Dec):
             the filled #1769AA block read as an ad planted in a settings page. */}
         <div className="card flex items-center gap-3">
-          <LifeBuoy className="w-5 h-5 shrink-0 text-[#7FB2E8]" aria-hidden="true" />
-          <p className="flex-1 min-w-0 text-sm text-[#E2E8F0]">
+          <LifeBuoy className="w-5 h-5 shrink-0 text-[#1769AA] dark:text-[#7FB2E8]" aria-hidden="true" />
+          <p className="flex-1 min-w-0 text-sm text-slate-700 dark:text-[#E2E8F0]">
             {t('Need a hand? Email our team and we’ll get back to you.', 'محتاج مساعدة؟ ابعتلنا إيميل وهنرد عليك.')}
           </p>
           <a
             href={SUPPORT_MAILTO}
-            className="shrink-0 inline-flex items-center gap-2 min-h-[36px] px-3 rounded-xl border border-[#24476F] text-[#7FB2E8] hover:text-white hover:border-[#1769AA] btn-label transition-colors"
+            className="shrink-0 inline-flex items-center gap-2 min-h-[36px] px-3 rounded-xl border border-[#24476F] text-[#1769AA] dark:text-[#7FB2E8] hover:text-white hover:border-[#1769AA] btn-label transition-colors"
           >
             <Mail className="w-4 h-4" aria-hidden="true" /> {t('Email us', 'ابعتلنا إيميل')}
           </a>
