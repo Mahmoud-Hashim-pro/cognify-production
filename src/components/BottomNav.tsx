@@ -27,7 +27,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
     <nav
       aria-label={isArabic ? 'التنقل السريع' : 'Quick navigation'}
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1 min-h-[56px]"
+      className="bottom-nav lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1 min-h-[56px]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {items.map(({ id, ar, en, Icon }) => {

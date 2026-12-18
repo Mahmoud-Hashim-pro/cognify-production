@@ -422,7 +422,7 @@ export default function AccessibleBookStudioView({
       }`}
     >
       {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
-      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
+      <div className="flex items-center gap-2 px-3 sm:px-4 py-2.5 min-h-[44px] border-b border-[#1769AA]/30 bg-[#0D2542] shadow-md">
         <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Book Studio', 'استوديو الكتب')}</h1>
 {/* Undo stayed reachable after the "..." menu was removed: shown only when there is something to undo. */}
           {rawSourceHistory.length > 0 && (
@@ -458,9 +458,7 @@ export default function AccessibleBookStudioView({
       {/* ── WORKFLOW STEP NAVIGATOR (Screen-reader Accessible Tablist) ── */}
       <nav
         aria-label={isArLocale ? 'خطوات استوديو الكتب التعليمية' : L('Book Studio Steps')}
-        className={`px-3 sm:px-4 py-2 border-b shrink-0 flex items-center justify-start gap-2 ${
-          isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-stone-100 border-stone-200'
-        }`}
+        className="px-3 sm:px-4 py-2 shrink-0 flex items-center justify-start gap-2"
       >
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full min-w-0 py-1">
           {[
@@ -481,8 +479,8 @@ export default function AccessibleBookStudioView({
                   isActive
                     ? 'bg-[#1769AA] text-white shadow-sm font-black'
                     : isDarkMode
-                    ? 'text-stone-400 hover:text-stone-200 hover:bg-stone-800/60 border border-stone-700'
-                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 border border-stone-300 shadow-sm'
+                    ? 'bg-[#112C4F] text-stone-400 hover:text-stone-200 hover:bg-stone-800/60'
+                    : 'bg-white text-stone-800 hover:text-stone-950 hover:bg-stone-50 shadow-sm'
                 } focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />

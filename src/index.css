@@ -1349,6 +1349,12 @@ html.high-contrast button:focus-visible {
   color: #1769AA !important;
 }
 
+/* Light theme: the fixed bottom bar keeps its navy surface in both themes, so its
+   labels keep the light ink instead of flipping to navy-on-navy (Esraa, 18 Dec). */
+:root:not(.dark) .bottom-nav .text-\[\#94A3B8\] {
+  color: #94A3B8 !important;
+}
+
 /* Light theme: white text on the pale reading-controls bar (page counter, arrows) was invisible. */
 .tool-light .bg-\[\#0D2542\] .text-white:not([class*="bg-"]),
 .tool-light button.bg-\[\#112C4F\].text-white,
@@ -1658,6 +1664,11 @@ body { line-height: 1.5; }
 .page-title { font-size: 22px; line-height: 32px; font-weight: 700; color: #FFFFFF; }
 .section-title { font-size: 16px; line-height: 26px; font-weight: 700; color: #FFFFFF; }
 .card-title { font-size: 15px; line-height: 24px; font-weight: 600; color: #FFFFFF; }
+/* Light theme: these titles sit on white surfaces there, so they take the ink colour.
+   Dark mode keeps the white ink above (Esraa, 18 Dec). */
+:root:not(.dark) .page-title,
+:root:not(.dark) .section-title,
+:root:not(.dark) .card-title { color: #0F172A; }
 .card-body { font-size: 14px; line-height: 22px; color: #E2E8F0; }
 .caption { font-size: 12px; line-height: 20px; color: #94A3B8; }
 .btn-label { font-size: 14px; line-height: 20px; font-weight: 600; }
