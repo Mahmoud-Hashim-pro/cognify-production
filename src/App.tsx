@@ -7,7 +7,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
-import BottomNav from "./components/BottomNav";
+import BottomNav, { BottomNavId } from "./components/BottomNav";
 import AllToolsView from "./components/AllToolsView";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
@@ -550,6 +550,30 @@ export default function App() {
       navigateTo(feature.targetView as any, feature.targetTab as any);
     }
   };
+
+  // التاب السفلية: «الأدوات» تفضل مضوّية على كل مسار أداة — أدوات الرؤية، والمساحات
+  // التلاتة، والصوت والمستندات، واستوديو الكتب — عشان الشريط ما يقولش «الرئيسية»
+  // والمستخدم جوّه أداة. Esraa, Dec 2026.
+  const TOOL_VIEWS: AppView[] = [
+    'mobility',
+    'productivity',
+    'communication',
+    'communicate',
+    'audio_document_intelligence',
+    'book_studio',
+  ];
+  const bottomNavActive: BottomNavId =
+    currentView === 'tools'
+      ? 'tools'
+      : currentView === 'chat'
+        ? 'chat'
+        : currentView === 'settings'
+          ? 'settings'
+          : currentView === 'disability'
+            ? (disabilityTab && disabilityTab !== 'hub' ? 'tools' : 'home')
+            : TOOL_VIEWS.includes(currentView as AppView)
+              ? 'tools'
+              : 'home';
 
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering
@@ -1706,15 +1730,7 @@ export default function App() {
         )}
           {/* Bottom quick navigation (Esraa, Dec 2026): fixed on purpose, four existing destinations. */}
           <BottomNav
-            active={
-              currentView === 'tools'
-                ? 'tools'
-                : currentView === 'chat'
-                  ? 'chat'
-                  : currentView === 'settings'
-                    ? 'settings'
-                    : 'home'
-            }
+            active={bottomNavActive}
             isArabic={isArabicLocale(profile?.language)}
             onNavigate={(id) => {
               if (id === 'chat') { navigateTo('chat'); return; }
