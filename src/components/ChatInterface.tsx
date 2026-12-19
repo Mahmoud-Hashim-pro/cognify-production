@@ -1486,7 +1486,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   return (
-    <div className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0 ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
+    <div
+      className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0 ${isEmbedded ? 'h-full' : ''}`}
+      /* Esraa, Dec 2026: an inline height, not a Tailwind arbitrary class — the
+         generated class failed to compile and left the page unconstrained. The
+         page starts below the 56px header, so it must lose those 56px or the
+         composer ends up under the bottom bar when the keyboard opens. */
+      style={isEmbedded ? undefined : { height: 'calc(var(--app-h, 100dvh) - 56px)' }}
+    >
 
       {/* File Preview Modal */}
       <AnimatePresence>
