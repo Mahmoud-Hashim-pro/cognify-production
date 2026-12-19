@@ -32,6 +32,9 @@ export interface GlobalHeaderProps {
   onSelectSection?: (section: ProductSectionId) => void;
   onSearch?: (query: string) => void;
   isDarkMode: boolean;
+  /** Show the back chevron: every page that has a parent, not the four roots. */
+  showBack?: boolean;
+  onBack?: () => void;
   toggleTheme: () => void;
   setProfile: (p: UserProfile) => void;
   onLogout?: () => void;
@@ -47,6 +50,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   onSelectSection,
   onSearch,
   isDarkMode,
+  showBack,
+  onBack,
   toggleTheme,
   setProfile,
   onLogout,
@@ -293,24 +298,25 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   return (
     <header 
       aria-label={t('Global Application Header', 'شريط العنوان والتحكم الرئيسي')}
-      className={`sticky top-0 ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-[56px] md:flex-nowrap md:py-0' : 'h-[56px]'} w-full shrink-0 border-b bg-gradient-to-b from-[#0E2745] to-[#0A2342] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${
-        isDarkMode 
-          ? 'bg-[#0E2745]/95 border-[#1E2E44] text-slate-100' 
-          : 'bg-white/95 border-slate-200 text-slate-900'
+      className={`sticky top-0 ${mobileSearchOpen ? 'h-auto flex-wrap py-2 md:h-[56px] md:flex-nowrap md:py-0' : 'h-[56px]'} w-full shrink-0 border-b ${
+        isDarkMode
+          ? 'bg-gradient-to-b from-[#0E2745] to-[#0A2342] bg-[#0E2745]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] border-[#1E2E44] text-slate-100'
+          : 'bg-white border-slate-200 text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
       } backdrop-blur-md px-4 lg:px-6 flex items-center justify-between gap-1 sm:gap-3 z-30 transition-colors select-none`}
     >
       {/* ── LEFT ZONE: HAMBURGER (Mobile) + BRAND IDENTITY + BREADCRUMBS ── */}
-      <div className="flex items-center gap-1 shrink-0">
-        {/* Back: a bare chevron, no box. Hidden on the hub (home). */}
-        {currentView !== 'disability' && currentView !== 'hub' && (
+      <div className="flex items-center gap-1 min-w-0">
+        {/* Back: a bare chevron, no box. Every page that has a parent shows it —
+            the root pages (home, tools, chat, settings) do not. Esraa, Dec 2026. */}
+        {showBack && (
           <button
             type="button"
-            onClick={() => onNavigate?.('disability', 'hub')}
+            onClick={() => (onBack ? onBack() : onNavigate?.('disability', 'hub'))}
             aria-label={t('Back', 'رجوع')}
             title={t('Back', 'رجوع')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <ChevronRight className="w-5 h-5 rtl:rotate-180 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            <ChevronRight className="w-5 h-5 rtl:rotate-180 text-slate-600 dark:text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
         {/* Brand Mark and Name */}
@@ -557,8 +563,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           className="lg:hidden shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
         >
           {isDarkMode
-            ? <Moon className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
-            : <Sun className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
+            ? <Moon className="w-5 h-5 text-slate-600 dark:text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            : <Sun className="w-5 h-5 text-slate-600 dark:text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />}
         </button>
 
         {/* Removed (Esraa, Dec 2026): the notifications bell and its panel were taken out of the DOM. */}
@@ -571,7 +577,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             aria-label={t('Open navigation menu', 'فتح القائمة الرئيسية')}
             className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-all active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
-            <Menu className="w-5 h-5 text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
+            <Menu className="w-5 h-5 text-slate-600 dark:text-[#94A3B8]" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />
           </button>
         )}
 

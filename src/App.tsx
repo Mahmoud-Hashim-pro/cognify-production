@@ -562,6 +562,26 @@ export default function App() {
     'audio_document_intelligence',
     'book_studio',
   ];
+  // الرجوع في الشريط العلوي: بيظهر على أي صفحة ليها أب، ويختفي على الأربع جذور
+  // (الرئيسية، الأدوات، المحادثة، الإعدادات). من أداة بيرجع للأدوات أو للصفحة
+  // اللي جاء منها. Esraa, Dec 2026.
+  const isRootPage =
+    currentView === 'tools' ||
+    currentView === 'chat' ||
+    currentView === 'settings' ||
+    (currentView === 'disability' && (!disabilityTab || disabilityTab === 'hub'));
+  const showHeaderBack = !isRootPage;
+  const handleHeaderBack = () => {
+    const goTo = (v: AppView, t?: DisabilityTab) => navigateTo(v as any, t as any);
+    const insideTool =
+      currentView === 'disability' ? disabilityTab !== 'hub' : TOOL_VIEWS.includes(currentView as AppView);
+    if (insideTool) {
+      smartNavigateBack(goTo, 'tools');
+      return;
+    }
+    smartNavigateBack(goTo, 'disability', 'hub');
+  };
+
   const bottomNavActive: BottomNavId =
     currentView === 'tools'
       ? 'tools'
@@ -1688,6 +1708,8 @@ export default function App() {
               }
             }}
             isDarkMode={isDarkMode}
+            showBack={showHeaderBack}
+            onBack={handleHeaderBack}
             toggleTheme={toggleTheme}
             setProfile={setProfile}
             onLogout={handleLogout}

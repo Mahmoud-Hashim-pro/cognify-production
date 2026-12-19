@@ -27,7 +27,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
     <nav
       aria-label={isArabic ? 'التنقل السريع' : 'Quick navigation'}
       dir={isArabic ? 'rtl' : 'ltr'}
-      className="bottom-nav lg:hidden fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#0E2745] to-[#0A2342] border-t border-[#24476F] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1 min-h-[56px]"
+      className="bottom-nav lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white dark:bg-[#0A2342] dark:bg-gradient-to-b dark:from-[#0E2745] dark:to-[#0A2342] border-t border-slate-200 dark:border-[#24476F] shadow-[0_-1px_3px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-stretch justify-around px-1 min-h-[56px]"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {items.map(({ id, ar, en, Icon }) => {
@@ -43,7 +43,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
           >
             <span
               className={`flex items-center justify-center gap-1.5 px-3 py-1 rounded-full transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 ${
-                isActive ? 'bg-[#1769AA] text-white' : 'bg-transparent text-[#94A3B8]'
+                isActive ? 'bg-[#1769AA] text-white' : 'bg-transparent text-slate-600 dark:text-[#94A3B8]'
               }`}
             >
               <Icon
@@ -53,7 +53,7 @@ export default function BottomNav({ active, isArabic, onNavigate }: Props) {
                 strokeLinecap="round"
                 {...(isActive ? { fill: 'currentColor' } : {})}
               />
-              <span className={`text-[11px] font-bold leading-[16px] ${isActive ? '' : 'text-[#94A3B8]'}`}>
+              <span className={`text-[11px] font-bold leading-[16px] ${isActive ? '' : 'text-slate-600 dark:text-[#94A3B8]'}`}>
                 {isArabic ? ar : en}
               </span>
             </span>
