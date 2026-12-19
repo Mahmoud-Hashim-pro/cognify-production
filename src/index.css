@@ -455,8 +455,8 @@ html.high-contrast button:focus-visible {
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -464,7 +464,7 @@ html.high-contrast button:focus-visible {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #1769AA;
+  background: rgba(23, 105, 170, 0.35);
   border-radius: 9999px;
   border: 1px solid rgba(23, 105, 170, 0.25);
 }
@@ -486,7 +486,7 @@ html.high-contrast button:focus-visible {
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #1769AA transparent;
+  scrollbar-color: rgba(23, 105, 170, 0.35) transparent;
 }
 
 /* Hide scrollbar completely while maintaining scroll functionality */
@@ -1635,6 +1635,14 @@ body { line-height: 1.5; }
   --pad-card: 20px;
   --card-border: 2px solid #24476F;
 }
+/* Esraa, Dec 2026: the user's own message keeps the brand surface in both
+   themes; the light-theme surface map above turns #112C4F into white. */
+.chat-user-bubble,
+:root:not(.dark) .chat-user-bubble.chat-user-bubble {
+  background-color: #112C4F !important;
+  border: 0 !important;
+}
+
 .card {
   background: #112C4F;
   border: var(--card-border);
@@ -1694,4 +1702,25 @@ a.text-xs,
 [role="button"].text-xs {
   font-size: 14px;
   line-height: 20px;
+}
+
+/* Esraa, Dec 2026: on a short viewport (on-screen keyboard open) the composer
+   keeps only the input and the send button, so nothing sits under the nav. */
+@media (max-height: 600px) {
+  .composer-chips-row {
+    display: none !important;
+  }
+  /* Shrink the composer box itself so it fits above the bottom bar. */
+  [data-testid="chat-composer-dock"] [class*="rounded-[24px]"] {
+    padding: 4px !important;
+  }
+  [data-testid="chat-composer-dock"] textarea {
+    min-height: 28px !important;
+    max-height: 34px !important;
+  }
+  [data-testid="chat-composer-dock"] button {
+    min-height: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+  }
 }

@@ -1315,7 +1315,10 @@ export default function App() {
         );
       case 'chat':
         return (
-          <>
+          /* Esraa, Dec 2026: the chat page owns exactly the space between the
+             56px header and the 56px bottom bar, so the composer stays visible
+             when the on-screen keyboard shrinks the viewport. */
+          <div className="flex flex-1 min-h-0 w-full h-[calc(100dvh_-_124px)]">
             <ChatInterface 
               ref={chatRef}
               profile={activeProfile}
@@ -1328,7 +1331,7 @@ export default function App() {
               setProfile={setProfile}
               onNavigateBack={handleBack}
             />
-          </>
+          </div>
         );
       case 'video':
         return (
