@@ -1487,12 +1487,12 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
   return (
     <div
-      className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0 ${isEmbedded ? 'h-full' : ''}`}
+      className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-3 lg:pb-0 ${isEmbedded ? 'h-full' : ''}`}
       /* Esraa, Dec 2026: an inline height, not a Tailwind arbitrary class — the
          generated class failed to compile and left the page unconstrained. The
          page starts below the 56px header, so it must lose those 56px or the
          composer ends up under the bottom bar when the keyboard opens. */
-      style={isEmbedded ? undefined : { height: 'calc(var(--app-h, 100dvh) - 56px)' }}
+      style={isEmbedded ? undefined : { height: 'calc(var(--app-h, 100dvh) - 112px)' }}
     >
 
       {/* File Preview Modal */}
@@ -1867,7 +1867,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-normal hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[48px] px-3 py-2 rounded-xl bg-[#112C4F] text-slate-800 dark:text-[#F8FAFC] text-xs font-semibold leading-normal hover:bg-[#17355C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
