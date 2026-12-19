@@ -2348,8 +2348,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                 aria-expanded={open}
                 aria-label={open ? close : label}
                 onClick={toggle}
-                className={`p-3.5 rounded-3xl border-2 shadow-sm text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
-                  open ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]' : 'bg-[#0D2542] border-[#1769AA]/50 text-[#F5F8FF] hover:border-[#1769AA]'
+                className={`p-3.5 rounded-3xl shadow-sm text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400 ${
+                  open ? 'bg-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]' : 'bg-[#0D2542] text-[#F5F8FF]'
                 }`}
               >
                 <span className={`w-10 h-10 rounded-full flex items-center justify-center ${open ? 'bg-white/20' : 'bg-[#1769AA]/20'}`}>

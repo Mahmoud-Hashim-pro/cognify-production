@@ -8,6 +8,7 @@ import { setVoicePreferences } from './lib/tts';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import BottomNav from "./components/BottomNav";
+import AllToolsView from "./components/AllToolsView";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
 import { motion, AnimatePresence } from "motion/react";
@@ -526,6 +527,28 @@ export default function App() {
     }
     setCurrentSection(targetSection);
     setIsMobileMenuOpen(false);
+  };
+
+  // كل الأدوات: a tile names one existing tool, so open that exact tool
+  // (vision tools deep-link as #disability/vision/<tool>). Esraa, Dec 2026.
+  const openFeature = (feature: SectionFeatureItem) => {
+    if (feature.targetView === 'disability' && feature.targetTab) {
+      const route: RouteState = {
+        view: 'disability',
+        tab: feature.targetTab as DisabilityTab,
+        params: feature.targetTool ? { tool: feature.targetTool } : undefined,
+      };
+      window.history.pushState({ view: route.view, tab: route.tab }, '', buildHash(route));
+      recordInAppNavigation();
+      setCurrentView('disability');
+      setDisabilityTab(feature.targetTab as DisabilityTab);
+      setCurrentSection(null);
+      setIsMobileMenuOpen(false);
+      return;
+    }
+    if (feature.targetView) {
+      navigateTo(feature.targetView as any, feature.targetTab as any);
+    }
   };
 
   // Section access guard: nobody can open a section outside their enrolled path
@@ -1437,6 +1460,15 @@ export default function App() {
           />
         );
 
+      case 'tools':
+        return (
+          <AllToolsView
+            profile={activeProfile}
+            onOpenFeature={openFeature}
+            onMenuClick={handleOpenMobileMenu}
+          />
+        );
+
       /* Deep links open their own pages again (Esraa, 17 Dec): #support and
          #privacy used to land on the Settings tabs, so their real pages were
          unreachable from a link. */
@@ -1675,25 +1707,20 @@ export default function App() {
           {/* Bottom quick navigation (Esraa, Dec 2026): fixed on purpose, four existing destinations. */}
           <BottomNav
             active={
-              currentView === 'chat'
-                ? 'chat'
-                : currentView === 'settings'
-                  ? 'settings'
-                  : currentView === 'disability' && currentSection
-                    ? 'tools'
+              currentView === 'tools'
+                ? 'tools'
+                : currentView === 'chat'
+                  ? 'chat'
+                  : currentView === 'settings'
+                    ? 'settings'
                     : 'home'
             }
             isArabic={isArabicLocale(profile?.language)}
             onNavigate={(id) => {
               if (id === 'chat') { navigateTo('chat'); return; }
               if (id === 'settings') { navigateTo('settings'); return; }
+              if (id === 'tools') { navigateTo('tools'); return; }
               navigateTo('disability', 'hub');
-              if (id === 'tools') {
-                setTimeout(() => {
-                  const grid = document.querySelector('[data-testid="hub-sections-grid"], #sections-grid');
-                  grid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 60);
-              }
             }}
           />
         </div>
