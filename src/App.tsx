@@ -562,12 +562,11 @@ export default function App() {
     'audio_document_intelligence',
     'book_studio',
   ];
-  // الرجوع في الشريط العلوي: بيظهر على أي صفحة ليها أب، ويختفي على الأربع جذور
-  // (الرئيسية، الأدوات، المحادثة، الإعدادات). من أداة بيرجع للأدوات أو للصفحة
-  // اللي جاء منها. Esraa, Dec 2026.
+  // الرجوع في الشريط العلوي: بيظهر على أي صفحة ليها أب، ويختفي على ثلاث جذور
+  // بس (الرئيسية، الأدوات، الإعدادات). المحادثة ليها رجوع بترجع للصفحة اللي
+  // جاءت منها. من أداة بيرجع للأدوات أو للصفحة اللي جاء منها. Esraa, Dec 2026.
   const isRootPage =
     currentView === 'tools' ||
-    currentView === 'chat' ||
     currentView === 'settings' ||
     (currentView === 'disability' && (!disabilityTab || disabilityTab === 'hub'));
   const showHeaderBack = !isRootPage;
