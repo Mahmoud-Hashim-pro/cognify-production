@@ -19,7 +19,6 @@ import {
   Sparkles,
   BookOpen,
   Volume2,
-  VolumeX,
   Play,
   Pause,
   RotateCcw,
@@ -57,7 +56,7 @@ import {
   Camera,
   Link as LinkIcon,
 } from 'lucide-react';
-import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
+import { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, L } from '../lib/translations';
@@ -1538,20 +1537,6 @@ export default function AudioDocumentIntelligenceView({
           <span className="hidden">{isAr ? 'رفيقي — ذكاء الصوت والمستندات' : L('Rafiqi — Audio & Document Intelligence')}</span>
         </h1>
         <ToolSwitcherSlot />
-        <HeaderMenu
-          ariaLabel={isAr ? 'المزيد' : L('More actions')}
-          isDarkMode={isDarkMode}
-          items={[
-            {
-              key: 'stop',
-              label: isAr ? 'إيقاف الصوت' : L('Stop Voice'),
-              ariaLabel: isAr ? 'إيقاف الصوت فوراً' : L('Stop voice playback immediately'),
-              icon: <VolumeX className="w-4 h-4" />,
-              danger: true,
-              onSelect: pauseOrStopAudio,
-            },
-          ]}
-        />
       </header>
 
       {/* 4 Accessible Module Navigation Tabs */}
@@ -2409,17 +2394,7 @@ export default function AudioDocumentIntelligenceView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
-                    <button
-                      type="button"
-                      onClick={pauseOrStopAudio}
-                      aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
-                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 cursor-pointer flex items-center gap-1.5 font-bold"
-                      title={isAr ? 'إيقاف' : L('Stop')}
-                    >
-                      <VolumeX className="w-4 h-4" />
-                      <span>{isAr ? 'إيقاف' : L('Stop')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} onStop={pauseOrStopAudio} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
                     <button
                       type="button"
                       onClick={testVoice}

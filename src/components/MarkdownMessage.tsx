@@ -1,6 +1,17 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+/** Esraa, Dec 2026: the model writes one item per line, and markdown on its own
+ *  glues those lines into one paragraph. Turn each single newline outside code
+ *  fences into a hard break so steps and lists keep their own lines. */
+function preserveLineBreaks(text: string): string {
+  return text
+    .split(/(```[\s\S]*?```)/g)
+    .map((part, i) => (i % 2 === 1 ? part : part.replace(/\n(?!\n)/g, '  \n')))
+    .join('');
+}
+
 import { Sparkles, ExternalLink, RefreshCw } from 'lucide-react';
 import MicroCheckWidget, { MicroCheckData } from './chat/MicroCheckWidget';
 
@@ -204,11 +215,11 @@ export default function MarkdownMessage({
                   />
                 );
               },
-              strong: ({ node, ...p }: any) => <strong className="font-black text-white" {...p} />,
+              strong: ({ node, ...p }: any) => <strong className="font-black text-slate-900 dark:text-white" {...p} />,
               em: ({ node, ...p }: any) => <em className="italic text-slate-300" {...p} />,
               hr: ({ node, ...p }: any) => <hr className="my-4 border-[rgba(72,139,190,0.22)]" {...p} />,
               blockquote: ({ node, ...p }: any) => <blockquote className="border-s-4 border-[#1769AA] bg-[#0A203A]/80 px-4 py-3 rounded-e-2xl italic text-[#F4F7FB] my-4 border border-[rgba(72,139,190,0.22)]" {...p} />,
-              pre: ({ node, ...p }: any) => <pre className="bg-[#071B33] text-[#F4F7FB] border border-[rgba(72,139,190,0.22)] rounded-2xl p-4 overflow-x-auto text-xs my-4 custom-scrollbar" {...p} />,
+              pre: ({ node, ...p }: any) => <pre className="bg-[#071B33] text-[#F4F7FB] border border-[rgba(72,139,190,0.22)] rounded-2xl p-4 overflow-x-auto max-w-full min-w-0 text-xs my-4 custom-scrollbar" {...p} />,
               code: ({ node, className, children, ...p }: any) => {
                 const isBlock = (className && className.includes('language-')) || String(children).includes('\n');
                 return isBlock ? (
@@ -223,7 +234,7 @@ export default function MarkdownMessage({
               img: ({ node, ...p }: any) => <MarkdownImage {...p} />,
             }}
           >
-            {part.content}
+            {preserveLineBreaks(part.content)}
           </ReactMarkdown>
         );
       })}

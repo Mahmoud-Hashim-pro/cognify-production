@@ -1486,7 +1486,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   return (
-    <div className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0 ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
+    <div
+      className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-3 lg:pb-0 ${isEmbedded ? 'h-full' : ''}`}
+      /* Esraa, Dec 2026: an inline height, not a Tailwind arbitrary class — the
+         generated class failed to compile and left the page unconstrained. The
+         page starts below the 56px header, so it must lose those 56px or the
+         composer ends up under the bottom bar when the keyboard opens. */
+      style={isEmbedded ? undefined : { height: 'calc(var(--app-h, 100dvh) - 112px)' }}
+    >
 
       {/* File Preview Modal */}
       <AnimatePresence>
@@ -1697,15 +1704,15 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           </div>
 
           {/* B. Main Conversation Surface Card */}
-          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-[16px] overflow-hidden">
-            <div className="card flex-1 min-h-0 flex flex-col overflow-hidden relative">
+          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-0 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden relative bg-transparent">
 
               {/* Scroll Container */}
               <div 
                 ref={scrollRef} 
                 role="region" 
                 aria-label={getTranslation(profile.language, 'aiAssistant')} 
-                className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar"
+                className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pt-2 pb-2 flex flex-col items-center custom-scrollbar"
               >
                 <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
           {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
@@ -1771,7 +1778,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <Loader2 className="w-8 h-8 text-[#4B9FE1] animate-spin" />
                   </div>
                 ) : (
-                  <div className="w-full max-w-3xl space-y-6">
+                  <div className="w-full max-w-3xl space-y-4">
 
                     {/* Empty Conversation / Welcome State */}
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
@@ -1860,7 +1867,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-normal hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[48px] px-3 py-2 rounded-xl bg-[#112C4F] text-slate-800 dark:text-[#F8FAFC] text-xs font-semibold leading-normal hover:bg-[#17355C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
@@ -1930,7 +1937,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {m.role === 'user' ? (
                             <div className="space-y-2 max-w-[88%] sm:max-w-[78%]">
-                              <div className="bg-[#0D4564] border border-[#1769AA]/40 text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
+                              <div className="chat-user-bubble bg-[#112C4F] text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm text-sm sm:text-[15px] leading-relaxed">
                                 {(m.content || '').split('\n').filter((line) => !/^[Signs:\s*.*]$/i.test(line.trim())).map((line, i) => (
                                   <span key={i} className="block">{line}</span>
                                 ))}
@@ -1961,9 +1968,9 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               )) : null}
                             </div>
                           ) : (
-                            <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
+                            <div className="space-y-1.5 max-w-[94%] sm:max-w-[90%] w-full">
                               {/* Assistant Message Bubble */}
-                              <div className="p-5 sm:p-6 card text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
+                              <div className="text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 w-full">
                                 <MarkdownMessage 
                                   content={m.id === 'decrypt_error'
                                     ? localize(
@@ -2012,7 +2019,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                               {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
                               {m.id !== 'welcome' && (
-                              <div className="flex items-center gap-2 flex-nowrap pt-1">
+                              <div className="flex items-center gap-2 flex-wrap pt-0">
                                 {/* Listen (icon only): audio stays one tap away on every answer */}
                                 {'speechSynthesis' in window && (
                                   <button
@@ -2114,7 +2121,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {isLoading && (
                       <div className="space-y-3 w-full animate-fadeIn">
                         {streamingText ? (
-                          <div className="p-5 sm:p-6 card text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
+                          <div className="text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 w-full">
                             <MarkdownMessage content={streamingText} />
                           </div>
                         ) : (
@@ -2135,7 +2142,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div className="shrink-0 p-2 sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
+              <div className="shrink-0 px-2 pt-2 pb-2 sm:px-3 bg-[#17355C]" data-testid="chat-composer-dock">
                 <div className="w-full space-y-2">
 
                   {/* Selected Files Preview Chips */}
@@ -2191,7 +2198,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     />
 
                       {/* Lower Section: Compact Tools Bar Underneath the Input */}
-                      <div className="flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
+                      <div className="composer-chips-row flex items-center justify-between gap-2 pb-2 px-1 flex-wrap [&_button]:min-h-[48px]">
                         <div className="flex items-center gap-2 flex-wrap">
                           {/* Step-by-Step / Pedagogy Mode Pill */}
                           <div className="relative">
