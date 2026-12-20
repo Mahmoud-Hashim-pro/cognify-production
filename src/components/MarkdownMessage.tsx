@@ -1,6 +1,17 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+/** Esraa, Dec 2026: the model writes one item per line, and markdown on its own
+ *  glues those lines into one paragraph. Turn each single newline outside code
+ *  fences into a hard break so steps and lists keep their own lines. */
+function preserveLineBreaks(text: string): string {
+  return text
+    .split(/(```[\s\S]*?```)/g)
+    .map((part, i) => (i % 2 === 1 ? part : part.replace(/\n(?!\n)/g, '  \n')))
+    .join('');
+}
+
 import { Sparkles, ExternalLink, RefreshCw } from 'lucide-react';
 import MicroCheckWidget, { MicroCheckData } from './chat/MicroCheckWidget';
 
@@ -43,7 +54,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
   };
 
   return (
-    <div className="my-5 max-w-2xl rounded-3xl overflow-hidden border border-[rgba(72,139,190,0.22)] bg-[#0A203A] shadow-xl group transition-all hover:border-[#1685B5]">
+    <div className="my-4 max-w-2xl rounded-3xl overflow-hidden border border-[rgba(72,139,190,0.22)] bg-[#0A203A] shadow-xl group transition-all hover:border-[#1685B5]">
       <div className="relative min-h-[220px] flex items-center justify-center bg-[#071B33] overflow-hidden">
         {!loaded && !error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-[#4B9FE1] bg-[#0A203A]/90 backdrop-blur-md">
@@ -60,7 +71,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
               <button
                 type="button"
                 onClick={handleManualRetry}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1769AA]/20 hover:bg-[#0D4778]/30 text-[#4B9FE1] border border-[#1769AA]/40 rounded-xl font-bold text-xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#1769AA]/20 hover:bg-[#0D4778]/30 text-[#4B9FE1] border border-[#1769AA]/40 rounded-xl font-bold text-sm transition-all cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
                 <span>Retry Generation</span>
@@ -69,7 +80,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#4B9FE1] underline hover:text-[#4B9FE1] font-bold text-xs"
+                className="text-[#4B9FE1] underline hover:text-[#4B9FE1] font-bold text-sm"
               >
                 Open direct image link ↗
               </a>
@@ -96,7 +107,7 @@ function MarkdownImage({ src, alt, ...props }: { src?: string; alt?: string; [ke
             href={src}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4B9FE1] hover:text-[#4B9FE1] hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-sm font-bold text-[#4B9FE1] hover:text-[#4B9FE1] hover:underline shrink-0"
           >
             <span>Full Size</span>
             <ExternalLink className="w-3 h-3" />
@@ -204,17 +215,17 @@ export default function MarkdownMessage({
                   />
                 );
               },
-              strong: ({ node, ...p }: any) => <strong className="font-black text-white" {...p} />,
+              strong: ({ node, ...p }: any) => <strong className="font-black text-slate-900 dark:text-white" {...p} />,
               em: ({ node, ...p }: any) => <em className="italic text-slate-300" {...p} />,
               hr: ({ node, ...p }: any) => <hr className="my-4 border-[rgba(72,139,190,0.22)]" {...p} />,
               blockquote: ({ node, ...p }: any) => <blockquote className="border-s-4 border-[#1769AA] bg-[#0A203A]/80 px-4 py-3 rounded-e-2xl italic text-[#F4F7FB] my-4 border border-[rgba(72,139,190,0.22)]" {...p} />,
-              pre: ({ node, ...p }: any) => <pre className="bg-[#071B33] text-[#F4F7FB] border border-[rgba(72,139,190,0.22)] rounded-2xl p-4 overflow-x-auto text-xs my-4 custom-scrollbar" {...p} />,
+              pre: ({ node, ...p }: any) => <pre className="bg-[#071B33] text-[#F4F7FB] border border-[rgba(72,139,190,0.22)] rounded-2xl p-4 overflow-x-auto max-w-full min-w-0 text-xs my-4 custom-scrollbar" {...p} />,
               code: ({ node, className, children, ...p }: any) => {
                 const isBlock = (className && className.includes('language-')) || String(children).includes('\n');
                 return isBlock ? (
                   <code className={`font-mono text-[#4B9FE1] ${className || ''}`} {...p}>{children}</code>
                 ) : (
-                  <code className="px-2 py-0.5 rounded-lg bg-[#071B33] border border-[rgba(72,139,190,0.22)] text-[#4B9FE1] text-[0.85em] font-mono" {...p}>{children}</code>
+                  <code className="px-2 py-0.5 rounded-xl bg-[#071B33] border border-[rgba(72,139,190,0.22)] text-[#4B9FE1] text-[0.85em] font-mono" {...p}>{children}</code>
                 );
               },
               table: ({ node, ...p }: any) => <div className="overflow-x-auto my-4 rounded-xl border border-[rgba(72,139,190,0.22)] bg-[#071B33]/80"><table className="w-full text-xs text-[#F4F7FB] border-collapse" {...p} /></div>,
@@ -223,7 +234,7 @@ export default function MarkdownMessage({
               img: ({ node, ...p }: any) => <MarkdownImage {...p} />,
             }}
           >
-            {part.content}
+            {preserveLineBreaks(part.content)}
           </ReactMarkdown>
         );
       })}

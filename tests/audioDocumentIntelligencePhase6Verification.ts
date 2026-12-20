@@ -22,6 +22,7 @@ import {
   DOCUMENT_READING_HISTORY_KEY,
   askDocumentContent,
   generateContentQuiz,
+  parseQuizResponse,
   parseTableStructure,
   verbalizeMathExpression,
   convertTextToBrailleUnicode,
@@ -329,12 +330,16 @@ export async function runAudioDocumentIntelligencePhase6Verification(): Promise<
   // Test 15: Content Quiz Generator with AI disclaimer
   {
     const sampleText = 'الحوسبة السحابية تقدم خدمات التخزين والمعالجة عبر الإنترنت. من أهم فوائدها تقليل التكاليف وزيادة المرونة. نماذج النشر تشمل السحابة العامة والسحابة الخاصة والسحابة الهجينة.';
-    const quiz = await generateContentQuiz(sampleText, {
-      count: 3,
-      difficulty: 'medium',
-      lang: 'ar',
-    });
-
+    // Without a working AI the generator must say so (throw), never invent questions.
+    let threw = false;
+    try {
+      await generateContentQuiz(sampleText, { count: 3, difficulty: 'medium', lang: 'ar' });
+    } catch (err: any) {
+      threw = true;
+      assert(String(err.message).includes('لم يتم إنشاء'), 'Quiz failure message honestly says no questions were created');
+    }
+    assert(threw, 'Quiz generator throws instead of returning canned questions when the AI is unavailable');
+    const quiz = parseQuizResponse(JSON.stringify({ questions: [{ id: 'q1', type: 'true_false', question: 'x', options: ['صواب', 'خطأ'], correctOptionIndex: 0, groundedExplanation: 'y' }] }), { difficulty: 'medium', quizType: 'all', isAr: true });
     assert(quiz.difficulty === 'medium', 'Quiz retains requested difficulty level');
     assert(quiz.isAiGeneratedNotice.length > 0, 'Quiz mandates AI-generated notice for transparency');
     assert(quiz.isAiGeneratedNotice.includes('الذكاء الاصطناعي'), 'Arabic notice discloses AI generation');

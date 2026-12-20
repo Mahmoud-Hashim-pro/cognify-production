@@ -33,6 +33,8 @@ export interface TelemetryEntry {
 // Approximate on purpose — this is for spotting which provider is
 // expensive, not for billing.
 const COST_PER_1K_TOKENS: Record<string, number> = {
+  'gemini-3.5-flash-lite': 0.00025,
+  'gemini-2.5-flash-lite': 0.00025,
   'gemini-2.5-flash': 0.0003,
   'gemini-2.0-flash': 0.0003,
   'gemini-flash-latest': 0.0003,

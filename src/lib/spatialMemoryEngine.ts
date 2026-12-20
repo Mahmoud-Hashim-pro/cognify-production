@@ -4,6 +4,7 @@
  * spatial extraction from vision descriptions, location history,
  * and epistemically honest spatial queries across English, Arabic, and French.
  */
+import { L } from './translations';
 
 import { SpatialObjectRecord } from '../types';
 import {
@@ -24,7 +25,7 @@ export type {
   SpatialCorrection,
 };
 
-const STORAGE_PREFIX = 'cognify_spatial_memory_';
+const STORAGE_PREFIX = 'rafiqi_spatial_memory_';
 
 // In-memory per-user cache for rapid query responses
 const userSpatialCache: Map<string, SpatialObjectRecord[]> = new Map();
@@ -208,46 +209,56 @@ export function extractSpatialObjectsFromVision(
   const detected: SpatialObjectRecord[] = [];
   const now = Date.now();
 
-  // Detect surfaces in the description
-  let detectedSurface: (typeof SURFACE_DICTIONARY)[0] | undefined;
-  for (const s of SURFACE_DICTIONARY) {
-    if (s.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
-      detectedSurface = s;
-      break;
-    }
-  }
+  // Sentence-level grounding: each object is attributed the surface/room/direction
+  // mentioned nearest to it (its own sentence), not one shared guess for every object
+  // in the frame (approved by Esraa 49725710). Falls back to the whole-description
+  // detection when the object's own sentence names no surface/direction.
+  const sentences = description
+    .split(/[.!?\n\u060C\u061B\u061F]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 
-  // Detect rooms in the description
-  let detectedRoom: (typeof ROOM_DICTIONARY)[0] | undefined;
-  for (const r of ROOM_DICTIONARY) {
-    if (r.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
-      detectedRoom = r;
-      break;
-    }
-  }
+  const findSurfaceIn = (text: string) => {
+    const l = text.toLowerCase();
+    return SURFACE_DICTIONARY.find((s) => s.keywords.some((kw) => l.includes(kw.toLowerCase())));
+  };
+  const findRoomIn = (text: string) => {
+    const l = text.toLowerCase();
+    return ROOM_DICTIONARY.find((r) => r.keywords.some((kw) => l.includes(kw.toLowerCase())));
+  };
 
+  // Detect surfaces in the description (whole-description fallback)
+  const detectedSurface = findSurfaceIn(description);
+  const detectedRoom = findRoomIn(description);
   const relativePos = extractDirection(description);
 
   // Match recognized objects
   for (const objDef of OBJECT_DICTIONARY) {
     const matchedKw = objDef.keywords.find((kw) => lower.includes(kw.toLowerCase()));
     if (matchedKw) {
+      const kwLower = matchedKw.toLowerCase();
+      const ownSentence = sentences.find((s) => s.toLowerCase().includes(kwLower)) || description;
+
+      const objSurface = findSurfaceIn(ownSentence) || detectedSurface;
+      const objRoom = findRoomIn(ownSentence) || detectedRoom;
+      const objPos = extractDirection(ownSentence) || relativePos;
+
       const surfaceName =
         lang === 'ar'
-          ? detectedSurface?.surfaceAr
+          ? objSurface?.surfaceAr
           : lang === 'fr'
-          ? detectedSurface?.surfaceFr
-          : detectedSurface?.surfaceEn;
+          ? objSurface?.surfaceFr
+          : objSurface?.surfaceEn;
 
       const roomName =
         lang === 'ar'
-          ? detectedRoom?.roomAr
+          ? objRoom?.roomAr
           : lang === 'fr'
-          ? detectedRoom?.roomFr
-          : detectedRoom?.roomEn;
+          ? objRoom?.roomFr
+          : objRoom?.roomEn;
 
       const objName =
-        lang === 'ar' ? objDef.nameAr : lang === 'fr' ? objDef.nameFr : objDef.nameEn;
+        lang === 'ar' ? objDef.nameAr : lang === 'fr' ? objDef.nameFr : L(objDef.nameEn);
 
       detected.push({
         id: `sp_${objDef.category}_${uid.substring(0, 6)}`,
@@ -256,12 +267,12 @@ export function extractSpatialObjectsFromVision(
         category: objDef.category,
         surface: surfaceName || (lang === 'ar' ? 'الترابيزة' : lang === 'fr' ? 'Table' : 'Table'),
         room: roomName,
-        relativePosition: relativePos,
+        relativePosition: objPos,
         lastSeenTimestamp: now,
         lastSeenIso: new Date(now).toISOString(),
         confidence: 0.9,
         source: 'camera_auto',
-        descriptionSnippet: description.slice(0, 160),
+        descriptionSnippet: ownSentence.slice(0, 160),
         history: [],
       });
     }
@@ -450,7 +461,7 @@ export async function recordObservedSpatialObjects(uid: string, records: Spatial
 /**
  * Formats time elapsed into human readable string in EN, AR, or FR
  */
-function formatTimeElapsed(timestamp: number, lang: 'en' | 'ar' | 'fr' = 'en'): string {
+export function formatTimeElapsed(timestamp: number, lang: 'en' | 'ar' | 'fr' = 'en'): string {
   const diffMs = Math.max(0, Date.now() - timestamp);
   const mins = Math.floor(diffMs / 60000);
   const hours = Math.floor(mins / 60);
@@ -649,7 +660,7 @@ export function formatSpatialMemoryForAI(uid: string, lang: 'en' | 'ar' | 'fr' =
 // Multi-instance Object Identity, Disambiguation, Movement Trajectory & Correction
 // ══════════════════════════════════════════════════════════════════════════════
 
-const STORAGE_PREFIX_V2 = 'cognify_spatial_memory_v2_';
+const STORAGE_PREFIX_V2 = 'rafiqi_spatial_memory_v2_';
 
 // In-memory user-isolated cache for Spatial Memory 2.0
 const userSpatialV2Cache: Map<string, SpatialObjectIdentity[]> = new Map();

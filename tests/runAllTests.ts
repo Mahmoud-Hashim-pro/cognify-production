@@ -106,6 +106,7 @@ import { runVisualCompanionPhase3Verification } from './visualCompanionPhase3Ver
 import { runVisualCompanionPhase4Verification } from './visualCompanionPhase4Verification.js';
 import { runVisualCompanionPhase5RealWorldValidation } from './visualCompanionPhase5RealWorldValidation.js';
 import { runAudioDocumentIntelligencePhase6Verification } from './audioDocumentIntelligencePhase6Verification.js';
+import { runBrailleUnifiedArabicMappingVerification } from './brailleUnifiedArabicMappingVerification.js';
 import { runGlobalExperiencePhase6Verification } from './globalExperiencePhase6Verification.js';
 import { runVisualCompanionPhase6Verification } from './visualCompanionPhase6Verification.js';
 import { runAudioDocumentIntelligencePhase7Verification } from './audioDocumentIntelligencePhase7Verification.js';
@@ -115,22 +116,14 @@ import { runPhase10MobilityTests } from './phase10MobilityAssistanceVerification
 import { runPhase11CommunicateTests } from './phase11CommunicateVerification.js';
 import { runPhase12PersonalizeTests } from './phase12PersonalizeVerification.js';
 import { runPhase13FinalIntegrationTests } from './phase13FinalIntegrationVerification.js';
-import { runHearAndExpressArchitectureVerification } from './hearAndExpressArchitectureVerification.js';
-import { runLiveConversationPhase2Verification } from './liveConversationPhase2Verification.js';
-import { runSoundAwarenessPhase3Verification } from './soundAwarenessPhase3Verification.js';
-import { runSignLanguagePhase4Verification } from './signLanguagePhase4Verification.js';
-import { runSignLanguagePhase5Verification } from './signLanguagePhase5Verification.js';
-import { runSignLanguagePhase6Verification } from './signLanguagePhase6Verification.js';
-import { runAacPhase7Verification } from './aacPhase7Verification.js';
-import { runUnifiedCommunicationPhase8Verification } from './unifiedCommunicationPhase8Verification.js';
-import { runPrivacyAndPersonalizationPhase9Verification } from './privacyAndPersonalizationPhase9Verification.js';
-import { runHearAndExpressPhase10Verification } from './hearAndExpressPhase10Verification.js';
 import { runPhase1DesignSystemVerification } from './phase1DesignSystemVerification.js';
 import { runUiPhase0NavigationAndAuditVerification } from './uiPhase0NavigationAndAuditVerification.js';
 import { runPhase2AuthAndOnboardingVerification } from './phase2AuthAndOnboardingVerification.js';
 import { runPhase3AppShellAndHomeVerification } from './phase3AppShellAndHomeVerification.js';
 import { runPhase4SectionExperiencesVerification } from './phase4SectionExperiencesVerification.js';
 import { runPhase5FeatureWorkspacesVerification } from './phase5FeatureWorkspacesVerification.js';
+import { runWordHighlightVerification } from './wordHighlightVerification.js';
+import { runFrameGuidanceVerification } from './frameGuidanceVerification.js';
 import { runPhase6AccessibilityAndResponsiveVerification } from './phase6AccessibilityAndResponsiveVerification.js';
 import { BRAND_CONFIG, getBrandName, getBrandTagline } from '../src/config/brand.js';
 import { resolveSeoMetadata, applySeoMetadata } from '../src/lib/seoEngine.js';
@@ -1506,7 +1499,7 @@ async function run() {
     assert(fs.existsSync(specPath), 'PRIVACY_SPECIFICATION.md exists in project root');
 
     const specContent = fs.readFileSync(specPath, 'utf8');
-    assert(specContent.includes('Zero-Knowledge Media Processing'), 'Spec documents Zero-Knowledge media processing');
+    assert(specContent.includes('Ephemeral Media Processing'), 'Spec documents ephemeral media processing');
     assert(specContent.includes('NEVER PERSISTED'), 'Spec guarantees camera and mic streams are never persisted');
     assert(specContent.includes('Strict Multi-Tenant Isolation'), 'Spec defines strict multi-tenant boundary rules');
 
@@ -1618,7 +1611,7 @@ async function run() {
     const spec = fs.readFileSync(specPath, 'utf8');
     assert(!spec.includes('AES-grade dynamic scrambling'), 'Spec removed inaccurate AES claims for synchronous obfuscation');
     assert(spec.includes('Web Crypto API AES-GCM'), 'Spec accurately documents Web Crypto API AES-GCM for async BYOK tokens');
-    assert(spec.includes('StudentPrivacyCenter.tsx'), 'Spec references canonical StudentPrivacyCenter component');
+    assert(spec.includes('PrivacySecurityCenter.tsx'), 'Spec references the live PrivacySecurityCenter component');
     assert(spec.includes('Export Full Learning Archive'), 'Spec documents full data portability archive');
     assert(spec.includes('Cascade Account Deletion'), 'Spec documents full cascade deletion across subcollections and Auth');
 
@@ -2398,10 +2391,14 @@ Keep practicing closures with higher-order functions!
     assert(getBrandName('Egyptian Ammiya') === 'رفيقي', 'getBrandName resolves Egyptian Ammiya to رفيقي');
     assert(getBrandTagline('Arabic').includes('رفيقك'), 'getBrandTagline returns Arabic tagline');
 
-    // Verify SEO Engine (SOLID Dependency Inversion via mock DocumentAdapter)
+    // Verify SEO Engine (SOLID Dependency Inversion via mock DocumentAdapter & 6-section support)
     const arMeta = resolveSeoMetadata({ view: 'disability', subTab: 'vision', language: 'Arabic' });
     assert(arMeta.title.includes('رفيقي') && arMeta.title.includes('Rafiqi'), 'Arabic Vision SEO title includes رفيقي and Rafiqi');
     assert(arMeta.dir === 'rtl' && arMeta.lang === 'ar', 'Arabic SEO metadata resolves RTL and lang=ar');
+
+    const sectionMeta = resolveSeoMetadata({ view: 'disability', section: 'see_understand', language: 'English' });
+    assert(sectionMeta.title.includes('See & Understand'), 'Section SEO title reflects official section name');
+    assert(sectionMeta.canonicalUrl === 'https://rafiqi-ai.vercel.app/#see_understand', 'Section SEO canonical URL uses clean section hash');
 
     let capturedTitle = '';
     let capturedCanonical = '';
@@ -2475,6 +2472,9 @@ Keep practicing closures with higher-order functions!
     const phase6Res = await runAudioDocumentIntelligencePhase6Verification();
     totalPassed += phase6Res.passed;
     totalFailed += phase6Res.failed;
+    const brailleRes = await runBrailleUnifiedArabicMappingVerification();
+    totalPassed += brailleRes.passed;
+    totalFailed += brailleRes.failed;
   }
 
   // 75. Rafiqi Global Application Experience & UI/UX Architecture (Phase 6)
@@ -2549,85 +2549,15 @@ Keep practicing closures with higher-order functions!
     totalFailed += phase13Res.failed;
   }
 
-  // 84. Rafiqi Hear & Express Architecture & Legacy Cleanup (Phase 1)
-  console.log('\n[84] Rafiqi Hear & Express Architecture & Legacy Cleanup (Phase 1)');
-  {
-    const phase1HearRes = await runHearAndExpressArchitectureVerification();
-    totalPassed += phase1HearRes.passed;
-    totalFailed += phase1HearRes.failed;
-  }
 
-  // 85. Rafiqi Live Conversation & Real-Time Captions (Phase 2)
-  console.log('\n[85] Rafiqi Live Conversation & Real-Time Captions (Phase 2)');
-  {
-    const phase2LiveRes = await runLiveConversationPhase2Verification();
-    totalPassed += phase2LiveRes.passed;
-    totalFailed += phase2LiveRes.failed;
-  }
 
-  // 86. Rafiqi Sound Awareness Engine (Phase 3)
-  console.log('\n[86] Rafiqi Sound Awareness Engine (Phase 3)');
-  {
-    const phase3SoundRes = await runSoundAwarenessPhase3Verification();
-    totalPassed += phase3SoundRes.passed;
-    totalFailed += phase3SoundRes.failed;
-  }
 
-  // 87. Rafiqi Egyptian Sign Language Research & Dataset Foundation (Phase 4)
-  console.log('\n[87] Rafiqi Egyptian Sign Language Research & Dataset Foundation (Phase 4)');
-  {
-    const phase4SignRes = await runSignLanguagePhase4Verification();
-    totalPassed += phase4SignRes.passed;
-    totalFailed += phase4SignRes.failed;
-  }
 
-  // 88. Rafiqi Egyptian Sign Language Recognition Engine (Phase 5)
-  console.log('\n[88] Rafiqi Egyptian Sign Language Recognition Engine (Phase 5)');
-  {
-    const phase5SignRes = await runSignLanguagePhase5Verification();
-    totalPassed += phase5SignRes.passed;
-    totalFailed += phase5SignRes.failed;
-  }
 
-  // 89. Rafiqi Egyptian Sign Language Learning & Avatar (Phase 6)
-  console.log('\n[89] Rafiqi Egyptian Sign Language Learning & Avatar (Phase 6)');
-  {
-    const phase6SignRes = await runSignLanguagePhase6Verification();
-    totalPassed += phase6SignRes.passed;
-    totalFailed += phase6SignRes.failed;
-  }
 
-  // 90. Rafiqi Personal AAC Communication System (Phase 7)
-  console.log('\n[90] Rafiqi Personal AAC Communication System (Phase 7)');
-  {
-    const phase7AacRes = await runAacPhase7Verification();
-    totalPassed += phase7AacRes.passed;
-    totalFailed += phase7AacRes.failed;
-  }
 
-  // 91. Rafiqi Unified Two-Way Communication (Phase 8)
-  console.log('\n[91] Rafiqi Unified Two-Way Communication (Phase 8)');
-  {
-    const phase8UnifiedRes = await runUnifiedCommunicationPhase8Verification();
-    totalPassed += phase8UnifiedRes.passed;
-    totalFailed += phase8UnifiedRes.failed;
-  }
 
-  // 92. Rafiqi Personalization, Privacy & Universal Accessibility (Phase 9)
-  console.log('\n[92] Rafiqi Personalization, Privacy & Universal Accessibility (Phase 9)');
-  {
-    const phase9PrivacyRes = await runPrivacyAndPersonalizationPhase9Verification();
-    totalPassed += phase9PrivacyRes.passed;
-    totalFailed += phase9PrivacyRes.failed;
-  }
 
-  // 93. Rafiqi Hear & Express Integration, End-to-End Validation & Release Readiness (Phase 10)
-  console.log('\n[93] Rafiqi Hear & Express Integration & Release Readiness (Phase 10)');
-  {
-    const phase10Res = await runHearAndExpressPhase10Verification();
-    totalPassed += phase10Res.passed;
-    totalFailed += phase10Res.failed;
-  }
 
   // 94. Rafiqi Redesign Phase 1: Design Tokens, Typography & Brand Foundations
   console.log('\n[94] Rafiqi Redesign Phase 1: Design System & Token Foundation');
@@ -2692,6 +2622,22 @@ Keep practicing closures with higher-order functions!
     } else {
       totalFailed += 1;
     }
+  }
+
+  // 101. Word highlight follows read-aloud only on real word events
+  console.log('\n[101] Word highlight (real word events only, no highlight otherwise)');
+  {
+    const res = runWordHighlightVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
+  }
+
+  // 102. Live camera framing guidance: honest cues, never claims a perfect frame
+  console.log('\n[102] Camera framing guidance (honest cues on simulated frames)');
+  {
+    const res = runFrameGuidanceVerification();
+    totalPassed += res.passed;
+    totalFailed += res.failed;
   }
 
   console.log(`\n========================================`);

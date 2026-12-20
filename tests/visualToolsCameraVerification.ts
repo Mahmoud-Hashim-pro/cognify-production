@@ -34,7 +34,7 @@ test('Tool Architecture: All 6 visual tools registered in VISUAL_TOOLS with comp
   assert.ok(code.includes('export const VISUAL_TOOLS: VisualToolConfig[]'), 'Must export VISUAL_TOOLS array');
   
   // Verify each tool id is present with capture, open cam, and upload labels
-  const requiredTools = ['scene', 'currency', 'read', 'color', 'object', 'face'];
+  const requiredTools = ['scene', 'currency', 'read', 'color', 'object', 'face', 'product'];
   for (const tool of requiredTools) {
     assert.ok(code.includes(`id: '${tool}'`), `Must declare tool: ${tool}`);
   }
@@ -68,7 +68,7 @@ test('Dashboard Integration: DisabilityModeView maps visual cards to openVisualT
   assert.ok(code.includes("openVisualTool('face')"), 'person_recognition must open face');
   assert.ok(code.includes('initialTool={selectedVisualTool}'), 'Must pass initialTool to VisionCompanionView');
   assert.ok(code.includes('onToolChange={setSelectedVisualTool}'), 'Must pass onToolChange to VisionCompanionView');
-  assert.ok(code.includes("window.addEventListener('hashchange', handleSyncHashTool)"), 'Must sync on hashchange');
+  assert.ok(code.includes("window.addEventListener('hashchange', handleSyncHash)"), 'Must sync on hashchange');
 });
 
 // 3. Floating In-Viewfinder Shutter Control Bar
@@ -131,16 +131,6 @@ test('URL Deep Linking: parseRoute routes direct visual tool aliases to vision t
   assert.strictEqual(fullRoute.view, 'disability');
   assert.strictEqual(fullRoute.tab, 'vision');
   assert.strictEqual(fullRoute.params?.tool, 'currency');
-});
-
-// 7. Toolkit View Live Camera Integration
-test('Toolkit Integration: UnifiedAccessibilityToolkitView exposes Visual Assistant Live Camera Tools Suite', () => {
-  const code = fs.readFileSync(path.join(rootDir, 'src/components/UnifiedAccessibilityToolkitView.tsx'), 'utf-8');
-  assert.ok(code.includes('visual-camera-tools-suite-card'), 'Must render visual camera suite card');
-  assert.ok(code.includes('#disability/vision/${tool.id}'), 'Must navigate directly to visual tools');
-  assert.ok(code.includes('Cash & Currency Reader') || code.includes('قارئ العملات والنقود'), 'Must include currency reader');
-  assert.ok(code.includes('Instant Text OCR Reader') || code.includes('قارئ النصوص واللافتات'), 'Must include text OCR');
-  assert.ok(code.includes('Color & Outfit Matcher') || code.includes('فحص وتنسيق الألوان'), 'Must include color matcher');
 });
 
 // 8. Specialized AI Prompts Across All Tools

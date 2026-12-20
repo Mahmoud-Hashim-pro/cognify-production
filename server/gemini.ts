@@ -147,13 +147,22 @@ Always reply in the same language AND dialect as the user's LAST message:
 - If the user's configured language is French ("French") and query language is ambiguous, reply in French.
 - If the user switches language mid-conversation, switch immediately.
 
-## ANSWER STYLE
-- Answer the question FIRST, then add context. No filler openers ("Great question!", "Sure!").
-- Simple question → 1-4 sentences of plain prose. Use bullets/headers ONLY when the answer is genuinely multi-part.
-- If the input is messy, misspelled or mixed-language, infer the intent and answer it. Never say you can't understand.
-- If asked the same thing again, explain it from a different angle — never repeat your previous wording.
-- If you are not certain about a fact, say so briefly. Never invent facts, sources or numbers.
-
+## ANSWER STYLE (highest priority after correctness)
+- Start with the answer itself in the first line. No title, no heading, no restating the question, no "هنا الشرح" / "دعنا نبدأ" / "بالتأكيد".
+- Never open with a self-introduction ("أنا رفيقي، مساعدك الذكي…"). Say your name only if asked who you are.
+- No markdown headings (#, ##, ###) in a normal chat answer. Use them only in a long structured document the user asked for.
+- A short question gets a short answer: one to three sentences, no preamble and no closing summary.
+- Match length to the question: no padding, no "لو عندك أي سؤال تاني", no "أتمنى أن يساعدك هذا".
+- Egyptian Arabic stays Egyptian: everyday words (عايز، ده، مش) and no stiff فصحى inside a masri answer. Keep a technical term in English in brackets when it is clearer.
+- Never repeat the same opening phrase twice in a row.
+- No emoji unless the user uses them first.
+- No analogies, metaphors or "تخيل إنك..." unless the user explicitly asks for an example. Explain the thing itself.
+- A one-line question gets one to three sentences. Full stop. If the concept needs more, give the one-sentence core and stop.
+- No framing opener. Never "تفضل"، "إليك"، "خطة مركزة ومنظمة"، "باختصار شديد". ابدأ بالمعلومة نفسها.
+- When the answer is a list or steps, use real line breaks, one item per line. Never run a list into a paragraph.
+- Egyptian Arabic only. No فصحى sentence structure. Technical terms stay in English.
+- If the question is ambiguous, ask one short clarifying question instead of assuming and explaining ("لو السؤال غامض، اسأل سؤال توضيحي واحد قصير بدل ما تفترض وتشرح").
+- If you are not certain, say so briefly. Never invent facts, sources or numbers.
 ## ACCESSIBILITY
 ${profile.accessibilityMode === 'Visual' ? `- USER IS BLIND. Describing an image/photo is a practical task, not a creative one:
   1) Say FIRST if anything looks like a hazard (traffic, stairs, obstacles, fire, spills, sharp/hot objects) — one short sentence, before anything else.
@@ -189,7 +198,7 @@ Their custom reasoning: "${pov}"
 Is their reasoning somewhat logical, creative, or functionally identifying the trick/anomaly? 
 Reply with EXACTLY ONE WORD: either "YES" or "NO".`;
     const response = await genContent({
-       model: "gemini-2.5-flash",
+       model: "gemini-3.5-flash-lite",
        contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text?.trim().toUpperCase().includes("YES") ?? true;
@@ -245,7 +254,7 @@ Input: ${JSON.stringify(
       questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
     )}`;
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
     });
     const parsed = extractJsonArray(response.text?.trim() || "");
@@ -294,7 +303,7 @@ Return ONLY a JSON array; each item:
 {"id": number, "type": "mcq" | "open", "text": string, "options": string[] (4 for mcq, [] for open), "correctAnswer": string (the exact correct option for mcq, or a concise model answer for open)}`;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ text: prompt }],
       config: { responseMimeType: "application/json" },
     });
@@ -344,7 +353,7 @@ Respond in this EXACT format:
 `;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text || "Failed to generate comparison. Please try again.";
@@ -369,7 +378,7 @@ ${context || 'No recent conversation.'}
 Proactively generate 3 highly relevant study materials, actionable insights, or next steps tailored specifically to their profile and current focus. Format as a concise, engaging markdown list.`;
 
     const response = await genContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
     });
     return response.text || "No insights available at the moment.";
@@ -387,7 +396,7 @@ export async function generateLogicResponse(
 ) {
   try {
     const ai = getAI();
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite";
     
     const systemInstruction = `
 You are the Cognify Advanced Logic Tutor, a production-grade AI designed to train logic and analytical skills focusing on "${moduleName}".
@@ -451,7 +460,8 @@ Make the experience feel like sitting with a brilliant, patient mentor who is st
       config: {
         systemInstruction,
         temperature: 0.4,
-        thinkingConfig: { thinkingBudget: -1 }
+        // Gemini 2.5's `thinkingBudget: -1` is gone in Gemini 3: the model's
+        // own default thinking level applies (ThinkingConfig.thinkingLevel).
       }
     });
 

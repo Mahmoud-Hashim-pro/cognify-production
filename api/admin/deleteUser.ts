@@ -46,6 +46,7 @@ export function getBlockedSuperAdmins(): string[] {
 }
 
 import { USER_SUBCOLLECTIONS } from '../../src/types/privacySecurity.js';
+import { logSecurityEvent } from '../_lib/securityLog.js';
 export { USER_SUBCOLLECTIONS };
 
 /**
@@ -152,6 +153,7 @@ export default async function deleteUserHandler(req: any, res: any) {
     if (rateResult.unavailable) {
       return res.status(503).json({ error: 'Service temporarily unavailable: Rate limiting service unreachable' });
     }
+    logSecurityEvent('rate_limited', req);
     return res.status(429).json({ error: 'Too Many Requests: Rate limit exceeded (maximum 10 deletions per minute)' });
   }
 

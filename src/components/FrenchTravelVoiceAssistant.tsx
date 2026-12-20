@@ -345,7 +345,7 @@ const EMERGENCY_SERVICES = [
     name: 'Sapeurs-Pompiers',
     descAr: 'المطافئ والإنقاذ والحوادث في الشارع',
     descEn: 'Fire & Rescue (Respond to road & street accidents)',
-    color: 'border-amber-500/30 bg-amber-500/10 text-amber-500'
+    color: 'border-sky-400/70 bg-sky-500/10 text-sky-500'
   },
   {
     number: '112',
@@ -560,7 +560,7 @@ Return STRICT JSON:
   });
 
   return (
-    <div className="flex-1 flex flex-col bg-[#080409] text-slate-100 h-full overflow-hidden relative selection:bg-[#E5A93C]/30 selection:text-[#E5A93C] font-sans">
+    <div className="flex-1 flex flex-col bg-[#080409] text-slate-100 h-full overflow-hidden relative selection:bg-[#38BDF8]/30 selection:text-[#38BDF8] font-sans">
       {/* Ambient Lighting Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[140px]" />
@@ -569,14 +569,14 @@ Return STRICT JSON:
       </div>
 
       {/* Header */}
-      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex items-center justify-between shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
-        <div className="flex items-center gap-3">
+      <header className="px-5 py-4 border-b border-[#4A1224]/60 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-[#0E0610]/95 backdrop-blur-xl z-10">
+        <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
           {onNavigateBack && (
             <button
               type="button"
               onClick={onNavigateBack}
               aria-label={localize(profile.language, 'Back', 'رجوع')}
-              className="p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+              className="min-h-[48px] p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none px-4 py-2.5"
               title={localize(profile.language, 'Back', 'رجوع')}
             >
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
@@ -587,7 +587,7 @@ Return STRICT JSON:
               type="button"
               onClick={onMenuClick}
               aria-label={localize(profile.language, 'Open Menu', 'فتح القائمة')}
-              className="p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all md:hidden focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none"
+              className="min-h-[48px] p-2.5 text-slate-300 hover:text-white bg-[#150917] border border-[#4A1224]/60 hover:border-[#4A1224]/50 rounded-2xl active:scale-95 transition-all md:hidden focus-visible:ring-2 focus-visible:ring-indigo-400 focus:outline-none px-4 py-2.5"
               title={localize(profile.language, 'Open Menu', 'فتح القائمة')}
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
@@ -597,11 +597,11 @@ Return STRICT JSON:
           <div className="flex items-center gap-3">
             <span className="text-2xl shadow-sm rounded-xl">🇫🇷</span>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-base font-black tracking-tight text-white">
                   {localize(profile.language, 'France Travel & Voice Companion', 'مساعد السفر والصوت لفرنسا')}
                 </h1>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#E5A93C] border border-[#E5A93C]/20">
+                <span className="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-full bg-[#4A1224]/30 text-[#38BDF8] border border-[#38BDF8]/20">
                   fr-FR HD
                 </span>
               </div>
@@ -613,12 +613,12 @@ Return STRICT JSON:
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-1 w-full sm:w-auto bg-[#080409] border border-[#4A1224]/60 p-1.5 rounded-2xl">
           <button
             onClick={() => setActiveTab('interpreter')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'interpreter'
-                ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-white shadow-lg shadow-[#E5A93C]/20'
+                ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -627,9 +627,9 @@ Return STRICT JSON:
           </button>
           <button
             onClick={() => setActiveTab('phrasebook')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'phrasebook'
-                ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-white shadow-lg shadow-[#E5A93C]/20'
+                ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -638,7 +638,7 @@ Return STRICT JSON:
           </button>
           <button
             onClick={() => setActiveTab('emergency')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
               activeTab === 'emergency'
                 ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20'
                 : 'text-slate-400 hover:text-white'
@@ -658,10 +658,10 @@ Return STRICT JSON:
         {activeTab === 'interpreter' && (
           <div className="max-w-4xl mx-auto space-y-6">
             {/* Cultural Etiquette Notice */}
-            <div className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3.5 text-amber-200 shadow-xl backdrop-blur-xl">
-              <Sparkles className="w-5 h-5 shrink-0 mt-0.5 text-amber-400" />
+            <div className="p-5 rounded-3xl bg-sky-500/10 border border-sky-400/70 flex items-start gap-3.5 text-sky-200 shadow-xl backdrop-blur-xl">
+              <Sparkles className="w-5 h-5 shrink-0 mt-0.5 text-sky-400" />
               <div className="text-xs leading-relaxed font-medium">
-                <span className="font-bold text-amber-300">
+                <span className="font-bold text-sky-300">
                   {localize(profile.language, 'Crucial French Etiquette Rule:', 'قاعدة اللباقة الذهبية في فرنسا:')}
                 </span>{' '}
                 {localize(
@@ -682,7 +682,7 @@ Return STRICT JSON:
                 }}
                 className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                   interpreterMode === 'traveler-speaks'
-                    ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-white shadow-lg shadow-[#E5A93C]/20'
+                    ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -704,7 +704,7 @@ Return STRICT JSON:
                 }}
                 className={`py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                   interpreterMode === 'local-speaks'
-                    ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-white shadow-lg shadow-[#E5A93C]/20'
+                    ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -723,7 +723,7 @@ Return STRICT JSON:
             <div className="p-6 md:p-8 rounded-3xl bg-[#0E0610]/95 border border-[#4A1224]/60 space-y-5 shadow-2xl backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#E5A93C] animate-pulse shadow-sm shadow-[#E5A93C]/20" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse shadow-sm shadow-[#38BDF8]/20" />
                   <h2 className="text-sm font-black uppercase tracking-wider text-slate-300">
                     {interpreterMode === 'traveler-speaks'
                       ? localize(profile.language, 'Your Spoken Message', 'رسالتك الصوتية')
@@ -734,7 +734,7 @@ Return STRICT JSON:
                 {liveTranscript && (
                   <button
                     onClick={() => setLiveTranscript('')}
-                    className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition-colors font-bold"
+                    className="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-2 transition-colors font-bold"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{localize(profile.language, 'Clear', 'مسح')}</span>
@@ -761,11 +761,11 @@ Return STRICT JSON:
                           'قرّب الهاتف من الشخص الفرنسي واضغط "استمع للمتحدث الفرنسي"...'
                         )
                   }
-                  className="w-full bg-[#080409] border border-[#4A1224]/60 rounded-2xl p-4 text-sm text-white placeholder-slate-500 focus:border-[#E5A93C]/60 outline-none resize-none leading-relaxed transition-all shadow-inner"
+                  className="w-full bg-[#080409] border border-[#4A1224]/60 rounded-2xl p-4 text-sm text-white placeholder-slate-500 focus:border-[#38BDF8]/60 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] resize-none leading-relaxed transition-all shadow-inner"
                 />
 
                 {isListening && (
-                  <div className="absolute top-4 end-4 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-[10px] font-black animate-pulse border border-rose-500/30">
+                  <div className="absolute top-4 end-4 flex items-center gap-2 px-3 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-black animate-pulse border border-rose-500/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                     <span>{localize(profile.language, 'LISTENING...', 'جاري الاستماع...')}</span>
                   </div>
@@ -793,7 +793,7 @@ Return STRICT JSON:
                     className={`px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center gap-2.5 shadow-lg transition-all active:scale-95 ${
                       isListening
                         ? 'bg-rose-500 text-white animate-pulse shadow-rose-500/30'
-                        : 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:from-amber-400 hover:to-blue-500 text-white shadow-[#E5A93C]/20'
+                        : 'bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-[#38BDF8]/20'
                     }`}
                   >
                     {isListening ? (
@@ -817,12 +817,12 @@ Return STRICT JSON:
                     type="button"
                     disabled={isTranslating || !liveTranscript.trim()}
                     onClick={() => handleTranslateAndSpeak()}
-                    className="px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider bg-[#080409] border border-[#4A1224]/60 text-slate-200 hover:border-[#E5A93C]/50 hover:text-[#E5A93C] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-2 active:scale-95 shadow-md"
+                    className="px-6 py-3.5 rounded-2xl text-xs font-black uppercase tracking-wider bg-[#080409] border border-[#4A1224]/60 text-slate-200 hover:border-[#38BDF8]/50 hover:text-[#38BDF8] disabled:opacity-40 disabled:pointer-events-none transition-all flex items-center gap-2 active:scale-95 shadow-md"
                   >
                     {isTranslating ? (
                       <span className="animate-spin">⏳</span>
                     ) : (
-                      <Volume2 className="w-4 h-4 text-[#E5A93C]" />
+                      <Volume2 className="w-4 h-4 text-[#38BDF8]" />
                     )}
                     <span>
                       {interpreterMode === 'traveler-speaks'
@@ -839,10 +839,10 @@ Return STRICT JSON:
                     onClick={() => {
                       speakText("Pouvez-vous parler plus lentement s'il vous plaît ?", 'French');
                     }}
-                    className="text-[11px] font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
+                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-2 transition-all active:scale-95"
                     title="Ask them to speak slower"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-[#E5A93C]" />
+                    <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
                     <span>🗣️ {localize(profile.language, 'Speak Slower', 'تحدث ببطء')}</span>
                   </button>
                   <button
@@ -850,10 +850,10 @@ Return STRICT JSON:
                     onClick={() => {
                       speakText("Excusez-moi, je ne parle pas bien français", 'French');
                     }}
-                    className="text-[11px] font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-1.5 transition-all active:scale-95"
+                    className="text-xs font-bold px-3.5 py-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 hover:border-[#4A1224]/50 text-slate-300 hover:text-white flex items-center gap-2 transition-all active:scale-95"
                     title="Say: I don't speak French well"
                   >
-                    <Volume2 className="w-3.5 h-3.5 text-[#E5A93C]" />
+                    <Volume2 className="w-3.5 h-3.5 text-[#38BDF8]" />
                     <span>🇫🇷 {localize(profile.language, "I don't speak French", 'لا أتحدث الفرنسية')}</span>
                   </button>
                 </div>
@@ -862,9 +862,9 @@ Return STRICT JSON:
 
             {/* Translation Output Card */}
             {translatedResult && (
-              <div className="p-6 md:p-8 rounded-3xl bg-[#0E0610]/95 border border-[#E5A93C]/30 space-y-5 shadow-2xl backdrop-blur-xl animate-fadeIn">
+              <div className="p-6 md:p-8 rounded-3xl bg-[#0E0610]/95 border border-[#38BDF8]/30 space-y-5 shadow-2xl backdrop-blur-xl animate-fadeIn">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-[#E5A93C] flex items-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-[#38BDF8] flex items-center gap-2">
                     <Sparkles className="w-4 h-4" />
                     {interpreterMode === 'traveler-speaks'
                       ? localize(profile.language, 'French Translation (Spoken Aloud)', 'الترجمة الفرنسية (المنطوقة)')
@@ -874,7 +874,7 @@ Return STRICT JSON:
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleCopy(interpreterMode === 'traveler-speaks' ? translatedResult.frText : (isAr ? translatedResult.arText : translatedResult.enText))}
-                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#E5A93C] hover:border-[#4A1224]/50 transition-all active:scale-95 shadow-inner"
+                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#38BDF8] hover:border-[#4A1224]/50 transition-all active:scale-95 shadow-inner"
                       title="Copy"
                     >
                       {copiedText ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
@@ -888,7 +888,7 @@ Return STRICT JSON:
                           arPhonetic: translatedResult.phonetic
                         })
                       }
-                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#E5A93C] hover:border-[#4A1224]/50 transition-all flex items-center gap-1.5 text-xs font-bold active:scale-95 shadow-inner"
+                      className="p-2.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-slate-400 hover:text-[#38BDF8] hover:border-[#4A1224]/50 transition-all flex items-center gap-2 text-xs font-bold active:scale-95 shadow-inner"
                       title="Show Giant Fullscreen Card to French person"
                     >
                       <Maximize2 className="w-4 h-4" />
@@ -906,9 +906,9 @@ Return STRICT JSON:
                   </div>
 
                   {translatedResult.phonetic && (
-                    <div className="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 rounded-xl inline-block">
+                    <div className="text-xs font-bold text-sky-400 bg-sky-500/10 border border-sky-400/70 px-3.5 py-2 rounded-xl inline-block">
                       🗣️ {localize(profile.language, 'How to Pronounce (Arabic):', 'طريقة النطق بالعربية:')}{' '}
-                      <span className="text-sm font-black text-amber-300">{translatedResult.phonetic}</span>
+                      <span className="text-sm font-black text-sky-300">{translatedResult.phonetic}</span>
                     </div>
                   )}
 
@@ -922,7 +922,7 @@ Return STRICT JSON:
                 <div className="flex justify-end">
                   <button
                     onClick={() => speakText(translatedResult.frText, 'French')}
-                    className="px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:from-amber-400 hover:to-blue-500 text-white shadow-lg shadow-[#E5A93C]/20 active:scale-95 transition-all flex items-center gap-2"
+                    className="px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider bg-[#1769AA] hover:bg-[#0D4778] text-white shadow-lg shadow-[#38BDF8]/20 active:scale-95 transition-all flex items-center gap-2"
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>{localize(profile.language, 'Repeat in French', 'إعادة النطق بالفرنسية')}</span>
@@ -954,7 +954,7 @@ Return STRICT JSON:
                   onClick={() => setSelectedCategory(id)}
                   className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-2xl whitespace-nowrap transition-all active:scale-95 ${
                     selectedCategory === id
-                      ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-white shadow-lg shadow-[#E5A93C]/20'
+                      ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
                       : 'bg-[#0E0610] border border-[#4A1224]/60 text-slate-400 hover:text-white hover:border-[#4A1224]/50'
                   }`}
                 >
@@ -976,7 +976,7 @@ Return STRICT JSON:
                   'Search in French, Arabic or English (e.g. café, metro, addition, صيدلية, حساب)...',
                   'ابحث بالفرنسية أو العربية أو الإنجليزية (مثلاً: قهوة، مترو، حساب، l\'addition)...'
                 )}
-                className="w-full bg-[#0E0610]/95 border border-[#4A1224]/60 text-white placeholder-slate-500 rounded-2xl px-5 py-3.5 text-xs focus:border-[#E5A93C]/60 outline-none shadow-xl transition-all"
+                className="min-h-[48px] w-full bg-[#0E0610]/95 border border-[#4A1224]/60 text-white placeholder-slate-500 rounded-2xl px-4 py-2.5 text-sm focus:border-[#38BDF8]/60 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] shadow-xl transition-all"
               />
             </div>
 
@@ -985,21 +985,21 @@ Return STRICT JSON:
               {filteredPhrases.map((phrase) => (
                 <div
                   key={phrase.id}
-                  className="p-6 rounded-3xl bg-[#0E0610]/95 border border-[#4A1224]/60 hover:border-[#E5A93C]/40 transition-all flex flex-col justify-between space-y-4 shadow-xl backdrop-blur-xl"
+                  className="p-6 rounded-3xl bg-[#0E0610]/95 border border-[#4A1224]/60 hover:border-[#38BDF8]/40 transition-all flex flex-col justify-between space-y-4 shadow-xl backdrop-blur-xl"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="text-base font-black text-white leading-snug tracking-tight">
+                      <div className="text-base font-black text-white leading-normal tracking-tight">
                         {phrase.fr}
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleSpeakPhrase(phrase)}
                           className={`p-2.5 rounded-xl transition-all active:scale-95 ${
                             speakingPhraseId === phrase.id
-                              ? 'bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 text-slate-900 shadow-lg shadow-[#E5A93C]/20'
-                              : 'bg-[#080409] border border-[#4A1224]/60 hover:border-[#E5A93C]/40 hover:text-[#E5A93C] text-slate-400'
+                              ? 'bg-[#1769AA] text-white shadow-lg shadow-[#38BDF8]/20'
+                              : 'bg-[#080409] border border-[#4A1224]/60 hover:border-[#38BDF8]/40 hover:text-[#38BDF8] text-slate-400'
                           }`}
                           title="Listen in French"
                         >
@@ -1016,11 +1016,11 @@ Return STRICT JSON:
                     </div>
 
                     {/* Phonetic Pronunciation Guide */}
-                    <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs">
-                      <div className="text-[10px] font-black text-amber-400 uppercase tracking-wide">
+                    <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-xs">
+                      <div className="text-xs font-black text-sky-400 uppercase tracking-wide">
                         {localize(profile.language, 'Arabic Pronunciation Guide:', 'النطق الصوتي بالحروف العربية:')}
                       </div>
-                      <div className="text-sm font-black text-amber-300 mt-0.5">
+                      <div className="text-sm font-black text-sky-300 mt-0.5">
                         {phrase.arPhonetic}
                       </div>
                     </div>
@@ -1028,13 +1028,13 @@ Return STRICT JSON:
                     {/* Translations */}
                     <div className="text-xs space-y-1 pt-1">
                       <div className="font-bold text-slate-200">{phrase.ar}</div>
-                      <div className="text-[11px] text-slate-400">{phrase.en}</div>
+                      <div className="text-xs text-slate-400">{phrase.en}</div>
                     </div>
                   </div>
 
                   {phrase.notes && (
-                    <div className="text-[11px] text-[#E5A93C] bg-[#4A1224]/20 border border-[#E5A93C]/20 rounded-xl px-3.5 py-2 flex items-center gap-2">
-                      <Info className="w-3.5 h-3.5 shrink-0 text-[#E5A93C]" />
+                    <div className="text-xs text-[#38BDF8] bg-[#4A1224]/20 border border-[#38BDF8]/20 rounded-xl px-3.5 py-2 flex items-center gap-2">
+                      <Info className="w-3.5 h-3.5 shrink-0 text-[#38BDF8]" />
                       <span className="font-medium">{phrase.notes}</span>
                     </div>
                   )}
@@ -1113,13 +1113,13 @@ Return STRICT JSON:
                   <div className="space-y-1">
                     <div className="text-3xl font-black text-white font-mono">{srv.number}</div>
                     <div className="text-xs font-bold text-slate-200">{srv.name}</div>
-                    <div className="text-[11px] text-slate-400">{srv.descAr}</div>
-                    <div className="text-[10px] text-slate-500">{srv.descEn}</div>
+                    <div className="text-xs text-slate-400">{srv.descAr}</div>
+                    <div className="text-xs text-slate-500">{srv.descEn}</div>
                   </div>
 
                   <a
                     href={`tel:${srv.number}`}
-                    className="p-3.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-white shadow-md hover:border-[#4A1224]/50 hover:scale-105 active:scale-95 transition-all shrink-0 flex items-center gap-2 text-xs font-black"
+                    className="p-3.5 rounded-2xl bg-[#080409] border border-[#4A1224]/60 text-white shadow-md hover:border-[#4A1224]/50 hover:scale-105 active:scale-95 transition-all shrink-0 flex items-center gap-2 text-sm font-black"
                   >
                     <Phone className="w-4 h-4 text-emerald-400" />
                     <span>{localize(profile.language, 'Call', 'اتصال')}</span>
@@ -1166,13 +1166,13 @@ Return STRICT JSON:
             </button>
           </div>
 
-          <div className="my-auto max-w-4xl mx-auto w-full text-center space-y-8">
-            <div className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+          <div className="max-w-4xl mx-auto w-full text-center space-y-6">
+            <div className="text-3xl md:text-5xl lg:text-6xl font-black text-white leading-normal tracking-tight">
               {fullscreenCard.fr}
             </div>
 
             {fullscreenCard.arPhonetic && (
-              <div className="inline-block px-6 py-3 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-300 text-lg md:text-2xl font-black shadow-lg">
+              <div className="inline-block px-6 py-3 rounded-2xl bg-sky-500/20 border border-sky-400/70 text-sky-300 text-lg md:text-2xl font-black shadow-lg">
                 🗣️ {fullscreenCard.arPhonetic}
               </div>
             )}
@@ -1190,7 +1190,7 @@ Return STRICT JSON:
           <div className="flex justify-center gap-4">
             <button
               onClick={() => speakText(fullscreenCard.fr, 'French')}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-[#E5A93C] to-rose-600 hover:from-amber-400 hover:to-blue-500 text-white text-sm font-black uppercase tracking-wider flex items-center gap-3 shadow-2xl shadow-[#E5A93C]/20 hover:scale-105 active:scale-95 transition-all"
+              className="px-8 py-4 rounded-2xl bg-[#1769AA] hover:bg-[#0D4778] text-white text-sm font-black uppercase tracking-wider flex items-center gap-3 shadow-2xl shadow-[#38BDF8]/20 hover:scale-105 active:scale-95 transition-all"
             >
               <Volume2 className="w-5 h-5" />
               <span>{localize(profile.language, 'Speak in French Aloud', 'نطق بالفرنسية بصوت عالٍ')}</span>

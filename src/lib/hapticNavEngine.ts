@@ -12,8 +12,7 @@ export type HapticAlertPattern =
   | 'turn-right'
   | 'arrival'
   | 'single-pulse'
-  | 'double-pulse'
-  | 'sos';
+  | 'double-pulse';
 
 export interface NavGuidanceResult {
   hazardLevel: 'safe' | 'caution' | 'danger';
@@ -37,8 +36,6 @@ export function triggerHapticAlert(pattern: HapticAlertPattern): boolean {
         return navigator.vibrate([60]);
       case 'double-pulse':
         return navigator.vibrate([80, 60, 80]);
-      case 'sos':
-        return navigator.vibrate([100, 50, 100, 50, 100, 150, 300, 50, 300, 50, 300, 150, 100, 50, 100, 50, 100]);
       case 'warning':
         return navigator.vibrate([150, 80, 150]);
       case 'danger':

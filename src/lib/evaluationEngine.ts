@@ -122,7 +122,7 @@ export function getGainCategoryInfo(gain: number): GainCategoryInfo {
         labelAr: 'تحصيل متوسط',
         descriptionEn: 'Moderate conceptual improvement with strong growth potential (0.3 ≤ g < 0.7).',
         descriptionAr: 'تحسن مفاهيمي متوسط مع قابلية للتطور والتوسع (0.3 ≤ g < 0.7).',
-        colorClass: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
+        colorClass: 'text-sky-500 bg-sky-500/10 border-sky-400/70',
       };
     case 'low':
       return {

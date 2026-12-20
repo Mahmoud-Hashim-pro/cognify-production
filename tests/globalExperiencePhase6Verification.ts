@@ -20,7 +20,6 @@ import {
 
 import { parseRoute, VALID_VIEWS } from '../src/lib/navigation';
 import { canAccessView, homeViewFor, isAccessibilityUser, AppView } from '../src/lib/access';
-import { QUICK_RESPONSES, AAC_CATEGORIES, AacTile } from '../src/components/HearAndExpressView';
 import {
   getDocumentReadingHistory,
   saveDocumentReadingProgress,
@@ -163,30 +162,14 @@ export function testSixOfficialSections(): void {
 export function testNavigationAndRouting(): void {
   console.log('\n--- 2. Testing Unified Navigation & Routing ---');
 
-  // Verify hear_express route parsing and shorthands
-  const hearExpressRoute = parseRoute('#hear_express');
-  assert(
-    hearExpressRoute.view === 'hear_express',
-    "parseRoute('#hear_express') resolves to view 'hear_express'"
-  );
-
-  const aacRoute = parseRoute('#aac');
-  assert(
-    aacRoute.view === 'hear_express',
-    "parseRoute('#aac') resolves to view 'hear_express'"
-  );
-
-  const captionsRoute = parseRoute('#captions');
-  assert(
-    captionsRoute.view === 'hear_express',
-    "parseRoute('#captions') resolves to view 'hear_express'"
-  );
-
-  const hearRoute = parseRoute('#hear');
-  assert(
-    hearRoute.view === 'hear_express',
-    "parseRoute('#hear') resolves to view 'hear_express'"
-  );
+  // The deaf/mute Hear & Express route was removed; old links land on the hub.
+  ['#hear_express', '#aac', '#captions', '#hear'].forEach((hash) => {
+    const legacy = parseRoute(hash);
+    assert(
+      legacy.view === 'disability' && legacy.tab === 'hub',
+      `${hash} now resolves to the accessibility hub`
+    );
+  });
 
   // Verify Section 1-6 primary routes
   const seeRoute = parseRoute('#disability/vision');
@@ -238,11 +221,6 @@ export function testNavigationAndRouting(): void {
   );
 
   assert(
-    canAccessView(dummyProfile, 'hear_express', false) === true,
-    'canAccessView permits hear_express for student'
-  );
-
-  assert(
     canAccessView(dummyProfile, 'audio_document_intelligence', false) === true,
     'canAccessView permits audio_document_intelligence for student'
   );
@@ -257,61 +235,14 @@ export function testNavigationAndRouting(): void {
 // 3. HEAR & EXPRESS MULTI-SENSORY SUITE VERIFICATION
 // ─────────────────────────────────────────────────────────────────────────────
 export function testHearAndExpressSuite(): void {
-  console.log('\n--- 3. Testing Hear & Express Multi-Sensory Suite ---');
+  console.log('\n--- 3. Hear & Express Removal Check ---');
 
+  // The deaf/mute suite was removed at the user's request: its route is gone and
+  // the old shorthands fall back to the accessibility hub.
   assert(
-    Array.isArray(QUICK_RESPONSES) && QUICK_RESPONSES.length >= 8,
-    'QUICK_RESPONSES defines at least 8 quick-spoken response cards',
-    `Got ${QUICK_RESPONSES.length} phrases`
+    parseRoute('#hear_express').view !== ('hear_express' as any),
+    'The hear_express view no longer exists in routing'
   );
-
-  QUICK_RESPONSES.forEach((phrase) => {
-    assert(
-      typeof phrase.ar === 'string' && phrase.ar.length > 0,
-      `Quick phrase [${phrase.id}] has Arabic text: "${phrase.ar}"`
-    );
-    assert(
-      typeof phrase.en === 'string' && phrase.en.length > 0,
-      `Quick phrase [${phrase.id}] has English text: "${phrase.en}"`
-    );
-  });
-
-  // Verify AAC categories
-  assert(
-    Array.isArray(AAC_CATEGORIES) && AAC_CATEGORIES.length === 5,
-    'AAC_CATEGORIES defines exactly 5 communicative categories (Needs, Emotions, Classroom, Social, Medical)',
-    `Got ${AAC_CATEGORIES.length} categories`
-  );
-
-  const expectedCategoryIds = ['needs', 'emotions', 'classroom', 'social', 'medical'];
-  const actualCategoryIds = AAC_CATEGORIES.map((c) => c.id);
-  assert(
-    JSON.stringify(actualCategoryIds) === JSON.stringify(expectedCategoryIds),
-    'AAC categories match expected classification',
-    `Expected ${JSON.stringify(expectedCategoryIds)}, got ${JSON.stringify(actualCategoryIds)}`
-  );
-
-  AAC_CATEGORIES.forEach((cat) => {
-    assert(
-      cat.tiles.length >= 4,
-      `AAC category [${cat.id}] has at least 4 communication tiles (${cat.tiles.length} found)`
-    );
-
-    cat.tiles.forEach((item) => {
-      assert(
-        typeof item.ar === 'string' && item.ar.length > 0,
-        `AAC tile [${item.id}] has Arabic label: "${item.ar}"`
-      );
-      assert(
-        typeof item.en === 'string' && item.en.length > 0,
-        `AAC tile [${item.id}] has English label: "${item.en}"`
-      );
-      assert(
-        typeof item.emoji === 'string' && item.emoji.length > 0,
-        `AAC tile [${item.id}] has visual symbol/emoji: ${item.emoji}`
-      );
-    });
-  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

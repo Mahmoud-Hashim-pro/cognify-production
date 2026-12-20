@@ -1,35 +1,79 @@
 {
   "id": "/",
-  "name": "Rafiqi (رفيقي) — Adaptive AI Study Mentor & Accessibility Companion",
+  "name": "Rafiqi (رفيقي) — Assistive Companion for Blind Users",
   "short_name": "Rafiqi",
-  "description": "Rafiqi (رفيقي) is an adaptive, accessible AI personal assistant and study mentor that tailors learning to your level, field, and accessibility needs.",
+  "description": "Rafiqi (رفيقي) — رفيق للمكفوفين وضعاف البصر: المساعد البصري بالكاميرا، وقراءة النصوص والملصقات والكتابة اليدوية، والتنقل والأماكن، وأدوات المستندات الميسرة.",
   "start_url": "/",
   "scope": "/",
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": ["image/*", "application/pdf", ".docx", ".epub", ".txt", "text/plain"]
+        }
+      ]
+    }
+  },
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B0E17",
   "theme_color": "#0F172A",
-  "categories": ["education", "productivity", "accessibility"],
+  "categories": [
+    "education",
+    "productivity",
+    "accessibility"
+  ],
   "icons": [
     {
       "src": "/assets/icon.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Rafiqi AI Chat Mentor",
-      "short_name": "Chat",
-      "description": "Ask questions and receive calibrated adaptive answers",
-      "url": "/#chat"
+      "name": "Rafiqi Tools Hub",
+      "short_name": "Assistive",
+      "description": "Visual companion, text and label reading, mobility, and accessible document tools",
+      "url": "/#disability"
     },
     {
-      "name": "Rafiqi Accessibility Suite",
-      "short_name": "Assistive",
-      "description": "Visual companion, 3D sign language, live captions, and motor voice tools",
-      "url": "/#disability"
+      "name": "Rafiqi Inclusive AI Tutor",
+      "short_name": "AI Tutor",
+      "description": "Ask questions and receive clear explanations you can listen to",
+      "url": "/#chat"
     }
   ]
 }

@@ -337,9 +337,10 @@ export async function runPhase12PersonalizeTests(): Promise<{ passed: number; fa
   const hasBack = settingsCode.includes('onNavigateBack') && settingsCode.includes('ArrowLeft');
   assert(hasBack, 'Design System & Regression', 'StudentSettingsView retains onNavigateBack and ArrowLeft');
 
-  // 8. Unified Blue palette tokens used
-  const usesUnifiedBlue = settingsCode.includes('#1769AA') && settingsCode.includes('#0D2542') && settingsCode.includes('#082344');
-  assert(usesUnifiedBlue, 'Design System & Regression', 'StudentSettingsView uses standard Unified Blue tokens (#1769AA, #0D2542, #082344)');
+  // 8. Her palette reaches the screen (Esraa, 17 Dec 2026: the charcoal remap was removed,
+  // so التخصيص now renders the page/card/border hexes she chose, not #1A232E / #33404E).
+  const usesHerPalette = settingsCode.includes('#0A2342') && settingsCode.includes('#112C4F') && settingsCode.includes('#24476F');
+  assert(usesHerPalette, 'Design System & Regression', 'StudentSettingsView renders her palette (#0A2342, #112C4F, #24476F)');
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;

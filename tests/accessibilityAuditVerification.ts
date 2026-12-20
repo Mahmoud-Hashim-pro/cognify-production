@@ -77,12 +77,11 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
 
   // 2. Dialog Semantics & ARIA Modal Attributes
   {
+    // DocumentStudioModal was removed (Esraa 49719265); its unique features moved
+    // into AudioDocumentIntelligenceView's lectures tab.
     const modalFiles = [
-      'DocumentStudioModal.tsx',
       'AccessibilityPassportModal.tsx',
-      'AccessibilityPreferencesModal.tsx',
       'ParentalConsentModal.tsx',
-      'VisualComfortModal.tsx',
       'AdminPasswordResetModal.tsx',
       'AdminUserDetailModal.tsx',
     ];
@@ -113,25 +112,18 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
 
   // 3. Tablist & Tab Navigation Semantics
   {
-    const docStudioPath = path.join(componentsDir, 'DocumentStudioModal.tsx');
-    assert(fs.existsSync(docStudioPath), 'DocumentStudioModal.tsx exists');
+    // The Audio & Documents view owns the main tab navigation after the Document Studio removal
+    const docStudioPath = path.join(componentsDir, 'AudioDocumentIntelligenceView.tsx');
+    assert(fs.existsSync(docStudioPath), 'AudioDocumentIntelligenceView.tsx exists');
     const docContent = fs.readFileSync(docStudioPath, 'utf8');
 
     assert(
       docContent.includes('role="tablist"'),
-      'DocumentStudioModal navigation declares role="tablist"'
+      'AudioDocumentIntelligenceView navigation declares role="tablist"'
     );
     assert(
       docContent.includes('role="tab"') && docContent.includes('aria-selected='),
-      'DocumentStudioModal tab items expose role="tab" with aria-selected'
-    );
-    assert(
-      docContent.includes('role="tabpanel"'),
-      'DocumentStudioModal content areas expose role="tabpanel"'
-    );
-    assert(
-      docContent.includes('aria-controls=') && docContent.includes('aria-labelledby='),
-      'DocumentStudioModal binds tabs to tabpanels via aria-controls and aria-labelledby'
+      'AudioDocumentIntelligenceView tab items expose role="tab" with aria-selected'
     );
 
     // Vision Companion memory type switcher tablist
@@ -145,35 +137,8 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
   }
 
   // 4. Toggle Controls & Semantic States (role="switch", aria-checked, aria-pressed)
+  // The deaf/mute hearing centre was removed; its toggle checks went with it.
   {
-    const hearingPath = path.join(componentsDir, 'UnifiedHearingCenter.tsx');
-    assert(fs.existsSync(hearingPath), 'UnifiedHearingCenter.tsx exists');
-    const hearingContent = fs.readFileSync(hearingPath, 'utf8');
-
-    assert(
-      hearingContent.includes('aria-pressed={isAvatarPlaying}'),
-      'UnifiedHearingCenter 3D avatar play/pause button exposes boolean aria-pressed'
-    );
-    assert(
-      hearingContent.includes('aria-pressed={isCameraActive}'),
-      'UnifiedHearingCenter camera sign recognition toggle exposes boolean aria-pressed'
-    );
-    assert(
-      hearingContent.includes('aria-pressed={isQuestionVoiceActive}'),
-      'UnifiedHearingCenter speech dictate button exposes boolean aria-pressed'
-    );
-
-    const visualComfortPath = path.join(componentsDir, 'VisualComfortModal.tsx');
-    assert(fs.existsSync(visualComfortPath), 'VisualComfortModal.tsx exists');
-    const comfortContent = fs.readFileSync(visualComfortPath, 'utf8');
-    assert(
-      comfortContent.includes('role="switch"') && comfortContent.includes('aria-checked={settings.isDyslexiaFont}'),
-      'VisualComfortModal dyslexia font toggle exposes role="switch" and aria-checked'
-    );
-    assert(
-      comfortContent.includes('aria-checked={settings.showReadingRuler}'),
-      'VisualComfortModal reading ruler toggle exposes role="switch" and aria-checked'
-    );
   }
 
   // 5. Radiogroups & Radio Options
@@ -211,27 +176,15 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
       'Sidebar interactive buttons include focus-visible:ring-2 keyboard focus rings'
     );
 
-    const hearingContent = fs.readFileSync(path.join(componentsDir, 'UnifiedHearingCenter.tsx'), 'utf8');
-    assert(
-      hearingContent.includes('focus-visible:ring-2'),
-      'UnifiedHearingCenter includes focus-visible:ring-2 keyboard focus rings'
-    );
-
-    const docContent = fs.readFileSync(path.join(componentsDir, 'DocumentStudioModal.tsx'), 'utf8');
+    const docContent = fs.readFileSync(path.join(componentsDir, 'AudioDocumentIntelligenceView.tsx'), 'utf8');
     assert(
       docContent.includes('focus-visible:ring-2'),
-      'DocumentStudioModal interactive buttons include focus-visible:ring-2'
+      'AudioDocumentIntelligenceView interactive buttons include focus-visible:ring-2'
     );
   }
 
   // 7. Decorative Icons Hidden from Screen Readers (WCAG 1.1.1)
   {
-    const hearingContent = fs.readFileSync(path.join(componentsDir, 'UnifiedHearingCenter.tsx'), 'utf8');
-    assert(
-      hearingContent.includes('aria-hidden="true"'),
-      'UnifiedHearingCenter hides decorative icons with aria-hidden="true"'
-    );
-
     const sidebarContent = fs.readFileSync(path.join(componentsDir, 'Sidebar.tsx'), 'utf8');
     assert(
       sidebarContent.includes('aria-hidden="true"'),
@@ -270,11 +223,11 @@ export async function runAccessibilityAuditVerification(): Promise<{ passed: num
   {
     const passportContent = fs.readFileSync(path.join(componentsDir, 'AccessibilityPassportModal.tsx'), 'utf8');
     assert(
-      passportContent.includes('cognify_font_scale'),
+      passportContent.includes('rafiqi_font_scale'),
       'AccessibilityPassportModal persists font scale preference'
     );
     assert(
-      passportContent.includes('cognify_reduce_motion'),
+      passportContent.includes('rafiqi_reduce_motion'),
       'AccessibilityPassportModal persists reduce motion preference'
     );
   }

@@ -100,7 +100,7 @@ Student Interaction (Chat / Formative Check / Video / Speech)
 | **Frontend UI** | React 19, TypeScript, Vite 6, Tailwind CSS v4, Motion, Lucide Icons, Recharts, react-markdown |
 | **Serverless Backend** | Node.js (Vercel Serverless `/api`), Express (`server.ts` for local development & self-hosting) |
 | **Authentication & Database** | Firebase Authentication, Cloud Firestore (multi-database isolation), Firebase Storage |
-| **AI Foundation Engine** | Server-side multi-provider router: Google Gemini (`gemini-2.5-flash`), Groq, NVIDIA NIM, xAI |
+| **AI Foundation Engine** | Server-side multi-provider router: Google Gemini (`gemini-3.5-flash-lite`), Groq, NVIDIA NIM, xAI |
 | **Client-Side Edge ML** | WebGL, MediaPipe Hands, TensorFlow.js (isolated in-browser gesture classification) |
 | **Cryptography** | Web Crypto API AES-GCM (256-bit) for client-side BYOK token encryption at rest |
 

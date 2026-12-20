@@ -43,11 +43,11 @@ console.log('===============================================================\n')
 
 // ── 1. TOOL ARCHITECTURE & COMPLETE METADATA ──
 console.log('--- 1. TOOL ARCHITECTURE & LOCALIZATION ---');
-assert(VISUAL_TOOLS.length === 6, 'All 6 visual tools are registered in VISUAL_TOOLS');
+assert(VISUAL_TOOLS.length >= 6 && VISUAL_TOOLS.length === 7, 'All 7 visual tools are registered in VISUAL_TOOLS');
 const toolIds = VISUAL_TOOLS.map(t => t.id);
 assert(
-  ['scene', 'currency', 'read', 'color', 'object', 'face'].every(id => toolIds.includes(id as any)),
-  'Registered tools include scene, currency, read, color, object, face'
+  ['scene', 'currency', 'read', 'color', 'object', 'face', 'product'].every(id => toolIds.includes(id as any)),
+  'Registered tools include scene, currency, read, color, object, face, product'
 );
 
 let allToolsHaveLocalization = true;
@@ -109,13 +109,13 @@ assert(
 assert(
   visionContent.includes(`data-testid="detail-level-selector"`) &&
   visionContent.includes(`handleDetailLevelChange`) &&
-  visionContent.includes(`cognify_vision_detail_level`),
+  visionContent.includes(`rafiqi_vision_detail_level`),
   'Detail Level selector supports concise, standard, and detailed descriptions'
 );
 assert(
   visionContent.includes(`data-testid="speech-rate-selector"`) &&
   visionContent.includes(`handleSpeechRateChange`) &&
-  visionContent.includes(`cognify_vision_speech_rate`),
+  visionContent.includes(`rafiqi_vision_speech_rate`),
   'Speech rate selector supports custom speeds from 0.75x to 1.5x'
 );
 
@@ -151,9 +151,8 @@ assert(
   'One-click copy to clipboard with auditory live region confirmation'
 );
 assert(
-  visionContent.includes('DocumentStudioModal') &&
-  visionContent.includes('setShowDocStudio'),
-  'Deep integration with Document & Lecture Studio for multi-page scanning'
+  visionContent.includes('GuidedPageReader'),
+  'Deep integration with the guided page scanner for multi-page scanning (Document Studio removed, Esraa 49719265)'
 );
 
 // ── 6. EVERYDAY WORKFLOWS & ITEM FINDER ──
@@ -187,8 +186,8 @@ assert(
 assert(
   visionContent.includes('filteredMemories') &&
   visionContent.includes('deleteMemory') &&
-  visionContent.includes('selectedMemoryCategory'),
-  'Saved Memories hub allows filtering by person, object, and document with speech playback'
+  visionContent.includes('memorySearchQuery'),
+  'Saved Memories hub searches across all saved items directly (category chips removed, Esraa 49718106)'
 );
 
 // ── 8. ACCESSIBILITY & KEYBOARD SHORTCUTS ──

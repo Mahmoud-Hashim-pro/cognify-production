@@ -56,10 +56,10 @@ export interface SensoryPatternAnalysis {
 }
 
 const STORAGE_KEYS = {
-  PECS: 'cognify_neurodiversity_pecs_cards',
-  SCHEDULE: 'cognify_neurodiversity_daily_schedule',
-  SENSORY_LOGS: 'cognify_sensory_emotion_logs',
-  VISUAL_COMFORT: 'cognify_visual_comfort_settings',
+  PECS: 'rafiqi_neurodiversity_pecs_cards',
+  SCHEDULE: 'rafiqi_neurodiversity_daily_schedule',
+  SENSORY_LOGS: 'rafiqi_sensory_emotion_logs',
+  VISUAL_COMFORT: 'rafiqi_visual_comfort_settings',
 };
 
 // In-memory fallback stores for SSR, Node testing, and offline resiliency
@@ -75,20 +75,20 @@ export const INITIAL_PECS_CARDS: PECSCard[] = [
   { id: 'pecs-3', labelAr: 'حمام', labelEn: 'Bathroom', labelFr: 'Toilettes', phraseAr: 'عايز أروح الحمام لو سمحت.', phraseEn: 'I need to use the bathroom please.', phraseFr: "J'ai besoin d'aller aux toilettes.", category: 'routine', icon: '🚻', color: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' },
   
   // Feelings & Sensory
-  { id: 'pecs-4', labelAr: 'فرحان / مبسوط', labelEn: 'Happy', labelFr: 'Heureux', phraseAr: 'أنا حاسس بفرح ومبسوط.', phraseEn: 'I am feeling happy.', phraseFr: 'Je me sens heureux.', category: 'feelings', icon: '😊', color: 'bg-amber-500/20 border-amber-500/40 text-amber-300' },
+  { id: 'pecs-4', labelAr: 'فرحان / مبسوط', labelEn: 'Happy', labelFr: 'Heureux', phraseAr: 'أنا حاسس بفرح ومبسوط.', phraseEn: 'I am feeling happy.', phraseFr: 'Je me sens heureux.', category: 'feelings', icon: '😊', color: 'bg-sky-500/20 border-sky-400/70 text-sky-300' },
   { id: 'pecs-5', labelAr: 'زعلان / مضايق', labelEn: 'Sad / Upset', labelFr: 'Triste', phraseAr: 'أنا زعلان وحاسس بضيق.', phraseEn: 'I am feeling sad and upset.', phraseFr: 'Je me sens triste.', category: 'feelings', icon: '😢', color: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' },
   { id: 'pecs-6', labelAr: 'صوت عالي / إزعاج', labelEn: 'Too Loud', labelFr: 'Trop fort', phraseAr: 'الصوت عالي ومزعج، محتاج هدوء.', phraseEn: 'It is too loud here, I need quiet.', phraseFr: "C'est trop bruyant, j'ai besoin de calme.", category: 'feelings', icon: '🎧', color: 'bg-rose-500/20 border-rose-500/40 text-rose-300' },
   { id: 'pecs-7', labelAr: 'تعبان / عايز أنام', labelEn: 'Tired / Rest', labelFr: 'Fatigué', phraseAr: 'أنا تعبان ومحتاج أرتاح شوية.', phraseEn: 'I am tired and need to rest.', phraseFr: "Je suis fatigué et j'ai besoin de me reposer.", category: 'routine', icon: '🛏️', color: 'bg-purple-500/20 border-purple-500/40 text-purple-300' },
   
   // Play & Social
-  { id: 'pecs-8', labelAr: 'عايز ألعب', labelEn: 'Play Game', labelFr: 'Jouer', phraseAr: 'عايز ألعب بلعبتي المفضلة.', phraseEn: 'I want to play a game.', phraseFr: 'Je veux jouer.', category: 'play', icon: '🧩', color: 'bg-yellow-500/20 border-yellow-500/40 text-yellow-300' },
+  { id: 'pecs-8', labelAr: 'عايز ألعب', labelEn: 'Play Game', labelFr: 'Jouer', phraseAr: 'عايز ألعب بلعبتي المفضلة.', phraseEn: 'I want to play a game.', phraseFr: 'Je veux jouer.', category: 'play', icon: '🧩', color: 'bg-sky-500/20 border-sky-400/70 text-sky-300' },
   { id: 'pecs-9', labelAr: 'أنا محتاج حضن', labelEn: 'Need a Hug', labelFr: 'Câlin', phraseAr: 'محتاج حضن عشان أهدى.', phraseEn: 'I need a gentle hug.', phraseFr: "J'ai besoin d'un câlin.", category: 'feelings', icon: '🫂', color: 'bg-pink-500/20 border-pink-500/40 text-pink-300' },
   { id: 'pecs-10', labelAr: 'عايز مساعدة', labelEn: 'Help Me', labelFr: 'Aide-moi', phraseAr: 'ممكن تساعدني في دي لو سمحت؟', phraseEn: 'Can you please help me with this?', phraseFr: "Pouvez-vous m'aider s'il vous plaît ?", category: 'medical', icon: '🤝', color: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' },
   { id: 'pecs-11', labelAr: 'ألم / في حاجة بتوجعني', labelEn: 'In Pain', labelFr: 'Douleur', phraseAr: 'عندي ألم وفي حاجة بتوجعني.', phraseEn: 'I feel pain somewhere in my body.', phraseFr: "J'ai mal quelque part.", category: 'medical', icon: '🩹', color: 'bg-red-500/20 border-red-500/40 text-red-300' },
   { id: 'pecs-12', labelAr: 'عايز أتمشى', labelEn: 'Walk Outside', labelFr: 'Marcher', phraseAr: 'عايز أخرج أتمشى في الهواء.', phraseEn: 'I want to go for a short walk outside.', phraseFr: 'Je veux faire une promenade.', category: 'play', icon: '🌳', color: 'bg-teal-500/20 border-teal-500/40 text-teal-300' },
 
   // Core Functional Communication & Regulation (Frost & Bondy PECS Standard)
-  { id: 'pecs-13', labelAr: 'استراحة / كفاية', labelEn: 'Break / Stop', labelFr: 'Pause', phraseAr: 'محتاج أوقف النشاط وآخد استراحة هادئة.', phraseEn: 'I need a break and want to stop for now.', phraseFr: "J'ai besoin d'une pause.", category: 'routine', icon: '⏸️', color: 'bg-amber-500/20 border-amber-500/40 text-amber-300' },
+  { id: 'pecs-13', labelAr: 'استراحة / كفاية', labelEn: 'Break / Stop', labelFr: 'Pause', phraseAr: 'محتاج أوقف النشاط وآخد استراحة هادئة.', phraseEn: 'I need a break and want to stop for now.', phraseFr: "J'ai besoin d'une pause.", category: 'routine', icon: '⏸️', color: 'bg-sky-500/20 border-sky-400/70 text-sky-300' },
   { id: 'pecs-14', labelAr: 'نعم / أيوة', labelEn: 'Yes', labelFr: 'Oui', phraseAr: 'نعم، أنا موافق وعايز ده.', phraseEn: 'Yes, I agree and want this.', phraseFr: "Oui, je suis d'accord.", category: 'feelings', icon: '✅', color: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' },
   { id: 'pecs-15', labelAr: 'لا / مش عايز', labelEn: 'No', labelFr: 'Non', phraseAr: 'لا، أنا مش حابب ده دلوقتي.', phraseEn: 'No, I do not want this right now.', phraseFr: 'Non, je ne veux pas ça.', category: 'feelings', icon: '❌', color: 'bg-rose-500/20 border-rose-500/40 text-rose-300' },
   { id: 'pecs-16', labelAr: 'خايف / قلقان', labelEn: 'Scared', labelFr: 'Peur', phraseAr: 'أنا حاسس بالخوف ومحتاج أطمن.', phraseEn: 'I feel scared and need reassurance.', phraseFr: "J'ai peur et j'ai besoin d'être rassuré.", category: 'feelings', icon: '😨', color: 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' },
