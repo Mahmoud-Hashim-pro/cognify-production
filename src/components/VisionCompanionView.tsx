@@ -4,6 +4,7 @@
  * Reference-matched UI implementation with dark navy palette and teal primary action.
  */
 import { readImageWithPrompt } from '../lib/visionRead';
+import { loadPersonalizePreferences } from '../lib/personalizeEngine';
 import { L } from '../lib/translations';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { ClampedNotice } from './ui/ClampedNotice';
@@ -947,7 +948,16 @@ export default function VisionCompanionView({
     if (tool) {
       const toolName = companionLang === 'ar' ? tool.titleAr : companionLang === 'fr' ? tool.titleFr : L(tool.titleEn);
       const msg = companionLang === 'ar' ? `تم تفعيل أداة: ${toolName}` : `Activated ${toolName}`;
-      setAnnounce(msg);
+      // Clear first: setting the same sentence again is silence, and switching back
+      // and forth between two tools used to announce only the first switch.
+      setAnnounce('');
+      window.setTimeout(() => setAnnounce(msg), 60);
+      // Move focus into the panel that just changed, the way a route change moves
+      // focus to the new page.
+      window.setTimeout(() => {
+        const panel = document.getElementById('vision-tool-panel');
+        if (panel) panel.focus({ preventScroll: true });
+      }, 80);
     }
 
     if (!streamRef.current || !streamRef.current.active || status === 'idle') {
@@ -1745,6 +1755,17 @@ Examine what is visible in front of the camera right now with utmost precision:
       }
     }
 
+    // The preferred currency chosen in settings is passed to the reading, so the
+    // control is not just stored: it shapes what the camera says about money.
+    if (effectiveTool === 'currency') {
+      const preferredCurrency = loadPersonalizePreferences().descriptions.currency;
+      prompt += targetLang === 'ar'
+        ? `\nالعملة المفضلة للمستخدم: ${preferredCurrency}. لو الورقة من عملة تانية قول اسمها صريح، ومتفترضش إنها ${preferredCurrency}.`
+        : targetLang === 'fr'
+        ? `\nDevise préférée de l'utilisateur : ${preferredCurrency}. Si le billet est d'une autre devise, nommez-la clairement et ne supposez pas qu'il s'agit de ${preferredCurrency}.`
+        : `\nThe user's preferred currency is ${preferredCurrency}. If the note is a different currency, name it plainly and do not assume it is ${preferredCurrency}.`;
+    }
+
     if (detailLevel === 'concise') {
       prompt += targetLang === 'ar'
         ? '\nمستوى الإيجاز: لخص النتيجة في جملة واحدة فقط واضحة عن اللي ظاهر في الصورة.'
@@ -2068,7 +2089,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             <div />
           )}
 
-          <span className="flex-1 min-w-0 truncate text-sm font-black text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</span>
+          <h1 className="flex-1 min-w-0 truncate text-sm font-black text-[#F5F8FF] px-1">{t('Visual Assistant', 'المساعد البصري', 'Assistant visuel')}</h1>
           <div className="relative flex items-center gap-2">
             {/* Voice Command Recognition Mic Toggle */}
             <button
@@ -2338,6 +2359,8 @@ Examine what is visible in front of the camera right now with utmost precision:
                   key={tool.id}
                   type="button"
                   role="tab"
+                  id={`vision-tab-${tool.id}`}
+                  aria-controls="vision-tool-panel"
                   aria-selected={isSelected}
                   onClick={() => handleSwitchTool(tool.id)}
                   className={`min-h-[56px] min-w-0 p-1 sm:p-2 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
@@ -2368,6 +2391,16 @@ Examine what is visible in front of the camera right now with utmost precision:
           </div>
         </section>
 
+        {/* The panel the tool tabs above control. Focus moves here when a tool
+            changes, so the screen reader reads the new panel instead of the old one. */}
+        <div
+          role="tabpanel"
+          id="vision-tool-panel"
+          aria-labelledby={`vision-tab-${activeTool}`}
+          tabIndex={-1}
+          className="space-y-3 sm:space-y-4 outline-none"
+        >
+
         {/* ── Quick reading tools: four tiles, the opened tool shows below ── */}
         <section
           aria-label={t('Quick reading tools', 'أدوات القراءة السريعة')}
@@ -2382,7 +2415,13 @@ Examine what is visible in front of the camera right now with utmost precision:
               { key: 'barcode' as const, Icon: ScanLine, label: t('Product barcode', 'باركود منتج'), close: t('Close barcode reader', 'إغلاق قارئ الباركود') },
             ] as const).map(({ key, Icon, label, close }) => {
               const open = openQuickReader === key;
-              const toggle = () => setOpenQuickReader((v) => (v === key ? null : key));
+              const toggle = () => {
+                const next = open ? null : key;
+                setOpenQuickReader(next);
+                // The tile swaps the panel below it; say which one is now open.
+                setAnnounce('');
+                window.setTimeout(() => setAnnounce(open ? close : label), 60);
+              };
               return (
               <button
                 key={key}
@@ -3811,7 +3850,7 @@ Examine what is visible in front of the camera right now with utmost precision:
                 type="button"
                 onClick={() => setShowSpatialMemory(true)}
                 data-testid="open-spatial-memory-btn"
-                className="px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                className="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-xl bg-[#092747] border border-[#07558A] hover:border-[#1769AA] text-[#F5F8FF] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5 text-[#1769AA]" />
                 <span>{t('Spatial Map', 'المسار المكاني')}</span>
@@ -3921,6 +3960,7 @@ Examine what is visible in front of the camera right now with utmost precision:
             </div>
           )}
         </section>
+        </div>
 
       </div>
 
@@ -4121,6 +4161,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 role="tab"
+                id="memory-type-object-tab"
+                aria-controls="memory-type-panel"
                 aria-selected={!isSavingPerson}
                 onClick={() => setIsSavingPerson(false)}
                 className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
@@ -4132,6 +4174,8 @@ Examine what is visible in front of the camera right now with utmost precision:
               <button
                 type="button"
                 role="tab"
+                id="memory-type-person-tab"
+                aria-controls="memory-type-panel"
                 aria-selected={isSavingPerson}
                 onClick={() => setIsSavingPerson(true)}
                 className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none ${
@@ -4142,6 +4186,15 @@ Examine what is visible in front of the camera right now with utmost precision:
               </button>
             </div>
 
+            {/* The panel those two tabs control: without it the tablist promised
+                something that was not there. */}
+            <div
+              role="tabpanel"
+              id="memory-type-panel"
+              aria-labelledby={isSavingPerson ? 'memory-type-person-tab' : 'memory-type-object-tab'}
+              tabIndex={-1}
+              className="space-y-4 outline-none"
+            >
             <input
               type="text"
               value={labelInput}
@@ -4151,6 +4204,7 @@ Examine what is visible in front of the camera right now with utmost precision:
               className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#092747] border border-[#07558A] text-[#F5F8FF] text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:border-[#1769AA]"
               autoFocus
             />
+            </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"

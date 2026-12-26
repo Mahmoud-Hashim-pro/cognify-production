@@ -42,6 +42,40 @@ export const LOW_CONFIDENCE_THRESHOLD = 60;
 
 const RENDER_SCALE = 1.7; // ~122 DPI: readable for OCR without huge memory
 
+/**
+ * How long each step may take before the reader gives up and says so.
+ *
+ * The engine could hang: a worker that never answers, a page whose render or
+ * recognition never settles. The button then sat on «جاري القراءة على الجهاز»
+ * for ever, with no error and no result. These bounds turn that into a reported
+ * failure the reader can retry from.
+ */
+export const OCR_DOCUMENT_TIMEOUT_MS = 30_000;
+export const OCR_WORKER_TIMEOUT_MS = 45_000;
+export const OCR_PAGE_TIMEOUT_MS = 120_000;
+
+export type OcrTimeoutReason = 'document' | 'worker' | 'page';
+
+/** Raised when a step of the on-device read took too long. */
+export class OcrTimeoutError extends Error {
+  readonly reason: OcrTimeoutReason;
+  constructor(reason: OcrTimeoutReason) {
+    super(`ocr-timeout:${reason}`);
+    this.name = 'OcrTimeoutError';
+    this.reason = reason;
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, reason: OcrTimeoutReason): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new OcrTimeoutError(reason)), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+
 async function loadPdfJs() {
   const pdfjs: any = await import('pdfjs-dist');
   if (!pdfjs.GlobalWorkerOptions.workerSrc) {
@@ -59,11 +93,15 @@ export async function ocrScannedPdf(file: File, options: OcrBookOptions = {}): P
 
   const pdfjs = await loadPdfJs();
   const data = new Uint8Array(await file.arrayBuffer());
-  const doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+  const doc: any = await withTimeout<any>(
+    pdfjs.getDocument({ data, isEvalSupported: false }).promise,
+    OCR_DOCUMENT_TIMEOUT_MS,
+    'document'
+  );
   const totalPages = doc.numPages;
   const lastPage = Math.min(endPage ?? totalPages, totalPages);
 
-  const worker = await createOcrWorker();
+  const worker = await withTimeout(createOcrWorker(), OCR_WORKER_TIMEOUT_MS, 'worker');
 
   const pages: OcrPageResult[] = [];
   const lowConfidencePages: number[] = [];
@@ -88,7 +126,7 @@ export async function ocrScannedPdf(file: File, options: OcrBookOptions = {}): P
       if (signal?.aborted) break;
 
       onPageProgress?.(pageNumber, 0);
-      const { data: ocr } = await worker.recognize(imageUrl);
+      const { data: ocr } = await withTimeout(worker.recognize(imageUrl), OCR_PAGE_TIMEOUT_MS, 'page');
       const text = (ocr.text || '').trim();
       const confidence = typeof ocr.confidence === 'number' ? Math.round(ocr.confidence) : 0;
       const lowConfidence = text.length > 0 && confidence < LOW_CONFIDENCE_THRESHOLD;

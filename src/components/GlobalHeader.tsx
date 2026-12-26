@@ -543,10 +543,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={() => handleLanguageChange('Arabic')}
             aria-pressed={isAr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="ar"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isAr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             عربي
@@ -555,10 +556,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={() => handleLanguageChange('English')}
             aria-pressed={!isAr && !isFr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="en"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               !isAr && !isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             EN
@@ -567,10 +569,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             type="button"
             onClick={() => handleLanguageChange('French')}
             aria-pressed={isFr}
-            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
+            lang="fr"
+            className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-bold transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] ${
               isFr
                 ? 'bg-[#1769AA] text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             FR
@@ -697,7 +700,8 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                       type="button"
                       onClick={() => { handleLanguageChange(code); setIsProfileMenuOpen(false); }}
                       aria-pressed={active}
-                      className={`flex-1 min-h-[40px] rounded-xl text-xs font-bold cursor-pointer ${active ? 'bg-[#1769AA] text-white' : 'text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#24476F]'}`}
+                      lang={code === 'Arabic' ? 'ar' : code === 'French' ? 'fr' : 'en'}
+                      className={`flex-1 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer ${active ? 'bg-[#1769AA] text-white' : 'text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-[#24476F]'}`}
                     >
                       {label}
                     </button>

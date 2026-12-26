@@ -4,7 +4,8 @@
  */
 
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { setVoicePreferences } from './lib/tts';
+import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
+import { loadPersonalizePreferences } from './lib/personalizeEngine';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -37,6 +38,7 @@ import {
   resetInAppNavigationCount,
 } from "./lib/navigation";
 import { RouteAnnouncer } from "./components/ui/RouteAnnouncer";
+import { LiveAnnouncer } from "./components/ui/LiveAnnouncer";
 import { isAdminUser } from "./lib/roles";
 import { subscribeToStudentMemory, clearStudentMemory, getCachedStudentMemory, DEFAULT_STUDENT_MEMORY } from "./lib/memory";
 import { StudentMemory, LanguagePreference } from "./types";
@@ -537,6 +539,79 @@ export default function App() {
     setIsMobileMenuOpen(false);
   };
 
+  // The shortcut table in التخصيص والإعدادات is not decoration: one global
+  // listener runs the key combinations it lists, reading the same stored list the
+  // screen shows, so editing or restoring them there changes what the keys do.
+  useEffect(() => {
+    const describeCombo = (event: KeyboardEvent): string => {
+      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      const parts: string[] = [];
+      if (event.ctrlKey) parts.push('Ctrl');
+      if (event.altKey) parts.push('Alt');
+      if (event.shiftKey) parts.push('Shift');
+      if (event.metaKey) parts.push('Meta');
+      parts.push(key);
+      return parts.join('+');
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.defaultPrevented) return;
+
+      const shortcuts = loadPersonalizePreferences().shortcuts || [];
+      const combo = describeCombo(event).toLowerCase();
+      const match = shortcuts.find((sc) => (sc.keyCombo || '').toLowerCase() === combo);
+      if (!match) return;
+
+      switch (match.action) {
+        case 'open_vision_companion':
+          event.preventDefault();
+          navigateTo('disability', 'vision');
+          break;
+        case 'open_read_learn':
+          event.preventDefault();
+          navigateTo('read_learn');
+          break;
+        case 'open_work_create':
+          event.preventDefault();
+          navigateTo('work_create');
+          break;
+        case 'open_move_explore':
+          event.preventDefault();
+          navigateTo('move_explore');
+          break;
+        case 'open_communicate':
+          event.preventDefault();
+          navigateTo('communicate');
+          break;
+        case 'open_personalize':
+          event.preventDefault();
+          navigateTo('settings');
+          break;
+        case 'toggle_speech_playback':
+          event.preventDefault();
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          } else if (!replayLastSpeech()) {
+            cancelSpeech();
+          }
+          break;
+        case 'emergency_kill_switch':
+          // Escape stays available to dialogs; it only silences speech here.
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking) {
+            cancelSpeech();
+          }
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigateTo]);
+
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering
   // into the full academic experience). Admins bypass. Redirect + notify.
@@ -672,14 +747,41 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [currentView, disabilityTab]);
 
-  // When the off-canvas menu opens, move focus into it and allow Escape to close.
-  // When it closes, restore focus to the trigger element that opened it.
+  // When the off-canvas menu opens, move focus into it, keep Tab inside it while it
+  // says aria-modal, and allow Escape to close. When it closes, focus goes back to
+  // the trigger element that opened it.
+  // Without the trap the eighth Tab landed on a header button behind the overlay:
+  // the drawer claimed to be modal but focus walked straight out of it.
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    sidebarRef.current?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
-    const onKey = (e: KeyboardEvent) => { 
+    const drawer = sidebarRef.current;
+    drawer?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')?.focus();
+    const focusables = (): HTMLElement[] => {
+      if (!drawer) return [];
+      return Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    };
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleCloseMobileMenu();
+        return;
+      }
+      if (e.key !== 'Tab' || !drawer) return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      const inside = !!active && drawer.contains(active);
+      if (!e.shiftKey && (!inside || active === last)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (!inside || active === first)) {
+        e.preventDefault();
+        last.focus();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1551,6 +1653,8 @@ export default function App() {
       >
         <ToastContainer rtl={direction === 'rtl'} />
         <RouteAnnouncer route={{ view: currentView, tab: disabilityTab, section: currentSection || undefined }} language={profile?.language} />
+        {/* In-page changes (tabs, panels, form swaps) write into this same kind of region. */}
+        <LiveAnnouncer />
 
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
@@ -1673,7 +1777,12 @@ export default function App() {
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
               live only as chips on the home hub section cards (HomeDashboard). */}
 
-          <main id="main-content" tabIndex={-1} className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
+            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+          >
             <Suspense
               fallback={
                 <div role="status" aria-live="polite" className="flex-1 flex items-center justify-center bg-[#0A2342] text-teal-400">

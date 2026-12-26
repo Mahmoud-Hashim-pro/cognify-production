@@ -595,7 +595,20 @@ export default function AccessibleProductivityWorkspaceView({
       recognition.continuous = false;
       recognition.interimResults = false;
 
+      let started = false;
+      // If the microphone never opens, say so. Silence here reads as "working".
+      const watchdog = window.setTimeout(() => {
+        if (started) return;
+        try { recognition.abort(); } catch { /* noop */ }
+        recognitionRef.current = null;
+        setIsListening(false);
+        toast.error(localize(profile.language, 'No microphone available on this device', 'مفيش ميكروفون متاح على الجهاز ده'));
+        speakText(isAr ? 'مفيش ميكروفون متاح على الجهاز ده.' : L('No microphone is available on this device.'));
+      }, 6000);
+
       recognition.onstart = () => {
+        started = true;
+        window.clearTimeout(watchdog);
         setIsListening(true);
         toast.info(localize(profile.language, 'Listening...', 'جارٍ الاستماع لإملائك الصوتي...'));
       };
@@ -607,11 +620,31 @@ export default function AccessibleProductivityWorkspaceView({
         }
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (event: any) => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
+        const code = event?.error || '';
+        if (code === 'aborted') return;
+        const msgAr = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'الميكروفون محتاج إذن من إعدادات المتصفح.'
+          : code === 'audio-capture'
+            ? 'مفيش ميكروفون متاح على الجهاز ده.'
+            : code === 'no-speech'
+              ? 'مسمعتش حاجة، اتكلم بوضوح وجرب تاني.'
+              : 'حصل خطأ في الإملاء الصوتي، جرب تاني.';
+        const msgEn = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'The microphone needs permission from the browser settings.'
+          : code === 'audio-capture'
+            ? 'No microphone is available on this device.'
+            : code === 'no-speech'
+              ? 'I heard nothing. Please speak clearly and try again.'
+              : 'Dictation failed, please try again.';
+        toast.error(localize(profile.language, msgEn, msgAr));
+        speakText(isAr ? msgAr : L(msgEn));
       };
 
       recognition.onend = () => {
+        window.clearTimeout(watchdog);
         setIsListening(false);
       };
 
@@ -820,6 +853,8 @@ export default function AccessibleProductivityWorkspaceView({
                 key={t.id}
                 type="button"
                 role="tab"
+                id={`tool-tab-${t.id}`}
+                aria-controls="tool-panel"
                 aria-selected={isActive}
                 onClick={() => {
                   setActiveTool(t.id);
@@ -847,7 +882,13 @@ export default function AccessibleProductivityWorkspaceView({
       </nav>
 
       {/* ── MAIN CONTENT AREA ── */}
-      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4">
+      <main
+        id="main-content"
+        role="tabpanel"
+        aria-labelledby={`tool-tab-${activeTool}`}
+        tabIndex={-1}
+        className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4"
+      >
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
            ═════════════════════════════════════════════════════════════════════ */}
@@ -1159,7 +1200,6 @@ export default function AccessibleProductivityWorkspaceView({
                     >
                       <option value="short">{isAr ? 'قصير' : L('Short')}</option>
                       <option value="medium">{isAr ? 'متوسط' : L('Medium')}</option>
-                      <option value="detailed">{isAr ? 'مفصل' : L('Detailed')}</option>
                     </select>
                   </div>
                 </div>
@@ -1591,6 +1631,14 @@ export default function AccessibleProductivityWorkspaceView({
                     <Upload className="w-4 h-4" />
                     <span>{localize(profile.language, 'Upload a CSV file', 'رفع ملف CSV')}</span>
                   </button>
+                  {/* Said before the picker opens: formats and the enforced limit. */}
+                  <p className="col-span-2 text-xs text-[#94A3B8]" data-testid="sheet-upload-limits">
+                    {localize(
+                      profile.language,
+                      'CSV, TSV or TXT, up to 5 MB. Excel files must be saved as CSV first.',
+                      'CSV أو TSV أو TXT، بحد أقصى 5 ميجا. ملفات إكسل لازم تتحفظ CSV الأول.'
+                    )}
+                  </p>
                   <button
                     type="button"
                     onClick={handleAddRow}
@@ -1637,12 +1685,12 @@ export default function AccessibleProductivityWorkspaceView({
                       a.click();
                       document.body.removeChild(a);
                       URL.revokeObjectURL(url);
-                      toast.success(localize(profile.language, 'Downloaded Excel XML file', 'تم تحميل ملف Excel XML'));
+                      toast.success(localize(profile.language, 'Downloaded Excel XML file', 'تم تحميل ملف Excel بصيغة XML'));
                     }}
                     className="col-span-2 min-h-[48px] px-4.5 py-2 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] text-sm font-bold flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
                   >
                     <FileDown className="w-4 h-4" />
-                    <span>{localize(profile.language, 'Excel XML', 'ملف Excel')}</span>
+                    <span>{localize(profile.language, 'Excel XML', 'ملف Excel (XML)')}</span>
                   </button>
                 </div>
               </div>

@@ -40,7 +40,7 @@ export interface VoicePreferences {
 }
 
 export interface DescriptionPreferences {
-  visualDetail: 'concise' | 'detailed';
+  visualDetail: 'concise' | 'standard' | 'detailed';
   preferredLanguage: 'Arabic' | 'Egyptian Ammiya' | 'English';
   readingMode: ReadingModeDefault;
   currency: PreferredCurrency;
@@ -815,4 +815,136 @@ export function verifySafePersonalizeClaims(text: string): { isSafe: boolean; vi
     isSafe: violations.length === 0,
     violations,
   };
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// 6. PREFERENCES PERSISTENCE — one stored object for every choice this screen
+//    offers, so a reload restores exactly what the person picked.
+//
+//    Before this, currency, measurement units, Arabic tashkeel, numeral
+//    pronunciation, the speech dialect and the wake phrase lived in React state
+//    only. The screen still showed «تم حفظ الإعدادات بنجاح» after the 500 ms
+//    debounce, and every one of them reverted on reload.
+// ═════════════════════════════════════════════════════════════════════════════
+
+const SPEECH_LANGUAGES: SpeechLanguage[] = ['ar-SA', 'ar-EG', 'en-US', 'fr-FR'];
+const READING_VERBOSITIES: ReadingVerbosity[] = ['concise', 'normal', 'detailed'];
+const NUMERAL_MODES: NumeralPronunciation[] = ['individual_digits', 'full_number', 'arabic_words'];
+const READING_MODES: ReadingModeDefault[] = ['plain_text', 'dyslexia_friendly', 'braille_ready', 'high_contrast'];
+const CURRENCIES: PreferredCurrency[] = ['EGP', 'USD', 'EUR', 'SAR', 'AED'];
+const MEASUREMENT_SYSTEMS: MeasurementSystem[] = ['metric', 'imperial'];
+const FONT_SCALES: PersonalizePreferencesProfile['fontSizeScale'][] = ['normal', 'medium', 'large', 'extra-large'];
+const DETAIL_LEVELS: DescriptionPreferences['visualDetail'][] = ['concise', 'standard', 'detailed'];
+
+function pickOne<T extends string>(value: unknown, allowed: T[], fallback: T): T {
+  return typeof value === 'string' && (allowed as string[]).includes(value) ? (value as T) : fallback;
+}
+
+function pickNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+/**
+ * Merges whatever is stored (or a partial patch) over the safe defaults, so a
+ * half-written or older object can never produce an invalid preference.
+ */
+export function mergePersonalizePreferences(
+  partial?: Partial<PersonalizePreferencesProfile> | null
+): PersonalizePreferencesProfile {
+  const d = DEFAULT_PERSONALIZE_PREFERENCES;
+  const p = (partial || {}) as Partial<PersonalizePreferencesProfile>;
+  const voice = (p.voice || {}) as Partial<VoicePreferences>;
+  const descriptions = (p.descriptions || {}) as Partial<DescriptionPreferences>;
+  return {
+    interfaceLanguage: pickOne(p.interfaceLanguage, ['Arabic', 'English'] as const, d.interfaceLanguage),
+    voice: {
+      speechLanguage: pickOne(voice.speechLanguage, SPEECH_LANGUAGES, d.voice.speechLanguage),
+      voiceId: typeof voice.voiceId === 'string' && voice.voiceId ? voice.voiceId : d.voice.voiceId,
+      speed: pickNumber(voice.speed, d.voice.speed, 0.5, 2),
+      volume: pickNumber(voice.volume, d.voice.volume, 0, 1),
+      pitch: pickNumber(voice.pitch, d.voice.pitch, 0.5, 1.5),
+      verbosity: pickOne(voice.verbosity, READING_VERBOSITIES, d.voice.verbosity),
+      pronounceTashkeel: voice.pronounceTashkeel === true,
+      numeralPronunciation: pickOne(voice.numeralPronunciation, NUMERAL_MODES, d.voice.numeralPronunciation),
+    },
+    descriptions: {
+      visualDetail: pickOne(descriptions.visualDetail, DETAIL_LEVELS, d.descriptions.visualDetail),
+      preferredLanguage: pickOne(
+        descriptions.preferredLanguage,
+        ['Arabic', 'Egyptian Ammiya', 'English'] as const,
+        d.descriptions.preferredLanguage
+      ),
+      readingMode: pickOne(descriptions.readingMode, READING_MODES, d.descriptions.readingMode),
+      currency: pickOne(descriptions.currency, CURRENCIES, d.descriptions.currency),
+      numeralPronunciation: pickOne(
+        descriptions.numeralPronunciation,
+        NUMERAL_MODES,
+        d.descriptions.numeralPronunciation
+      ),
+      measurementUnits: pickOne(descriptions.measurementUnits, MEASUREMENT_SYSTEMS, d.descriptions.measurementUnits),
+    },
+    shortcuts: Array.isArray(p.shortcuts) && p.shortcuts.length ? p.shortcuts : DEFAULT_SHORTCUTS,
+    personalVoiceCommandPhrase:
+      typeof p.personalVoiceCommandPhrase === 'string' && p.personalVoiceCommandPhrase.trim()
+        ? p.personalVoiceCommandPhrase.trim().slice(0, 80)
+        : d.personalVoiceCommandPhrase,
+    memoryOptIn: p.memoryOptIn === true,
+    isMemoryPaused: p.isMemoryPaused === true,
+    readingHistoryEnabled: p.readingHistoryEnabled !== false,
+    highContrast: p.highContrast === true,
+    reduceMotion: p.reduceMotion === true,
+    fontSizeScale: pickOne(p.fontSizeScale, FONT_SCALES, d.fontSizeScale),
+  };
+}
+
+export function loadPersonalizePreferences(): PersonalizePreferencesProfile {
+  let stored: unknown = null;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(PERSONALIZE_STORAGE_KEYS.PREFERENCES);
+      if (raw) stored = JSON.parse(raw);
+    }
+  } catch {
+    stored = null;
+  }
+  if (!stored || typeof stored !== 'object') return mergePersonalizePreferences(null);
+  return mergePersonalizePreferences(stored as Partial<PersonalizePreferencesProfile>);
+}
+
+/** Merges a patch into what is already stored, writes it, and returns the result. */
+export function savePersonalizePreferences(
+  patch: Partial<PersonalizePreferencesProfile>
+): PersonalizePreferencesProfile {
+  const next = mergePersonalizePreferences({ ...loadPersonalizePreferences(), ...patch });
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(PERSONALIZE_STORAGE_KEYS.PREFERENCES, JSON.stringify(next));
+    }
+  } catch {}
+  return next;
+}
+
+/**
+ * The assistant-memory entries the person approved, as plain lines the chat can
+ * use. Empty when memory is off or paused, which is the privacy-first default.
+ */
+export function getAssistantMemoryFacts(limit = 20): string[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const optedIn = window.localStorage.getItem(PERSONALIZE_STORAGE_KEYS.MEMORY_OPT_IN) === 'true';
+    const paused = window.localStorage.getItem(PERSONALIZE_STORAGE_KEYS.MEMORY_PAUSED) === 'true';
+    if (!optedIn || paused) return [];
+    const raw = window.localStorage.getItem(PERSONALIZE_STORAGE_KEYS.ASSISTANT_MEMORY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((entry: any) => entry && typeof entry.content === 'string' && entry.content.trim().length > 0)
+      .slice(0, limit)
+      .map((entry: any) => String(entry.content).trim().slice(0, 300));
+  } catch {
+    return [];
+  }
 }

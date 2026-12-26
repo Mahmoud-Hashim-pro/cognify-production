@@ -43,6 +43,7 @@ export interface HomeDashboardProps {
   onSelectSection: (sectionId: ProductSectionId) => void;
   onSelectTab: (tab: any) => void;
   onNavigate?: (view: string, tab?: string) => void;
+  onOpenThread?: (threadId: string) => void;
   onOpenPassport: () => void;
   isDarkMode: boolean;
 }
@@ -52,6 +53,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectSection,
   onSelectTab,
   onNavigate,
+  onOpenThread,
   onOpenPassport,
   isDarkMode,
 }) => {
@@ -147,14 +149,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         category: 'chat',
         categoryLabel: t('Conversation', 'محادثة'),
         desc: th.lastMessageSnippet || t('Active discussion', 'جلسة حوارية'),
-        action: () => onNavigate?.('chat'),
+        action: () => {
+          // Open the conversation the card names, not just the chat view.
+          if (onOpenThread && th.id) onOpenThread(String(th.id));
+          else onNavigate?.('chat');
+        },
         actionLabel: t('Open Chat', 'فتح المحادثة'),
         icon: MessageSquare,
       });
     });
 
     return combined.slice(0, 3);
-  }, [recentReadingItems, recentTasks, recentThreads, isAr, onSelectSection, onNavigate]);
+  }, [recentReadingItems, recentTasks, recentThreads, isAr, onSelectSection, onNavigate, onOpenThread]);
 
   // Search results across all 6 sections and constituent features
   const searchResults = useMemo(() => {
@@ -447,21 +453,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div
                 key={sec.id}
                 id={`section-card-${sec.id}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectSection(sec.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectSection(sec.id);
-                  }
-                }}
-                className={`group p-3.5 rounded-xl border text-start transition-all cursor-pointer flex flex-col gap-2.5 shadow-xs ${
+                className={`group p-3.5 rounded-xl border text-start transition-all flex flex-col gap-2.5 shadow-xs ${
                   isDarkMode 
                     ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
                     : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
                 } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
-                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
+                aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.toolCount ?? sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="relative shrink-0">
@@ -470,15 +467,25 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors break-words">
-                      {isAr ? sec.titleAr : L(sec.titleEn)}
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white transition-colors break-words">
+                      {/* The card used to be div role="button" wrapping real buttons,
+                          which put a button inside a button. The card is a container
+                          now and the section name is the control that opens it. */}
+                      <button
+                        type="button"
+                        onClick={() => onSelectSection(sec.id)}
+                        aria-label={`${isAr ? `افتح ${sec.titleAr}` : `Open ${L(sec.titleEn)}`} — ${sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
+                        className="min-h-[44px] text-start font-bold rounded outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] group-hover:text-[#1769AA] dark:group-hover:text-[#4B9FE1] transition-colors"
+                      >
+                        {isAr ? sec.titleAr : L(sec.titleEn)}
+                      </button>
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
                       {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
                     </p>
                   </div>
                   <span className="shrink-0 self-start text-xs font-bold px-2 py-0.5 rounded-full bg-[#1769AA]/10 text-[#1769AA] dark:text-[#4B9FE1]">
-                    {(isFrenchActive() && !isAr ? `${sec.features.length} outils` : t(`${sec.features.length} tools`, `${sec.features.length} أدوات`))}
+                    {(isFrenchActive() && !isAr ? `${sec.toolCount ?? sec.features.length} outils` : t(`${sec.toolCount ?? sec.features.length} tools`, `${sec.toolCount ?? sec.features.length} أدوات`))}
                   </span>
                 </div>
 
