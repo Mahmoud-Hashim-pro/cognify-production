@@ -16,6 +16,7 @@
  */
 import { L } from './translations';
 
+import { readImageWithPrompt } from './visionRead';
 import { cleanVisionDescription } from './visionCleaner.js';
 
 export type VisualToolId = 'scene' | 'currency' | 'read' | 'color' | 'object' | 'face' | 'product';
@@ -1846,6 +1847,70 @@ export async function detectBarcodeFromCanvasOrImage(
   } catch (err) {
     // Native BarcodeDetector failed or format unsupported, fall back gracefully to OCR
   }
+
+  // No BarcodeDetector (iPhone Safari has none) or it found nothing: decode in JS
+  // from the pixels. Loaded lazily so the decoder never ships in the main bundle.
+  try {
+    const [{ BrowserMultiFormatReader }, zx] = await Promise.all([
+      import('@zxing/browser'),
+      import('@zxing/library'),
+    ]);
+    const { DecodeHintType, BarcodeFormat } = zx;
+    const hints = new Map();
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+      BarcodeFormat.UPC_A,
+      BarcodeFormat.UPC_E,
+      BarcodeFormat.EAN_13,
+      BarcodeFormat.EAN_8,
+      BarcodeFormat.CODE_128,
+      BarcodeFormat.CODE_39,
+      BarcodeFormat.ITF,
+      BarcodeFormat.CODABAR,
+      BarcodeFormat.CODE_93,
+      BarcodeFormat.QR_CODE,
+    ]);
+    hints.set(DecodeHintType.TRY_HARDER, true);
+    const reader = new BrowserMultiFormatReader(hints);
+
+    const decodeCanvas = async (canvas: HTMLCanvasElement): Promise<{ value: string; format: string } | null> => {
+      try {
+        const r = await reader.decodeFromCanvas(canvas);
+        const t = r?.getText?.() || '';
+        return t ? { value: t, format: String(r.getBarcodeFormat?.() ?? 'barcode') } : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const full = document.createElement('canvas');
+    const img = source as HTMLImageElement;
+    const w = img.naturalWidth || img.width || (source as HTMLCanvasElement).width;
+    const h = img.naturalHeight || img.height || (source as HTMLCanvasElement).height;
+    if (!w || !h) return null;
+    full.width = w; full.height = h;
+    full.getContext('2d')!.drawImage(source as any, 0, 0, w, h);
+
+    const direct = await decodeCanvas(full);
+    if (direct) return direct;
+
+    // A barcode usually occupies a small part of the frame: a can on a table, a
+    // label in the corner of a poster. Retry the whole frame at larger sizes
+    // before giving up, with smoothing off so the bars stay sharp.
+    const scales = [2, 3, 4, 6];
+    for (const scale of scales) {
+      const big = document.createElement('canvas');
+      big.width = Math.round(w * scale);
+      big.height = Math.round(h * scale);
+      if (big.width > 6000 || big.height > 6000) continue;
+      const bctx = big.getContext('2d')!;
+      bctx.imageSmoothingEnabled = false;
+      bctx.drawImage(full, 0, 0, big.width, big.height);
+      const hit = await decodeCanvas(big);
+      if (hit) return hit;
+    }
+  } catch {
+    // Not a barcode we can read, or the decoder is unavailable: the caller falls back to AI.
+  }
   return null;
 }
 
@@ -2955,3 +3020,40 @@ export function createVoiceCommandDebouncer(windowMs = 1500) {
   };
 }
 
+
+
+/**
+ * Asks the vision model where the barcode is, as fractions of the image.
+ *
+ * The decoder reads a barcode reliably when the barcode is the subject of the
+ * frame, and fails on a photo where it is a small part of a busy picture: her
+ * can of Coke, with logos and an inset frame, decodes from a hand crop and not
+ * from the full photo. The model is good at locating and bad at digits, the
+ * decoder is the reverse, so let each do its own job.
+ */
+export async function findBarcodeRegion(
+  dataUrl: string,
+  lang: 'ar' | 'en' | 'fr' = 'en'
+): Promise<{ x: number; y: number; w: number; h: number } | null> {
+  const prompt =
+    lang === 'ar'
+      ? 'حدد مكان الباركود في الصورة دي. رد بـ JSON بس بالشكل ده: {"x":0.0,"y":0.0,"w":0.0,"h":0.0} حيث القيم نسب من عرض وطول الصورة للجزء اللي فيه الباركود. لو مفيش باركود واضح رد بكلمة NONE.'
+      : lang === 'fr'
+      ? 'Localisez le code-barres dans cette image. Repondez UNIQUEMENT avec un JSON de la forme {"x":0.0,"y":0.0,"w":0.0,"h":0.0} en fractions de la largeur et de la hauteur de l image. Si aucun code-barres clair, repondez NONE.'
+      : 'Locate the barcode in this image. Reply ONLY with JSON of the form {"x":0.0,"y":0.0,"w":0.0,"h":0.0} where the values are fractions of the image width and height covering the barcode. If there is no clear barcode, reply with the single word NONE.';
+  try {
+    const res = await readImageWithPrompt(dataUrl, prompt);
+    if (!res.ok || !res.text) return null;
+    const match = res.text.match(/\{[\s\S]*?\}/);
+    if (!match) return null;
+    const box = JSON.parse(match[0]) as { x: number; y: number; w: number; h: number };
+    const nums = [box.x, box.y, box.w, box.h].map((n) => Number(n));
+    if (nums.some((n) => !Number.isFinite(n))) return null;
+    const [x, y, w, h] = nums;
+    if (w <= 0 || h <= 0) return null;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    return { x: clamp(x), y: clamp(y), w: clamp(w), h: clamp(h) };
+  } catch {
+    return null;
+  }
+}

@@ -81,6 +81,8 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "bidi-js": "^1.1.0",
     "clsx": "^2.1.1",
     "docx": "^9.7.2",
