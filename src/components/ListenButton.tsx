@@ -19,8 +19,12 @@ export default function ListenButton({
   ariaLabel,
   testId,
   iconOnly = false,
+  onStop,
 }: {
   onSpeak: () => void;
+  /** Called after the voice is cancelled, so the page can clear its own
+   *  reading state (highlight, progress, "reading aloud" flag). Esraa, Dec 2026. */
+  onStop?: () => void;
   isAr?: boolean;
   lang?: UiLang;
   label: React.ReactNode;
@@ -55,6 +59,7 @@ export default function ListenButton({
       onClick={() => {
         if (active) {
           cancelSpeech();
+          onStop?.();
           setActive(false);
           return;
         }

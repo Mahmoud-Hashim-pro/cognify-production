@@ -112,7 +112,7 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
             type="button"
             onClick={() => setTool(t.id)}
             aria-pressed={tool === t.id}
-            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
               tool === t.id
                 ? 'bg-[#1769AA] text-white'
                 : isDarkMode
@@ -219,7 +219,7 @@ export const ReadingSupportPanel: React.FC<ReadingSupportPanelProps> = ({
               </ul>
             </div>
           )}
-          <p className={`text-[11px] ${subCls}`}>
+          <p className={`text-xs ${subCls}`}>
             {isArabic
               ? `سهولة القراءة: ${simplified.readingEaseScore}/100 · وقت القراءة التقريبي: ${Math.max(1, Math.round(simplified.estimatedReadingTimeSeconds / 60))} دقيقة`
               : `Reading ease: ${simplified.readingEaseScore}/100 · Approx. reading time: ${Math.max(1, Math.round(simplified.estimatedReadingTimeSeconds / 60))} min`}

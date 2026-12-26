@@ -240,7 +240,7 @@ export default function AdminAccessibilityTab({
               <a
                 key={u.uid}
                 href={`mailto:${u.email}?subject=Rafiqi Accessibility Check-in`}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-xs font-bold text-slate-200 hover:border-sky-400 transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#082344]/95 border border-sky-400/70 rounded-xl text-sm font-bold text-slate-200 hover:border-sky-400 transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-sky-400" />
                 {u.name || u.email?.split('@')[0]}
@@ -287,7 +287,7 @@ export default function AdminAccessibilityTab({
               </span>
             ))}
           </div>
-          <p className="text-xs text-slate-400 font-medium mt-5 leading-relaxed">
+          <p className="text-xs text-slate-400 font-medium mt-4 leading-relaxed">
             {t('The active operational mode represents how the learner interacts with Rafiqi in real-time (for example screen-reader and voice-first mode).', 'وضع التشغيل المفعّل يوضح إزاي المتعلم بيتفاعل مع رفيقى فعلياً (مثل قارئ الشاشة والوضع الصوتي الأول).')}
           </p>
         </section>
@@ -302,24 +302,24 @@ export default function AdminAccessibilityTab({
             placeholder={t('Search accessibility users...', 'ابحثي في مستخدمي إمكانية الوصول...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="min-h-[48px] w-full pl-11 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
+            className="min-h-[48px] w-full pl-12 pr-4 py-2.5 bg-[#082344]/90 border border-[#16395E]/60 rounded-2xl text-sm font-medium text-white placeholder:text-slate-500 focus:ring-2 focus:ring-rose-500 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] px-4 py-2.5"
           />
         </div>
         <button
           onClick={copyA11yEmails}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#0D2542] hover:bg-slate-800 text-white text-sm font-black uppercase tracking-widest rounded-2xl border border-[#16395E]/50 transition-colors shrink-0"
         >
           <Copy className="w-4 h-4" /> {t('Copy All Emails', 'نسخ كل الإيميلات')}
         </button>
         <button
           onClick={exportA11yCsv}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
           <Download className="w-4 h-4" /> {t('Export CSV', 'تصدير CSV')}
         </button>
         <button
           onClick={openMonthlyReport}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-black uppercase tracking-widest rounded-2xl transition-colors shrink-0"
         >
           <Printer className="w-4 h-4" /> {t('Print Monthly Report', 'طباعة التقرير الشهري')}
         </button>

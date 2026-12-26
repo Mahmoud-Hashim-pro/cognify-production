@@ -427,7 +427,7 @@ export default function ProfilePage({
   return (
     <div 
       dir={isAr ? 'rtl' : 'ltr'} 
-      className="flex-1 w-full min-h-full bg-[#071B33] text-[#F4F7FB] p-4 sm:p-6 lg:p-8 font-sans transition-colors duration-300 custom-scrollbar relative"
+      className="flex-1 w-full min-h-full bg-[#071B33] text-[#F4F7FB] px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] font-sans transition-colors duration-300 custom-scrollbar relative"
     >
       {/* Ambient Deep Navy Glowing Backdrops */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
@@ -435,7 +435,7 @@ export default function ProfilePage({
         <div className="absolute top-1/2 -right-32 w-[520px] h-[520px] bg-[#1769B0]/10 rounded-full blur-[140px]" />
       </div>
 
-      <div className="max-w-7xl mx-auto space-y-6 pb-20">
+      <div className="max-w-7xl mx-auto space-y-6 pb-6">
 
         {/* ── TOP ACTION BAR (Exact Reference Match) ── */}
         <div className="flex flex-row items-center justify-between gap-2">
@@ -446,7 +446,7 @@ export default function ProfilePage({
               <button
                 type="button"
                 onClick={onNavigateBack}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-xs font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-sm font-semibold text-[#F4F7FB] hover:bg-[#0D2542] transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180 text-[#4B9FE1]" />
                 <span>{localize(profile.language, 'Back to Hub', 'العودة للمركز الرئيسي')}</span>
@@ -456,16 +456,8 @@ export default function ProfilePage({
 
           {/* Action Buttons: Theme Toggle & Edit Profile */}
           <div className="flex items-center gap-2.5">
-            {toggleTheme && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="p-2 rounded-xl bg-[#082344] border border-[#16395E] hover:border-[#4B9FE1]/50 text-[#B8C7D9] hover:text-sky-400 transition-all cursor-pointer shadow-xs"
-                title={isDarkMode ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'}
-              >
-                {isDarkMode ? <Sun className="w-4 h-4 text-sky-400" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
+            {/* The theme toggle lives in the top bar only (Esraa, 17 Dec): a second
+                sun button here duplicated the one on screen a few pixels above. */}
 
             {!isEditing ? (
               <button 
@@ -498,7 +490,7 @@ export default function ProfilePage({
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#0A2342] rounded-xl font-bold text-sm uppercase tracking-wider transition-all shadow-md shadow-[#1769AA]/20 active:scale-95 disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
                 >
                   {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} 
                   <span>{saving ? localize(profile.language, 'Saving...', 'جاري الحفظ...') : localize(profile.language, 'Save Changes', 'حفظ التعديلات')}</span>
@@ -511,7 +503,7 @@ export default function ProfilePage({
         {/* ── HEADER TITLE & BADGE ── */}
         <div className="space-y-1">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-black text-[#F4F7FB] tracking-tight">
+            <h1 className="text-[22px] leading-[32px] font-bold text-[#F4F7FB]">
               {localize(profile.language, 'Academic Profile', 'الملف الأكاديمي')}
             </h1>
           </div>
@@ -528,7 +520,7 @@ export default function ProfilePage({
         <div className="grid grid-cols-2 gap-3">
           
           {/* Card 1: Academic Level */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+          <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
               <GraduationCap className="w-6 h-6" />
             </div>
@@ -543,7 +535,7 @@ export default function ProfilePage({
           </div>
 
           {/* Card 4: Study Sessions */}
-          <div className="bg-[#0D2542] border border-[#16395E] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
+          <div className="bg-[#112C4F] border-2 border-[#24476F] rounded-2xl p-4 sm:p-5 shadow-sm hover:border-[#4B9FE1]/40 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 text-start">
             <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1] shrink-0">
               <Clock className="w-6 h-6" />
             </div>
@@ -578,7 +570,7 @@ export default function ProfilePage({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-start">
               <div>
                 <label htmlFor="profile-full-name" className="text-xs font-bold text-[#4B9FE1] block mb-1.5">
                   {localize(profile.language, 'Full Name', 'الاسم الكامل')}
@@ -687,10 +679,10 @@ export default function ProfilePage({
              ═════════════════════════════════════════════════════════════════ */}
           <div className="xl:col-span-4 space-y-6">
             
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 flex flex-col items-center text-center shadow-lg relative">
+            <div className="card flex flex-col items-center text-center lg relative">
               
               {/* Circular Avatar with Monogram & Verified Badge */}
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#1769AA] to-[#4B9FE1] flex items-center justify-center relative shadow-lg shadow-[#1769AA]/25 border-2 border-[#16395E] group overflow-hidden">
                 {profile.photoURL ? (
                   <img 
                     src={profile.photoURL} 
@@ -699,7 +691,7 @@ export default function ProfilePage({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="text-2xl sm:text-3xl font-black text-white tracking-wider">
+                  <span className="text-xl sm:text-2xl font-black text-white tracking-wider">
                     {monogram}
                   </span>
                 )}
@@ -800,7 +792,7 @@ export default function ProfilePage({
           <div className="xl:col-span-8 space-y-6">
 
             {/* ── CARD 1: ACADEMIC PROGRESS ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="card">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
@@ -849,7 +841,7 @@ export default function ProfilePage({
             </div>
 
             {/* ── CARD 2: RECENT ACTIVITY ── */}
-            <div className="bg-[#0D2542] border border-[#16395E] rounded-[28px] p-6 sm:p-8 shadow-lg">
+            <div className="card">
               
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-[#16395E]">
@@ -876,7 +868,7 @@ export default function ProfilePage({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(true)}
-                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[36px] px-2.5 rounded-xl border border-[#16395E] text-[#B8C7D9] hover:text-[#F4F7FB] hover:border-rose-400/60 text-xs font-semibold inline-flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{localize(profile.language, 'Clear history', 'مسح السجل')}</span>
@@ -907,7 +899,7 @@ export default function ProfilePage({
                       type="button"
                       onClick={handleClearActivity}
                       disabled={clearingActivity}
-                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
+                      className="min-h-[48px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B9FE1]"
                     >
                       {clearingActivity ? (
                         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />

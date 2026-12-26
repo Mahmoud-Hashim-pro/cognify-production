@@ -19,7 +19,6 @@ import {
   Sparkles,
   BookOpen,
   Volume2,
-  VolumeX,
   Play,
   Pause,
   RotateCcw,
@@ -57,7 +56,7 @@ import {
   Camera,
   Link as LinkIcon,
 } from 'lucide-react';
-import HeaderMenu, { ToolSwitcherSlot } from './HeaderMenu';
+import { ToolSwitcherSlot } from './HeaderMenu';
 import { ClampedNotice } from './ui/ClampedNotice';
 import { UserProfile } from '../types';
 import { localize, isArabicLocale, isFrenchLocale, L, LF } from '../lib/translations';
@@ -1668,43 +1667,20 @@ export default function AudioDocumentIntelligenceView({
 
       {/* Top Header: back, title, tool switcher, "..." menu */}
       <header className="px-3 sm:px-4 py-2.5 border-b border-[#1769AA]/30 bg-[#0D2542] flex items-center gap-2 shadow-md">
-        {onNavigateBack && (
-          <button
-            type="button"
-            onClick={onNavigateBack}
-            aria-label={isAr ? 'الرجوع للقائمة السابقة' : L('Navigate back')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-          >
-            <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
-          </button>
-        )}
+        {/* Back lives in the single app bar now (Esraa, Dec 2026): no second arrow here. */}
         <span className="hidden"><BrandLogo size="sm" /></span>
         <h1 className="flex-1 min-w-0 truncate text-base font-bold text-white">
           <span>{isAr ? 'الصوت والمستندات' : L('Audio & Documents')}</span>
           <span className="hidden">{isAr ? 'رفيقي — ذكاء الصوت والمستندات' : L('Rafiqi — Audio & Document Intelligence')}</span>
         </h1>
         <ToolSwitcherSlot />
-        <HeaderMenu
-          ariaLabel={isAr ? 'المزيد' : L('More actions')}
-          isDarkMode={isDarkMode}
-          items={[
-            {
-              key: 'stop',
-              label: isAr ? 'إيقاف الصوت' : L('Stop Voice'),
-              ariaLabel: isAr ? 'إيقاف الصوت فوراً' : L('Stop voice playback immediately'),
-              icon: <VolumeX className="w-4 h-4" />,
-              danger: true,
-              onSelect: pauseOrStopAudio,
-            },
-          ]}
-        />
       </header>
 
       {/* 4 Accessible Module Navigation Tabs */}
       <nav
         role="tablist"
         aria-label={isAr ? 'أقسام ذكاء الصوت والمستندات' : L('Intelligence subphases')}
-        className="shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 px-3 sm:px-4 py-3 bg-[#112C4F] border-b border-[#24476F]"
+        className="shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 px-3 sm:px-4 py-3"
       >
         {[
           { id: 'lecture' as const, labelAr: 'تفريغ ومحاضرات ذكية', labelEn: 'Lecture Intelligence', shortAr: 'محاضرات', shortEn: 'Lecture', Icon: Mic },
@@ -1723,10 +1699,10 @@ export default function AudioDocumentIntelligenceView({
                 announce(isAr ? tab.labelAr : L(tab.labelEn));
               }}
               title={isAr ? tab.labelAr : L(tab.labelEn)}
-              className={`min-w-0 min-h-[48px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-snug sm:shrink-0 sm:whitespace-nowrap cursor-pointer focus:ring-2 focus:ring-[#1769AA] border-2 ${
+              className={`min-w-0 min-h-[48px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-snug sm:shrink-0 sm:whitespace-nowrap cursor-pointer focus:ring-2 focus:ring-[#1769AA] ${
                 isSelected
-                  ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
-                  : 'bg-white text-slate-900 border-slate-300 shadow-sm hover:bg-slate-100 dark:bg-transparent dark:text-[#94A3B8] dark:border-[#24476F] dark:hover:text-white dark:hover:bg-[#24476F]'
+                  ? 'bg-[#1769AA] text-white shadow-md'
+                  : 'bg-white text-slate-900 shadow-sm hover:bg-slate-100 dark:bg-[#112C4F] dark:text-[#94A3B8] dark:hover:text-white dark:hover:bg-[#24476F]'
               }`}
             >
               <tab.Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1737,7 +1713,7 @@ export default function AudioDocumentIntelligenceView({
       </nav>
 
       {/* Main Content Viewport */}
-      <main className="flex-1 p-3 sm:p-4 pb-24 max-w-6xl mx-auto w-full space-y-4">
+      <main className="flex-1 p-3 sm:p-4 max-w-6xl mx-auto w-full space-y-4 pb-6">
 
         {/* ═══════════════════════════════════════════════════════════════
             SUBPHASE 6.1: LECTURE INTELLIGENCE
@@ -1865,7 +1841,7 @@ export default function AudioDocumentIntelligenceView({
 
               {/* Empty State when no transcript is generated yet */}
               {!transcript && !isTranscribing && (
-                <div data-testid="lecture-empty-state" className="p-8 text-center rounded-2xl bg-[#0D2542]/40 border border-dashed border-[#1769AA]/30 space-y-2">
+                <div data-testid="lecture-empty-state" className="px-4 py-6 text-center rounded-2xl bg-[#0D2542]/40 border border-dashed border-[#1769AA]/30 space-y-2">
                   <Headphones className="w-8 h-8 text-[#4B9FE1] mx-auto opacity-70" />
                   <h3 className="text-sm font-bold text-white">
                     {isAr ? 'لا توجد محاضرة مفرغة حالياً' : L('No lecture transcribed yet')}
@@ -2451,18 +2427,7 @@ export default function AudioDocumentIntelligenceView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
-                    <button
-                      type="button"
-                      onClick={pauseOrStopAudio}
-                      disabled={!isReadingDocAloud}
-                      aria-label={isAr ? 'إيقاف القراءة الصوتية' : L('Stop audio playback')}
-                      className="px-3 py-2 rounded-xl bg-[#C43D4D]/20 text-[#FFA4A4] border border-[#C43D4D]/40 flex items-center gap-1.5 font-bold cursor-pointer disabled:opacity-40 disabled:cursor-default focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sky-400"
-                      title={isAr ? 'إيقاف' : L('Stop')}
-                    >
-                      <VolumeX className="w-4 h-4" />
-                      <span>{isAr ? 'إيقاف' : L('Stop')}</span>
-                    </button>
+                    <ListenButton isAr={isAr} onSpeak={() => readCurrentPageAloud()} onStop={pauseOrStopAudio} className="px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'قراءة الصفحة صوتياً' : L('Read Page Aloud')} />
                     {isReadingDocAloud && (
                       <span role="status" aria-live="polite" data-testid="read-aloud-state" className="w-full text-xs font-bold text-white">
                         {isAr ? 'جارٍ القراءة بصوت عالٍ...' : L('Reading aloud...')}
@@ -3260,7 +3225,7 @@ export default function AudioDocumentIntelligenceView({
                     aria-label={isAr ? 'صيغة المعادلة الرياضية' : L('Mathematical expression formula')}
                   />
 
-                  <ListenButton isAr={isAr} onSpeak={() => handleVerbalizeMath()} className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center justify-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'نطق المعادلة لفظياً' : L('Verbalize Equation Aloud')} />
+                  <ListenButton isAr={isAr} onSpeak={() => handleVerbalizeMath()} onStop={pauseOrStopAudio} className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#1769AA] hover:bg-[#0D4778] text-white font-bold flex items-center justify-center gap-2 cursor-pointer" iconClassName="w-4 h-4" label={isAr ? 'نطق المعادلة لفظياً' : L('Verbalize Equation Aloud')} />
 
                   {verbalizedMath && (
                     <div className="p-3.5 rounded-2xl bg-[#0D2542] border border-[#1769AA]/40 space-y-1">
@@ -3322,9 +3287,12 @@ export default function AudioDocumentIntelligenceView({
                   className="min-h-[48px] w-full px-4 py-2.5 rounded-xl bg-[#0A2342] border border-[#24476F] text-white text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:ring-2 focus:ring-[#1769AA]"
                 />
 
-                <div className="p-4 rounded-2xl bg-[#0D2542] border border-[#1769AA]/40 text-lg tracking-widest text-[#93FFD8] select-all font-mono">
-                  {brailleOutput || '⠀'}
-                </div>
+                {/* Only rendered once there is real output (Esraa, Dec 2026): no empty box, no second surface. */}
+                {brailleOutput ? (
+                  <div className="text-lg tracking-widest text-[#93FFD8] select-all font-mono">
+                    {brailleOutput}
+                  </div>
+                ) : null}
 
                 <p className="text-xs text-[#94A3B8]">
                   {isAr

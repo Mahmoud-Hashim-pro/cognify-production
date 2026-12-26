@@ -135,7 +135,7 @@ export default function ChatContextPanel({
               <Compass className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
                 {localize(profile.language, 'Context & Citations', 'السياق والمصادر')}
               </h3>
               <p className="text-xs text-[#0A96A5]/80 font-semibold">
@@ -166,7 +166,7 @@ export default function ChatContextPanel({
               key={source.id}
               onClick={() => onCiteSource(source)}
               title={localize(profile.language, 'Click to ground explanation with this source', 'اضغط لتوثيق الشرح من هذا المصدر')}
-              className="p-3 rounded-xl bg-[#0A203A]/90 border border-[#16395E]/50 hover:border-[#0A96A5]/50 hover:bg-[#1A232E] transition-all cursor-pointer group shadow-sm"
+              className="p-3 rounded-xl bg-[#0A203A]/90 border border-[#16395E]/50 hover:border-[#0A96A5]/50 hover:bg-[#112C4F] transition-all cursor-pointer group shadow-sm"
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
@@ -179,7 +179,7 @@ export default function ChatContextPanel({
                   {source.tag}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 leading-snug line-clamp-2 ps-7">
+              <p className="text-xs text-slate-400 leading-normal line-clamp-2 ps-7">
                 {source.description}
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function ChatContextPanel({
       <div className="mt-4 pt-4 border-t border-[#16395E]/50">
         <div className="bg-[#0A203A]/90 border border-[#16395E]/60 rounded-2xl p-3.5 shadow-xl backdrop-blur-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-[#0A96A5]" />
               {localize(profile.language, 'Knowledge Map Progress', 'تقدم خارطة المعرفة')}
             </span>

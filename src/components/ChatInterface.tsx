@@ -1562,7 +1562,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
   };
 
   return (
-    <div className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white ${isEmbedded ? 'h-full' : 'h-[var(--app-h,100dvh)]'}`}>
+    <div
+      className={`tool-auto flex-1 flex flex-col bg-[#0A2342] text-[#F8FAFC] overflow-hidden relative selection:bg-[#1769AA]/25 selection:text-white pb-3 lg:pb-0 ${isEmbedded ? 'h-full' : ''}`}
+      /* Esraa, Dec 2026: an inline height, not a Tailwind arbitrary class — the
+         generated class failed to compile and left the page unconstrained. The
+         page starts below the 56px header, so it must lose those 56px or the
+         composer ends up under the bottom bar when the keyboard opens. */
+      style={isEmbedded ? undefined : { height: 'calc(var(--app-h, 100dvh) - 112px)' }}
+    >
 
       {/* File Preview Modal */}
       <AnimatePresence>
@@ -1608,14 +1615,14 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               <img
                 src={attSrc(previewFile)}
                 alt={previewFile.name}
-                className="max-w-full max-h-[85vh] object-contain shadow-2xl rounded-2xl border border-[#24476F] bg-[#17355C]"
+                className="max-w-full max-h-[85vh] object-contain shadow-2xl card"
               />
             ) : previewFile.type.startsWith('video/') ? (
               <video
                 src={attSrc(previewFile)}
                 controls
                 autoPlay
-                className="max-w-full max-h-[85vh] shadow-2xl rounded-2xl border border-[#24476F] bg-[#17355C]"
+                className="max-w-full max-h-[85vh] shadow-2xl card"
               />
             ) : (previewFile.type === 'application/pdf' || previewFile.name.toLowerCase().endsWith('.pdf')) && previewFile.data ? (
               <div className="w-full max-w-4xl h-[84vh] flex flex-col bg-[#112C4F] border border-[#24476F] rounded-2xl overflow-hidden shadow-2xl">
@@ -1628,7 +1635,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     <button 
                       onClick={() => readDocument(previewFile)} 
                       disabled={isReadingDocument}
-                      className="px-3 py-1.5 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
+                      className="px-3 py-1.5 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-2 shadow transition-all cursor-pointer"
                     >
                       {isReadingDocument ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Volume2 className="w-3.5 h-3.5" />}
                       <span>{localize(profile.language, 'Narrate PDF', 'قراءة الـ PDF')}</span>
@@ -1672,7 +1679,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                   <button 
                     onClick={() => readDocument(previewFile)} 
                     disabled={isReadingDocument}
-                    className="px-4 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-1.5 shadow transition-all cursor-pointer"
+                    className="px-4 py-2 bg-[#1769AA] hover:bg-[#4B9FE1] text-[#F8FAFC] rounded-xl font-bold text-xs flex items-center gap-2 shadow transition-all cursor-pointer"
                   >
                     {isReadingDocument ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
                     <span>{localize(profile.language, 'Hear Content', 'استماع للمحتوى')}</span>
@@ -1690,109 +1697,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
         )}
       </AnimatePresence>
 
-      {/* A. Compact module toolbar (the app shell's GlobalHeader owns navigation chrome) */}
-      <header className="bg-white dark:bg-[#0A2342] border-b border-slate-200 dark:border-[#24476F] text-slate-900 dark:text-[#F8FAFC] h-12 px-3 sm:px-6 flex justify-between items-center z-10 shrink-0 transition-colors">
-        <div className="flex items-center gap-3">
-          {/* Back to Hub Button */}
-          <button
-            type="button"
-            onClick={handleBackToHub}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#112C4F] hover:bg-[#1769AA]/20 border border-[#24476F] hover:border-[#1769AA] text-[#F8FAFC] text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus:outline-none cursor-pointer"
-            aria-label={localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}
-            title={localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}
-          >
-            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-            <span className="hidden xs:inline">{localize(profile.language, 'Back to Hub', 'رجوع للرئيسية')}</span>
-          </button>
-
-          {/* AI Tutor Title & Short Description */}
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#4B9FE1] shrink-0" />
-              <h1 className="font-bold text-sm sm:text-base text-[#1769AA] dark:text-[#4B9FE1] leading-none truncate">
-                {localize(profile.language, 'AI Tutor', 'المعلم الذكي')}
-              </h1>
-              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#1769AA]/20 text-[#1769AA] dark:text-[#4B9FE1] border border-[#1769AA]/40 shrink-0">
-                Rafiqi
-              </span>
-            </div>
-            <p className="text-xs text-[#64748B] hidden sm:block truncate mt-0.5">
-              {localize(profile.language, 'Calm, adaptive study copilot', 'رفيق دراسي ذكي ومخصص وبدون مشتتات')}
-            </p>
-          </div>
-        </div>
-
-        {/* Header Right Actions */}
-        <div className="flex items-center gap-2">
-          <ToolSwitcherSlot />
-          {/* Search Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            className={`p-2 rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
-              isSearchOpen ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]' : 'bg-[#112C4F] border-[#24476F] text-[#64748B] hover:text-[#F8FAFC]'
-            }`}
-            aria-label={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
-            title={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
-          {/* Bookmarks Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsBookmarksOpen(true)}
-            className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-            aria-label={
-              bookmarkedInsights.length > 0
-                ? localize(profile.language, `Saved insights, ${bookmarkedInsights.length} pinned`, `بنك الأفكار المحفوظة، ${bookmarkedInsights.length} مثبتة`)
-                : localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')
-            }
-            title={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
-          >
-            <Bookmark className="w-4 h-4" />
-            {bookmarkedInsights.length > 0 && (
-              <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center">
-                {bookmarkedInsights.length}
-              </span>
-            )}
-          </button>
-
-          {/* Speech Dictation Language Selector pill */}
-          <button
-            type="button"
-            onClick={() => {
-              const langs: Array<'fr-FR' | 'en-US' | 'ar-EG'> = ['fr-FR', 'en-US', 'ar-EG'];
-              const nextIdx = (langs.indexOf(dictationLang) + 1) % langs.length;
-              const next = langs[nextIdx];
-              setDictationLang(next);
-              if (isListening && recognitionRef.current) {
-                try { recognitionRef.current.lang = next; } catch {}
-              }
-            }}
-            className="px-2.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
-            title={localize(profile.language, 'Click to switch dictation language (FR/EN/AR)', 'اضغط لتبديل لغة الاستماع')}
-          >
-            {dictationLang === 'fr-FR' ? '🇫🇷 FR' : dictationLang === 'ar-EG' ? '🇪🇬 AR' : '🇬🇧 EN'}
-          </button>
-
-          {/* Accessibility mode pill (if mode !== 'None') */}
-          {profile.accessibilityMode !== 'None' && (
-            <button
-              type="button"
-              onClick={handleDisableAccessibility}
-              title={localize(profile.language, 'Accessibility mode is on — click to turn it off', 'وضع الإتاحة شغّال — اضغط لإيقافه')}
-              aria-label={localize(profile.language, 'Turn off accessibility mode', 'إيقاف وضع الإتاحة')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
-            >
-              <Accessibility className="w-3.5 h-3.5" />
-              <span>{profile.accessibilityMode}</span>
-              <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-            </button>
-          )}
-
-        </div>
-      </header>
+      {/* Single app header (GlobalHeader) owns top bar navigation; page controls live below */}
 
       {/* Main 3-Column AI Study Center Layout */}
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
@@ -1875,28 +1780,99 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
           </div>
 
           {/* B. Main Conversation Surface Card */}
-          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-2 sm:p-4 overflow-hidden">
-            <div className="flex-1 min-h-0 flex flex-col bg-[#17355C] border border-[#24476F] rounded-2xl shadow-xl overflow-hidden relative">
+          <div className="flex-1 min-h-0 flex flex-col max-w-4xl w-full mx-auto p-0 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden relative bg-transparent">
 
               {/* Scroll Container */}
               <div 
                 ref={scrollRef} 
                 role="region" 
                 aria-label={getTranslation(profile.language, 'aiAssistant')} 
-                className={`flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 flex flex-col items-center custom-scrollbar ${profile.accessibilityMode === 'Visual' ? 'pb-[76px]' : ''}`}
+                className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 md:px-8 pt-2 pb-2 flex flex-col items-center custom-scrollbar"
               >
+                <div className="w-full self-stretch -mx-4 -mt-4 mb-3 sm:-mx-6 sm:-mt-6 md:-mx-8 md:-mt-8">
+          {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+                <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
+                  <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Conversation', 'المحادثة')}</h1>
+                  {/* Header Right Actions */}
+                              <div className="flex items-center gap-2">
+                                <ToolSwitcherSlot />
+                                {/* Search Toggle */}
+                                <button
+                                  type="button"
+                                  onClick={() => setIsSearchOpen(!isSearchOpen)}
+                                  className={`p-2 min-h-[44px] min-w-[44px] rounded-xl border flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer ${
+                                    isSearchOpen ? 'bg-[#1769AA]/20 border-[#1769AA] text-[#F8FAFC]' : 'bg-[#112C4F] border-[#24476F] text-[#64748B] hover:text-[#F8FAFC]'
+                                  }`}
+                                  aria-label={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
+                                  title={localize(profile.language, 'Search within this conversation', 'بحث داخل هذه المحادثة')}
+                                >
+                                  <Search className="w-4 h-4" />
+                                </button>
+                                {/* Bookmarks Toggle */}
+                                <button
+                                  type="button"
+                                  onClick={() => setIsBookmarksOpen(true)}
+                                  className="relative p-2 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#64748B] hover:text-[#F8FAFC] transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  aria-label={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
+                                  title={localize(profile.language, 'Saved insights', 'بنك الأفكار المحفوظة')}
+                                >
+                                  <Bookmark className="w-4 h-4" />
+                                  {bookmarkedInsights.length > 0 && (
+                                    <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center">
+                                      {bookmarkedInsights.length}
+                                    </span>
+                                  )}
+                                </button>
+                  
+                                {/* Speech Dictation Language Selector pill */}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const langs: Array<'fr-FR' | 'en-US' | 'ar-EG'> = ['fr-FR', 'en-US', 'ar-EG'];
+                                    const nextIdx = (langs.indexOf(dictationLang) + 1) % langs.length;
+                                    const next = langs[nextIdx];
+                                    setDictationLang(next);
+                                    if (isListening && recognitionRef.current) {
+                                      try { recognitionRef.current.lang = next; } catch {}
+                                    }
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] hover:border-[#1769AA] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-[#7DD3FC] cursor-pointer"
+                                  title={localize(profile.language, 'Click to switch dictation language (FR/EN/AR)', 'اضغط لتبديل لغة الاستماع')}
+                                >
+                                  {dictationLang === 'fr-FR' ? '🇫🇷 FR' : dictationLang === 'ar-EG' ? '🇪🇬 AR' : '🇬🇧 EN'}
+                                </button>
+                  
+                                {/* Accessibility mode pill (if mode !== 'None') */}
+                                {profile.accessibilityMode !== 'None' && (
+                                  <button
+                                    type="button"
+                                    onClick={handleDisableAccessibility}
+                                    title={localize(profile.language, 'Accessibility mode is on — click to turn it off', 'وضع الإتاحة شغّال — اضغط لإيقافه')}
+                                    aria-label={localize(profile.language, 'Turn off accessibility mode', 'إيقاف وضع الإتاحة')}
+                                    className="hidden sm:inline-flex items-center gap-2 px-3 py-1 bg-[#1769AA]/15 text-[#4B9FE1] border border-[#1769AA]/40 hover:bg-[#0D4778]/25 rounded-full text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                  >
+                                    <Accessibility className="w-3.5 h-3.5" />
+                                    <span>{profile.accessibilityMode}</span>
+                                    <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                                  </button>
+                                )}
+                  
+                              </div>
+                </div>
+                </div>
                 {messagesLoading && messages.length === 0 ? (
                   <div className="flex-1 flex items-center justify-center">
                     <Loader2 className="w-8 h-8 text-[#4B9FE1] animate-spin" />
                   </div>
                 ) : (
-                  <div className="w-full max-w-3xl space-y-6">
+                  <div className="w-full max-w-3xl space-y-4">
 
                     {/* Empty Conversation / Welcome State */}
                     {messages.filter((m) => m.role === 'user').length === 0 ? (
-                      <div className="flex flex-col items-center justify-center text-center py-8 sm:py-14 space-y-6 w-full animate-fadeIn select-none">
+                      <div className="flex flex-col items-center justify-center text-center py-4 sm:py-8 space-y-4 w-full animate-fadeIn select-none">
                         {/* Calm Bot Avatar */}
-                        <div className="w-14 h-14 rounded-2xl bg-[#112C4F] border border-[#24476F] flex items-center justify-center text-[#4B9FE1] shadow-lg">
+                        <div className="w-14 h-14 card flex items-center justify-center text-[#4B9FE1] shadow-lg">
                           <Bot className="w-7 h-7 text-[#4B9FE1]" />
                         </div>
 
@@ -1979,7 +1955,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   key={c.title}
                                   type="button"
                                   onClick={() => handleSubmit(undefined, c.prompt)}
-                                  className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 shadow-sm bg-white text-slate-800 dark:bg-transparent dark:border-[#24476F] dark:text-[#CBD5E1] text-xs font-semibold leading-snug hover:border-[#1769AA] dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+                                  className="min-h-[48px] px-3 py-2 rounded-xl bg-[#112C4F] text-slate-800 dark:text-[#F8FAFC] text-xs font-semibold leading-normal hover:bg-[#17355C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                 >
                                   {L(c.title)}
                                 </button>
@@ -2047,7 +2023,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {m.role === 'user' ? (
                             <div className="space-y-2 max-w-[88%] sm:max-w-[78%]">
-                              <div className="bg-white dark:bg-[#0D4564] border border-slate-300 dark:border-[#1769AA]/40 text-slate-900 dark:text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm shadow-md text-sm sm:text-[15px] leading-relaxed">
+                              <div className="chat-user-bubble bg-[#112C4F] text-[#F8FAFC] px-5 py-3.5 rounded-2xl rounded-ee-sm text-sm sm:text-[15px] leading-relaxed">
                                 {(m.content || '').split('\n').filter((line) => !/^[Signs:\s*.*]$/i.test(line.trim())).map((line, i) => (
                                   <span key={i} className="block">{line}</span>
                                 ))}
@@ -2078,11 +2054,17 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                               )) : null}
                             </div>
                           ) : (
-                            <div className="space-y-3 max-w-[94%] sm:max-w-[90%] w-full">
+                            <div className="space-y-1.5 max-w-[94%] sm:max-w-[90%] w-full">
                               {/* Assistant Message Bubble */}
-                              <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md hover:border-[#1769AA] transition-colors w-full">
+                              <div className="text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 w-full">
                                 <MarkdownMessage 
-                                  content={m.content} 
+                                  content={m.id === 'decrypt_error'
+                                    ? localize(
+                                        profile.language,
+                                        'Message history was encrypted in another session or on a different device. You can sync your device vault recovery key in Settings to view this conversation.',
+                                        'سجل المحادثة ده متشفّر من جلسة تانية أو من جهاز تاني. تقدر تزامن مفتاح استرجاع الخزنة بتاعتك من الإعدادات عشان تشوف المحادثة دي.'
+                                      )
+                                    : m.content} 
                                   fontScale={fontScale}
                                   language={profile.language}
                                   onPrerequisiteClick={(prereqId) => {
@@ -2105,7 +2087,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                     <div key={`${m.id}-gen-att-${idx}`} className="relative group">
                                       <button
                                         onClick={() => attSrc(file) && setPreviewFile(file)}
-                                        className={`flex flex-col items-center gap-1.5 p-2 bg-[#112C4F] border border-[#24476F] rounded-xl transition-all overflow-hidden ${attSrc(file) ? 'hover:border-[#1769AA] cursor-pointer' : 'opacity-80 cursor-default'}`}
+                                        className={`flex flex-col items-center gap-2 p-2 bg-[#112C4F] border border-[#24476F] rounded-xl transition-all overflow-hidden ${attSrc(file) ? 'hover:border-[#1769AA] cursor-pointer' : 'opacity-80 cursor-default'}`}
                                       >
                                         {file.type.startsWith('image/') && attSrc(file) ? (
                                           <div className="w-40 h-40 rounded-xl overflow-hidden bg-[#17355C]">
@@ -2144,7 +2126,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
 
                               {/* Assistant Message Actions Toolbar — real answers only, never the greeting */}
                               {m.id !== 'welcome' && (
-                              <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                              <div className="flex items-center gap-2 flex-wrap pt-0">
                                 {/* Listen (icon only): audio stays one tap away on every answer */}
                                 {'speechSynthesis' in window && (
                                   <button
@@ -2160,13 +2142,13 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                         ? localize(profile.language, 'Stop', 'إيقاف')
                                         : localize(profile.language, 'Listen', 'استماع')
                                     }
-                                    className={`w-11 h-11 rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+                                    className={`w-11 h-11 min-w-[44px] rounded-xl border transition-colors flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
                                       speakingMessageId === m.id
                                         ? 'bg-rose-600 text-white border-rose-500 shadow-sm animate-pulse'
                                         : 'text-[#94A3B8] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA]'
                                     }`}
                                   >
-                                    {speakingMessageId === m.id ? <Square className="w-3.5 h-3.5 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                                    {speakingMessageId === m.id ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-4 h-4" />}
                                   </button>
                                 )}
                                 {comparingId === m.id && (
@@ -2189,8 +2171,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   }`}
                                   title={localize(profile.language, 'Helpful', 'مفيد')}
                                 >
-                                  <ThumbsUp className="w-3.5 h-3.5" />
-                                  <span>{localize(profile.language, 'Helpful', 'مفيد')}</span>
+                                  <ThumbsUp className="w-3 h-3" />
                                 </button>
                                 <button
                                   type="button"
@@ -2228,8 +2209,7 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                                   className="text-xs font-bold px-2.5 py-1 min-h-[44px] rounded-xl border transition-colors flex items-center gap-1 text-[#64748B] bg-[#17355C] border-[#24476F] hover:text-[#F8FAFC] hover:border-[#1769AA] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
                                   title={localize(profile.language, 'Copy answer', 'نسخ الإجابة')}
                                 >
-                                  <Copy className="w-3.5 h-3.5" />
-                                  <span>{localize(profile.language, 'Copy', 'نسخ')}</span>
+                                  <Copy className="w-3 h-3" />
                                 </button>
                                 {/* One labelled overflow control holds the rarer actions.
                                     It is a real button (never hover or long-press) so a screen
@@ -2322,12 +2302,12 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                     {isLoading && (
                       <div className="space-y-3 w-full animate-fadeIn">
                         {streamingText ? (
-                          <div className="p-5 sm:p-6 rounded-2xl bg-[#112C4F] border border-[#24476F] text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 shadow-md">
+                          <div className="text-[#F8FAFC] leading-relaxed text-sm sm:text-base space-y-4 w-full">
                             <MarkdownMessage content={streamingText} />
                           </div>
                         ) : (
                           <div className="flex items-center gap-3 p-4 bg-[#112C4F] rounded-2xl border border-[#24476F] text-[#94A3B8] text-xs font-semibold">
-                            <span className="flex items-center gap-1.5" aria-label={localize(profile.language, 'Assistant is typing', 'المساعد يكتب')}>
+                            <span className="flex items-center gap-2" aria-label={localize(profile.language, 'Assistant is typing', 'المساعد يكتب')}>
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.3s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce [animation-delay:-0.15s]" />
                               <span className="w-2 h-2 rounded-full bg-[#1769AA] animate-bounce" />
@@ -2343,8 +2323,8 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
               </div>
 
               {/* C. Fixed Conversation Composer (Anchored at Bottom) */}
-              <div ref={composerDockRef} className="shrink-0 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] sm:p-3 bg-[#17355C] border-t border-[#24476F]" data-testid="chat-composer-dock">
-                <div className="w-full space-y-1.5">
+              <div ref={composerDockRef} className="shrink-0 px-2 pt-2 pb-2 sm:px-3 bg-[#17355C]" data-testid="chat-composer-dock">
+                <div className="w-full space-y-2">
 
                   {/* Selected Files Preview Chips */}
                   <AnimatePresence>
@@ -2559,9 +2539,9 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         )}
                       </AnimatePresence>
 
-                    <div className={`relative w-full rounded-3xl bg-[#112C4F] border border-[#24476F] focus-within:border-[#1769AA] transition-all p-1 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
+                    <div className={`relative w-full rounded-[24px] bg-[#112C4F] border-2 border-[#24476F] focus-within:border-[#1769AA] transition-all p-1.5 flex flex-col justify-between ${isListening ? 'ring-2 ring-rose-500/50' : ''}`}>
                       
-                      {/* Upper Row: Attachment Button, Textarea, Mic Button, Send Button */}
+                      {/* Upper Row: Tools Button, Textarea, Mic Button, Send Button */}
                       <div className="flex items-end gap-1.5 sm:gap-2">
                         {/* Tools button: opens the panel that holds attach, listen to the
                             last answer, teaching style, quick tools and the workspace
@@ -2627,7 +2607,6 @@ const ChatInterface = React.forwardRef<ChatInterfaceRef, ChatInterfaceProps>(({ 
                         >
                           {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                         </button>
-
 
                         {/* Send or Stop Generation Button */}
                         {isLoading ? (

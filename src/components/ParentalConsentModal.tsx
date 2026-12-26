@@ -167,7 +167,7 @@ export default function ParentalConsentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[99999] flex items-center justify-center px-4 py-4 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="consent-title"
@@ -178,7 +178,7 @@ export default function ParentalConsentModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ duration: 0.2 }}
-        className="w-full max-w-xl rounded-3xl bg-[#0E0610] border border-[#4A1224] p-5 sm:p-7 shadow-2xl relative text-start text-white my-auto max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-xl rounded-3xl bg-[#0E0610] border border-[#4A1224] p-5 sm:p-6 shadow-2xl relative text-start text-white my-auto max-h-[90vh] overflow-y-auto"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[#4A1224]/60 pb-4 mb-4">

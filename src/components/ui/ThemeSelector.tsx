@@ -65,19 +65,19 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
       id: 'light',
       labelEn: 'Light',
       labelAr: 'نهاري',
-      icon: <Sun className="w-4 h-4 shrink-0" aria-hidden="true" />,
+      icon: <Sun className="w-[22px] h-[22px] shrink-0" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />,
     },
     {
       id: 'dark',
       labelEn: 'Dark',
       labelAr: 'ليلي',
-      icon: <Moon className="w-4 h-4 shrink-0" aria-hidden="true" />,
+      icon: <Moon className="w-[22px] h-[22px] shrink-0" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />,
     },
     {
       id: 'system',
       labelEn: 'System',
       labelAr: 'تلقائي',
-      icon: <Laptop className="w-4 h-4 shrink-0" aria-hidden="true" />,
+      icon: <Laptop className="w-[22px] h-[22px] shrink-0" strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" />,
     },
   ];
 

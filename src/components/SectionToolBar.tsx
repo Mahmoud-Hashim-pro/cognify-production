@@ -47,7 +47,7 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
     <nav
       aria-label={isAr ? section.titleAr : L(section.titleEn)}
       data-testid="section-tool-bar"
-      className={`shrink-0 w-full border-b px-3 py-2 ${isDarkMode ? 'bg-transparent border-[#33404E]' : 'bg-[#F5F9FD] border-slate-200'}`}
+      className={`shrink-0 w-full border-b px-3 py-2 ${isDarkMode ? 'bg-transparent border-[#24476F]' : 'bg-[#F5F9FD] border-slate-200'}`}
     >
       {/* A row of links to the section's other pages, not tabs: there is no panel
           for a tablist to control, and claiming one made every button a lie. */}
@@ -68,7 +68,7 @@ export default function SectionToolBar({ sectionId, isAr, isDarkMode, isActive, 
                 active
                   ? 'bg-[#1769AA] border-[#1769AA] text-white'
                   : isDarkMode
-                    ? 'bg-[#1A232E] border-[#33404E] text-slate-200 hover:border-[#1769AA]'
+                    ? 'bg-[#112C4F] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
                     : 'bg-white border-slate-200 text-slate-700 hover:border-[#1769AA]'
               }`}
             >

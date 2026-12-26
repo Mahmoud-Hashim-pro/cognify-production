@@ -208,7 +208,9 @@ export function runPhase6AccessibilityAndResponsiveVerification(): boolean {
   );
 
   assert(
-    audioDocView.includes('إيقاف الصوت فوراً') || audioDocView.includes('handleStopAudio'),
+    audioDocView.includes('onStop={pauseOrStopAudio}') ||
+      audioDocView.includes('إيقاف الصوت فوراً') ||
+      audioDocView.includes('handleStopAudio'),
     'Reading & Lecture workspace provides instant audio killswitch'
   );
 

@@ -42,7 +42,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
           onClick={onNavigateBack}
           aria-label={backLabel ? `${backLabel} · Back` : 'Go back to previous screen'}
           title={backLabel || 'Go back'}
-          className={`min-h-[44px] min-w-[44px] p-2.5 rounded-xl border flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] ${
+          className={`min-h-[44px] min-w-[44px] p-2.5 rounded-xl border flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] ${
             isDarkMode
               ? 'bg-rafiqi-surface-dark border-rafiqi-border-dark text-stone-300 hover:text-white hover:bg-rafiqi-surface-elevated'
               : 'bg-rafiqi-primary-light/60 border-rafiqi-border-dark/20 text-stone-700 hover:text-stone-950 hover:bg-rafiqi-primary-light'
@@ -55,12 +55,12 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
         </button>
       )}
 
-      <ol className="flex items-center gap-1.5 flex-wrap">
+      <ol className="flex items-center gap-2 flex-wrap">
         {items.map((item, index) => {
           const isLast = index === items.length - 1 || item.current;
 
           return (
-            <li key={item.id} className="flex items-center gap-1.5">
+            <li key={item.id} className="flex items-center gap-2">
               {index > 0 && (
                 <ChevronRight
                   className="w-3.5 h-3.5 text-stone-400 rtl:rotate-180 shrink-0"
@@ -83,7 +83,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
                   type="button"
                   onClick={() => onNavigate(item.view, item.tab)}
                   title={item.label}
-                  className={`min-h-[44px] flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] max-w-[130px] sm:max-w-[180px] md:max-w-none ${
+                  className={`min-h-[44px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8] max-w-[130px] sm:max-w-[180px] md:max-w-none ${
                     isDarkMode
                       ? 'text-stone-400 hover:text-white hover:bg-stone-800/60'
                       : 'text-stone-600 hover:text-stone-950 hover:bg-stone-200/60'

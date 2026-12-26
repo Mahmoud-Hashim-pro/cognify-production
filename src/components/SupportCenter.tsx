@@ -56,7 +56,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
   ];
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="tool-auto flex-1 h-screen overflow-y-auto bg-rafiqi-bg-dark text-slate-100 relative selection:bg-rafiqi-focus/30 selection:text-rafiqi-focus overflow-x-hidden font-sans flex flex-col custom-scrollbar p-6 md:p-10 gap-6">
+    <div dir={isAr ? 'rtl' : 'ltr'} className="tool-auto flex-1 h-screen overflow-y-auto bg-rafiqi-bg-dark text-slate-100 relative selection:bg-rafiqi-focus/30 selection:text-rafiqi-focus overflow-x-hidden font-sans flex flex-col custom-scrollbar px-[16px] py-[16px] gap-6">
       {/* Ambient Lighting Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[140px]" />
@@ -65,23 +65,14 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
       </div>
 
       <header className="flex items-start gap-4">
-        {onNavigateBack && (
-          <button
-            onClick={onNavigateBack}
-            className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 transition-all flex items-center gap-2 shrink-0"
-            title={t('Back to Assistant', 'العودة للمساعد')}
-          >
-            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-            <span className="text-xs font-bold hidden sm:inline">{t('Back', 'رجوع')}</span>
-          </button>
-        )}
+        {/* Back lives in the single app bar now (Esraa, Dec 2026). */}
         {onMenuClick && (
           <button onClick={onMenuClick} aria-label={t('Open menu', 'افتح القائمة')} title={t('Open Menu', 'فتح القائمة')} className="p-2.5 mt-1 text-slate-300 hover:text-white bg-rafiqi-bg-dark/95 shadow-md border border-rafiqi-border-dark/60 hover:border-rafiqi-border-dark/50 hover:bg-rafiqi-surface-dark rounded-2xl active:scale-95 shrink-0 transition-all">
             <Menu className="w-5 h-5" />
           </button>
         )}
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-3">
+          <h1 className="font-display text-[22px] leading-[32px] font-bold text-white flex items-center gap-3">
             <span className="p-2 rounded-2xl bg-rafiqi-surface-elevated/30 border border-rafiqi-focus/20 text-rafiqi-focus">
               <LifeBuoy className="w-6 h-6" />
             </span>
@@ -92,25 +83,24 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
       </header>
 
       <div className="max-w-3xl w-full space-y-6 pb-10">
-        {/* Contact card */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#1769AA] via-[#1769AA] to-[#0D4778] border border-rafiqi-focus/30 text-white rounded-[28px] p-6 md:p-8 shadow-2xl shadow-[#1769AA]/10 flex flex-col md:flex-row md:items-center gap-5">
-          <div className="flex-1">
-            <h2 className="font-display text-xl font-bold tracking-tight">{t('Need a hand?', 'محتاج مساعدة؟')}</h2>
-            <p className="text-sm text-white/90 mt-1 font-medium">{t('Email our team and we’ll get back to you.', 'ابعتلنا إيميل وهنرد عليك في أقرب وقت.')}</p>
-          </div>
+        {/* One line, on the same card surface as the rest of the page (Esraa, 17 Dec):
+            the filled #1769AA block read as an ad planted in a settings page. */}
+        <div className="card flex items-center gap-3">
+          <LifeBuoy className="w-5 h-5 shrink-0 text-[#1769AA] dark:text-[#7FB2E8]" aria-hidden="true" />
+          <p className="flex-1 min-w-0 text-sm text-slate-700 dark:text-[#E2E8F0]">
+            {t('Need a hand? Email our team and we’ll get back to you.', 'محتاج مساعدة؟ ابعتلنا إيميل وهنرد عليك.')}
+          </p>
           <a
             href={SUPPORT_MAILTO}
-            className="inline-flex items-center justify-center gap-2 bg-white text-slate-900 font-bold text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl hover:bg-slate-100 shadow-xl shadow-black/20 active:scale-95 transition-all shrink-0"
+            className="shrink-0 inline-flex items-center gap-2 min-h-[36px] px-3 rounded-xl border border-[#24476F] text-[#1769AA] dark:text-[#7FB2E8] hover:text-white hover:border-[#1769AA] btn-label transition-colors"
           >
-            <Mail className="w-4 h-4 text-rafiqi-focus" /> {t('Email our team', 'ابعتلنا إيميل')}
+            <Mail className="w-4 h-4" aria-hidden="true" /> {t('Email us', 'ابعتلنا إيميل')}
           </a>
         </div>
 
         {/* FAQ */}
-        <div className="bg-rafiqi-bg-dark/95 border border-rafiqi-border-dark/60 rounded-[28px] overflow-hidden backdrop-blur-xl shadow-2xl">
-          <div className="px-6 py-4 border-b border-slate-300 dark:border-rafiqi-border-dark/60 bg-slate-100 dark:bg-rafiqi-surface-dark/40">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
-          </div>
+        <div className="card">
+          <h2 className="section-title mb-[12px]">{t('Frequently asked', 'الأسئلة الشائعة')}</h2>
           {faqs.map((f, i) => {
             const isOpen = open === i;
             return (
@@ -127,7 +117,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
                   <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-rafiqi-focus' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 ps-16 pt-1 text-[13.5px] leading-relaxed text-slate-400 animate-in fade-in duration-200">
+                  <div className="px-6 pb-4 ps-16 pt-1 text-[13.5px] leading-relaxed text-slate-400 animate-in fade-in duration-200">
                     {f.a}
                   </div>
                 )}
@@ -138,7 +128,7 @@ export default function SupportCenter({ profile, onMenuClick, onNavigateBack }: 
 
         {/* Trust & Transparency card removed: it showed hardcoded test, threat, audit and retention claims that were not generated from real data. */}
 
-        <p className="text-center text-xs text-slate-500 font-medium">
+        <p className="text-start text-xs text-slate-500 font-medium">
           {t('Still stuck?', 'لسه محتاج مساعدة؟')} <a href={SUPPORT_MAILTO} className="text-sky-700 hover:text-sky-900 dark:text-rafiqi-focus dark:hover:text-rafiqi-focus font-semibold underline underline-offset-4 transition-colors">{t('Email the admin team', 'ابعت لفريق الأدمن')}</a>
         </p>
       </div>

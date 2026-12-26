@@ -366,7 +366,7 @@ ${incomingMessageText}`;
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
+      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
         isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
@@ -378,49 +378,10 @@ ${incomingMessageText}`;
       </div>
 
       {/* ── HEADER ── */}
-      <header
-        role="banner"
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
-      >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onNavigateBack}
-            aria-label={localize(profile.language, 'Back to Move & Explore', 'الرجوع للقسم السابق')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white hover:border-[#1769AA] transition-all cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            onClick={onMenuClick}
-            aria-label={localize(profile.language, 'Open navigation menu', 'فتح القائمة الرئيسية')}
-            className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] border border-[#24476F] text-[#94A3B8] hover:text-white cursor-pointer flex items-center justify-center focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="hidden text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-[#1769AA]/20 text-[#4B9FE1] border border-[#1769AA]/40">
-                {localize(profile.language, 'Section 5 · Communication', 'القسم 5 · التواصل والتعبير')}
-              </span>
-              {session.state === 'connected' && (
-                <span className="flex items-center gap-1 text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-red-600/30 text-red-400 border border-red-500 animate-pulse">
-                  <span className="w-2 h-2 rounded-full bg-red-500" />
-                  {localize(profile.language, 'Live Stream Active', 'بث حي نشط')}
-                </span>
-              )}
-            </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
-              <span>{localize(profile.language, 'Communication', 'التواصل')}</span>
-              <span className="hidden">{localize(profile.language, 'Accessible Communication Assistant', 'مساعد التواصل الشامل')}</span>
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
+      {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
+        <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Communication', 'التواصل')}</h1>
+<div className="flex items-center gap-2 shrink-0">
           <ToolSwitcherSlot />
           <HeaderMenu
             ariaLabel={localize(profile.language, 'More actions', 'المزيد')}
@@ -448,7 +409,7 @@ ${incomingMessageText}`;
             ]}
           />
         </div>
-      </header>
+      </div>
 
       {/* ── EMERGENCY NOTICE BANNER ── */}
       <section
@@ -501,9 +462,9 @@ ${incomingMessageText}`;
                 setActiveTool(t.id);
                 speakText(isAr ? t.titleAr : L(t.titleEn));
               }}
-              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-1 px-2.5 py-2.5 min-h-[96px] text-center rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+              className={`relative min-w-0 w-full h-full flex flex-col items-center justify-center gap-2 p-3.5 text-center rounded-3xl border-2 shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                 isSelected
-                  ? 'bg-[#1769AA] text-white shadow-md border-[#1769AA]'
+                  ? 'bg-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)] border-[#1769AA]'
                   : 'bg-[#112C4F] text-[#F8FAFC] border-[#24476F] hover:border-[#1769AA]'
               }`}
             >
@@ -512,8 +473,8 @@ ${incomingMessageText}`;
                   <IconComponent className="w-4 h-4" aria-hidden="true" />
                 </span>
               </span>
-              <span className="text-xs font-bold leading-snug">{isAr ? t.titleAr : L(t.titleEn)}</span>
-              <span className={`text-[10px] leading-snug ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+              <span className="text-xs font-bold leading-normal">{isAr ? t.titleAr : L(t.titleEn)}</span>
+              <span className={`text-xs leading-normal ${isSelected ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                 {isAr ? t.descAr : L(t.descEn)}
               </span>
             </button>
@@ -527,7 +488,7 @@ ${incomingMessageText}`;
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
-        className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-4 lg:p-5 pb-24 space-y-4"
+        className="flex-1 max-w-7xl mx-auto w-full px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6"
       >
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {/* TOOL 1: HUMAN & LIVE VIDEO ASSISTANCE                              */}
@@ -537,7 +498,7 @@ ${incomingMessageText}`;
             {/* Persistent honesty notice: this service is not live yet */}
             <div
               role="status"
-              className="p-4 rounded-2xl bg-[#0B2A4A] border border-sky-400/80 text-sky-100 text-sm font-bold flex items-start gap-3"
+              className="p-4 card border-sky-400/80 text-sky-100 text-sm font-bold flex items-start gap-3"
             >
               <AlertTriangle className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
               <ClampedNotice isAr={isAr}>
@@ -550,7 +511,7 @@ ${incomingMessageText}`;
               </p>
               </ClampedNotice>
             </div>
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
@@ -677,7 +638,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'handwriting' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <FileText className="w-6 h-6" />
@@ -706,7 +667,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'form_reader' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <CheckCircle2 className="w-6 h-6" />
@@ -797,7 +758,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'voice_notes' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <Volume2 className="w-6 h-6" />
@@ -817,7 +778,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* What actually happens to the recording */}
-              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-3">
+              <div className="text-xs text-[#94A3B8] flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {localize(
@@ -863,7 +824,7 @@ ${incomingMessageText}`;
 
               {/* The picked recording, played for real */}
               {voiceFile && (
-                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
+                <div className="pt-4 border-t border-[#24476F]/60 space-y-3">
                   <div>
                     <h4 className="text-sm font-bold text-[#F8FAFC] break-all">{voiceFile.name}</h4>
                     <p className="text-xs text-[#94A3B8]">
@@ -897,7 +858,7 @@ ${incomingMessageText}`;
 
               {/* Real transcript and summary */}
               {voiceTranscript && (
-                <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-4">
+                <div className="pt-4 border-t border-[#24476F]/60 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
                     <div>
                       <h4 className="text-sm font-bold text-[#F8FAFC]">
@@ -951,7 +912,7 @@ ${incomingMessageText}`;
 
                   {voiceSummary && (
                     <div className="p-4 rounded-xl bg-[#112C4F] border border-[#24476F] space-y-1.5">
-                      <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
+                      <h5 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>{localize(profile.language, 'Summary of the note', 'ملخص الرسالة')}</span>
                       </h5>
@@ -983,13 +944,13 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'social_assistant' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <ImageIcon className="w-6 h-6" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-snug">
+                  <h2 className="text-lg font-bold text-[#F8FAFC] leading-normal">
                     {localize(profile.language, 'Social Image Describer & Reply Drafter', 'واصف صور المحادثات ومساعد الصياغة')}
                   </h2>
                   <p className="text-xs text-[#94A3B8] mt-0.5">
@@ -1003,7 +964,7 @@ ${incomingMessageText}`;
               </div>
 
               {/* What leaves the device */}
-              <div className="p-4 rounded-2xl bg-[#17355C] border border-[#24476F] text-xs text-[#94A3B8] flex items-start gap-3">
+              <div className="text-xs text-[#94A3B8] flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-[#4B9FE1] shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {localize(
@@ -1015,8 +976,8 @@ ${incomingMessageText}`;
               </div>
 
               {/* Image picker + real description */}
-              <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-3">
-                <h4 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-1.5">
+              <div className="pt-4 border-t border-[#24476F]/60 space-y-3">
+                <h4 className="text-xs font-bold text-[#4B9FE1] flex items-center gap-2">
                   <Eye className="w-4 h-4" />
                   <span>{localize(profile.language, 'Describe a photo from a chat', 'وصف صورة من محادثة')}</span>
                 </h4>
@@ -1039,15 +1000,15 @@ ${incomingMessageText}`;
                     <p className="text-xs text-[#94A3B8]">
                       {localize(profile.language, 'AI descriptions can be wrong. Do not rely on this for anything important.', 'وصف الذكاء الاصطناعي ممكن يغلط. ماتعتمدش عليه في حاجة مهمة.')}
                     </p>
-                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
+                    <ListenButton isAr={isAr} onSpeak={() => speakText(socialDescription)} className="px-3.5 py-1.5 rounded-xl bg-[#112C4F] border border-[#24476F] text-[#4B9FE1] hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer" iconClassName="w-3.5 h-3.5" label={localize(profile.language, 'Listen to Description', 'استمع للوصف')} />
                   <FollowUpAsk key={socialPreview || 'x'} isAr={isAr} imageDataUrl={socialPreview} contextText={socialDescription} />
                   </>
                 )}
               </div>
 
               {/* Reply Drafter */}
-              <div className="p-5 rounded-2xl bg-[#17355C] border border-[#24476F] space-y-4">
-                <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5">
+              <div className="pt-4 border-t border-[#24476F]/60 space-y-4">
+                <h4 className="text-xs font-bold text-[#F8FAFC] flex items-center gap-2">
                   <Send className="w-4 h-4 text-[#4B9FE1]" />
                   <span>{localize(profile.language, 'Draft a reply', 'صياغة رد')}</span>
                 </h4>
@@ -1145,7 +1106,7 @@ ${incomingMessageText}`;
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {activeTool === 'payment_guidance' && (
           <div className="space-y-4">
-            <div className="p-6 rounded-3xl bg-[#112C4F] border border-[#24476F] space-y-4 text-start shadow-xl">
+            <div className="card space-y-4 text-start shadow-xl">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                   <Banknote className="w-6 h-6" />
@@ -1249,7 +1210,7 @@ ${incomingMessageText}`;
           aria-label={localize(profile.language, 'Communication Privacy & Safety Principles', 'مبادئ أمان وخصوصية التواصل')}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
         >
-          <div className="max-w-lg w-full rounded-3xl bg-[#112C4F] border border-[#24476F] p-6 space-y-5 text-start shadow-2xl">
+          <div className="max-w-lg w-full rounded-3xl bg-[#112C4F] border-2 border-slate-300 dark:border-[#24476F] shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.10)] p-6 space-y-5 text-start shadow-2xl">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#1769AA]/20 border border-[#1769AA]/40 flex items-center justify-center text-[#4B9FE1]">
                 <ShieldCheck className="w-6 h-6" />

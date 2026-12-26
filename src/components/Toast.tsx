@@ -183,7 +183,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-sm font-semibold text-text-main dark:text-slate-100 flex items-center gap-1.5">
+                  <h3 className="text-sm font-semibold text-text-main dark:text-slate-100 flex items-center gap-2">
                     {item.title ||
                       (rtl ? DEFAULT_TOAST_TITLES[item.type].ar : L(DEFAULT_TOAST_TITLES[item.type].en))}
                   </h3>
@@ -197,7 +197,7 @@ export function ToastContainer({ rtl = false }: ToastContainerProps) {
                         item.action?.onClick();
                         removeToast(item.id);
                       }}
-                      className="mt-2.5 flex items-center gap-1.5 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-xl border border-border transition"
+                      className="mt-2.5 flex items-center gap-2 px-3 py-1 bg-surface-3 hover:bg-surface-3 text-xs font-medium text-text-main dark:text-slate-200 rounded-xl border border-border transition"
                     >
                       <RefreshCw className="h-3 w-3 animate-pulse" />
                       {item.action.label}

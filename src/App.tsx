@@ -8,6 +8,8 @@ import { setVoicePreferences, cancelSpeech, replayLastSpeech } from './lib/tts';
 import { loadPersonalizePreferences } from './lib/personalizeEngine';
 import Sidebar from "./components/Sidebar";
 import GlobalHeader from "./components/GlobalHeader";
+import BottomNav, { BottomNavId } from "./components/BottomNav";
+import AllToolsView from "./components/AllToolsView";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ReadAloudSelection from "./components/ReadAloudSelection";
 import { motion, AnimatePresence } from "motion/react";
@@ -611,6 +613,71 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigateTo]);
+
+  // كل الأدوات: a tile names one existing tool, so open that exact tool
+  // (vision tools deep-link as #disability/vision/<tool>). Esraa, Dec 2026.
+  const openFeature = (feature: SectionFeatureItem) => {
+    if (feature.targetView === 'disability' && feature.targetTab) {
+      const route: RouteState = {
+        view: 'disability',
+        tab: feature.targetTab as DisabilityTab,
+        params: feature.targetTool ? { tool: feature.targetTool } : undefined,
+      };
+      window.history.pushState({ view: route.view, tab: route.tab }, '', buildHash(route));
+      recordInAppNavigation();
+      setCurrentView('disability');
+      setDisabilityTab(feature.targetTab as DisabilityTab);
+      setCurrentSection(null);
+      setIsMobileMenuOpen(false);
+      return;
+    }
+    if (feature.targetView) {
+      navigateTo(feature.targetView as any, feature.targetTab as any);
+    }
+  };
+
+  // التاب السفلية: «الأدوات» تفضل مضوّية على كل مسار أداة — أدوات الرؤية، والمساحات
+  // التلاتة، والصوت والمستندات، واستوديو الكتب — عشان الشريط ما يقولش «الرئيسية»
+  // والمستخدم جوّه أداة. Esraa, Dec 2026.
+  const TOOL_VIEWS: AppView[] = [
+    'mobility',
+    'productivity',
+    'communication',
+    'communicate',
+    'audio_document_intelligence',
+    'book_studio',
+  ];
+  // الرجوع في الشريط العلوي: بيظهر على أي صفحة ليها أب، ويختفي على ثلاث جذور
+  // بس (الرئيسية، الأدوات، الإعدادات). المحادثة ليها رجوع بترجع للصفحة اللي
+  // جاءت منها. من أداة بيرجع للأدوات أو للصفحة اللي جاء منها. Esraa, Dec 2026.
+  const isRootPage =
+    currentView === 'tools' ||
+    currentView === 'settings' ||
+    (currentView === 'disability' && (!disabilityTab || disabilityTab === 'hub'));
+  const showHeaderBack = !isRootPage;
+  const handleHeaderBack = () => {
+    const goTo = (v: AppView, t?: DisabilityTab) => navigateTo(v as any, t as any);
+    const insideTool =
+      currentView === 'disability' ? disabilityTab !== 'hub' : TOOL_VIEWS.includes(currentView as AppView);
+    if (insideTool) {
+      smartNavigateBack(goTo, 'tools');
+      return;
+    }
+    smartNavigateBack(goTo, 'disability', 'hub');
+  };
+
+  const bottomNavActive: BottomNavId =
+    currentView === 'tools'
+      ? 'tools'
+      : currentView === 'chat'
+        ? 'chat'
+        : currentView === 'settings'
+          ? 'settings'
+          : currentView === 'disability'
+            ? (disabilityTab && disabilityTab !== 'hub' ? 'tools' : 'home')
+            : TOOL_VIEWS.includes(currentView as AppView)
+              ? 'tools'
+              : 'home';
 
   // Section access guard: nobody can open a section outside their enrolled path
   // (e.g. a Normal user opening #disability, or a Special-Needs user wandering
@@ -1371,7 +1438,10 @@ export default function App() {
         );
       case 'chat':
         return (
-          <>
+          /* Esraa, Dec 2026: the chat page owns exactly the space between the
+             56px header and the 56px bottom bar, so the composer stays visible
+             when the on-screen keyboard shrinks the viewport. */
+          <div className="flex flex-1 min-h-0 w-full h-[calc(100dvh_-_124px)]">
             <ChatInterface 
               ref={chatRef}
               profile={activeProfile}
@@ -1384,7 +1454,7 @@ export default function App() {
               setProfile={setProfile}
               onNavigateBack={handleBack}
             />
-          </>
+          </div>
         );
       case 'video':
         return (
@@ -1535,36 +1605,6 @@ export default function App() {
             toggleTheme={toggleTheme}
           />
         );
-      case 'privacy_security':
-      case 'privacy':
-        return (
-          <div className={`flex-1 flex flex-col ${isDarkMode ? 'bg-[#0A2342] text-stone-100' : 'bg-[#F5F9FD] text-stone-900'} overflow-y-auto custom-scrollbar p-4 md:p-8`}>
-            <header className="flex items-center gap-3 mb-6">
-              <button
-                type="button"
-                onClick={handleBack}
-                aria-label={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                title={localize(activeProfile.language, 'Back to Dashboard Hub', 'الرجوع للوحة الميزات الرئيسية')}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-              >
-                <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
-                <span className="text-xs font-bold hidden sm:inline">{localize(activeProfile.language, 'Back', 'رجوع')}</span>
-              </button>
-              <button 
-                type="button"
-                onClick={handleOpenMobileMenu}
-                className={`min-h-[44px] min-w-[44px] p-2.5 ${isDarkMode ? 'text-stone-300 bg-[#162327] border-stone-800 hover:text-white hover:bg-stone-800' : 'text-stone-700 bg-white border-stone-200 hover:text-stone-950 hover:bg-stone-100'} shadow-sm border rounded-2xl active:scale-95 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#38BDF8]`}
-                aria-label={localize(activeProfile.language, 'Toggle menu', 'فتح القائمة الرئيسية')}
-              >
-                <Menu className="w-6 h-6" />
-              </button>
-            </header>
-            <PrivacySecurityCenter
-              currentStudent={activeProfile.studentState}
-              isArabic={isArabicLocale(activeProfile.language)}
-            />
-          </div>
-        );
       case 'admin':
         return (
           <DisabilityModeView
@@ -1588,8 +1628,35 @@ export default function App() {
             toggleTheme={toggleTheme}
           />
         );
+
+      case 'tools':
+        return (
+          <AllToolsView
+            profile={activeProfile}
+            onOpenFeature={openFeature}
+            onMenuClick={handleOpenMobileMenu}
+          />
+        );
+
+      /* Deep links open their own pages again (Esraa, 17 Dec): #support and
+         #privacy used to land on the Settings tabs, so their real pages were
+         unreachable from a link. */
       case 'support':
-        return <SupportCenter profile={activeProfile} onMenuClick={handleOpenMobileMenu} onNavigateBack={handleBack} />;
+        return (
+          <SupportCenter
+            profile={activeProfile}
+            onMenuClick={handleOpenMobileMenu}
+            onNavigateBack={() => navigateTo('settings')}
+          />
+        );
+
+      case 'privacy_security':
+      case 'privacy':
+        return (
+          <PrivacySecurityCenter
+            isArabic={activeProfile?.language === 'Arabic'}
+          />
+        );
 
       case 'settings':
         return (
@@ -1604,7 +1671,9 @@ export default function App() {
             onStreamingUpdate={(text) => setCurrentAIResponse(text)}
             onSTTStateChange={setIsSTTActive}
             currentTab="settings"
-            initialSettingsTab={(window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any}
+            initialSettingsTab={
+              (window.location.hash.match(/^#settings\/([a-z_]+)/) || [])[1] as any
+            }
             onTabChange={(newTab) => {
               if (newTab === 'settings') return;
               if (newTab === 'progress') {
@@ -1659,12 +1728,11 @@ export default function App() {
         {/* WCAG 2.4.1 Skip to main content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-[#38BDF8] focus:text-slate-950 focus:font-black focus:rounded-2xl focus:shadow-2xl focus:ring-4 focus:ring-[#38BDF8]/30 transition-all text-sm"
         >
           {localize(profile?.language, 'Skip to main content', 'الانتقال إلى المحتوى الرئيسي')}
         </a>
 
-        <PwaInstallPrompt language={profile?.language} />
         <ReadAloudSelection language={profile?.language} />
 
         {/* Mobile menu backdrop */}
@@ -1742,7 +1810,7 @@ export default function App() {
         </div>
 
         {/* Main Application Content Container */}
-        <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+        <div className="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar min-w-0 pb-[calc(64px+env(safe-area-inset-bottom)+16px)] lg:pb-0">
           <GlobalHeader
             profile={fullProfile || profile}
             currentView={currentView}
@@ -1767,11 +1835,19 @@ export default function App() {
               }
             }}
             isDarkMode={isDarkMode}
+            showBack={showHeaderBack}
+            onBack={handleHeaderBack}
             toggleTheme={toggleTheme}
             setProfile={setProfile}
             onLanguageChange={(lang) => updateLanguage(lang as UserProfile['language'])}
             onLogout={handleLogout}
           />
+
+          {/* The install banner sits in the page flow under the title bar, on the home
+              hub only (Esraa, 17 Dec): it used to float over the tool cards on every page. */}
+          {(currentView === 'disability' && (!disabilityTab || disabilityTab === 'hub')) ? (
+            <PwaInstallPrompt language={profile?.language} />
+          ) : null}
 
           {/* Removed (Esraa, Dec 2026, her final order "شيلهم من كله"): the in-page
               sibling chip row is gone from EVERY page, التخصيص included. Sibling pages
@@ -1781,7 +1857,7 @@ export default function App() {
             id="main-content"
             tabIndex={-1}
             aria-label={localize(profile?.language, 'Main content', 'المحتوى الرئيسي')}
-            className="flex-1 relative overflow-hidden flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
+            className="flex-1 relative flex flex-col md:flex-row focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
           >
             <Suspense
               fallback={
@@ -1807,6 +1883,17 @@ export default function App() {
             />
           </Suspense>
         )}
+          {/* Bottom quick navigation (Esraa, Dec 2026): fixed on purpose, four existing destinations. */}
+          <BottomNav
+            active={bottomNavActive}
+            isArabic={isArabicLocale(profile?.language)}
+            onNavigate={(id) => {
+              if (id === 'chat') { navigateTo('chat'); return; }
+              if (id === 'settings') { navigateTo('settings'); return; }
+              if (id === 'tools') { navigateTo('tools'); return; }
+              navigateTo('disability', 'hub');
+            }}
+          />
         </div>
 
         {/* The floating accessibility overlay (sign avatar / mic / vision) is ONLY for

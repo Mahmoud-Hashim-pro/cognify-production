@@ -93,7 +93,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs font-semibold text-rafiqi-error-text-light dark:text-rafiqi-error-text-dark flex items-center gap-1.5 mt-1"
+            className="text-xs font-semibold text-rafiqi-error-text-light dark:text-rafiqi-error-text-dark flex items-center gap-2 mt-1"
           >
             <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>

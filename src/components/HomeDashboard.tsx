@@ -305,22 +305,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div 
-      className="max-w-6xl mx-auto space-y-4 pb-24 text-start select-none"
+      className="max-w-6xl mx-auto space-y-4 text-start select-none pb-6"
       aria-label={t('Rafiqi Home Dashboard', 'لوحة التحكم الرئيسية لرفيقي')}
     >
       {/* ── A. COMPACT WELCOME AREA (Replaces Oversized Hero) ── */}
       <section 
         aria-label={t('Personal Welcome', 'الترحيب الشخصي')}
-        className={`rounded-2xl border p-4 sm:p-5 shadow-xs transition-colors ${
-          isDarkMode 
-            ? 'bg-[#112C4F] border-[#24476F]' 
-            : 'bg-white border-slate-300 shadow-sm'
-        }`}
+        className="card transition-colors"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Concise Greeting + 1 Supporting Sentence */}
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="page-title text-slate-900 dark:text-white">
               {greeting}
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-[#94A3B8] font-normal leading-relaxed max-w-2xl">
@@ -336,7 +332,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={handleScrollToSections}
-              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+              className="min-h-[48px] px-5 py-2.5 bg-[#1769AA] hover:bg-[#0D4778] active:bg-[#09355B] text-white text-sm sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#1769AA]/20 inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
               aria-label={t('Explore Your Tools', 'استكشف أدواتك')}
             >
               <Layers className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -432,7 +428,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       >
         <div className="flex items-center justify-between px-1">
           <div>
-            <h2 className="text-sm font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+            <h2 className="section-title flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#1769AA] dark:text-[#4B9FE1]" aria-hidden="true" />
               <span>{t('The Six Official Product Sections', 'أقسام رفيقي الستة الرسمية')}</span>
             </h2>
@@ -446,18 +442,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* Clean, balanced 6-card grid with consistent height and spacing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="section-tiles grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {PRODUCT_SECTIONS.map((sec) => {
             const SecIcon = getSectionIconComponent(sec.iconName);
             return (
               <div
                 key={sec.id}
                 id={`section-card-${sec.id}`}
-                className={`group p-3.5 rounded-xl border text-start transition-all flex flex-col gap-2.5 shadow-xs ${
-                  isDarkMode 
-                    ? 'bg-[#112C4F] border-[#24476F] hover:border-[#1769AA]' 
-                    : 'bg-white border-slate-300 shadow-sm hover:border-[#1769AA]'
-                } hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]`}
+                className="card group text-start transition-all flex flex-col gap-3 hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA]"
                 aria-label={`${isAr ? sec.titleAr : L(sec.titleEn)} — ${sec.toolCount ?? sec.features.length} ${isAr ? 'أدوات' : L('tools')}`}
               >
                 <div className="flex items-center gap-2.5">
@@ -480,7 +472,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                         {isAr ? sec.titleAr : L(sec.titleEn)}
                       </button>
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed line-clamp-2 mt-0.5">
+                    <p className="card-body text-slate-500 dark:text-[#94A3B8] mt-0.5">
                       {isAr ? sec.shortExplanationAr : L(sec.shortExplanationEn)}
                     </p>
                   </div>
@@ -491,7 +483,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
                 {/* Sub-pages of this section, always visible (Esraa, Dec 2026):
                     no hidden dropdowns - the home hub carries every page openly. */}
-                <div className="flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-[#1C3A5E] pt-2.5" role="group" aria-label={isAr ? `صفحات ${sec.titleAr}` : `${sec.titleEn} pages`}>
                     {sectionToolButtons(sec.id).map((f) => {
                       const FIcon = getSectionIconComponent(f.iconName);
                       const short = FEATURE_SHORT_NAMES[f.id];
@@ -505,7 +497,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                             onNavigate?.(f.targetView === 'communicate' ? 'communication' : f.targetView, f.targetTab);
                           }}
                           onKeyDown={(e) => e.stopPropagation()}
-                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
+                          className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#1769AA] transition-colors ${
                             isDarkMode
                               ? 'bg-[#0D2542] border-[#24476F] text-slate-200 hover:border-[#1769AA]'
                               : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1769AA]'
@@ -545,9 +537,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {consolidatedRecentActivity.map((item) => (
               <div
                 key={item.id}
-                className={`p-3.5 rounded-2xl border text-start flex flex-col justify-between gap-2 ${
-                  isDarkMode ? 'bg-[#112C4F] border-[#24476F]' : 'bg-white border-slate-200'
-                } shadow-xs`}
+                className="card text-start flex flex-col justify-between gap-2"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -565,7 +555,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <button
                   type="button"
                   onClick={item.action}
-                  className="text-xs font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center justify-between pt-1 cursor-pointer outline-none focus-visible:underline"
+                  className="text-sm font-bold text-[#1769AA] dark:text-[#4B9FE1] hover:underline flex items-center justify-between pt-1 cursor-pointer outline-none focus-visible:underline"
                 >
                   <span>{item.actionLabel}</span>
                   <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
@@ -575,9 +565,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         ) : (
           /* Honest Empty State for new users without reading, tasks, or conversations */
-          <div className={`p-4 sm:p-5 rounded-2xl border text-center space-y-2 ${
-            isDarkMode ? 'bg-[#112C4F]/60 border-[#24476F]' : 'bg-slate-50 border-slate-200'
-          }`}>
+          <div className="card text-center space-y-2">
             <Clock className="w-5 h-5 text-slate-400 mx-auto" aria-hidden="true" />
             <div className="space-y-0.5">
               <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -593,7 +581,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onSelectSection('read_learn')}
-              className="px-3.5 py-1.5 rounded-xl bg-[#1769AA] text-white text-xs font-bold hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+              className="w-full max-w-[200px] mx-auto min-h-[44px] px-4 rounded-xl bg-[#1769AA] text-white btn-label hover:bg-[#0D4778] transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
             >
               <span>{t('Explore Read & Learn', 'استكشف قسم القراءة والتعلّم')}</span>
               <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />

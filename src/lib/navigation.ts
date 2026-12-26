@@ -37,7 +37,7 @@ export const VALID_VIEWS: readonly AppView[] = [
   'disability', 'video', 'chat', 'profile', 'settings', 'book_studio', 'audio_document_intelligence', 'productivity', 'mobility', 'communication', 'admin', 'support', 'privacy_security', // Removed (Esraa, Dec 2026): toolkit page deleted; old #toolkit links fall back home
  'privacy', 'intelligence', 'blind_home', // 'gym' removed (Esraa, Dec 2026): الصالة المعرفية deleted; old #gym links fall back home
   'voice_navigation', 'daily_aids', 'known_people', // Removed (Esraa, Dec 2026): goals/analytics/planner had no screen; old links fall back home
-  'privacy_policy', 'terms',
+  'privacy_policy', 'terms', 'tools',
 ] as const;
 
 export const VALID_DISABILITY_TABS: readonly DisabilityTab[] = [
@@ -72,6 +72,7 @@ export function parseRoute(hashString: string): RouteState {
   }
 
   // Handle direct aliases
+  if (clean === 'tools' || clean === 'all_tools' || clean === 'all-tools') return { view: 'tools' };
   if (clean === 'privacy') return { view: 'privacy_security' };
   if (clean === 'privacy-policy' || clean === 'privacy_policy' || clean === 'policy') return { view: 'privacy_policy' };
   if (clean === 'terms' || clean === 'terms-of-service' || clean === 'terms_of_service') return { view: 'terms' };

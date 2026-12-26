@@ -77,7 +77,7 @@ export const Alert: React.FC<AlertProps> = ({
 
       <div className="flex-1 space-y-1 min-w-0">
         {title && (
-          <h4 className={cn('text-sm font-bold leading-tight', config.titleColor)}>
+          <h4 className={cn('text-sm font-bold leading-normal', config.titleColor)}>
             {title}
           </h4>
         )}

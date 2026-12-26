@@ -509,6 +509,25 @@ export default function AccessibleProductivityWorkspaceView({
     setIsSpeaking(false);
   }, []);
 
+  // Read-aloud stayed reachable after the "..." menu was removed (Esraa, Dec 2026): same text as before.
+  const readAloud = useCallback(() => {
+    const currentText =
+      activeTool === 'voice_doc'
+        ? exportDocumentToPlainText(voiceDoc)
+        : activeTool === 'writing_assistant'
+        ? (generatedDraft ? generatedDraft.fullDraftText : (isAr ? 'لا توجد مسودة بعد. املأ النموذج واضغط توليد المسودة.' : L('No draft yet. Fill the form and press generate.')))
+        : activeTool === 'powerpoint_creator'
+        ? `الشريحة ${currentSlideIndex + 1}: ${presentationModel.slides[currentSlideIndex]?.title}. ${presentationModel.slides[currentSlideIndex]?.bulletPoints.join('. ')}`
+        : activeTool === 'excel_assistant'
+        ? generateSpreadsheetSummary(spreadsheetModel).summaryTextAr
+        : activeTool === 'chart_describer'
+        ? chartAnalysis.fullAccessibleDescriptionAr
+        : activeTool === 'attendance'
+        ? 'متتبع الحضور والغياب: أضف موادك وسجل حضورك وغيابك لتعرف نسبتك والغيابات المتبقية قبل الحرمان.'
+        : selectedFormTemplate.descriptionAr;
+    speakText(currentText);
+  }, [activeTool, voiceDoc, generatedDraft, currentSlideIndex, presentationModel, spreadsheetModel, chartAnalysis, selectedFormTemplate, isAr, speakText]);
+
   const handleCopy = (text: string, key: string, labelAr: string, labelEn: string) => {
     navigator.clipboard?.writeText(text);
     setCopiedKey(key);
@@ -740,61 +759,27 @@ export default function AccessibleProductivityWorkspaceView({
 
   return (
     <div
-      className={`w-full min-w-0 max-w-full overflow-x-hidden min-h-screen flex flex-col ${
+      className={`w-full min-w-0 max-w-full overflow-x-hidden flex flex-col ${
         isDarkMode ? 'bg-[#0A2342] text-[#F8FAFC]' : 'tool-light bg-[#F5F9FD] text-[#0A2342]'
       } font-sans selection:bg-[#1769AA]/30`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* ── HEADER & NAVIGATION ── */}
-      <header
-        role="banner"
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 bg-[#112C4F]/95 backdrop-blur-md border-b border-[#24476F] shadow-md"
-      >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+      {/* Page controls sit in the page flow (Esraa, Dec 2026): the title moved to the single app bar. */}
+      <div className="flex items-center gap-2 mx-[16px] mt-[16px] min-h-[44px]">
+        <h1 className="page-title flex-1 min-w-0 truncate">{localize(profile.language, 'Productivity Workspace', 'مساحة الإنتاجية')}</h1>
+<div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onNavigateBack}
-            aria-label={localize(profile.language, 'Back to Work & Create Section', 'الرجوع لقسم العمل والإبداع')}
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
+            onClick={() => (isSpeaking ? stopSpeaking() : readAloud())}
+            aria-label={isSpeaking ? localize(profile.language, 'Stop reading aloud', 'إيقاف النطق الصوتي') : localize(profile.language, 'Read this workspace aloud', 'قراءة مساحة العمل بصوت واضح')}
+            title={isSpeaking ? localize(profile.language, 'Stop', 'إيقاف') : localize(profile.language, 'Read aloud', 'قراءة صوتية')}
+            className={`min-h-[44px] min-w-[44px] rounded-xl border flex items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC] ${
+              isSpeaking ? 'bg-rose-500/20 border-rose-500/40 text-rose-300' : 'bg-[#112C4F] border-[#24476F] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#1769AA]'
+            }`}
           >
-            <ArrowLeft className={`w-5 h-5 ${isAr ? 'rotate-180' : ''}`} />
+            {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
-          {onMenuClick && (
-            <button
-              type="button"
-              onClick={onMenuClick}
-              aria-label={localize(profile.language, 'Open Main Menu', 'فتح القائمة الرئيسية')}
-              className="hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-[#17355C] hover:bg-[#1769AA]/20 text-[#4B9FE1] border border-[#24476F] transition-all flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA]"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          )}
-
-          <div className="min-w-0">
-            <div className="hidden items-center gap-2">
-              <span className="text-xs font-bold text-[#4B9FE1] uppercase tracking-wider">
-                {localize(profile.language, 'Section 3: Work & Create', 'القسم 3: العمل والإبداع')}
-              </span>
-              <span className="text-[#24476F]">•</span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                <ShieldCheck className="w-3 h-3" />
-                {localize(profile.language, 'WCAG 2.2 AA Verified', 'معتمد لإمكانية الوصول')}
-              </span>
-            </div>
-            <h1 className="text-base sm:text-lg font-black text-[#F8FAFC] truncate">
-              <span>{localize(profile.language, 'Work & Create', 'العمل والإبداع')}</span>
-              <span className="hidden">
-                {localize(
-                  profile.language,
-                  'Accessible Productivity Workspace & AI Assistant',
-                  'مساحة الإنتاجية ومساعد العمل والإبداع الذكي'
-                )}
-              </span>
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
           <ToolSwitcherSlot />
           <HeaderMenu
             ariaLabel={localize(profile.language, 'More actions', 'المزيد')}
@@ -835,7 +820,7 @@ export default function AccessibleProductivityWorkspaceView({
             ]}
           />
         </div>
-      </header>
+      </div>
 
       {/* ── SUB-NAV: 6 ACCESSIBLE PRODUCTIVITY TABS ── */}
       <nav
@@ -860,10 +845,10 @@ export default function AccessibleProductivityWorkspaceView({
                   setActiveTool(t.id);
                   speakText(isAr ? t.titleAr : L(t.titleEn));
                 }}
-                className={`relative min-w-0 w-full h-full min-h-[96px] px-2.5 py-2.5 rounded-2xl text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] border ${
+                className={`relative min-w-0 w-full h-full p-3.5 rounded-3xl text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#1769AA] shadow-sm ${
                   isActive
-                    ? 'bg-[#1769AA] border-[#1769AA] text-white shadow-md'
-                    : 'bg-[#112C4F] border-[#24476F] text-[#F8FAFC] hover:border-[#1769AA]'
+                    ? 'bg-[#1769AA] text-white shadow-[0_3px_8px_rgba(23,105,170,0.45)]'
+                    : 'bg-[#112C4F] text-[#F8FAFC]'
                 }`}
               >
                 <span className="relative shrink-0">
@@ -871,8 +856,8 @@ export default function AccessibleProductivityWorkspaceView({
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="text-xs font-bold leading-snug">{localize(profile.language, t.titleEn, t.titleAr)}</span>
-                <span className={`text-[10px] leading-snug ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
+                <span className="text-xs font-bold leading-normal">{localize(profile.language, t.titleEn, t.titleAr)}</span>
+                <span className={`text-xs leading-normal ${isActive ? 'text-white/85' : 'text-[#94A3B8]'}`}>
                   {localize(profile.language, t.descEn, t.descAr)}
                 </span>
               </button>
@@ -887,7 +872,7 @@ export default function AccessibleProductivityWorkspaceView({
         role="tabpanel"
         aria-labelledby={`tool-tab-${activeTool}`}
         tabIndex={-1}
-        className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 lg:p-5 pb-24 space-y-4"
+        className="flex-1 max-w-7xl w-full mx-auto px-[16px] py-[16px] sm:p-[16px] lg:p-[20px] space-y-4 pb-6"
       >
         {/* ═════════════════════════════════════════════════════════════════════
             1. VOICE DOCUMENT CREATION TAB
@@ -898,7 +883,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* Action Bar & Dictation Controls */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-5 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-lg font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -989,7 +974,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Document Blocks Transcript */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#24476F]">
                 <span className="text-sm font-bold text-[#94A3B8] uppercase">
                   {localize(
@@ -1037,7 +1022,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
 
               {voiceDoc.blocks.length === 0 ? (
-                <div className="text-center py-12 text-[#94A3B8] space-y-2">
+                <div className="text-center py-6 text-[#94A3B8] space-y-2">
                   <FileText className="w-10 h-10 mx-auto text-[#24476F]" />
                   <p className="font-semibold text-sm">
                     {localize(profile.language, 'Document is empty. Dictate or type above.', 'المستند فارغ حالياً. أملِ أو اكتب أعلاه لبدء العمل.')}
@@ -1121,7 +1106,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="grid grid-cols-1 lg:grid-cols-12 gap-6"
           >
             {/* Form Inputs (Left / Top) */}
-            <div className="lg:col-span-5 bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="lg:col-span-5 card space-y-4">
               <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                 <Mail className="w-5 h-5 text-[#1769AA]" />
                 <span>{localize(profile.language, 'Draft Parameters & Controls', 'إعدادات الصياغة وضبط النبرة')}</span>
@@ -1253,7 +1238,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Generated Review Area (Right / Bottom) */}
-            <div className="lg:col-span-7 bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-7 card flex flex-col justify-between space-y-4">
               <div className="space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[#24476F]">
                   <div>
@@ -1299,7 +1284,7 @@ export default function AccessibleProductivityWorkspaceView({
                     {generatedDraft.fullDraftText}
                   </div>
                 ) : (
-                  <div className="p-8 rounded-xl bg-[#0A2342] border border-dashed border-[#24476F] text-center space-y-2">
+                  <div className="py-3 text-center space-y-2">
                     <Mail className="w-8 h-8 mx-auto text-[#4B9FE1]" aria-hidden="true" />
                     <p className="text-sm font-bold text-[#F8FAFC]">
                       {localize(profile.language, 'No draft yet', 'لا توجد مسودة بعد')}
@@ -1333,7 +1318,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* Topic Input & Generation Bar */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -1434,7 +1419,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Screen Reader Sequential Slide Navigator */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#24476F]">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-[#4B9FE1]">
@@ -1505,7 +1490,7 @@ export default function AccessibleProductivityWorkspaceView({
                     `Slide Content: ${presentationModel.slides[currentSlideIndex].title}`,
                     `محتوى الشريحة: ${presentationModel.slides[currentSlideIndex].title}`
                   )}
-                  className="p-6 rounded-2xl bg-[#0A2342] border-2 border-[#1769AA]/60 space-y-4 shadow-xl"
+                  className="p-6 card border-[#1769AA]/60 space-y-4"
                 >
                   <button
                     type="button"
@@ -1555,7 +1540,7 @@ export default function AccessibleProductivityWorkspaceView({
                   <ul className="space-y-2 py-2">
                     {presentationModel.slides[currentSlideIndex].bulletPoints.map((pt, pIdx) => (
                       <li key={pIdx} className="text-sm sm:text-base text-[#CBD5E1] flex items-start gap-2.5 leading-relaxed">
-                        <span className="text-[#1769AA] font-bold text-lg leading-none mt-1">•</span>
+                        <span className="text-[#1769AA] font-bold text-lg leading-normal mt-1">•</span>
                         <span>{pt}</span>
                       </li>
                     ))}
@@ -1589,7 +1574,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* Summary Cards */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -1769,7 +1754,7 @@ export default function AccessibleProductivityWorkspaceView({
             )}
 
             {/* Accessible Interactive Table */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg overflow-x-auto custom-scrollbar">
+            <div className="card overflow-x-auto custom-scrollbar">
               <table
                 className="w-full text-start border-collapse text-xs"
                 aria-label={spreadsheetModel.name}
@@ -1868,7 +1853,7 @@ export default function AccessibleProductivityWorkspaceView({
             className="space-y-4"
           >
             {/* What the tool needs from the user first */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <p className="text-xs text-[#94A3B8] leading-relaxed">
                 {localize(
                   profile.language,
@@ -1954,7 +1939,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {chartModel.dataPoints.length === 0 ? (
-              <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg text-center space-y-2">
+              <div className="card text-center space-y-2">
                 <BarChart3 className="w-10 h-10 mx-auto text-[#24476F]" />
                 <p className="text-sm font-semibold text-[#94A3B8]">
                   {localize(profile.language, 'No chart yet. Add a picture or its numbers above.', 'مفيش رسم بياني لسه. ارفع صورة أو اكتب الأرقام فوق.')}
@@ -1962,7 +1947,7 @@ export default function AccessibleProductivityWorkspaceView({
               </div>
             ) : (
             <>
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -2038,7 +2023,7 @@ export default function AccessibleProductivityWorkspaceView({
             </div>
 
             {/* Structured Text Equivalent Table */}
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <h3 className="text-sm font-bold text-[#F8FAFC] pb-2 border-b border-[#24476F]">
                 {localize(profile.language, 'Structured Tabular Equivalent', 'الجدول البديل الكامل للمخطط البياني')}
               </h3>
@@ -2093,7 +2078,7 @@ export default function AccessibleProductivityWorkspaceView({
             aria-label={localize(profile.language, 'Smart Form Assistant', 'مساعد النماذج والاستمارات الذكي')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
@@ -2281,7 +2266,7 @@ export default function AccessibleProductivityWorkspaceView({
             aria-label={localize(profile.language, 'Attendance Tracker', 'متتبع الحضور والغياب')}
             className="space-y-4"
           >
-            <div className="bg-[#112C4F] border border-[#24476F] rounded-2xl p-6 shadow-lg space-y-4">
+            <div className="card space-y-4">
               <h2 className="text-base font-bold text-[#F8FAFC] flex items-center gap-2">
                 <CalendarCheck className="w-5 h-5 text-[#1769AA]" />
                 <span>{localize(profile.language, 'Attendance & Absence Tracker', 'متتبع الحضور والغياب')}</span>

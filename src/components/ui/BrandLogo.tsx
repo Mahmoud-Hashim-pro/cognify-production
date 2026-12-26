@@ -105,7 +105,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       </div>
 
       {/* Wordmark and Tagline */}
-      <div className={cn('leading-none text-start', variant === 'stacked' && 'text-center')}>
+      <div className={cn('leading-normal text-start', variant === 'stacked' && 'text-center')}>
         <div className="flex items-center gap-2">
           <TitleTag
             className={cn(
@@ -132,7 +132,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         {subtitle && (
           <p
             className={cn(
-              'text-stone-500 dark:text-stone-400 font-medium mt-1 leading-snug',
+              'text-stone-500 dark:text-stone-400 font-medium mt-1 leading-normal',
               textStyles.subtitle
             )}
           >

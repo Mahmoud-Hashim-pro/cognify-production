@@ -337,10 +337,10 @@ export async function runPhase12PersonalizeTests(): Promise<{ passed: number; fa
   const hasBack = settingsCode.includes('onNavigateBack') && settingsCode.includes('ArrowLeft');
   assert(hasBack, 'Design System & Regression', 'StudentSettingsView retains onNavigateBack and ArrowLeft');
 
-  // 8. Minimal dark palette tokens used (Esraa, Dec 2026: التخصيص re-themed from the old
-  // Unified Blue navy to the app's minimal dark palette - the old colors rendered off-theme)
-  const usesMinimalPalette = settingsCode.includes('#0B0F14') && settingsCode.includes('#1A232E') && settingsCode.includes('#33404E');
-  assert(usesMinimalPalette, 'Design System & Regression', 'StudentSettingsView uses the minimal dark palette tokens (#0B0F14, #1A232E, #33404E)');
+  // 8. Her palette reaches the screen (Esraa, 17 Dec 2026: the charcoal remap was removed,
+  // so التخصيص now renders the page/card/border hexes she chose, not #1A232E / #33404E).
+  const usesHerPalette = settingsCode.includes('#0A2342') && settingsCode.includes('#112C4F') && settingsCode.includes('#24476F');
+  assert(usesHerPalette, 'Design System & Regression', 'StudentSettingsView renders her palette (#0A2342, #112C4F, #24476F)');
 
   const passed = results.filter(r => r.passed).length;
   const failed = results.filter(r => !r.passed).length;

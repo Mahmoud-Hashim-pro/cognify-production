@@ -72,7 +72,7 @@ export const Toggle: React.FC<ToggleProps> = ({
           {label && (
             <label
               id={`${id}-label`}
-              className="block text-sm font-semibold text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary leading-tight cursor-pointer"
+              className="block text-sm font-semibold text-rafiqi-text-primary dark:text-rafiqi-text-dark-primary leading-normal cursor-pointer"
             >
               {label}
             </label>

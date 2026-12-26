@@ -91,7 +91,7 @@ export default function MicroCheckWidget({
   return (
     <div
       dir={isAr ? 'rtl' : 'ltr'}
-      className="my-5 p-5 rounded-3xl bg-[#0A203A]/95 border border-[#0D2542]/70 ring-1 ring-[#0A96A5]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-slate-100"
+      className="my-4 p-5 rounded-3xl bg-[#0A203A]/95 border border-[#0D2542]/70 ring-1 ring-[#0A96A5]/10 shadow-2xl backdrop-blur-xl relative overflow-hidden transition-all text-slate-100"
     >
       {/* Decorative ambient gradient */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-[#0D2542]/30 rounded-full blur-2xl pointer-events-none -z-0" />
@@ -169,7 +169,7 @@ export default function MicroCheckWidget({
           {/* Prerequisite Interleaving Button if missed */}
           {!isCorrect && prerequisiteGap && (
             <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/70 text-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-              <div className="text-xs leading-snug">
+              <div className="text-xs leading-normal">
                 <strong className="block text-sky-300 font-bold mb-0.5">
                   {isAr ? 'فجوة في المتطلب السابق الموصى به:' : isFr ? 'Prérequis Recommandé Manquant :' : 'Prerequisite Gap Detected:'}
                 </strong>
@@ -189,7 +189,7 @@ export default function MicroCheckWidget({
                       isAr ? prerequisiteGap.nameAr : L(prerequisiteGap.nameEn)
                     )
                   }
-                  className="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                  className="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/70 text-xs font-bold shrink-0 flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
                   <span>{isAr ? 'مراجعة المتطلب أولاً' : isFr ? 'Réviser d’abord' : 'Review Prerequisite First'}</span>
                   {isAr ? <ArrowLeft className="w-3 h-3" /> : <ArrowRight className="w-3 h-3" />}

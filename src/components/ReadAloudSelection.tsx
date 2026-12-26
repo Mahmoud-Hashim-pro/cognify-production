@@ -118,7 +118,7 @@ export default function ReadAloudSelection({ language }: ReadAloudSelectionProps
     >
       <button
         onClick={handleClick}
-        className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 text-white rounded-full shadow-2xl border border-white/10 text-xs font-bold hover:bg-slate-800 active:scale-95 transition-all"
+        className="flex items-center gap-2 px-3 py-2 bg-slate-900 text-white rounded-full shadow-2xl border border-white/10 text-sm font-bold hover:bg-slate-800 active:scale-95 transition-all"
       >
         {speaking ? (
           <>

@@ -261,7 +261,7 @@ export default function Sidebar({
   // center's real home inside التخصيص والإعدادات (دائرة الرعاية). One door only.
 
   const navBtn = (active: boolean) =>
-    `group flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} w-full min-h-[48px] py-2 rounded-xl text-[13px] font-medium text-start transition-all relative select-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none cursor-pointer ${
+    `group flex items-center ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'} w-full min-h-[48px] py-2 rounded-xl text-[0.8125rem] font-medium text-start transition-all relative select-none focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none cursor-pointer ${
       active
         ? isDarkMode
           ? 'bg-[#1769AA]/20 border border-[#1769AA]/50 text-white font-bold shadow-xs'
@@ -346,7 +346,7 @@ export default function Sidebar({
           type="button"
           onClick={startNewChat}
           title={getTranslation(profile.language, 'newThread')}
-          className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:bg-[#09355B] text-white font-bold text-xs uppercase tracking-wider shadow-sm shadow-[#1769AA]/20 active:scale-[0.98] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none`}
+          className={`w-full min-h-[48px] flex items-center justify-center gap-2 py-2 px-2.5 rounded-xl bg-rafiqi-primary hover:bg-rafiqi-primary-dark active:bg-[#09355B] text-white font-bold text-sm uppercase tracking-wider shadow-sm shadow-[#1769AA]/20 active:scale-[0.98] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[#1769AA] focus:outline-none`}
         >
           <Plus className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
           {!isCollapsed && <span>{getTranslation(profile.language, 'newThread')}</span>}
@@ -546,7 +546,7 @@ export default function Sidebar({
               <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ${isDarkMode ? 'ring-[#0E2745]' : 'ring-white'}`} aria-hidden="true" />
             </div>
             {!isCollapsed && (
-              <div className="leading-tight overflow-hidden flex-1">
+              <div className="leading-normal overflow-hidden flex-1">
                 <div className={`text-xs font-bold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'} truncate`}>
                   {profile.name || profile.email?.split('@')[0] || 'User'}
                 </div>
@@ -557,7 +557,7 @@ export default function Sidebar({
         </div>
 
         {/* Logout row */}
-        <div className={`flex ${isCollapsed ? 'flex-col' : 'flex-row'} gap-1.5`}>
+        <div className={`flex ${isCollapsed ? 'flex-col' : 'flex-row'} gap-2`}>
 
 
           <button 

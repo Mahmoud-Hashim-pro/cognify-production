@@ -308,7 +308,7 @@ export default function AdminDatabaseHub({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Header & Control Ribbon (Nagm Replication) */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5">
             <span>{t('Admin', 'الإدارة')}</span>
@@ -334,7 +334,7 @@ export default function AdminDatabaseHub({
           <button
             onClick={pingDatabase}
             disabled={isPingingDb}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-sky-400 border border-sky-400/70 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-sky-400 border border-sky-400/70 text-sm font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
           >
             {isPingingDb ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5 text-sky-400" />}
             {t('Test Ping', 'اختبار الاستجابة')}
@@ -343,7 +343,7 @@ export default function AdminDatabaseHub({
           <button
             onClick={handleRunDeepDiagnostics}
             disabled={isDeepDiagnosing}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-indigo-400 border border-indigo-500/30 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0D2542] hover:bg-slate-800 text-indigo-400 border border-indigo-500/30 text-sm font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
           >
             {isDeepDiagnosing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Activity className="w-3.5 h-3.5 text-indigo-400" />}
             {t('Deep Diagnostics', 'التشخيص العميق')}
@@ -422,7 +422,7 @@ export default function AdminDatabaseHub({
 
       {/* 4. DevTools & Intrusion Sentinel (Nagm Image 1 & 4) */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-rose-500/30 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30">
               <ShieldAlert className="w-6 h-6" />
@@ -430,7 +430,7 @@ export default function AdminDatabaseHub({
             <div>
               <div className="flex items-center gap-2.5">
                 <h3 className="text-lg font-black text-white">{t('DevTools & Intrusion Sentinel', 'حارس أدوات المطور والتطفّل')}</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {t('Active Sentinel', 'حارس نشط')}
                 </span>
@@ -442,7 +442,7 @@ export default function AdminDatabaseHub({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A2342] border border-[#16395E]/60 text-xs font-bold text-slate-300">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0A2342] border border-[#16395E]/60 text-xs font-bold text-slate-300">
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
               {t('Live Feed', 'بث مباشر')}
             </span>
@@ -475,7 +475,7 @@ export default function AdminDatabaseHub({
 
           <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-4">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Protection Level', 'مستوى الحماية')}</div>
-            <div className="text-xl sm:text-2xl font-black text-emerald-400 flex items-center gap-1.5 mt-1">
+            <div className="text-xl sm:text-2xl font-black text-emerald-400 flex items-center gap-2 mt-1">
               <Lock className="w-4 h-4" /> Zero-Trust
             </div>
           </div>
@@ -536,7 +536,7 @@ export default function AdminDatabaseHub({
                       {formatSentinelTime(inc.timestampMs)}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider bg-[#0D2542] text-slate-300 border border-[#16395E]/50 font-mono">
+                      <span className="inline-flex items-center gap-2 px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider bg-[#0D2542] text-slate-300 border border-[#16395E]/50 font-mono">
                         {t('RECORDED', 'مسجّل')} <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
                       </span>
                     </td>
@@ -553,7 +553,7 @@ export default function AdminDatabaseHub({
           </span>
           <button
             onClick={() => setSentinelExpanded(!sentinelExpanded)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#0A2342] hover:bg-slate-800 text-xs font-bold text-slate-300 border border-[#16395E]/60 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#0A2342] hover:bg-slate-800 text-xs font-bold text-slate-300 border border-[#16395E]/60 transition-colors"
           >
             {sentinelExpanded ? (
               <>{t('Collapse', 'طيّ')} (5) <ChevronUp className="w-3.5 h-3.5" /></>
@@ -566,7 +566,7 @@ export default function AdminDatabaseHub({
 
       {/* 5. Resource Quotas & Max Limit Headroom (Nagm Image 2) */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
               <Sliders className="w-6 h-6" />
@@ -599,7 +599,7 @@ export default function AdminDatabaseHub({
                 aria-haspopup="true"
                 title={t('Click to view cluster tier specifications or compare with Blaze Plan', 'اضغطي لعرض مواصفات الفئة أو المقارنة مع خطة Blaze')}
               >
-                <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${selectedClusterTier === 'spark' ? 'bg-emerald-400 animate-pulse' : 'bg-[#4B9FE1]'}`} />
                   <span>
                     {selectedClusterTier === 'spark'
@@ -630,14 +630,14 @@ export default function AdminDatabaseHub({
                     setIsClusterTierDropdownOpen(false);
                     toast.success(t('Switched active view to Firebase Spark Plan (Free Tier).', 'تم التبديل لعرض خطة Firebase Spark (المجانية).'), t('Cluster Tier', 'فئة العنقود'));
                   }}
-                  className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col gap-1.5 cursor-pointer ${
+                  className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col gap-2 cursor-pointer ${
                     selectedClusterTier === 'spark'
                       ? 'bg-emerald-500/10 border-emerald-500/40 text-white'
                       : 'bg-[#082344]/70 hover:bg-[#0D2542] border-[#16395E]/60 text-slate-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs flex items-center gap-1.5">
+                    <span className="font-bold text-xs flex items-center gap-2">
                       <HardDrive className="w-3.5 h-3.5 text-emerald-400" />
                       {t('Firebase Spark Plan (Free Tier)', 'خطة Firebase Spark (مجانية)')}
                     </span>
@@ -664,14 +664,14 @@ export default function AdminDatabaseHub({
                     setIsClusterTierDropdownOpen(false);
                     toast.info(t('Viewing Firebase Blaze Plan (Pay-as-you-go Auto-scale headroom).', 'عرض خطة Firebase Blaze (توسّع تلقائي بالدفع حسب الاستخدام).'), t('Cluster Tier', 'فئة العنقود'));
                   }}
-                  className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col gap-1.5 cursor-pointer ${
+                  className={`w-full text-left p-3 rounded-xl border transition-all flex flex-col gap-2 cursor-pointer ${
                     selectedClusterTier === 'blaze'
                       ? 'bg-[#16395E]/30 border-[#4B9FE1]/40 text-white'
                       : 'bg-[#082344]/70 hover:bg-[#0D2542] border-[#16395E]/60 text-slate-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs flex items-center gap-1.5">
+                    <span className="font-bold text-xs flex items-center gap-2">
                       <Zap className="w-3.5 h-3.5 text-[#4B9FE1]" />
                       {t('Firebase Blaze Plan (Pay-as-you-go)', 'خطة Firebase Blaze (دفع حسب الاستخدام)')}
                     </span>
@@ -865,9 +865,9 @@ export default function AdminDatabaseHub({
             </span>
           </div>
           <div className="flex items-center gap-4 text-xs font-bold shrink-0">
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" /> 0-75% {t('Normal', 'طبيعي')}</span>
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-sky-400" /> 75-90% {t('Warning', 'تحذير')}</span>
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-400" /> &gt;90% {t('Critical', 'حرج')}</span>
+            <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-emerald-400" /> 0-75% {t('Normal', 'طبيعي')}</span>
+            <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-sky-400" /> 75-90% {t('Warning', 'تحذير')}</span>
+            <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-rose-400" /> &gt;90% {t('Critical', 'حرج')}</span>
           </div>
         </div>
       </section>
@@ -1025,7 +1025,7 @@ export default function AdminDatabaseHub({
 
               <div>
                 <div className="text-xs uppercase font-bold text-slate-500">{t('Connection Strategy', 'استراتيجية الاتصال')}</div>
-                <div className="font-mono text-emerald-400 text-xs flex items-center gap-1.5 mt-0.5">
+                <div className="font-mono text-emerald-400 text-xs flex items-center gap-2 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   gRPC &amp; WebChannel Multiplexing (Port 443)
                 </div>
@@ -1033,7 +1033,7 @@ export default function AdminDatabaseHub({
 
               <div>
                 <div className="text-xs uppercase font-bold text-slate-500">{t('Security & Encryption', 'الأمان والتشفير')}</div>
-                <div className="font-mono text-emerald-400 text-xs flex items-center gap-1.5 mt-0.5">
+                <div className="font-mono text-emerald-400 text-xs flex items-center gap-2 mt-0.5">
                   <Lock className="w-3 h-3" /> SSL / TLSv1.3 &amp; RS256 Auth Guard
                 </div>
               </div>
@@ -1050,7 +1050,7 @@ export default function AdminDatabaseHub({
           <button
             onClick={handleRunDeepDiagnostics}
             disabled={isDeepDiagnosing}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-lg active:scale-95 disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-black uppercase tracking-wider rounded-xl transition-all shadow-lg active:scale-95 disabled:opacity-50"
           >
             {isDeepDiagnosing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-current" />}
             {t('Run Immediate Connection Benchmark', 'تشغيل قياس الاتصال الفوري')}
@@ -1086,7 +1086,7 @@ export default function AdminDatabaseHub({
 
       {/* Firebase Spark Plan (Free Tier) & Live HTTPS Limits Monitor */}
       <section className="backdrop-blur-xl bg-[#0D2542]/70 border border-[#16395E]/60 shadow-2xl rounded-3xl p-6 md:p-8 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#16395E]/60 pb-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/70">
@@ -1151,7 +1151,7 @@ export default function AdminDatabaseHub({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-[#0D2542] border border-[#16395E]/60 text-slate-300">
               🤖 AI Gemini: <strong className="text-[#4B9FE1] font-mono">{httpMetrics.byCategory.gemini}</strong>
             </span>
@@ -1166,7 +1166,7 @@ export default function AdminDatabaseHub({
             </span>
             <button
               onClick={resetSessionHttpMetrics}
-              className="px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors ml-1"
+              className="px-2.5 py-1 rounded-xl text-sm font-black uppercase tracking-wider bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors ml-1"
               title={t('Reset session counter', 'تصفير عدّاد الجلسة')}
             >
               {t('Reset', 'تصفير')}
@@ -1186,7 +1186,7 @@ export default function AdminDatabaseHub({
             <button
               key={f.id}
               onClick={() => setQuotaCategoryFilter(f.id as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shrink-0 flex items-center gap-2 ${
                 quotaCategoryFilter === f.id
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/20'
                   : 'bg-[#0A2342]/80 text-slate-400 hover:text-white border border-[#16395E]/60'
@@ -1273,7 +1273,7 @@ export default function AdminDatabaseHub({
             href="https://firebase.google.com/pricing"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300 shrink-0 uppercase tracking-wider"
+            className="inline-flex items-center gap-2 text-sm font-bold text-emerald-400 hover:text-emerald-300 shrink-0 uppercase tracking-wider"
           >
             {t('Official Pricing Docs', 'مستندات الأسعار الرسمية')} <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
@@ -1309,7 +1309,7 @@ export default function AdminDatabaseHub({
               className="flex flex-col items-start p-4 bg-[#0A2342]/80 hover:bg-slate-800/80 border border-[#16395E]/60 hover:border-emerald-500/40 rounded-xl transition-all group text-left cursor-pointer"
             >
               <Download className="w-5 h-5 text-emerald-400 group-hover:scale-110 transition-transform mb-2" />
-              <span className="text-xs font-black uppercase text-white tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-black uppercase text-white tracking-wider flex items-center gap-2">
                 {t('Download Full JSON Snapshot', 'تنزيل نسخة JSON كاملة')}
                 <span className="px-1.5 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">{t('Super Admin', 'مشرف عام')}</span>
               </span>
@@ -1391,7 +1391,7 @@ export default function AdminDatabaseHub({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
           {/* User Selection List */}
           <div className="bg-[#0A2342]/80 border border-[#16395E]/60 rounded-2xl p-2 max-h-[560px] overflow-y-auto custom-scrollbar divide-y divide-slate-800/40 space-y-1">
             <div className="px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500 flex items-center justify-between">
@@ -1416,7 +1416,7 @@ export default function AdminDatabaseHub({
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold truncate flex items-center gap-1.5">
+                    <div className="font-bold truncate flex items-center gap-2">
                       <span className="text-white">{u.name || u.email || t('Unnamed', 'بلا اسم')}</span>
                     </div>
                     <div className="font-mono text-xs text-slate-400 truncate">{u.email}</div>
@@ -1449,7 +1449,7 @@ export default function AdminDatabaseHub({
               <div className="flex flex-col h-full">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#16395E]/60 pb-3 mb-3">
                   <div className="min-w-0">
-                    <div className="font-mono text-xs text-[#4B9FE1] font-bold truncate flex items-center gap-1.5">
+                    <div className="font-mono text-xs text-[#4B9FE1] font-bold truncate flex items-center gap-2">
                       <span>users/{inspectedDoc.uid}</span>
                     </div>
                     <div className="text-xs text-slate-400 truncate">
@@ -1462,7 +1462,7 @@ export default function AdminDatabaseHub({
                       <button
                         type="button"
                         onClick={() => setInspectedDocTab('chats')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'chats'
                             ? 'bg-[#1769AA] text-white shadow-sm'
                             : 'text-slate-400 hover:text-white'
@@ -1474,7 +1474,7 @@ export default function AdminDatabaseHub({
                       <button
                         type="button"
                         onClick={() => setInspectedDocTab('json')}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                           inspectedDocTab === 'json'
                             ? 'bg-[#1769AA] text-white shadow-sm'
                             : 'text-slate-400 hover:text-white'
@@ -1639,7 +1639,7 @@ export default function AdminDatabaseHub({
                         <button
                           type="button"
                           onClick={() => setInspectedDocTab('json')}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0D2542] hover:bg-slate-800 text-[#4B9FE1] text-xs font-bold rounded-xl border border-[#16395E]/50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0D2542] hover:bg-slate-800 text-[#4B9FE1] text-xs font-bold rounded-xl border border-[#16395E]/50 transition-colors cursor-pointer"
                         >
                           <FileJson className="w-3.5 h-3.5" /> {t('View Raw Document JSON', 'عرض JSON الخام للمستند')}
                         </button>

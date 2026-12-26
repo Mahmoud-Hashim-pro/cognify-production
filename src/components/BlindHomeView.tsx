@@ -93,7 +93,7 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
     <div className="flex-1 w-full h-full overflow-y-auto bg-slate-950 text-white" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-xl px-5 py-8 flex flex-col gap-6 min-h-full">
         <header className="text-center space-y-2">
-          <h1 className="text-4xl font-black tracking-tight">
+          <h1 className="text-[22px] leading-[32px] font-bold">
             {isArabic ? 'رفيقي معاك' : L('Rafiqi is with you')}
           </h1>
           <p className="text-xl text-slate-300" aria-live="polite">
@@ -103,18 +103,18 @@ const BlindHomeView: React.FC<BlindHomeViewProps> = ({ profile, isArabic, onNavi
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-5 flex-1">
+        <div className="grid grid-cols-1 gap-4 flex-1">
           {buttons.map((b) => (
             <button
               key={b.key}
               type="button"
               onClick={b.onClick}
               aria-label={`${isArabic ? b.labelAr : L(b.labelEn)}. ${isArabic ? b.hintAr : L(b.hintEn)}`}
-              className={`${b.className} w-full min-h-[120px] rounded-3xl text-white flex items-center gap-5 px-6 py-5 shadow-xl active:scale-[0.98] transition focus:outline-none focus-visible:ring-8`}
+              className={`${b.className} w-full min-h-[120px] rounded-3xl text-white flex items-center gap-4 px-6 py-4 shadow-xl active:scale-[0.98] transition focus:outline-none focus-visible:ring-8`}
             >
               {b.icon}
               <span className="flex flex-col items-start text-start">
-                <span className="text-3xl font-black leading-tight">{isArabic ? b.labelAr : L(b.labelEn)}</span>
+                <span className="text-3xl font-black leading-normal">{isArabic ? b.labelAr : L(b.labelEn)}</span>
                 <span className="text-lg text-white/85">{isArabic ? b.hintAr : L(b.hintEn)}</span>
               </span>
             </button>
